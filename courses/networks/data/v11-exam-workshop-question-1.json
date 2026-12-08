@@ -1,0 +1,2607 @@
+{
+ "id": "v11-exam-workshop-question-1",
+ "number": 11,
+ "lecture": 4,
+ "lecture_title": "IP",
+ "title": "Exam workshop: solving Question 1 step by step",
+ "subtitle": "One real exam question (2023 Moed A), solved slowly: spanning trees, a replaced switch, who hears each message, and the table of DHCP, ARP and DNS messages",
+ "source": "Past exams, Question 1 (every year)",
+ "recitation": null,
+ "duration": 2210.8,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Recap",
+   "start": 87.74
+  },
+  {
+   "title": "The question",
+   "start": 230.42
+  },
+  {
+   "title": "Part 1: trees",
+   "start": 493.92
+  },
+  {
+   "title": "Part 2: S12",
+   "start": 808.66
+  },
+  {
+   "title": "Part 3: messages",
+   "start": 987.0
+  },
+  {
+   "title": "Parts 4-5: table",
+   "start": 1473.25
+  },
+  {
+   "title": "Practice",
+   "start": 1912.97
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.52,
+   "Welcome."
+  ],
+  [
+   0.52,
+   5.58,
+   "This is lecture four, video eleven, and it is a special one: an exam workshop."
+  ],
+  [
+   5.58,
+   12.51,
+   "There is one question that appears on every single exam of this course, worth about a quarter of the grade."
+  ],
+  [
+   12.51,
+   16.14,
+   "In this video we solve a real one, slowly, step by step."
+  ],
+  [
+   16.14,
+   23.02,
+   "By the end you will have a method you can repeat on any exam, and a list of past questions to practise on."
+  ],
+  [
+   24.02,
+   25.37,
+   "Look at this network."
+  ],
+  [
+   25.37,
+   29.87,
+   "Eleven switches, thirteen LANs, five computers, two servers, a router."
+  ],
+  [
+   29.87,
+   32.12,
+   "It looks terrifying the first time."
+  ],
+  [
+   32.12,
+   38.43,
+   "But the exam asks the same few things about it every year, and each one is a mechanical procedure."
+  ],
+  [
+   38.43,
+   44.35,
+   "Once you know the procedure, this question becomes the safest twenty-six points on the exam."
+  ],
+  [
+   44.35,
+   49.82,
+   "Today I will show you every step, including the traps that cost real students points."
+  ],
+  [
+   50.52,
+   51.35,
+   "Where are we?"
+  ],
+  [
+   51.35,
+   61.49,
+   "This is a workshop, so it uses what you learned in videos six to nine: how switches learn, the spanning tree protocol, and the IP, DHCP, ARP and DNS messages."
+  ],
+  [
+   61.49,
+   68.49,
+   "Videos six and seven already worked through the Question one of the two thousand and twenty-five Moed A exam."
+  ],
+  [
+   68.49,
+   75.04,
+   "So today we use a different exam that you have not seen solved: two thousand and twenty-three, Moed A."
+  ],
+  [
+   75.04,
+   83.0,
+   "In our running story, your laptop joins the network and opens a web page, and today we follow that story message by message."
+  ],
+  [
+   83.0,
+   87.04,
+   "I recommend pausing at every step and trying it yourself first."
+  ],
+  [
+   87.74,
+   91.1,
+   "First, a recap of the rules, in the order we need them."
+  ],
+  [
+   91.1,
+   94.46,
+   "A learning switch has a table of host address and port."
+  ],
+  [
+   94.46,
+   100.26,
+   "When a frame arrives, the switch learns: it writes the source address against the arrival port."
+  ],
+  [
+   100.26,
+   108.75,
+   "Then it forwards: if the destination is in the table, it sends out of that port only, and drops the frame if that is the port it came from."
+  ],
+  [
+   108.75,
+   115.84,
+   "If the destination is unknown, or it is a broadcast, it floods: out of every forwarding port except the arrival one."
+  ],
+  [
+   115.84,
+   122.5,
+   "And ports blocked by the spanning tree neither receive nor forward data, so they never learn and never flood."
+  ],
+  [
+   123.2,
+   125.44,
+   "Second, the spanning tree protocol."
+  ],
+  [
+   125.44,
+   130.75,
+   "The root is the switch with the lowest ID, within each connected group of switches."
+  ],
+  [
+   130.75,
+   135.29,
+   "Cost is the number of links from the root, because every weight is one."
+  ],
+  [
+   135.29,
+   142.2,
+   "Each non-root switch has one root port, on its cheapest path to the root; ties go to the lower neighbour ID."
+  ],
+  [
+   142.2,
+   148.85,
+   "Each LAN has exactly one designated switch, the one closest to the root; ties go to the lower switch ID."
+  ],
+  [
+   148.85,
+   150.65,
+   "Every other port is blocked."
+  ],
+  [
+   150.65,
+   154.23,
+   "And one crucial point: the router R0 does not take part."
+  ],
+  [
+   154.23,
+   159.03,
+   "It splits the figure into separate groups, and STP runs separately in each."
+  ],
+  [
+   159.73,
+   161.49,
+   "Third, layers two and three."
+  ],
+  [
+   161.49,
+   167.65,
+   "If a host sends to another host in its own subnet, the frame's destination MAC is that host's MAC."
+  ],
+  [
+   167.65,
+   179.21,
+   "If the target is in another subnet, the frame goes to the router: the destination MAC is the router's interface on the sender's LAN, while the destination IP is still the final target."
+  ],
+  [
+   179.21,
+   182.85,
+   "The router then builds a brand new frame for the next LAN."
+  ],
+  [
+   182.85,
+   187.94,
+   "IP addresses stay the same all the way; MAC addresses are rewritten at every hop."
+  ],
+  [
+   187.94,
+   190.08,
+   "Broadcasts never cross the router."
+  ],
+  [
+   190.08,
+   195.3,
+   "B C two and B C three are the exam's names for layer-two and layer-three broadcast."
+  ],
+  [
+   196.0,
+   198.81,
+   "And fourth, the application messages."
+  ],
+  [
+   198.81,
+   206.55,
+   "A new host has no IP address, so it uses zero dot zero dot zero dot zero as its source and broadcasts."
+  ],
+  [
+   206.55,
+   211.72,
+   "DHCP takes four messages: discover, offer, request, acknowledgement."
+  ],
+  [
+   211.72,
+   219.24,
+   "DHCP also tells the host the address of the DNS server and of its gateway, which will matter later."
+  ],
+  [
+   219.24,
+   226.6,
+   "ARP is how a host asks, by broadcast, who owns an IP address, and the owner replies with its MAC."
+  ],
+  [
+   226.6,
+   229.72,
+   "And DNS is a UDP query to the DNS server."
+  ],
+  [
+   230.42,
+   236.34,
+   "Here is the question as printed in the exam, two thousand and twenty-three Moed A."
+  ],
+  [
+   236.34,
+   237.14,
+   "Five parts."
+  ],
+  [
+   237.14,
+   241.4,
+   "One: how many spanning trees, draw them and mark the roots."
+  ],
+  [
+   241.4,
+   242.19,
+   "Six points."
+  ],
+  [
+   242.19,
+   248.55,
+   "Two: the administrator replaces switch S one with a new switch S twelve; redo the trees."
+  ],
+  [
+   248.55,
+   249.49,
+   "Three points."
+  ],
+  [
+   249.49,
+   254.19,
+   "Three: six UDP messages, and for each, on which LANs is it heard."
+  ],
+  [
+   254.19,
+   254.98,
+   "Six points."
+  ],
+  [
+   254.98,
+   259.68,
+   "Four: a short theory question about the Distance Vector protocol."
+  ],
+  [
+   259.68,
+   260.62,
+   "Three points."
+  ],
+  [
+   260.62,
+   269.65,
+   "Five: a host powers on for the first time and sends a UDP message to a web name; fill in the table of every message on LAN E."
+  ],
+  [
+   269.65,
+   270.59,
+   "Eight points."
+  ],
+  [
+   270.59,
+   272.03,
+   "Twenty-six in total."
+  ],
+  [
+   272.73,
+   274.02,
+   "This is not a one-off."
+  ],
+  [
+   274.02,
+   286.13,
+   "Question one has the same structure in every exam in the folder, and it is about a quarter of the whole exam: twenty-six points in two thousand and twenty-three, twenty-four in two thousand and twenty-five."
+  ],
+  [
+   286.13,
+   289.54,
+   "The older exams also ask what happens when a switch fails."
+  ],
+  [
+   289.54,
+   294.71,
+   "Some years add a short theory part, like the Distance Vector question we will see today."
+  ],
+  [
+   294.71,
+   298.0,
+   "The figure and the hosts change; the procedure does not."
+  ],
+  [
+   298.0,
+   303.4,
+   "Important for the exam: if you master this one question, you collect a quarter of the grade."
+  ],
+  [
+   304.1,
+   306.67,
+   "Now the figure and the assumptions."
+  ],
+  [
+   306.67,
+   309.09,
+   "The thick bars are Ethernet LANs."
+  ],
+  [
+   309.09,
+   310.55,
+   "All weights are one."
+  ],
+  [
+   310.55,
+   315.1,
+   "The switches are numbered with their IDs and run standard STP."
+  ],
+  [
+   315.1,
+   322.8,
+   "R0 is a standard router running OSPF, and it is also a DHCP relay agent for networks with no DHCP server."
+  ],
+  [
+   322.8,
+   325.07,
+   "The end hosts are the diamonds."
+  ],
+  [
+   325.07,
+   327.78,
+   "The DNS server has an infinite cache."
+  ],
+  [
+   327.78,
+   332.77,
+   "All TTLs are infinite, and the STP and OSPF processes have finished."
+  ],
+  [
+   332.77,
+   339.22,
+   "The MAC and IP of every component are simply its name, so the MAC of H three is H three."
+  ],
+  [
+   339.92,
+   343.21,
+   "Let me translate what these assumptions mean for you."
+  ],
+  [
+   343.21,
+   346.94,
+   "The tables start empty, so you must track what gets learned."
+  ],
+  [
+   346.94,
+   353.33,
+   "Infinite TTLs mean nothing expires, so anything learned stays learned for the rest of the sub-question."
+  ],
+  [
+   353.33,
+   359.67,
+   "The name of a component is both its MAC and its IP, so in your answer you simply write H three or DNS."
+  ],
+  [
+   359.67,
+   367.19,
+   "R0 is a router, not a switch: it does not run the spanning tree protocol, and it separates the two halves of the network."
+  ],
+  [
+   367.19,
+   372.65,
+   "And the protocols have already converged, so you do not need to show how the trees form."
+  ],
+  [
+   373.35,
+   376.53,
+   "Now let's rebuild this figure ourselves, cleanly."
+  ],
+  [
+   376.53,
+   377.63,
+   "First, the nodes."
+  ],
+  [
+   377.63,
+   380.36,
+   "The thick bars are the LANs, named A to M."
+  ],
+  [
+   380.36,
+   383.47,
+   "The squares are the switches, S one to S eleven."
+  ],
+  [
+   383.47,
+   389.69,
+   "A tip: when you start the exam, redraw the figure in a clearer way, or at least circle each LAN."
+  ],
+  [
+   389.69,
+   394.04,
+   "Most mistakes start with misreading which switch touches which LAN."
+  ],
+  [
+   394.74,
+   396.14,
+   "Next, the links."
+  ],
+  [
+   396.14,
+   399.38,
+   "Each line connects a switch to a LAN."
+  ],
+  [
+   399.38,
+   403.24,
+   "On the page-right: S one touches A, G and B."
+  ],
+  [
+   403.24,
+   405.16,
+   "S two touches A and C."
+  ],
+  [
+   405.16,
+   407.27,
+   "S three touches F and D."
+  ],
+  [
+   407.27,
+   409.54,
+   "S four touches A, F and E."
+  ],
+  [
+   409.54,
+   412.08,
+   "S five touches B, C, E and D."
+  ],
+  [
+   412.08,
+   414.27,
+   "S six touches G, F and E."
+  ],
+  [
+   414.27,
+   417.95,
+   "On the page-left: S seven touches H and I."
+  ],
+  [
+   417.95,
+   420.06,
+   "S eight touches I and J."
+  ],
+  [
+   420.06,
+   422.6,
+   "S nine touches L, M, J and K."
+  ],
+  [
+   422.6,
+   424.79,
+   "S ten touches H, L and M."
+  ],
+  [
+   424.79,
+   427.33,
+   "And S eleven touches H and M."
+  ],
+  [
+   427.33,
+   435.04,
+   "I suggest writing this list at the side of your page; the whole question is built on it."
+  ],
+  [
+   435.74,
+   436.92,
+   "Now the router R0."
+  ],
+  [
+   436.92,
+   443.44,
+   "It connects LAN F on the A to G side with LAN H on the H to M side, and also leads to the Internet."
+  ],
+  [
+   443.44,
+   445.02,
+   "Look at what that means."
+  ],
+  [
+   445.02,
+   449.36,
+   "Without the router, the two groups of switches have no connection."
+  ],
+  [
+   449.36,
+   451.99,
+   "They are two separate Ethernet networks."
+  ],
+  [
+   451.99,
+   458.97,
+   "That single observation gives you the answer to part one: STP runs twice, so we expect two spanning trees."
+  ],
+  [
+   458.97,
+   463.05,
+   "From now on I call them the A to G group and the H to M group."
+  ],
+  [
+   463.75,
+   466.27,
+   "Finally the end hosts and servers."
+  ],
+  [
+   466.27,
+   472.8,
+   "In the A to G group: H one on LAN A, H two on D, H three on E, and the DHCP server on C."
+  ],
+  [
+   472.8,
+   478.08,
+   "In the H to M group: H four on J, H five on L, and the DNS server on K."
+  ],
+  [
+   478.08,
+   483.87,
+   "Note which hosts are on which side of R0, because it decides everything later."
+  ],
+  [
+   483.87,
+   487.58,
+   "Two hosts on the same side are in the same subnet."
+  ],
+  [
+   487.58,
+   493.22,
+   "And notice that the DNS server is on the other side from H three, behind R0."
+  ],
+  [
+   493.92,
+   495.39,
+   "Part one, six points."
+  ],
+  [
+   495.39,
+   496.73,
+   "Here is the recipe."
+  ],
+  [
+   496.73,
+   500.66,
+   "One, split the figure at R zero into groups of switches."
+  ],
+  [
+   500.66,
+   503.82,
+   "Two, in each group the root is the lowest ID."
+  ],
+  [
+   503.82,
+   507.12,
+   "Three, compute every switch's cost to the root."
+  ],
+  [
+   507.12,
+   509.71,
+   "Four, choose each switch's root port."
+  ],
+  [
+   509.71,
+   513.08,
+   "Five, choose the designated switch for each LAN."
+  ],
+  [
+   513.08,
+   516.24,
+   "Six, block everything else and draw the tree."
+  ],
+  [
+   516.24,
+   519.96,
+   "We follow the recipe on both groups at the same time."
+  ],
+  [
+   520.66,
+   521.32,
+   "Step one."
+  ],
+  [
+   521.32,
+   522.34,
+   "Cut at R zero."
+  ],
+  [
+   522.34,
+   527.52,
+   "The A to G group, in blue, contains S one to S six and the LANs A to G."
+  ],
+  [
+   527.52,
+   533.07,
+   "The H to M group, in pink, contains S seven to S eleven and the LANs H to M."
+  ],
+  [
+   533.07,
+   534.75,
+   "No switch touches both."
+  ],
+  [
+   534.75,
+   540.22,
+   "So each group runs its own spanning tree protocol, and elects its own root."
+  ],
+  [
+   540.92,
+   542.33,
+   "Step two, the roots."
+  ],
+  [
+   542.33,
+   545.15,
+   "The root is the lowest ID in each group."
+  ],
+  [
+   545.15,
+   547.54,
+   "In the A to G group that is S one."
+  ],
+  [
+   547.54,
+   554.44,
+   "In the H to M group the switches are S seven, eight, nine, ten and eleven, so the root is S seven."
+  ],
+  [
+   554.44,
+   558.03,
+   "Compare the numbers, not the positions on the page."
+  ],
+  [
+   558.73,
+   560.11,
+   "Step three, cost."
+  ],
+  [
+   560.11,
+   562.55,
+   "Count the links from the root."
+  ],
+  [
+   562.55,
+   572.04,
+   "In the A to G group: S two, S four, S five and S six each share a LAN with S one, so cost two: through A, A, B and G."
+  ],
+  [
+   572.04,
+   574.72,
+   "S three shares no LAN with S one."
+  ],
+  [
+   574.72,
+   580.15,
+   "It needs LAN F or D and then S four, S six or S five, so cost four."
+  ],
+  [
+   580.15,
+   587.3,
+   "In the H to M group: S eight is cost two through I, S ten through H, S eleven through H."
+  ],
+  [
+   587.3,
+   590.46,
+   "S nine is two steps further: cost four."
+  ],
+  [
+   591.16,
+   594.47,
+   "Step four, root ports, shown in orange."
+  ],
+  [
+   594.47,
+   595.24,
+   "S two: A."
+  ],
+  [
+   595.24,
+   596.09,
+   "S four: A."
+  ],
+  [
+   596.09,
+   596.94,
+   "S five: B."
+  ],
+  [
+   596.94,
+   597.7,
+   "S six: G."
+  ],
+  [
+   597.7,
+   599.57,
+   "S ten and S eleven: H."
+  ],
+  [
+   599.57,
+   600.5,
+   "S eight: I."
+  ],
+  [
+   600.5,
+   602.97,
+   "Now the two interesting ones."
+  ],
+  [
+   602.97,
+   610.61,
+   "S three can reach the root through F, behind S four or S six, or through D, behind S five."
+  ],
+  [
+   610.61,
+   611.8,
+   "All cost four."
+  ],
+  [
+   611.8,
+   617.83,
+   "The tie goes to the lowest neighbour ID: S four, so the root port is F."
+  ],
+  [
+   617.83,
+   625.9,
+   "S nine has three routes at cost four: through L or M behind S ten, or through J behind S eight."
+  ],
+  [
+   625.9,
+   630.57,
+   "The lowest neighbour is S eight, so the root port is J."
+  ],
+  [
+   631.27,
+   636.01,
+   "Step five, the designated switch for each LAN, in green."
+  ],
+  [
+   636.01,
+   641.35,
+   "For each LAN, ask which attached switch is closest to the root."
+  ],
+  [
+   641.35,
+   644.4,
+   "A, G and B belong to the root S one."
+  ],
+  [
+   644.4,
+   651.34,
+   "LAN C: S two and S five are both at cost two, a tie, and the lower ID wins: S two."
+  ],
+  [
+   651.34,
+   656.77,
+   "LAN E has S four, S five and S six all at cost two: S four wins."
+  ],
+  [
+   656.77,
+   662.1,
+   "LAN F: S four beats S six, and S three at cost four is further."
+  ],
+  [
+   662.1,
+   665.66,
+   "LAN D: S five, at cost two, beats S three."
+  ],
+  [
+   665.66,
+   669.05,
+   "On the right: H and I belong to S seven."
+  ],
+  [
+   669.05,
+   672.44,
+   "LAN J: S eight at cost two beats S nine."
+  ],
+  [
+   672.44,
+   674.64,
+   "LAN L: S ten beats S nine."
+  ],
+  [
+   674.64,
+   678.62,
+   "LAN M: S ten and S eleven tie at two, so S ten."
+  ],
+  [
+   679.32,
+   679.98,
+   "Step six."
+  ],
+  [
+   679.98,
+   684.85,
+   "Every port that is neither root nor designated is blocked, in red."
+  ],
+  [
+   684.85,
+   690.82,
+   "In the A to G group: S three on D, S five on C and on E, and S six on E and on F."
+  ],
+  [
+   690.82,
+   695.31,
+   "In the H to M group: S nine on L and on M, and S eleven on M."
+  ],
+  [
+   695.31,
+   702.02,
+   "What remains, green and orange together, is the spanning tree of each group, with no loops."
+  ],
+  [
+   702.02,
+   706.73,
+   "Important for the exam: this is the first thing every exam asks."
+  ],
+  [
+   706.73,
+   710.71,
+   "The answer is two trees, with roots S one and S seven."
+  ],
+  [
+   711.41,
+   714.5,
+   "Let's check against the official solution."
+  ],
+  [
+   714.5,
+   720.03,
+   "It shows the same two trees, with the roots highlighted: S one and S seven."
+  ],
+  [
+   720.03,
+   725.92,
+   "One thing looks odd: S three, S six and S eleven are drawn with no lines at all."
+  ],
+  [
+   725.92,
+   729.9,
+   "Each of them has only a root port, no designated port."
+  ],
+  [
+   729.9,
+   736.6,
+   "They are dead ends: they forward nothing between LANs, so they are left out of the drawing."
+  ],
+  [
+   736.6,
+   746.98,
+   "Compare the edges: S one to A, G and B; S two to A and C; S four to A, F and E; S five to B and D; and on the other side S ten to H, L and M."
+  ],
+  [
+   746.98,
+   748.08,
+   "It all matches."
+  ],
+  [
+   748.78,
+   750.38,
+   "How to write the answer."
+  ],
+  [
+   750.38,
+   755.31,
+   "Two trees, roots S one and S seven, drawn with LANs and switches as nodes."
+  ],
+  [
+   755.31,
+   765.56,
+   "The common mistakes: drawing one tree for the whole figure, or a tree that passes through R zero, which is wrong because R zero is a router, not a switch."
+  ],
+  [
+   765.56,
+   769.15,
+   "Picking the root by position instead of the lowest ID."
+  ],
+  [
+   769.15,
+   772.08,
+   "And forgetting that ties go to the lower ID."
+  ],
+  [
+   772.08,
+   776.94,
+   "Also remember the exam's instruction: a good answer is short and precise."
+  ],
+  [
+   777.64,
+   778.69,
+   "Pause and think."
+  ],
+  [
+   778.69,
+   783.09,
+   "What would change if R zero were replaced by a switch with ID zero?"
+  ],
+  [
+   783.09,
+   785.58,
+   "Pause the video if you need more time."
+  ],
+  [
+   790.58,
+   791.61,
+   "The answer is B."
+  ],
+  [
+   791.61,
+   797.57,
+   "A switch would join LAN F and LAN H into one group, so there would be a single spanning tree."
+  ],
+  [
+   797.57,
+   802.19,
+   "And since the new switch has the lowest ID of all, it would be the root."
+  ],
+  [
+   802.19,
+   807.96,
+   "That is exactly why a router matters here: it ends the broadcast domain and the STP group."
+  ],
+  [
+   808.66,
+   810.26,
+   "Part two, three points."
+  ],
+  [
+   810.26,
+   816.66,
+   "The administrator found that S one did not work and replaced it with a new switch, S twelve."
+  ],
+  [
+   816.66,
+   820.62,
+   "The new switch is plugged into the same LANs: A, G and B."
+  ],
+  [
+   820.62,
+   824.87,
+   "The only thing that changed is the ID: twelve instead of one."
+  ],
+  [
+   824.87,
+   826.4,
+   "Will the trees change?"
+  ],
+  [
+   826.4,
+   829.74,
+   "If so, draw the updated trees and mark the root."
+  ],
+  [
+   829.74,
+   833.29,
+   "Think first: which tree could possibly be affected?"
+  ],
+  [
+   833.29,
+   834.89,
+   "And S one was the root."
+  ],
+  [
+   835.59,
+   836.24,
+   "Step one."
+  ],
+  [
+   836.24,
+   840.53,
+   "The H to M group has no S one, so its tree does not change."
+  ],
+  [
+   840.53,
+   843.8,
+   "In the A to G group, S twelve replaces S one."
+  ],
+  [
+   843.8,
+   848.02,
+   "The group is now S two, three, four, five, six and twelve."
+  ],
+  [
+   848.02,
+   852.96,
+   "The lowest ID is S two, so S two becomes the root, instead of S one."
+  ],
+  [
+   852.96,
+   860.45,
+   "A new ID that is higher than everything else means the old root is gone and the next lowest takes over."
+  ],
+  [
+   861.15,
+   863.53,
+   "Step two, recompute from scratch."
+  ],
+  [
+   863.53,
+   866.05,
+   "The root is S two, on LANs A and C."
+  ],
+  [
+   866.05,
+   869.58,
+   "S twelve and S four reach it through A, cost two."
+  ],
+  [
+   869.58,
+   872.31,
+   "S five reaches it through C, cost two."
+  ],
+  [
+   872.31,
+   875.98,
+   "S six and S three are two steps further, cost four."
+  ],
+  [
+   875.98,
+   882.39,
+   "Notice that S five used to reach the root through B; now its path goes through C instead."
+  ],
+  [
+   883.09,
+   884.79,
+   "Step three, the roles."
+  ],
+  [
+   884.79,
+   886.72,
+   "S twelve has root port A."
+  ],
+  [
+   886.72,
+   891.82,
+   "On LAN G it is designated, at cost two against S six at cost four."
+  ],
+  [
+   891.82,
+   900.39,
+   "But on LAN B, S twelve and S five tie at cost two, and the lower ID, S five, wins: so S twelve is blocked on B."
+  ],
+  [
+   900.39,
+   908.8,
+   "S five takes C as its root port, and is designated on B and D; on E, S four wins, so S five is blocked there."
+  ],
+  [
+   908.8,
+   911.28,
+   "S four is designated on F and E."
+  ],
+  [
+   911.28,
+   917.92,
+   "Important for the exam: the replaced switch gets a different role, and the root moves."
+  ],
+  [
+   918.62,
+   921.34,
+   "Compare with the official solution."
+  ],
+  [
+   921.34,
+   923.76,
+   "The root is S two, highlighted."
+  ],
+  [
+   923.76,
+   925.55,
+   "S two connects A and C."
+  ],
+  [
+   925.55,
+   927.58,
+   "S twelve connects A and G."
+  ],
+  [
+   927.58,
+   929.69,
+   "S four connects A, F and E."
+  ],
+  [
+   929.69,
+   931.79,
+   "S five connects C, B and D."
+  ],
+  [
+   931.79,
+   935.22,
+   "S three and S six are left out as dead ends."
+  ],
+  [
+   935.22,
+   940.06,
+   "And the H to M tree is not redrawn, because it did not change."
+  ],
+  [
+   940.06,
+   942.16,
+   "It matches what we derived."
+  ],
+  [
+   942.86,
+   944.58,
+   "The lessons from part two."
+  ],
+  [
+   944.58,
+   951.32,
+   "Yes, the trees change: the A to G group gets a new root, S two, while the H to M tree stays as it was."
+  ],
+  [
+   951.32,
+   961.17,
+   "The general rule: if the replaced switch was a root, you must redo the election; if it was not the root, only tie-breaks that used its ID can change."
+  ],
+  [
+   961.17,
+   980.42,
+   "Past exams do the same: in two thousand and twenty-five Moed B, S one is replaced by S twelve and the root becomes S two; in two thousand and twenty-five Moed A, the one from videos six and seven, and in two thousand and twenty-three Moed B, S seven is replaced and the root becomes S eight."
+  ],
+  [
+   980.42,
+   985.04,
+   "And the classic mistake: thinking twelve is the biggest ID so it wins."
+  ],
+  [
+   985.04,
+   986.3,
+   "The lowest ID wins."
+  ],
+  [
+   987.0,
+   989.6,
+   "Part three, six points, one per message."
+  ],
+  [
+   989.6,
+   992.53,
+   "We use the original trees, ignoring part two."
+  ],
+  [
+   992.53,
+   993.64,
+   "The hints matter."
+  ],
+  [
+   993.64,
+   996.5,
+   "ARP tables are full, so nobody needs to ARP."
+  ],
+  [
+   996.5,
+   998.91,
+   "Switch tables are empty at the start."
+  ],
+  [
+   998.91,
+   1002.88,
+   "Each host knows the destination IP and the MAC of its router."
+  ],
+  [
+   1002.88,
+   1009.78,
+   "And the messages are sent in this order, so each one teaches the switches something that affects the next."
+  ],
+  [
+   1009.78,
+   1012.97,
+   "That last sentence is where most points are lost."
+  ],
+  [
+   1013.67,
+   1016.69,
+   "Here is the procedure to run for every message."
+  ],
+  [
+   1016.69,
+   1019.13,
+   "One: is the target in the same subnet?"
+  ],
+  [
+   1019.13,
+   1023.5,
+   "Same side of R zero means yes, so the destination MAC is the target."
+  ],
+  [
+   1023.5,
+   1026.07,
+   "Otherwise the destination MAC is R zero."
+  ],
+  [
+   1026.07,
+   1028.58,
+   "Two: follow the frame through the tree."
+  ],
+  [
+   1028.58,
+   1035.0,
+   "Every switch learns the source, then forwards if it knows the destination, or floods if it does not."
+  ],
+  [
+   1035.0,
+   1043.55,
+   "Three: if the message crosses R zero, R zero receives it and sends a new frame on the other side, and the process starts again there."
+  ],
+  [
+   1043.55,
+   1047.53,
+   "Four: list every LAN the frame touched, and update the tables."
+  ],
+  [
+   1047.53,
+   1051.13,
+   "We keep the tables visible on the right of each picture."
+  ],
+  [
+   1051.83,
+   1055.63,
+   "Message a: H1, on LAN A, sends to H2, on LAN D."
+  ],
+  [
+   1055.63,
+   1062.27,
+   "Both are in the A to G group, so the same subnet, and the destination MAC is H2's."
+  ],
+  [
+   1062.27,
+   1066.47,
+   "All switch tables are empty, so every switch floods."
+  ],
+  [
+   1067.17,
+   1071.1,
+   "Result a: the frame floods the whole A to G tree."
+  ],
+  [
+   1071.1,
+   1077.1,
+   "S one floods from A to G and B, S two to C, S four to F and E, S five to D."
+  ],
+  [
+   1077.1,
+   1082.95,
+   "S three and S six only receive it, because their other ports are blocked."
+  ],
+  [
+   1082.95,
+   1085.27,
+   "Heard on A, B, C, D, E, F, G."
+  ],
+  [
+   1085.27,
+   1090.64,
+   "R zero hears it on F but ignores it: it is not addressed to R zero."
+  ],
+  [
+   1090.64,
+   1093.28,
+   "This matches the official answer."
+  ],
+  [
+   1093.28,
+   1097.12,
+   "Every switch in the group has now learned H one."
+  ],
+  [
+   1097.82,
+   1101.54,
+   "Message b: H1, on LAN A, sends to H5, on LAN L."
+  ],
+  [
+   1101.54,
+   1106.99,
+   "They are on opposite sides of R zero, so the destination MAC is R0's."
+  ],
+  [
+   1106.99,
+   1110.15,
+   "The frame floods the A to G group first."
+  ],
+  [
+   1110.15,
+   1114.58,
+   "Then R0 sends a new frame on the H to M side, toward H5."
+  ],
+  [
+   1114.58,
+   1118.3,
+   "Remember what the switches have learned so far."
+  ],
+  [
+   1119.0,
+   1128.94,
+   "Result b: the destination is R zero, and no switch in the group knows where R zero is, so the frame floods the same seven LANs again."
+  ],
+  [
+   1128.94,
+   1133.79,
+   "R zero hears it on F and sends a new frame on H, addressed to H5."
+  ],
+  [
+   1133.79,
+   1140.0,
+   "Nobody on that side knows H5, so it floods the whole H to M tree: H, L, M, I, J, K."
+  ],
+  [
+   1140.0,
+   1142.69,
+   "Heard everywhere: all thirteen LANs."
+  ],
+  [
+   1142.69,
+   1145.3,
+   "The official answer is all of them."
+  ],
+  [
+   1145.3,
+   1149.86,
+   "Side effect: the right-hand switches have now learned R zero."
+  ],
+  [
+   1150.56,
+   1154.26,
+   "Message c: H2, on LAN D, sends to H1, on LAN A."
+  ],
+  [
+   1154.26,
+   1157.57,
+   "Same side, so the destination MAC is H1's."
+  ],
+  [
+   1157.57,
+   1165.3,
+   "This time the tables are not empty: messages a and b have already taught the switches where H1 is."
+  ],
+  [
+   1166.0,
+   1168.04,
+   "Result c: H2 sends on D."
+  ],
+  [
+   1168.04,
+   1175.73,
+   "S five, designated on D, knows H1 is on B, learned in message a, so it forwards to B only."
+  ],
+  [
+   1175.73,
+   1180.08,
+   "S one, on B, knows H1 is on A, so it forwards to A."
+  ],
+  [
+   1180.08,
+   1186.4,
+   "S two and S four, on A, know H1 is on A, the arrival LAN, so they drop it."
+  ],
+  [
+   1186.4,
+   1187.85,
+   "Heard on D, B, A."
+  ],
+  [
+   1187.85,
+   1190.32,
+   "The official answer: D, B, A."
+  ],
+  [
+   1190.32,
+   1200.05,
+   "Important for the exam: the learning state decides the answer, so always keep the table of what each switch knows."
+  ],
+  [
+   1200.75,
+   1204.74,
+   "Message d: H3, on LAN E, sends to H5, on LAN L."
+  ],
+  [
+   1204.74,
+   1212.64,
+   "Opposite sides, so the destination MAC is R0's, then R0 sends a new frame on the H to M side."
+  ],
+  [
+   1212.64,
+   1216.38,
+   "Who already knows where R0 is, on each side?"
+  ],
+  [
+   1217.08,
+   1220.53,
+   "Result d: H3 sends on E, destination R zero."
+  ],
+  [
+   1220.53,
+   1232.53,
+   "No switch in the A to G group has ever seen R zero as a source, so everything floods: S four sends to A and F, S one to G and B, S two to C, S five to D."
+  ],
+  [
+   1232.53,
+   1233.71,
+   "All seven LANs."
+  ],
+  [
+   1233.71,
+   1238.96,
+   "R zero hears it on F and sends the new frame on H, destined for H5."
+  ],
+  [
+   1238.96,
+   1243.12,
+   "Still unknown there, so the whole H to M tree floods."
+  ],
+  [
+   1243.12,
+   1247.12,
+   "Again all thirteen LANs, as in the official answer."
+  ],
+  [
+   1247.82,
+   1251.81,
+   "Message e: H5, on LAN L, sends to H2, on LAN D."
+  ],
+  [
+   1251.81,
+   1258.43,
+   "Opposite sides again: destination MAC R0, then a new frame on the A to G side."
+  ],
+  [
+   1258.43,
+   1260.64,
+   "The tables now know a lot."
+  ],
+  [
+   1260.64,
+   1263.02,
+   "Be careful with each switch."
+  ],
+  [
+   1263.72,
+   1267.12,
+   "Result e: H5 sends on L toward R zero."
+  ],
+  [
+   1267.12,
+   1276.07,
+   "S ten, designated on L, knows R zero is on H, learned in messages b and d, so it forwards to H only."
+  ],
+  [
+   1276.07,
+   1280.1,
+   "S nine is blocked on L, so it never hears it."
+  ],
+  [
+   1280.1,
+   1285.65,
+   "S seven and S eleven drop it: R zero is on H, the arrival LAN."
+  ],
+  [
+   1285.65,
+   1287.08,
+   "So just L and H."
+  ],
+  [
+   1287.08,
+   1290.03,
+   "R zero then sends on F toward H2."
+  ],
+  [
+   1290.03,
+   1296.03,
+   "S four knows H2 is on A, learned in message c, so it forwards to A."
+  ],
+  [
+   1296.03,
+   1300.32,
+   "S one knows H2 is on B, S five knows it is on D."
+  ],
+  [
+   1300.32,
+   1301.67,
+   "S two drops it."
+  ],
+  [
+   1301.67,
+   1304.08,
+   "Official: L, H, F, A, B, D."
+  ],
+  [
+   1304.78,
+   1309.05,
+   "Message f: H4, on LAN J, sends to H5, on LAN L."
+  ],
+  [
+   1309.05,
+   1314.76,
+   "Both in the H to M group, same subnet, destination MAC is H5's."
+  ],
+  [
+   1314.76,
+   1316.49,
+   "R0 is not involved."
+  ],
+  [
+   1316.49,
+   1320.84,
+   "Think about which switches have already seen H5."
+  ],
+  [
+   1321.54,
+   1324.78,
+   "Result f: H4 sends on J toward H5."
+  ],
+  [
+   1324.78,
+   1335.27,
+   "S eight and S nine both hear it, and neither has ever seen H5: S nine is blocked on L, so it missed message e."
+  ],
+  [
+   1335.27,
+   1339.08,
+   "S eight floods to I, S nine floods to K."
+  ],
+  [
+   1339.08,
+   1344.13,
+   "S seven, on I, knows H5 is on H, so it forwards to H."
+  ],
+  [
+   1344.13,
+   1348.42,
+   "S ten knows H5 is on L, so it forwards there."
+  ],
+  [
+   1348.42,
+   1350.13,
+   "S eleven drops it."
+  ],
+  [
+   1350.13,
+   1352.14,
+   "Heard: J, I, K, H, L."
+  ],
+  [
+   1352.14,
+   1354.42,
+   "Official: J, I, H, L, K."
+  ],
+  [
+   1354.42,
+   1358.14,
+   "If you forgot S nine, you would miss K."
+  ],
+  [
+   1358.84,
+   1359.89,
+   "Pause and think."
+  ],
+  [
+   1359.89,
+   1362.39,
+   "Take message e again, H five to H two."
+  ],
+  [
+   1362.39,
+   1366.73,
+   "Suppose no earlier message had been sent, so all tables are empty."
+  ],
+  [
+   1366.73,
+   1370.14,
+   "Which LANs in the H to M group hear the first frame?"
+  ],
+  [
+   1370.14,
+   1372.64,
+   "Pause the video if you need more time."
+  ],
+  [
+   1377.64,
+   1378.94,
+   "The answer is B."
+  ],
+  [
+   1378.94,
+   1386.73,
+   "In the official order, S ten had already learned that R zero is on H, so it forwarded to H only."
+  ],
+  [
+   1386.73,
+   1394.69,
+   "With empty tables, S ten floods to H and M, S seven floods on to I, S eight to J, and S nine to K."
+  ],
+  [
+   1394.69,
+   1396.56,
+   "So L, H, M, I, J and K."
+  ],
+  [
+   1396.56,
+   1400.3,
+   "This is why the order of the messages matters."
+  ],
+  [
+   1401.0,
+   1403.15,
+   "The common mistakes in part three."
+  ],
+  [
+   1403.15,
+   1405.18,
+   "One: forgetting a learned entry."
+  ],
+  [
+   1405.18,
+   1416.47,
+   "In two thousand and twenty-three Moed B, a student missed LAN B because switch S three had not learned H two yet, and the grader noted that S three does not know H two's address."
+  ],
+  [
+   1416.47,
+   1424.45,
+   "Two: forgetting that R zero splits the broadcast domain, so the frame stops there and a second frame starts on the other side."
+  ],
+  [
+   1424.45,
+   1429.34,
+   "Three: using the target's MAC for an off-subnet message; it must be R zero's."
+  ],
+  [
+   1429.34,
+   1432.06,
+   "Four: sending frames through blocked ports."
+  ],
+  [
+   1432.06,
+   1438.15,
+   "And five: forgetting that a switch drops a frame whose destination is on the port it arrived on."
+  ],
+  [
+   1438.85,
+   1441.68,
+   "And the official answers."
+  ],
+  [
+   1441.68,
+   1444.28,
+   "A: A, B, C, D, E, F, G."
+  ],
+  [
+   1444.28,
+   1449.04,
+   "B: all of the LANs, written as everything."
+  ],
+  [
+   1449.04,
+   1450.29,
+   "C: D, B, A."
+  ],
+  [
+   1450.29,
+   1455.38,
+   "All three match what we derived step by step."
+  ],
+  [
+   1456.08,
+   1457.72,
+   "And the rest."
+  ],
+  [
+   1457.72,
+   1458.6,
+   "D: all."
+  ],
+  [
+   1458.6,
+   1461.11,
+   "E: L, H, F, A, B, D."
+  ],
+  [
+   1461.11,
+   1463.25,
+   "F: J, I, H, L, K."
+  ],
+  [
+   1463.25,
+   1472.55,
+   "All six match the simulation we ran behind the scenes, message by message."
+  ],
+  [
+   1473.25,
+   1476.63,
+   "Part four, three points, is not about this figure at all."
+  ],
+  [
+   1476.63,
+   1486.64,
+   "It asks about the Distance Vector routing protocol: what information does each router hold, what do the messages it receives contain, and from whom does it receive them."
+  ],
+  [
+   1486.64,
+   1494.05,
+   "The official answer: a router receives messages from its neighbors, and each message contains the neighbor's distance vector."
+  ],
+  [
+   1494.05,
+   1499.86,
+   "Each router holds its own distance vector and the distance vectors it received from its neighbors."
+  ],
+  [
+   1499.86,
+   1503.95,
+   "In addition, each router knows the weights of its own outgoing links."
+  ],
+  [
+   1503.95,
+   1506.32,
+   "Three short sentences earn three points."
+  ],
+  [
+   1506.32,
+   1513.14,
+   "This part comes from the routing material, not from this lecture, so if it feels unfamiliar, revisit that material."
+  ],
+  [
+   1513.84,
+   1514.81,
+   "So in one slide."
+  ],
+  [
+   1514.81,
+   1520.26,
+   "The messages carry a distance vector, which is the sender's distance to every destination."
+  ],
+  [
+   1520.26,
+   1522.56,
+   "They come only from direct neighbours."
+  ],
+  [
+   1522.56,
+   1528.32,
+   "A router keeps its own vector, the vectors of its neighbours, and the weights of its own links."
+  ],
+  [
+   1528.32,
+   1534.02,
+   "Keep the answer short and exact: the exam instructions say a good answer is short and precise."
+  ],
+  [
+   1534.72,
+   1537.3,
+   "Part five, eight points, the biggest."
+  ],
+  [
+   1537.3,
+   1549.6,
+   "H three has just powered on for the first time and wants to send a UDP message to the name www dot moodle two dot cs dot huji dot ac dot il, which is somewhere on the Internet."
+  ],
+  [
+   1549.6,
+   1553.51,
+   "Fill a table of all messages that cross LAN E, in order."
+  ],
+  [
+   1553.51,
+   1562.24,
+   "The columns are source IP, destination IP, source MAC, destination MAC, protocol name, message type, and a short description."
+  ],
+  [
+   1562.24,
+   1568.18,
+   "The hints: do not fill more fields than necessary, and leave irrelevant fields empty."
+  ],
+  [
+   1568.18,
+   1571.47,
+   "For broadcasts, B C two or B C three is enough."
+  ],
+  [
+   1571.47,
+   1577.13,
+   "The DNS server has the right entry in its tables, and all other tables are empty."
+  ],
+  [
+   1577.13,
+   1581.74,
+   "And no other messages are created apart from those H three causes."
+  ],
+  [
+   1582.44,
+   1584.41,
+   "How do you attack this one?"
+  ],
+  [
+   1584.41,
+   1585.94,
+   "Think in four stages."
+  ],
+  [
+   1585.94,
+   1591.13,
+   "Stage one: H three has no IP address at all, so it must run DHCP first."
+  ],
+  [
+   1591.13,
+   1592.15,
+   "Four messages."
+  ],
+  [
+   1592.15,
+   1599.81,
+   "The DHCP server is on LAN C, in the same switched group, so the broadcasts reach it through the switches."
+  ],
+  [
+   1599.81,
+   1605.14,
+   "We checked: a broadcast from E reaches C, and the offer from C reaches E."
+  ],
+  [
+   1605.14,
+   1606.53,
+   "No relay is needed."
+  ],
+  [
+   1607.23,
+   1615.63,
+   "Stage two: H three has been asked to send to a name, so it needs the IP address of that name, and that means DNS."
+  ],
+  [
+   1615.63,
+   1618.83,
+   "DHCP gave H three the IP of the DNS server."
+  ],
+  [
+   1618.83,
+   1623.51,
+   "The question is whether the DNS server is on H three's own LAN."
+  ],
+  [
+   1623.51,
+   1626.93,
+   "Here it is not: it is on LAN K, behind R zero."
+  ],
+  [
+   1626.93,
+   1629.91,
+   "So the DNS query must go to the gateway."
+  ],
+  [
+   1629.91,
+   1634.0,
+   "H three needs R zero's MAC, so it sends an ARP request."
+  ],
+  [
+   1634.0,
+   1639.13,
+   "This differs from the 2025 exam, where DNS was on the host's own LAN."
+  ],
+  [
+   1639.83,
+   1641.94,
+   "Stage three: the DNS exchange."
+  ],
+  [
+   1641.94,
+   1650.82,
+   "The query has destination IP equal to the DNS server, but destination MAC equal to R zero, because the next hop is the router."
+  ],
+  [
+   1650.82,
+   1658.08,
+   "The response comes back with source IP DNS, but source MAC R zero, since it arrives through the router."
+  ],
+  [
+   1658.08,
+   1663.16,
+   "Note the order: H three only ARPs for R zero when it is about to use it."
+  ],
+  [
+   1663.86,
+   1671.52,
+   "Stage four: the actual UDP message, with the destination IP of the web name, and the destination MAC of R zero."
+  ],
+  [
+   1671.52,
+   1676.5,
+   "R zero's MAC is already known from stage two, so there is no second ARP."
+  ],
+  [
+   1676.5,
+   1678.64,
+   "That is nine messages in total."
+  ],
+  [
+   1678.64,
+   1680.85,
+   "Let's fill the table row by row."
+  ],
+  [
+   1681.55,
+   1683.28,
+   "Row one, DHCP discover."
+  ],
+  [
+   1683.28,
+   1688.65,
+   "H three has no IP, so the source IP is zero dot zero dot zero dot zero."
+  ],
+  [
+   1688.65,
+   1695.52,
+   "It does not know the server, so the destination IP is the layer-three broadcast, B C three."
+  ],
+  [
+   1695.52,
+   1702.09,
+   "The source MAC is H three, and the destination MAC is the layer-two broadcast, B C two."
+  ],
+  [
+   1702.09,
+   1703.52,
+   "Row two, the offer."
+  ],
+  [
+   1703.52,
+   1716.13,
+   "The source is the DHCP server, called DHCP, and in the official table the offer is also sent to B C three and B C two, because H three still has no address to send to."
+  ],
+  [
+   1716.83,
+   1718.48,
+   "Row three, the request."
+  ],
+  [
+   1718.48,
+   1725.72,
+   "H three is still not configured, so it again uses zero dot zero dot zero dot zero and the broadcasts."
+  ],
+  [
+   1725.72,
+   1731.09,
+   "Row four, the acknowledgement, from DHCP, again to the broadcast addresses."
+  ],
+  [
+   1731.09,
+   1733.24,
+   "Now H three has an IP address."
+  ],
+  [
+   1733.24,
+   1740.19,
+   "It also knows the address of its DNS server and its gateway, because DHCP delivers those as well."
+  ],
+  [
+   1740.19,
+   1746.28,
+   "Important for the exam: these four rows are the same in every exam, so memorise them."
+  ],
+  [
+   1746.98,
+   1748.33,
+   "Rows five and six."
+  ],
+  [
+   1748.33,
+   1756.9,
+   "H three knows the IP of the DNS server, but the DNS server is behind R zero, so the frame must go to R zero's MAC."
+  ],
+  [
+   1756.9,
+   1764.34,
+   "It broadcasts an ARP request: source MAC H three, destination MAC B C two, asking for R zero's MAC."
+  ],
+  [
+   1764.34,
+   1770.28,
+   "R zero replies directly to H three: source MAC R zero, destination MAC H three."
+  ],
+  [
+   1770.28,
+   1778.62,
+   "The official table leaves the IP columns empty for ARP rows, and writes R zero's MAC in the description column."
+  ],
+  [
+   1778.62,
+   1782.38,
+   "Do not fill irrelevant fields, or you lose points."
+  ],
+  [
+   1783.08,
+   1786.17,
+   "Rows seven and eight, the DNS exchange."
+  ],
+  [
+   1786.17,
+   1793.55,
+   "The query: source IP H three, destination IP DNS, source MAC H three, destination MAC R zero."
+  ],
+  [
+   1793.55,
+   1801.73,
+   "The response: source IP DNS, destination IP H three, but source MAC R zero and destination MAC H three."
+  ],
+  [
+   1801.73,
+   1806.73,
+   "IP names the real endpoints; MAC names who is next on this LAN."
+  ],
+  [
+   1806.73,
+   1815.22,
+   "The DNS server has the entry in its cache, so it answers immediately and no other messages appear on LAN E."
+  ],
+  [
+   1815.92,
+   1818.87,
+   "Finally, row nine, the actual UDP message."
+  ],
+  [
+   1818.87,
+   1824.86,
+   "Source IP H three, destination IP the web name, written MOODLE in the official table."
+  ],
+  [
+   1824.86,
+   1829.65,
+   "Source MAC H three, and the destination MAC is R zero, the next hop."
+  ],
+  [
+   1829.65,
+   1833.74,
+   "Important for the exam: this is the rule graders look for."
+  ],
+  [
+   1833.74,
+   1838.53,
+   "The destination IP is the target; the destination MAC is the router."
+  ],
+  [
+   1838.53,
+   1844.16,
+   "This is a classic place to lose points, together with filling irrelevant fields."
+  ],
+  [
+   1844.86,
+   1847.44,
+   "Here is the official solution table."
+  ],
+  [
+   1847.44,
+   1857.39,
+   "The same nine rows in the same order: four DHCP messages, ARP for R zero and its response, the DNS query and response, and the UDP message."
+  ],
+  [
+   1857.39,
+   1859.46,
+   "Our table matches it exactly."
+  ],
+  [
+   1859.46,
+   1867.9,
+   "Notice what the official answer leaves empty: the IP fields of the ARP rows, and the description column for most rows."
+  ],
+  [
+   1868.6,
+   1869.7,
+   "Pause and think."
+  ],
+  [
+   1869.7,
+   1877.64,
+   "Same question, but the DNS server is on the same LAN as H three, as in the two thousand and twenty-five Moed A exam."
+  ],
+  [
+   1877.64,
+   1878.53,
+   "What changes?"
+  ],
+  [
+   1878.53,
+   1881.13,
+   "Pause the video if you need more time."
+  ],
+  [
+   1886.13,
+   1887.36,
+   "The answer is B."
+  ],
+  [
+   1887.36,
+   1897.4,
+   "H three must ARP for the DNS server's MAC, and the DNS query and response use DNS's MAC and H three's MAC directly, with no router."
+  ],
+  [
+   1897.4,
+   1903.84,
+   "Then, only when the final UDP message is about to be sent, it ARPs for R zero's MAC."
+  ],
+  [
+   1903.84,
+   1906.83,
+   "That makes eleven rows instead of nine."
+  ],
+  [
+   1906.83,
+   1912.27,
+   "The rule: always check where DNS, DHCP and R0 sit relative to the host."
+  ],
+  [
+   1912.97,
+   1915.58,
+   "Here is what changes from exam to exam."
+  ],
+  [
+   1915.58,
+   1919.99,
+   "Where the DNS server sits decides whether there is an ARP for DNS."
+  ],
+  [
+   1919.99,
+   1925.27,
+   "Where the DHCP server sits decides whether R zero is involved; read the figure."
+  ],
+  [
+   1925.27,
+   1927.48,
+   "The host and the web name change."
+  ],
+  [
+   1927.48,
+   1929.69,
+   "Which switch is replaced changes."
+  ],
+  [
+   1929.69,
+   1932.03,
+   "Some years add a short theory part."
+  ],
+  [
+   1932.03,
+   1941.79,
+   "And older exams, from two thousand and seventeen to two thousand and twenty, also ask what happens when a switch fails, or a link is disconnected."
+  ],
+  [
+   1941.79,
+   1946.21,
+   "The procedure does not change: rerun STP, then reuse the new tree."
+  ],
+  [
+   1946.91,
+   1949.96,
+   "Mistakes in part five, from the graded sheets."
+  ],
+  [
+   1949.96,
+   1962.32,
+   "One student on the graded two thousand and eighteen to nineteen sheet lost a point for inaccurate DHCP rows and for writing question marks in empty fields: fill only the relevant fields."
+  ],
+  [
+   1962.32,
+   1968.63,
+   "Others write an ARP for the DNS server when it is behind R zero, or none when it is on the LAN."
+  ],
+  [
+   1968.63,
+   1971.76,
+   "Or use the target's MAC for off-subnet traffic."
+  ],
+  [
+   1971.76,
+   1974.81,
+   "Or forget the zero dot zero dot zero dot zero."
+  ],
+  [
+   1974.81,
+   1977.0,
+   "Or confuse B C two and B C three."
+  ],
+  [
+   1977.7,
+   1981.62,
+   "Here is your checklist for attacking Question one."
+  ],
+  [
+   1981.62,
+   1991.03,
+   "Zero: redraw the figure, write down which LANs each switch touches, and mark R zero and where the hosts and servers are."
+  ],
+  [
+   1991.03,
+   1999.33,
+   "One, trees: split at R zero, root is the lowest ID, costs, root ports, designated switches, blocked, draw."
+  ],
+  [
+   1999.33,
+   2005.06,
+   "Two, a replaced switch: same place, new ID, rerun everything and compare."
+  ],
+  [
+   2005.06,
+   2007.96,
+   "Three, messages: same side of R zero?"
+  ],
+  [
+   2007.96,
+   2017.67,
+   "Destination MAC, follow the tree, learn, flood or forward, R zero makes a new frame, keep a table of what each switch knows."
+  ],
+  [
+   2017.67,
+   2026.69,
+   "Four, the table: DHCP four rows, ARP for DNS only if it is on the LAN, DNS query and response, ARP for R zero, UDP."
+  ],
+  [
+   2026.69,
+   2032.02,
+   "And five: check against the hints, and keep answers short and exact."
+  ],
+  [
+   2032.72,
+   2034.68,
+   "A word about time and points."
+  ],
+  [
+   2034.68,
+   2040.99,
+   "Part one is six points, part two three, part three six, part four three, and part five eight."
+  ],
+  [
+   2040.99,
+   2047.02,
+   "It is a quarter of the exam and mostly mechanical, so do not rush it, and do not skip it."
+  ],
+  [
+   2047.02,
+   2053.67,
+   "You are allowed two A4 sheets of notes: put the STP rules and the order of the table rows on them."
+  ],
+  [
+   2053.67,
+   2057.54,
+   "And practise on at least two other years before the exam."
+  ],
+  [
+   2057.54,
+   2058.76,
+   "Next we list them."
+  ],
+  [
+   2059.46,
+   2060.32,
+   "Now practice."
+  ],
+  [
+   2060.32,
+   2063.25,
+   "Every exam in the folder has a Question one."
+  ],
+  [
+   2063.25,
+   2072.82,
+   "The older exams, two thousand seventeen to two thousand twenty, ask what happens when switches fail, and use a TCP or UDP message to a web site."
+  ],
+  [
+   2072.82,
+   2079.14,
+   "Two thousand nineteen Moed A has two routers and two DHCP servers, so read its hints carefully."
+  ],
+  [
+   2079.14,
+   2082.8,
+   "Two thousand twenty also asks which messages STP sends."
+  ],
+  [
+   2082.8,
+   2091.97,
+   "From two thousand twenty-three on, the question matches what we just did: replace a switch by S twelve, six messages, and a message table."
+  ],
+  [
+   2091.97,
+   2098.89,
+   "The two thousand and twenty-five Moed A is the one from videos six and seven, so you can revisit it too."
+  ],
+  [
+   2099.59,
+   2102.0,
+   "Which of these have an official solution?"
+  ],
+  [
+   2102.0,
+   2107.54,
+   "Two thousand twenty-three A and B, and two thousand twenty-five A and B, in the solved folder."
+  ],
+  [
+   2107.54,
+   2110.31,
+   "Start with those, since you can check yourself."
+  ],
+  [
+   2110.31,
+   2118.44,
+   "For the older ones, there is no official solution in the folder, so use the method from this video, and check your work against the hints."
+  ],
+  [
+   2118.44,
+   2126.16,
+   "The folder also has a graded student sheet for two thousand twenty-three Moed B, where you can see exactly what the graders marked."
+  ],
+  [
+   2126.86,
+   2128.05,
+   "Let's summarize."
+  ],
+  [
+   2128.05,
+   2138.3,
+   "Part one: split at R zero, root is the lowest ID, costs, root ports, designated switches, blocked: two trees with roots S one and S seven."
+  ],
+  [
+   2138.3,
+   2144.54,
+   "Part two: the new ID, rerun everything, and the A to G group gets a new root, S two."
+  ],
+  [
+   2144.54,
+   2155.4,
+   "Part three: the destination MAC is the target on the same side, or R zero on the other side; follow the tree, learn, and R zero makes a new frame."
+  ],
+  [
+   2155.4,
+   2160.6,
+   "Part four: Distance Vector, neighbours' vectors plus own link weights."
+  ],
+  [
+   2160.6,
+   2169.29,
+   "Part five: nine rows, DHCP four times, ARP for R zero, DNS twice through R zero, and the UDP message to R zero's MAC."
+  ],
+  [
+   2169.29,
+   2178.36,
+   "The mistakes to avoid: forgetting learned state, forgetting that R zero splits the network, and filling irrelevant fields."
+  ],
+  [
+   2179.06,
+   2181.83,
+   "Before video twelve, answer these from memory."
+  ],
+  [
+   2181.83,
+   2185.27,
+   "One: write the six steps for building the spanning trees."
+  ],
+  [
+   2185.27,
+   2189.85,
+   "Two: why is the destination MAC R zero's MAC when sending to another subnet?"
+  ],
+  [
+   2189.85,
+   2197.44,
+   "Three: list the rows of the table in order, and say which rows appear or disappear if the DNS server is on the host's own LAN."
+  ],
+  [
+   2197.44,
+   2203.7,
+   "Then solve Question one of two thousand twenty-three Moed B, and check it against its official solution."
+  ],
+  [
+   2203.7,
+   2209.25,
+   "In the next lecture we leave the network edge and look at network shapes, called topologies."
+  ],
+  [
+   2209.25,
+   2210.09,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v11-exam-workshop-question-1.mp4",
+ "captions": "videos/v11-exam-workshop-question-1.vtt",
+ "questions": [
+  {
+   "q": "In Question 1's figure, why do we expect two spanning trees?",
+   "options": [
+    "There are two DHCP servers",
+    "R0 is a router, so the switches form two separate groups and STP runs in each",
+    "Two switches have the same ID",
+    "STP always builds two trees"
+   ],
+   "answer": 1,
+   "explain": "A router does not take part in STP, so the A-to-G group and the H-to-M group of switches are separate Ethernet networks, each with its own root. (Like every year's Q1, part 1.)",
+   "exam": true
+  },
+  {
+   "q": "Which switch is the root of the H-to-M group in the 2023 Moed A figure (S7, S8, S9, S10, S11)?",
+   "options": [
+    "S8, because it is drawn leftmost",
+    "S7, the lowest ID",
+    "S11, the highest ID",
+    "S9, the middle one"
+   ],
+   "answer": 1,
+   "explain": "The root is the switch with the lowest ID in the group, here S7."
+  },
+  {
+   "q": "After replacing S1 by S12 in the A-to-G group (S1..S6), what is the new root?",
+   "options": [
+    "S12",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "answer": 2,
+   "explain": "S12 has a higher ID than S2..S6, so the lowest ID is now S2. (Like 2023 Moed A, part 2, and 2025 Moed B where S1 is replaced; in 2025 Moed A and 2023 Moed B it is S7 that is replaced and the root becomes S8.)",
+   "exam": true
+  },
+  {
+   "q": "Host A sends to host B, both in the same subnet. What is the destination MAC of the frame?",
+   "options": [
+    "R0's MAC",
+    "B's MAC",
+    "The broadcast MAC",
+    "A's MAC"
+   ],
+   "answer": 1,
+   "explain": "Same subnet: the frame is addressed directly to the target's MAC (the host knows it via ARP)."
+  },
+  {
+   "q": "Host A sends to a host in another subnet, through R0. Which pair is right?",
+   "options": [
+    "dst IP = R0, dst MAC = R0",
+    "dst IP = target, dst MAC = R0",
+    "dst IP = target, dst MAC = target",
+    "dst IP = R0, dst MAC = target"
+   ],
+   "answer": 1,
+   "explain": "The IP address names the final target; the MAC address names the next hop on this LAN, which is R0. (This row appears in every exam's table.)",
+   "exam": true
+  },
+  {
+   "q": "In message (c) of the solved question (H2 to H1), why is it heard only on D, B and A, not on the whole A-to-G tree?",
+   "options": [
+    "R0 filters it",
+    "S5 and S1 already learned from message (a) where H1 is, so they forward only toward it",
+    "D, B and A are the only LANs there",
+    "H1 is on D"
+   ],
+   "answer": 1,
+   "explain": "Switch learning: earlier messages teach switches. H1's frame in message (a) taught S5 (H1 is on B) and S1 (H1 is on A). (Forgetting a learned entry is the trap that cost a student a point in 2023 Moed B.)",
+   "exam": true
+  },
+  {
+   "q": "An ARP request is sent as:",
+   "options": [
+    "A unicast to the target",
+    "A broadcast: destination MAC = BC2",
+    "A broadcast with destination IP = BC3 only",
+    "A frame sent to R0"
+   ],
+   "answer": 1,
+   "explain": "The host doesn't know the MAC yet, so it broadcasts at layer 2 (BC2). The reply is unicast."
+  },
+  {
+   "q": "In the message table of a host that has just booted, what are the source IP and destination IP of DHCP discover?",
+   "options": [
+    "its own IP and DHCP's IP",
+    "0.0.0.0 and BC3 (255.255.255.255)",
+    "R0's IP and 0.0.0.0",
+    "empty and empty"
+   ],
+   "answer": 1,
+   "explain": "The host has no IP yet (0.0.0.0) and doesn't know the server, so it broadcasts to 255.255.255.255 (BC3), with dst MAC BC2.",
+   "exam": true
+  },
+  {
+   "q": "The DNS server is behind R0, not on the booting host's LAN. Compared with DNS on the same LAN, what changes?",
+   "options": [
+    "There is no ARP for DNS's MAC: the host ARPs for R0 and sends the DNS query to R0's MAC",
+    "A second DHCP exchange appears",
+    "A TCP handshake is added",
+    "Nothing changes"
+   ],
+   "answer": 0,
+   "explain": "Behind R0 the DNS query goes to R0's MAC and no ARP for DNS appears (2023 Moed A: 9 rows). On the same LAN the host must ARP for DNS's MAC (2025 Moed A: 11 rows).",
+   "exam": true
+  },
+  {
+   "q": "Which of these is a common mistake in the message table?",
+   "options": [
+    "Leaving irrelevant fields empty",
+    "Writing (?) or filling fields that do not apply",
+    "Using BC2 and BC3",
+    "Writing H3 as H3's MAC"
+   ],
+   "answer": 1,
+   "explain": "A graded 2018-19 sheet lost a point for inaccuracies and (?) fields. Only fill the relevant fields."
+  },
+  {
+   "q": "Explain how you decide the root, root ports and designated switches for ONE group of switches. Use the A-to-G group of the solved figure as your example.",
+   "open": true,
+   "explain": "Root = lowest ID = S1. Cost = number of links to S1: S2, S4, S5, S6 cost 2; S3 costs 4. Root ports: S2 on A, S4 on A, S5 on B, S6 on G, S3 on F (its paths through F and D tie at cost 4; the lower neighbour S4 wins). Designated switches: S1 on A, G, B; S2 on C (tie with S5, lower ID wins); S4 on E and F (ties, lower ID); S5 on D. All other ports are blocked: S3-D, S5-C, S5-E, S6-E, S6-F. (Like Question 1, part 1 of every exam; official solution: exam/exam - solved/Exam_2023A_-_solution.pdf.)",
+   "exam": true
+  },
+  {
+   "q": "A host boots, has no IP, and sends a UDP message to www.example.com. DHCP is on its own LAN but DNS is behind R0. List the table rows in order.",
+   "open": true,
+   "explain": "1 DHCP discover (src 0.0.0.0, dst BC3, src MAC host, dst MAC BC2); 2 DHCP offer (src DHCP, dst BC3, MACs DHCP and BC2); 3 DHCP request (like 1); 4 DHCP ack (like 2); 5 ARP request for R0's MAC (src MAC host, dst MAC BC2); 6 ARP response (src MAC R0, dst MAC host); 7 DNS query (src IP host, dst IP DNS, src MAC host, dst MAC R0); 8 DNS response (src IP DNS, dst IP host, src MAC R0, dst MAC host); 9 UDP message (src IP host, dst IP www.example.com, src MAC host, dst MAC R0). (Like 2023 Moed A, Q1 part 5; official solution: exam/exam - solved/Exam_2023A_-_solution.pdf.)",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Question 1 = trees and roots, a replaced switch, which LANs hear 6 UDP messages, (sometimes a short theory part), and a table of all messages when a host boots and sends to a name.",
+  "STP: R0 is not a switch, so it splits the figure; one tree per group. Root = lowest ID. Cost = links to root. Root port = cheapest port to root. One designated switch per LAN. Ties: lower ID. Everything else blocked.",
+  "Replaced switch: same cables, new ID. Rerun the election (the lowest ID is root) and the tie-breaks; compare with the old trees.",
+  "Learning switch: learn the source port, forward if destination known, flood if unknown or broadcast, drop if destination is on the arrival port. Blocked ports never receive or forward.",
+  "Same subnet: dst MAC = target. Other subnet: dst MAC = R0, dst IP = target. R0 builds a NEW frame on the other side. Broadcasts do not cross R0.",
+  "Keep a table of what every switch has learned after each message. Earlier messages change later answers.",
+  "Message table order: DHCP discover, offer, request, ack; ARP for DNS (only if DNS is on the LAN) or ARP for R0 (when the first message goes to R0); DNS query and response; UDP message.",
+  "DHCP rows: src 0.0.0.0 / dst BC3 / dst MAC BC2 for client messages; server's replies also go to BC3 and BC2 in the official answer.",
+  "ARP request: dst MAC BC2, IP fields empty in the official answer. ARP response: unicast.",
+  "Leave irrelevant fields empty; check where DNS, DHCP and R0 sit; keep answers short and exact."
+ ],
+ "exam_focus": [
+  "Question 1 appears on every exam (24 to 26 points): practise all its parts until they are routine.",
+  "STP: split at R0, root = lowest ID, costs, root ports, designated switches (ties to the lower ID), blocked ports, a new tree after a switch is replaced.",
+  "Which LANs hear a message: same side of R0 means dst MAC = target, other side means dst MAC = R0; the learning state of earlier messages changes the answer.",
+  "The message table: DHCP x4, ARP for DNS only when it is on the LAN (otherwise ARP for R0), DNS query and response, then the UDP message (dst IP = target, dst MAC = R0). Leave irrelevant fields empty."
+ ],
+ "exam_practice": [
+  "2023 Moed A, Question 1 (exam/67594_2023_1_1_1.pdf); official solution: exam/exam - solved/Exam_2023A_-_solution.pdf (solved in this video).",
+  "2025 Moed A, Question 1 (exam/67594_2025_1_1_1.pdf); official solution: exam/exam - solved/moed-a-sol.pdf (the Question 1 worked in videos 6 and 7; DNS is on the host's own LAN).",
+  "2025 Moed B, Question 1 (exam/67594_2025_1_2_1.pdf); official solution: exam/exam - solved/moed-b-sol.pdf (DNS is behind R0 in this one).",
+  "2023 Moed B, Question 1 (exam/67594_2023_1_2_1.pdf); official solution: exam/exam - solved/Exam 2023B - solution (1).pdf; graded student sheet: exam/exam - solved/מבחן רשתות מועד ב_compressed.pdf.",
+  "2024 Moed A, Question 1 (exam/67594_2024_2_1_1.pdf) and 2024 Moed B, Question 1 (exam/67594_2024_2_2_1.pdf): no official solution in the folder.",
+  "2020 Moed B, Question 1 (exam/67594_2020_1_2_1.pdf): a link is disconnected, and a part asks which messages STP sends.",
+  "2019 Moed A (exam/67594_2019_1_1_1.pdf) and 2019 Moed B (exam/67594_2019_1_2_1.pdf), Question 1: failures of switches; 2019 A also has two routers and two DHCP servers.",
+  "2018 Moed A (exam/67594_2018_1_1_1.pdf) and 2017 Moed B (exam/67594_2017_1_2_1.pdf), Question 1: switch failures, and a TCP message table."
+ ]
+}

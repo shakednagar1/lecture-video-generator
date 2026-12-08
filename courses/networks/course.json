@@ -1,0 +1,13 @@
+{
+ "name": "Introduction to Communication Networks",
+ "voice": "en-US-AndrewNeural",
+ "rate": "-5%",
+ "sources": "sources",
+ "theme": {
+  "BG": [15, 23, 41], "CARD": [28, 37, 56], "INK": [229, 231, 235], "GREY": [148, 163, 184], "DIM": [71, 85, 105],
+  "NAVY": [167, 139, 250], "CYAN": [56, 189, 248], "PINK": [244, 114, 182], "ORANGE": [245, 158, 11],
+  "TEAL": [45, 212, 191], "RED": [248, 113, 113], "GREEN": [52, 211, 153],
+  "PALE_OR": [58, 42, 30], "PALE_TE": [22, 56, 62], "PALE_RE": [73, 40, 52], "PALE_PU": [45, 38, 78],
+  "EDGE": [51, 65, 85], "PALE_PK": [80, 30, 60], "PALE_GR": [20, 70, 55], "PANEL2": [22, 30, 46]
+ }
+}

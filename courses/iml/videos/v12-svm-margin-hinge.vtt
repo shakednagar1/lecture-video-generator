@@ -1,0 +1,1211 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.816
+Welcome back.
+
+00:00:00.816 --> 00:00:05.149
+This is lectures five and six, video twelve: support vector machines.
+
+00:00:05.149 --> 00:00:26.184
+You will learn how to choose the best line among many, how to compute the width of the safety band between the classes, why only a few points decide the answer, how hard SVM works, what to do when the data cannot be separated, the hinge loss and its gradient, and how to answer the lecturer's question on hard SVM against logistic regression.
+
+00:00:27.184 --> 00:00:28.199
+Here is the hook.
+
+00:00:28.199 --> 00:00:33.575
+Two lines both separate healthy from sick patients with zero mistakes on the training set.
+
+00:00:33.575 --> 00:00:35.068
+They are different lines.
+
+00:00:35.068 --> 00:00:37.875
+Which would you trust with a brand new patient?
+
+00:00:37.875 --> 00:00:42.653
+Last time logistic regression measured the quality of a line with a probability.
+
+00:00:42.653 --> 00:00:48.208
+Today the best line is the one that stays as far as possible from the patients on both sides.
+
+00:00:49.208 --> 00:00:50.271
+Where are we?
+
+00:00:50.271 --> 00:00:51.907
+In the linear block.
+
+00:00:51.907 --> 00:00:59.023
+Last video was logistic regression: a score, a sigmoid, cross-entropy, softmax and SGD.
+
+00:00:59.023 --> 00:01:10.884
+This video is the second linear classifier, the support vector machine, SVM, from week five with a short repeat in week six, plus recitation six.
+
+00:01:10.884 --> 00:01:15.464
+After it comes week six: precision, recall, ROC and AUC.
+
+00:01:16.164 --> 00:01:18.451
+Five things from earlier videos.
+
+00:01:18.451 --> 00:01:27.457
+One: the linear score z equals w dot x plus b; the hyperplane is where z is zero, and the sign of z says which side we are on.
+
+00:01:27.457 --> 00:01:34.318
+Two: the distance of a point to the hyperplane is the absolute score divided by the length of w.
+
+00:01:34.318 --> 00:01:39.464
+Three: multiplying w and b by the same number gives the same hyperplane.
+
+00:01:39.464 --> 00:01:44.467
+Four: for SVM the labels are plus one and minus one, not one and zero.
+
+00:01:44.467 --> 00:01:51.972
+Five: a loss per example, the risk as an average, gradient descent, and L2 regularization from video ten.
+
+00:01:52.672 --> 00:01:57.408
+A line in the plane is the set where the score w dot x plus b is zero.
+
+00:01:57.408 --> 00:02:03.767
+The score is positive on one side, class plus one, and negative on the other, class minus one.
+
+00:02:03.767 --> 00:02:09.045
+The vector w is perpendicular to the line and points toward the positive side.
+
+00:02:09.045 --> 00:02:14.931
+The score is not yet a distance: to get the true distance we divide by the length of w.
+
+00:02:14.931 --> 00:02:16.216
+Check with numbers.
+
+00:02:16.916 --> 00:02:21.204
+On one side the score is positive, and on the other it is negative.
+
+00:02:21.204 --> 00:02:24.084
+The predicted class is the sign of the score.
+
+00:02:24.084 --> 00:02:29.588
+In SVM we call the positive side class plus one and the negative side class minus one.
+
+00:02:30.288 --> 00:02:33.188
+The vector w is perpendicular to the line.
+
+00:02:33.188 --> 00:02:35.605
+It points toward the positive side.
+
+00:02:35.605 --> 00:02:39.264
+Remember this arrow, it will show up again and again.
+
+00:02:39.964 --> 00:02:45.388
+Take the line three x one plus four x two minus five equals zero.
+
+00:02:45.388 --> 00:02:48.809
+So w is three, four, and b is minus five.
+
+00:02:48.809 --> 00:02:50.812
+The point x is two, one.
+
+00:02:51.512 --> 00:02:56.827
+The score is three times two, plus four times one, minus five, which is five.
+
+00:02:56.827 --> 00:03:01.313
+The length of w is the square root of twenty-five, which is five.
+
+00:03:01.313 --> 00:03:14.427
+So the true distance is five over five, which is one, and the nearest point on the line is x minus one times the unit vector zero point six, zero point eight: one point four, zero point two.
+
+00:03:14.427 --> 00:03:15.669
+Its score is zero.
+
+00:03:15.669 --> 00:03:21.536
+Doubling w and b leaves the line and the distance unchanged, while the score doubles.
+
+00:03:22.236 --> 00:03:23.243
+Now the analogy.
+
+00:03:23.243 --> 00:03:27.462
+Two villages, cyan houses on one side and pink houses on the other.
+
+00:03:27.462 --> 00:03:29.854
+You want to build a road between them.
+
+00:03:29.854 --> 00:03:36.780
+A sensible planner builds the road in the middle and makes it as wide as possible, without touching any house.
+
+00:03:37.480 --> 00:03:39.582
+That is the support vector machine.
+
+00:03:39.582 --> 00:03:42.765
+The centre line of the road is our decision boundary.
+
+00:03:42.765 --> 00:03:51.352
+The wider the empty road, the farther every house is from the boundary, so even if the map is a little wrong, nobody ends up on the wrong side.
+
+00:03:52.052 --> 00:03:55.544
+Recitation six makes the same point with three lines.
+
+00:03:55.544 --> 00:03:58.508
+Each one separates the two classes perfectly.
+
+00:03:58.508 --> 00:04:03.910
+Under empirical risk minimization, they are all equally good: zero training error.
+
+00:04:03.910 --> 00:04:05.623
+But are they really equal?
+
+00:04:05.623 --> 00:04:07.007
+Who would you choose?
+
+00:04:07.007 --> 00:04:08.588
+We need a new criterion.
+
+00:04:09.288 --> 00:04:11.443
+The new criterion is the empty band.
+
+00:04:11.443 --> 00:04:18.927
+For each line, we move it to the middle of the gap in its own direction and measure how wide the empty band around it can be.
+
+00:04:18.927 --> 00:04:20.424
+Look at the three widths.
+
+00:04:21.124 --> 00:04:23.768
+The middle line has by far the widest band.
+
+00:04:23.768 --> 00:04:26.043
+That is the one the hard SVM chooses.
+
+00:04:26.043 --> 00:04:32.068
+The lines tilted to either side have narrower bands, because they come close to one of the clouds.
+
+00:04:32.768 --> 00:04:35.868
+Now the precise definitions, from recitation six.
+
+00:04:35.868 --> 00:04:42.385
+The distance between a hyperplane and a point x is the length of the shortest path from x to the plane.
+
+00:04:42.385 --> 00:04:48.460
+Computed with the score, it is the absolute value of w dot x plus b, divided by the length of w.
+
+00:04:48.460 --> 00:04:51.560
+That is the formula we just checked with numbers.
+
+00:04:52.260 --> 00:04:55.438
+Every training point has its own distance to the line.
+
+00:04:55.438 --> 00:04:57.204
+These are the dashed segments.
+
+00:04:57.904 --> 00:05:05.027
+The margin of the hyperplane on the data set is the smallest of all these distances: the distance to the closest point.
+
+00:05:05.027 --> 00:05:10.894
+The points that achieve this minimum, here the three circled ones, are called the support vectors.
+
+00:05:10.894 --> 00:05:15.862
+Important for the exam: the SVM solution is determined only by its support vectors.
+
+00:05:15.862 --> 00:05:18.376
+We will use that fact in the lecturer's question.
+
+00:05:19.076 --> 00:05:21.503
+Why is a large margin a good idea?
+
+00:05:21.503 --> 00:05:22.788
+Think about noise.
+
+00:05:22.788 --> 00:05:24.644
+We have this training set.
+
+00:05:25.344 --> 00:05:28.223
+A narrow-margin line hugs the training points.
+
+00:05:28.223 --> 00:05:30.288
+It is very close to some of them.
+
+00:05:30.988 --> 00:05:35.860
+The widest-margin line stays as far as possible from every training point.
+
+00:05:36.560 --> 00:05:44.690
+A new patient arrives, similar to the training patients but not identical, so he can lie a little closer to the line than any of them.
+
+00:05:44.690 --> 00:05:48.391
+The narrow line gets him wrong; the wide line gets him right.
+
+00:05:48.391 --> 00:05:54.944
+The closest example has to move the most to change sides, so the separator is furthest from making an error.
+
+00:05:55.644 --> 00:05:57.754
+Compare with logistic regression.
+
+00:05:57.754 --> 00:06:05.426
+It is never satisfied: it keeps pushing every example further to the right side, because its loss is never exactly zero.
+
+00:06:05.426 --> 00:06:13.992
+A point that is already far gets a probability near one, and pushing it farther changes the loss only a tiny bit, but it still counts.
+
+00:06:13.992 --> 00:06:18.084
+It may even prefer five very far points and one very near point.
+
+00:06:18.784 --> 00:06:21.836
+The SVM does not care how far the far points are.
+
+00:06:21.836 --> 00:06:25.200
+It cares that the closest ones are as far as possible.
+
+00:06:25.200 --> 00:06:27.941
+The other examples are not penalised at all.
+
+00:06:27.941 --> 00:06:32.488
+That means the two methods do not necessarily end up with the same plane.
+
+00:06:33.188 --> 00:06:35.659
+Let us put the idea into formulas.
+
+00:06:35.659 --> 00:06:40.819
+For labels plus one and minus one, we ask for two parallel hyperplanes.
+
+00:06:40.819 --> 00:06:45.833
+P one: every point of class plus one has w dot x plus b at least one.
+
+00:06:45.833 --> 00:06:51.284
+P two: every point of class minus one has w dot x plus b at most minus one.
+
+00:06:51.984 --> 00:06:56.004
+The dashed lines are where the score equals plus one and minus one.
+
+00:06:56.004 --> 00:06:59.184
+Nothing may be strictly inside the band between them.
+
+00:06:59.184 --> 00:07:03.864
+The closest points sit exactly on a dashed line: they are the support vectors.
+
+00:07:04.564 --> 00:07:06.718
+In the middle, the score is zero.
+
+00:07:06.718 --> 00:07:08.677
+That is the decision boundary.
+
+00:07:08.677 --> 00:07:16.120
+Important note from the lecture: the two outer hyperplanes are used only in training, to find the best separation.
+
+00:07:16.120 --> 00:07:21.604
+To classify a new example, we use only the middle plane: the sign of w dot x plus b.
+
+00:07:22.304 --> 00:07:27.605
+All three lines are perpendicular to w, and w points toward class plus one.
+
+00:07:27.605 --> 00:07:32.341
+Our goal: find the pair of hyperplanes with the largest separation.
+
+00:07:32.341 --> 00:07:36.440
+So the first job is: how wide is this band, in terms of w?
+
+00:07:37.140 --> 00:07:40.639
+Why plus and minus one, and not plus and minus five?
+
+00:07:40.639 --> 00:07:41.043
+Scale.
+
+00:07:41.043 --> 00:07:46.695
+Take this temperature example with a single feature, w one and b minus thirty-eight.
+
+00:07:46.695 --> 00:07:55.980
+The plane is at temperature thirty-eight, and the dashed lines, where the score is plus or minus one, are at thirty-seven and thirty-nine.
+
+00:07:56.680 --> 00:07:57.939
+Now double w and b.
+
+00:07:57.939 --> 00:08:06.353
+The decision point is still thirty-eight, but the dashed lines move in, to thirty-seven and a half and thirty-eight and a half.
+
+00:08:06.353 --> 00:08:10.792
+Halve them, and the dashed lines move out, to thirty-six and forty.
+
+00:08:11.492 --> 00:08:14.338
+So the number one is just a choice of scale.
+
+00:08:14.338 --> 00:08:22.293
+Since w is not normalized, we are free to scale w and b until the closest points have a score of exactly plus or minus one.
+
+00:08:22.293 --> 00:08:23.780
+That is the convention.
+
+00:08:24.480 --> 00:08:26.712
+Start with the two outer hyperplanes.
+
+00:08:26.712 --> 00:08:31.237
+P one is where the score is one, and P two is where the score is minus one.
+
+00:08:31.237 --> 00:08:33.288
+We want the distance between them.
+
+00:08:33.988 --> 00:08:41.418
+The shortest path between two parallel planes runs along their common perpendicular, the direction of w.
+
+00:08:41.418 --> 00:08:45.991
+So we walk along w hat, the unit vector w divided by its length.
+
+00:08:45.991 --> 00:08:52.492
+A point on this line is lambda times w hat, and w dotted with w hat equals the length of w.
+
+00:08:53.192 --> 00:08:55.431
+Where does this line cross P one?
+
+00:08:55.431 --> 00:08:59.164
+Plug lambda one times w hat into the equation of P one.
+
+00:08:59.164 --> 00:09:04.728
+The score becomes lambda one times the length of w, plus b, and it must equal one.
+
+00:09:04.728 --> 00:09:08.528
+Same for P two with lambda two, and it equals minus one.
+
+00:09:09.228 --> 00:09:12.262
+Subtract the second equation from the first.
+
+00:09:12.262 --> 00:09:16.676
+The b terms cancel, and on the right one minus minus one is two.
+
+00:09:16.676 --> 00:09:21.228
+So lambda one minus lambda two, times the length of w, equals two.
+
+00:09:21.928 --> 00:09:25.946
+The crossing points are lambda one w hat and lambda two w hat.
+
+00:09:25.946 --> 00:09:32.879
+Since w hat has length one, the distance between them is the absolute value of lambda one minus lambda two.
+
+00:09:32.879 --> 00:09:40.266
+Dividing the previous line by the length of w gives lambda one minus lambda two equal to two over the length of w.
+
+00:09:40.266 --> 00:09:45.904
+So the distance between the planes, the width of the band, is two over the length of w.
+
+00:09:46.604 --> 00:09:50.785
+Before the numbers, one source of confusion that you must settle now.
+
+00:09:50.785 --> 00:09:52.966
+There are two margins in our course.
+
+00:09:52.966 --> 00:09:53.996
+Look at the band.
+
+00:09:54.696 --> 00:09:58.675
+From the middle line to a dashed line is one over the length of w.
+
+00:09:58.675 --> 00:10:05.910
+You can check it with the distance formula: a point on P one has score one, so its distance is one over the length of w.
+
+00:10:05.910 --> 00:10:09.648
+Recitation six calls this one over the length of w the margin.
+
+00:10:10.348 --> 00:10:15.745
+The whole empty street, from one dashed line to the other, is two over the length of w.
+
+00:10:15.745 --> 00:10:19.033
+This is the width that lecture five calls the margin.
+
+00:10:19.033 --> 00:10:20.956
+It is just twice the half band.
+
+00:10:21.656 --> 00:10:23.318
+So there is no conflict.
+
+00:10:23.318 --> 00:10:25.879
+Full band equals two times half band.
+
+00:10:25.879 --> 00:10:29.964
+Either way, maximizing it means minimizing the length of w.
+
+00:10:29.964 --> 00:10:34.256
+On an exam, write which of the two you mean, and you are safe.
+
+00:10:34.956 --> 00:10:35.530
+Numbers.
+
+00:10:35.530 --> 00:10:47.224
+For the line three x one plus four x two minus five, the length of w is five, so the full band is two fifths, zero point four, and the half band is zero point two.
+
+00:10:47.224 --> 00:10:55.044
+If we halve w, to one and a half, two, the length is two and a half and the band doubles to zero point eight.
+
+00:10:55.744 --> 00:10:58.543
+If we double w, the band is cut in half.
+
+00:10:58.543 --> 00:11:03.092
+So a wide band means a small w, and a long w means a narrow band.
+
+00:11:03.092 --> 00:11:10.720
+That is the key link between geometry and the algorithm: to get the widest band, we minimize the length of w.
+
+00:11:11.420 --> 00:11:14.893
+A small but real source of mistakes: the sign of b.
+
+00:11:14.893 --> 00:11:20.612
+Look at the line three x one plus four x two minus five, with b equal to minus five.
+
+00:11:21.312 --> 00:11:37.656
+With the score w dot x plus b, which this video uses, the score at the origin is b, minus five, so the origin is on the negative side, and the line is at distance minus b over the length of w from the origin: five over five, which is one.
+
+00:11:38.356 --> 00:11:49.877
+The figure on the lecture slide uses w dot x minus b, the Wikipedia convention: then the offset is plus b over the length of w, the same picture with the opposite sign of b.
+
+00:11:49.877 --> 00:11:52.740
+The slide text and its own figure disagree.
+
+00:11:52.740 --> 00:11:55.204
+Just pick one convention and keep it.
+
+00:11:55.904 --> 00:11:56.991
+Pause and think.
+
+00:11:56.991 --> 00:12:03.175
+Two SVMs on the same data, in both the closest points have score exactly plus or minus one.
+
+00:12:03.175 --> 00:12:07.320
+W is three, four for the first and six, eight for the second.
+
+00:12:07.320 --> 00:12:08.679
+Which band is wider?
+
+00:12:08.679 --> 00:12:10.650
+Use two over the length of w.
+
+00:12:10.650 --> 00:12:13.232
+Pause the video if you need more time.
+
+00:12:18.232 --> 00:12:24.344
+The length of three, four is five, so the full band is two fifths, zero point four.
+
+00:12:24.344 --> 00:12:28.984
+The length of six, eight is ten, so the band is zero point two.
+
+00:12:28.984 --> 00:12:31.561
+The smaller w gives the wider band.
+
+00:12:31.561 --> 00:12:32.224
+Answer C.
+
+00:12:32.924 --> 00:12:34.765
+Now we can state the problem.
+
+00:12:34.765 --> 00:12:40.669
+We want the widest band, with every training point correctly classified and outside the band.
+
+00:12:40.669 --> 00:12:48.350
+Recitation six writes the same wish as: maximize the margin, subject to y times the score being positive for every point.
+
+00:12:48.350 --> 00:12:53.492
+That is hard to solve directly, so we turn it into an equivalent, easier problem.
+
+00:12:54.192 --> 00:12:58.949
+Maximizing two over the length of w is the same as minimizing the length of w.
+
+00:12:58.949 --> 00:13:03.402
+We use the squared length because it is smoother and easier to work with.
+
+00:13:03.402 --> 00:13:07.915
+And all the conditions are written with one inequality per training point.
+
+00:13:07.915 --> 00:13:08.952
+This is hard SVM.
+
+00:13:09.652 --> 00:13:11.938
+Why one formula for both classes?
+
+00:13:11.938 --> 00:13:17.549
+For a positive point, y is one, and the condition says the score is at least one.
+
+00:13:17.549 --> 00:13:28.078
+For a negative point, y is minus one, so multiplying by y flips the inequality: minus the score is at least one, meaning the score is at most minus one.
+
+00:13:28.078 --> 00:13:29.740
+Exactly P one and P two.
+
+00:13:30.440 --> 00:13:32.563
+What to remember about hard SVM.
+
+00:13:32.563 --> 00:13:37.604
+The objective is the squared length of w, the same as maximizing the margin.
+
+00:13:37.604 --> 00:13:44.104
+The constraints say every point has y times its score at least one, so nothing is inside the band.
+
+00:13:44.104 --> 00:13:50.804
+It is solved by quadratic programming, which the lecturer said explicitly is not part of this course.
+
+00:13:50.804 --> 00:13:53.656
+To predict, use the sign of w dot x plus b.
+
+00:13:53.656 --> 00:13:56.840
+It works only if the data is linearly separable.
+
+00:13:57.540 --> 00:14:03.334
+Recitation six asks: how is minimizing the length of w the same as maximizing the margin?
+
+00:14:03.334 --> 00:14:05.286
+Let us see with four patients.
+
+00:14:05.286 --> 00:14:09.518
+Temperatures thirty-five and thirty-seven are healthy, minus one.
+
+00:14:09.518 --> 00:14:12.447
+Thirty-nine and forty-one are sick, plus one.
+
+00:14:12.447 --> 00:14:16.548
+The best decision point is thirty-eight, the middle of the gap.
+
+00:14:17.248 --> 00:14:25.447
+If we choose w equal one and b equal minus thirty-eight, the score is plus one at thirty-nine and minus one at thirty-seven.
+
+00:14:25.447 --> 00:14:31.728
+The band, between thirty-seven and thirty-nine, is two wide, which is two over the length of w.
+
+00:14:31.728 --> 00:14:33.712
+And all four constraints hold.
+
+00:14:34.412 --> 00:14:39.111
+The closest points, thirty-seven and thirty-nine, touch the dashed lines.
+
+00:14:39.111 --> 00:14:40.977
+They are the support vectors.
+
+00:14:40.977 --> 00:14:45.740
+The points at thirty-five and forty-one are far out and have no influence.
+
+00:14:46.440 --> 00:14:48.116
+Let us solve it by hand.
+
+00:14:48.116 --> 00:14:50.001
+Write the four constraints.
+
+00:14:50.001 --> 00:14:59.010
+For the sick patients at thirty-nine and forty-one: thirty-nine w plus b is at least one, and forty-one w plus b is at least one.
+
+00:14:59.010 --> 00:15:09.624
+For the healthy patients at thirty-seven and thirty-five: minus thirty-seven w minus b is at least one, and minus thirty-five w minus b is at least one.
+
+00:15:10.324 --> 00:15:15.061
+The other two follow from these two, so look at the closest points.
+
+00:15:15.061 --> 00:15:21.071
+Add thirty-nine w plus b at least one, and minus thirty-seven w minus b at least one.
+
+00:15:21.071 --> 00:15:26.020
+The b cancels, and we get two w is at least two, so w is at least one.
+
+00:15:26.720 --> 00:15:29.759
+We want w squared as small as possible.
+
+00:15:29.759 --> 00:15:32.096
+The smallest allowed w is one.
+
+00:15:32.796 --> 00:15:37.811
+With w equal one, thirty-nine plus b is one, so b is minus thirty-eight.
+
+00:15:37.811 --> 00:15:45.125
+Check the others: at thirty-seven the score is minus one, at thirty-five minus three, at forty-one three.
+
+00:15:45.125 --> 00:15:48.468
+All constraints hold, and two of them are tight.
+
+00:15:49.168 --> 00:15:57.544
+The answer: w is one, b is minus thirty-eight, the band is two wide, and the support vectors are thirty-seven and thirty-nine.
+
+00:15:57.544 --> 00:16:05.056
+Notice that this is the same w and b that the lecture used for the fever example: temperature minus thirty-eight.
+
+00:16:05.756 --> 00:16:07.710
+The equivalence in one table.
+
+00:16:07.710 --> 00:16:15.863
+If w is too small, like zero point five, the closest points get a score of only zero point five and the constraints fail.
+
+00:16:15.863 --> 00:16:20.512
+If w is two, everything is allowed but the band is needlessly narrow.
+
+00:16:20.512 --> 00:16:25.363
+Only w equal one touches the closest points with a score of exactly one.
+
+00:16:25.363 --> 00:16:40.052
+In general, any separating w and b can be rescaled so that the smallest y times score equals one; then the geometric margin is one over the length of w, so maximizing it means minimizing the length of w, or its square.
+
+00:16:40.752 --> 00:16:45.520
+Back to recitation six, slide twenty-nine: which function will hard SVM choose?
+
+00:16:45.520 --> 00:16:50.409
+Of the three candidate lines, the one with the widest empty band, the middle one.
+
+00:16:50.409 --> 00:16:59.040
+A quadratic program computes this for a general data set; in the exam you only need to explain the principle and read the band off the picture.
+
+00:16:59.740 --> 00:17:03.594
+Now the most testable property of hard SVM: it is stable.
+
+00:17:03.594 --> 00:17:09.004
+Here is the solution on our data: the line, the band, and three support vectors.
+
+00:17:09.704 --> 00:17:14.117
+We add eight more points, all outside the band, on the correct sides.
+
+00:17:14.117 --> 00:17:14.948
+Look closely.
+
+00:17:14.948 --> 00:17:19.489
+The line, the band, and the three support vectors are exactly the same.
+
+00:17:19.489 --> 00:17:25.564
+The new points satisfy their constraints with room to spare, so they do not change the optimum.
+
+00:17:25.564 --> 00:17:31.640
+Important for the exam: adding points outside the margin does not change the hard SVM solution.
+
+00:17:32.340 --> 00:17:34.364
+We can check it with numbers.
+
+00:17:34.364 --> 00:17:37.157
+Before and after, w and b are identical.
+
+00:17:37.157 --> 00:17:42.811
+The solution depends only on the support vectors, the points on the dashed lines.
+
+00:17:42.811 --> 00:17:50.700
+Recitation six shows the same with sixty and one hundred and twenty points: same line, same three circled points.
+
+00:17:51.400 --> 00:17:56.842
+But if we add a new point close to the line, inside or near the band, things do change.
+
+00:17:56.842 --> 00:18:02.035
+The line moves, the band gets narrower, and the new point becomes a support vector.
+
+00:18:02.035 --> 00:18:06.664
+So stable does not mean untouchable: only points near the boundary matter.
+
+00:18:07.364 --> 00:18:08.087
+One limit.
+
+00:18:08.087 --> 00:18:12.134
+Hard SVM assumes the classes can be separated by a line.
+
+00:18:12.134 --> 00:18:13.796
+Here is our data again.
+
+00:18:14.496 --> 00:18:19.733
+Now one sick patient lands inside the healthy cloud, a measurement error, say.
+
+00:18:19.733 --> 00:18:21.949
+No line can separate the classes.
+
+00:18:21.949 --> 00:18:27.186
+No w and b satisfy all the constraints, so the problem has no solution at all.
+
+00:18:27.186 --> 00:18:29.872
+One bad example ruins the whole problem.
+
+00:18:29.872 --> 00:18:32.088
+We need a more forgiving version.
+
+00:18:32.788 --> 00:18:33.795
+Pause and think.
+
+00:18:33.795 --> 00:18:38.136
+We add one new correctly classified point to a hard SVM training set.
+
+00:18:38.136 --> 00:18:41.533
+Which kind of point could change the learned boundary?
+
+00:18:41.533 --> 00:18:43.924
+Pause the video if you need more time.
+
+00:18:48.924 --> 00:18:56.483
+Only the point that lies on the margin line, or inside the band, can matter, because it can become a support vector.
+
+00:18:56.483 --> 00:19:01.370
+A point far from the boundary has slack in its constraint and does nothing.
+
+00:19:01.370 --> 00:19:01.956
+Answer B.
+
+00:19:02.656 --> 00:19:04.722
+Soft SVM is the forgiving version.
+
+00:19:04.722 --> 00:19:11.162
+Think of the road again, but now some houses are allowed to stand on the road, as long as they pay a fine.
+
+00:19:11.162 --> 00:19:17.056
+The fine grows the deeper into the road, or the farther across the centre line, the house stands.
+
+00:19:17.756 --> 00:19:20.210
+The soft SVM loss has two parts.
+
+00:19:20.210 --> 00:19:24.733
+The first is lambda over two times the squared length of w.
+
+00:19:24.733 --> 00:19:29.564
+It is a regularizer: it keeps w small, which means a wide band.
+
+00:19:30.264 --> 00:19:38.753
+The second part is the average over the n training points of the hinge loss: the maximum of zero and one minus y times the score.
+
+00:19:38.753 --> 00:19:45.071
+A point on the correct side, outside the band, has y times score at least one, so it costs zero.
+
+00:19:45.071 --> 00:19:50.928
+A point inside the band, or on the wrong side, pays a cost that grows with the violation.
+
+00:19:51.628 --> 00:19:57.696
+The two parts compete: the first wants a wide band, the second few and small violations.
+
+00:19:57.696 --> 00:20:02.937
+Lambda sets the balance, and we choose it on a validation set, as for ridge.
+
+00:20:02.937 --> 00:20:06.868
+Soft SVM also works when the data is perfectly separable.
+
+00:20:07.568 --> 00:20:10.470
+Here is soft SVM on data that is not separable.
+
+00:20:10.470 --> 00:20:13.990
+We got this line by running gradient descent on the loss.
+
+00:20:13.990 --> 00:20:16.028
+The red points are the violators.
+
+00:20:16.028 --> 00:20:22.080
+Some are inside the band on the correct side, and one is on the wrong side of the line altogether.
+
+00:20:22.080 --> 00:20:24.488
+The table shows how much each one pays.
+
+00:20:25.188 --> 00:20:29.792
+The line is now allowed to make mistakes, but each mistake has a price.
+
+00:20:29.792 --> 00:20:34.267
+Recitation six draws this violation as an arrow called xi, the slack.
+
+00:20:34.267 --> 00:20:38.417
+In the slide's words, the cost is proportional to the violation.
+
+00:20:38.417 --> 00:20:41.076
+We will see exactly how much in a moment.
+
+00:20:41.776 --> 00:20:44.704
+The second term has a name: the hinge loss.
+
+00:20:44.704 --> 00:20:46.543
+Let s be y times the score.
+
+00:20:46.543 --> 00:20:50.220
+The hinge loss is the maximum of zero and one minus s.
+
+00:20:50.220 --> 00:20:51.718
+Here it is as a curve.
+
+00:20:51.718 --> 00:20:59.344
+It is flat at zero from s equal one onward, and then it grows as a straight line to the left, like a door hinge.
+
+00:21:00.044 --> 00:21:02.466
+Four cases, from recitation six.
+
+00:21:02.466 --> 00:21:08.219
+One: the point is correct and outside the margin, s at least one, loss zero.
+
+00:21:08.219 --> 00:21:14.728
+Two: correct but inside the margin, s between zero and one, loss between zero and one.
+
+00:21:14.728 --> 00:21:21.995
+Three: wrong side but inside the margin, s between minus one and zero, loss between one and two.
+
+00:21:21.995 --> 00:21:27.596
+Four: wrong and beyond the margin, s at most minus one, loss at least two.
+
+00:21:28.296 --> 00:21:30.091
+Two examples on the curve.
+
+00:21:30.091 --> 00:21:35.958
+A correct point inside the margin, with s equal zero point four, pays zero point six.
+
+00:21:35.958 --> 00:21:40.720
+A wrong point with s equal minus zero point five pays one point five.
+
+00:21:40.720 --> 00:21:46.104
+The loss is smooth to understand: the deeper the violation, the more it costs.
+
+00:21:46.804 --> 00:21:52.985
+Now with the numbers of our running example: w equals three, four, and b minus five.
+
+00:21:52.985 --> 00:21:55.487
+The point two, one has score five.
+
+00:21:55.487 --> 00:22:03.213
+If its label is plus one, then s is five, and the hinge is max of zero and one minus five, which is zero.
+
+00:22:03.213 --> 00:22:06.892
+No cost: it is correct and far outside the margin.
+
+00:22:07.592 --> 00:22:14.897
+The same point with the label minus one: s is minus five, and the hinge is one plus five, which is six.
+
+00:22:14.897 --> 00:22:17.096
+Very costly, it is badly wrong.
+
+00:22:17.596 --> 00:22:24.340
+A point with score zero point four and label plus one is on the correct side, but inside the margin.
+
+00:22:24.340 --> 00:22:28.588
+Its cost is one minus zero point four, which is zero point six.
+
+00:22:29.288 --> 00:22:36.351
+A point with score minus zero point five and label plus one is wrong, inside the margin, cost one point five.
+
+00:22:36.351 --> 00:22:46.784
+The hinge cost is measured in score units; the slide says the violating distance, but the geometric distance would be this divided by the length of w, five here.
+
+00:22:47.484 --> 00:22:48.736
+What does lambda do?
+
+00:22:48.736 --> 00:22:52.116
+Here is the same data with a small and a large lambda.
+
+00:22:52.816 --> 00:23:01.929
+With a large lambda the penalty on the length of w dominates, so w is small and the band is wide, tolerating many points inside it.
+
+00:23:01.929 --> 00:23:10.485
+With a small lambda the violations dominate, so the band is narrow and the model tries hard to place every point correctly.
+
+00:23:10.485 --> 00:23:13.893
+Large lambda: simple model, risk of underfitting.
+
+00:23:13.893 --> 00:23:16.954
+Small lambda: flexible, risk of overfitting.
+
+00:23:16.954 --> 00:23:19.528
+The same story as ridge in video ten.
+
+00:23:20.228 --> 00:23:22.152
+How do we minimize this loss?
+
+00:23:22.152 --> 00:23:24.739
+With gradient descent, from video nine.
+
+00:23:24.739 --> 00:23:27.327
+We need the gradient with respect to w.
+
+00:23:27.327 --> 00:23:29.516
+Take the two parts one at a time.
+
+00:23:30.216 --> 00:23:35.693
+The gradient of lambda over two, times the squared length of w, is lambda times w.
+
+00:23:35.693 --> 00:23:38.832
+That is the same weight-decay term as in ridge.
+
+00:23:39.532 --> 00:23:41.926
+For one point there are two cases.
+
+00:23:41.926 --> 00:23:52.420
+If s is below one, the point violates the margin: the hinge is one minus y times w dot x plus b, a straight line in w, with gradient minus y times x.
+
+00:23:52.420 --> 00:23:56.645
+If s is above one, the hinge is zero and so is the gradient.
+
+00:23:56.645 --> 00:24:02.772
+At exactly s equal one there is a kink, so we pick one of the two sides: a subgradient.
+
+00:24:02.772 --> 00:24:06.364
+The lecture slide writes less than or equal to one.
+
+00:24:07.064 --> 00:24:14.707
+Put it together: lambda w plus the average of minus y x, where the indicator is one only for the margin-violating points.
+
+00:24:14.707 --> 00:24:18.434
+Only violators contribute to the data part of the gradient.
+
+00:24:18.434 --> 00:24:24.056
+The correct points outside the band do nothing, exactly like for the support vector idea.
+
+00:24:24.756 --> 00:24:29.303
+For the bias the same idea works, and there is no regularizer on b.
+
+00:24:29.303 --> 00:24:34.596
+The slide gives only the gradient for w, but this one follows in the same way.
+
+00:24:35.296 --> 00:24:37.932
+Let us do one gradient step by hand.
+
+00:24:37.932 --> 00:24:44.963
+Take w equal three, four, b minus five, lambda zero point one, and learning rate zero point one.
+
+00:24:44.963 --> 00:24:55.216
+Three training points: two, one with label plus one; one, one with label minus one; and one point five, zero point five with label plus one.
+
+00:24:55.916 --> 00:25:00.262
+Scores: for the first, six plus four minus five is five.
+
+00:25:00.262 --> 00:25:04.143
+For the second, three plus four minus five is two.
+
+00:25:04.143 --> 00:25:09.498
+For the third, four point five plus two minus five is one point five.
+
+00:25:09.498 --> 00:25:13.844
+Multiply by the labels: five, minus two, one point five.
+
+00:25:14.544 --> 00:25:24.114
+The hinge losses: zero, because five is at least one; one minus minus two, which is three; and zero, because one point five is at least one.
+
+00:25:24.114 --> 00:25:28.968
+Only the second point violates the margin, and it is on the wrong side.
+
+00:25:29.668 --> 00:25:32.147
+The gradient with respect to w.
+
+00:25:32.147 --> 00:25:38.065
+The regularizer part is lambda times w: zero point three, zero point four.
+
+00:25:38.065 --> 00:25:48.302
+The violator contributes minus y times x, which is minus minus one times one, one, so it is one, one, divided by n equals three.
+
+00:25:48.302 --> 00:25:53.260
+Add: zero point six three three, zero point seven three three.
+
+00:25:53.960 --> 00:26:07.372
+The update: w minus learning rate times the gradient: three minus zero point zero six three, and four minus zero point zero seven three, giving two point nine three seven, three point nine two seven.
+
+00:26:07.372 --> 00:26:13.842
+The bias gradient is one third, so b moves from minus five to minus five point zero three three.
+
+00:26:13.842 --> 00:26:25.772
+The violator's score falls from two to about one point eight three, so its y times score moves from minus two to about minus one point eight three: a slightly smaller violation.
+
+00:26:25.772 --> 00:26:28.400
+The first and third points did nothing.
+
+00:26:29.100 --> 00:26:31.442
+Putting it into an algorithm.
+
+00:26:31.442 --> 00:26:34.188
+Step one: start from some w and b.
+
+00:26:34.488 --> 00:26:39.696
+Step two: find the violators, the points whose y times score is below one.
+
+00:26:39.996 --> 00:26:46.116
+Step three: the gradient is lambda w plus the average of minus y x over the violators.
+
+00:26:46.416 --> 00:26:51.288
+Step four: take the step, subtracting the learning rate times the gradient.
+
+00:26:51.588 --> 00:26:52.822
+Step five: repeat.
+
+00:26:52.822 --> 00:26:59.474
+As in video eleven, you can use a mini-batch or a single random example instead of the full data.
+
+00:26:59.474 --> 00:27:01.188
+Notice the term lambda w.
+
+00:27:01.188 --> 00:27:07.908
+It shrinks w a little at every step: this is weight decay, the same effect as in ridge regression.
+
+00:27:08.608 --> 00:27:10.377
+Let us compare the losses.
+
+00:27:10.377 --> 00:27:15.071
+The 0-1 loss is the real error: one for a mistake and zero otherwise.
+
+00:27:15.071 --> 00:27:21.399
+It is flat almost everywhere, so its gradient is zero: gradient descent cannot learn from it.
+
+00:27:21.399 --> 00:27:23.848
+That is why we use surrogate losses.
+
+00:27:24.548 --> 00:27:28.364
+The hinge loss is a convex upper bound of the 0-1 loss.
+
+00:27:28.364 --> 00:27:33.428
+It is exactly zero when s is at least one, and a straight line otherwise.
+
+00:27:34.128 --> 00:27:45.024
+The logistic loss, minus the log of the probability of the true class, is also a smooth upper bound, but it decreases forever: it gets close to zero but never reaches it.
+
+00:27:45.724 --> 00:27:48.479
+In numbers, with the natural logarithm.
+
+00:27:48.479 --> 00:28:00.133
+At s equal one, logistic loss is zero point three one three; at s equal five, zero point zero zero six seven; at s equal ten, about four times ten to the minus five.
+
+00:28:00.133 --> 00:28:07.832
+Its pull on w, sigma of minus s, is tiny but never zero, while the hinge gives exactly zero from s equal one.
+
+00:28:07.832 --> 00:28:12.988
+This difference is the story behind the next question, from the lecturer's exam.
+
+00:28:13.688 --> 00:28:18.603
+Important for the exam: The lecturer's 2026 Moed A, question eight, six points.
+
+00:28:18.603 --> 00:28:26.043
+A doctor trained two linear classifiers, logistic regression and hard SVM, on temperature and blood pressure.
+
+00:28:26.043 --> 00:28:37.305
+Part a, three points: a new patient with extreme measurements, very far from the decision boundary and deep inside one class, is added and both models are retrained.
+
+00:28:37.305 --> 00:28:44.063
+Which model does not change at all, or negligibly, and which probably shifts its boundary slightly?
+
+00:28:44.063 --> 00:28:48.704
+Part b is about accuracy on rare diseases, solved in video thirteen.
+
+00:28:49.404 --> 00:28:52.454
+Let us solve part a with our own experiment.
+
+00:28:52.454 --> 00:28:55.850
+Before: both models trained on the original data.
+
+00:28:55.850 --> 00:28:58.692
+The green line is the SVM, with its band.
+
+00:28:59.392 --> 00:29:04.030
+Now the new patient: far from the boundary, deep inside class plus one.
+
+00:29:04.030 --> 00:29:08.080
+He has a very large positive score and is on the correct side.
+
+00:29:08.780 --> 00:29:09.971
+We retrain both.
+
+00:29:09.971 --> 00:29:14.289
+The SVM is unchanged: same w, same b, down to every digit.
+
+00:29:14.289 --> 00:29:23.891
+The logistic regression moved only slightly, by about two hundredths: so little that the two lines almost overlap on the picture.
+
+00:29:23.891 --> 00:29:26.348
+That matches the official answer.
+
+00:29:27.048 --> 00:29:29.758
+Here is the model answer, in four lines.
+
+00:29:29.758 --> 00:29:31.452
+Hard SVM does not change.
+
+00:29:31.452 --> 00:29:38.160
+Its boundary is determined only by the support vectors, the points nearest the line, on the margin.
+
+00:29:38.860 --> 00:29:43.573
+A far point, correctly classified, has y times its score far above one.
+
+00:29:43.573 --> 00:29:49.348
+Its constraint has slack, its hinge loss is zero, and it never enters the optimization.
+
+00:29:50.048 --> 00:29:54.339
+Logistic regression maximizes the likelihood over all the data.
+
+00:29:54.339 --> 00:29:59.720
+Even a far point contributes to the gradient: a little, but never exactly zero.
+
+00:30:00.420 --> 00:30:03.370
+The weight of that point is sigma of minus s.
+
+00:30:03.370 --> 00:30:05.008
+It is tiny, but not zero.
+
+00:30:05.008 --> 00:30:11.104
+So the logistic boundary may be pulled slightly toward the point, to increase its confidence.
+
+00:30:11.104 --> 00:30:14.316
+That is the official wording: may shift slightly.
+
+00:30:15.016 --> 00:30:16.576
+How to write the answer.
+
+00:30:16.576 --> 00:30:21.776
+State the result: hard SVM does not change, logistic regression shifts slightly.
+
+00:30:21.776 --> 00:30:33.932
+Give the reason: for the SVM only the support vectors matter, and a far, correctly classified point has hinge loss zero; for logistic regression every point has a tiny but nonzero weight.
+
+00:30:33.932 --> 00:30:44.008
+For full marks add the caveat: this holds for a point outside the margin on the correct side, since a far point on the wrong side would change both models.
+
+00:30:44.708 --> 00:30:46.614
+The hinge loss also appears in older exams as a loss choice question.
+
+00:30:46.614 --> 00:30:48.990
+2018 Moed A, question four: Yossi trains a linear classifier with subgradient descent.
+
+00:30:48.990 --> 00:30:52.166
+Option A is, after a sign change, the average of max of zero and five minus y times w dot x over two: a hinge loss.
+
+00:30:52.166 --> 00:30:55.868
+The 0-1 loss and the squared error of the sign are flat almost everywhere, so their gradient is zero, and option C has the wrong sign.
+
+00:30:56.568 --> 00:31:08.792
+In 2019 Moed A, question ten, the exponential of one minus y times w dot x is a convex upper bound of the 0-1 loss that decreases with the margin, so it is the right choice.
+
+00:31:08.792 --> 00:31:16.282
+The rule is: pick the loss that decreases as the margin increases, is convex, and has useful subgradients.
+
+00:31:16.282 --> 00:31:19.320
+These are our solutions, not official ones.
+
+00:31:20.020 --> 00:31:21.041
+Common mix-ups.
+
+00:31:21.041 --> 00:31:33.153
+One: the margin is two over the length of w for the full band and one over the length of w for the half band, so say which; a score of one on the dashed line is not distance one.
+
+00:31:33.153 --> 00:31:39.549
+Two: support vectors are only the points on the dashed lines, and a big w means a narrow band.
+
+00:31:39.549 --> 00:31:43.631
+Three: SVM and logistic regression do not necessarily agree.
+
+00:31:43.631 --> 00:31:49.755
+Four: the hinge loss is in score units, and non-zero for correct points inside the margin.
+
+00:31:49.755 --> 00:31:55.675
+Five: only violators enter the data part of the gradient, and lambda w is always there.
+
+00:31:55.675 --> 00:32:02.956
+Six: a large lambda means a wide band and underfitting, and a far correct point costs the SVM exactly zero.
+
+00:32:03.656 --> 00:32:04.191
+Summary.
+
+00:32:04.191 --> 00:32:15.831
+The support vector machine picks the line with the widest empty band, two over the length of w wide, so we minimize the squared length of w with every point outside the band.
+
+00:32:15.831 --> 00:32:21.852
+That is hard SVM, it needs separable data, and only the support vectors decide the answer.
+
+00:32:21.852 --> 00:32:28.274
+Soft SVM adds the hinge loss, so a point may enter the band or even cross the line, but it pays.
+
+00:32:28.274 --> 00:32:41.386
+The loss is lambda over two times the squared length of w, plus the average hinge, and its gradient is lambda w plus the average of minus y x over the violating points, solved by gradient descent.
+
+00:32:41.386 --> 00:32:44.530
+Lambda balances a wide band against violations.
+
+00:32:44.530 --> 00:32:52.424
+And in the lecturer's question, a far correct point leaves hard SVM exactly unchanged but moves logistic regression a little.
+
+00:32:53.124 --> 00:32:56.139
+Before video thirteen, answer from memory.
+
+00:32:56.139 --> 00:33:06.331
+One: derive the band width two over the length of w in four lines, write the hard SVM problem, and explain why a far point does not change it.
+
+00:33:06.331 --> 00:33:18.462
+Two: with healthy temperatures thirty-five and thirty-seven and sick ones thirty-nine and forty-one, solve hard SVM by hand, with the answer w one, b minus thirty-eight.
+
+00:33:18.462 --> 00:33:22.912
+Then write the soft SVM loss and say what a large lambda does.
+
+00:33:22.912 --> 00:33:35.976
+Three: with w equal three, four, b minus five, the point one, one and label minus one, the score is two, s is minus two, the loss is three, and the gradient contribution is one, one.
+
+00:33:35.976 --> 00:33:42.077
+And why does a far point not change hard SVM but slightly change logistic regression?
+
+00:33:42.077 --> 00:33:47.604
+Next video: how to judge a classifier, with precision, recall and ROC curves.
+

@@ -1,0 +1,2836 @@
+{
+ "id": "v04-nearest-neighbours",
+ "number": 4,
+ "lecture": 2,
+ "lecture_title": "Nearest neighbours and distances",
+ "title": "Nearest neighbours: features, distances, kNN and choosing K",
+ "subtitle": "The nearest-neighbour idea, turning the world into numbers, rescaling, the five distance functions, voting among K neighbours, choosing K, speed with FAISS, and exam practice",
+ "source": "Week 2, slides 13-39",
+ "recitation": "Recitation 2, slides 13-17 (supervised vs unsupervised, kNN definition, example, complexity, bias-variance); Exercise 2, kNN part",
+ "duration": 2274.6,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 71.06
+  },
+  {
+   "title": "The nearest neighbour idea",
+   "start": 128.91
+  },
+  {
+   "title": "Representations and features",
+   "start": 404.51
+  },
+  {
+   "title": "Distance functions",
+   "start": 719.15
+  },
+  {
+   "title": "From 1NN to kNN",
+   "start": 1105.62
+  },
+  {
+   "title": "Choosing K",
+   "start": 1450.37
+  },
+  {
+   "title": "Speed, FAISS and Exercise 2",
+   "start": 1656.5
+  },
+  {
+   "title": "Exam workshop",
+   "start": 1877.08
+  },
+  {
+   "title": "Wrap-up",
+   "start": 2163.66
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   2.79,
+   "Welcome to Introduction to Machine Learning."
+  ],
+  [
+   2.79,
+   6.08,
+   "This is lecture two, video four: nearest neighbours."
+  ],
+  [
+   6.08,
+   16.41,
+   "We build the first real method of the course: copy the answer of the most similar example, vote among K neighbours, choose K, look at speed, and practise on exams."
+  ],
+  [
+   16.41,
+   24.08,
+   "Behind it sits the key question: how do you turn a thing in the world into numbers, and measure how close two things are?"
+  ],
+  [
+   24.08,
+   26.23,
+   "Nothing beyond week one is needed."
+  ],
+  [
+   27.23,
+   28.34,
+   "Today's question."
+  ],
+  [
+   28.34,
+   32.78,
+   "In week one we chose between football prophets, but never built one."
+  ],
+  [
+   32.78,
+   35.26,
+   "We want prophets we can write as code."
+  ],
+  [
+   35.26,
+   40.88,
+   "The simplest idea: for a new case, find the most similar old case and copy its answer."
+  ],
+  [
+   40.88,
+   42.64,
+   "But what does similar mean?"
+  ],
+  [
+   42.64,
+   46.76,
+   "How far apart are two football games, two patients, two photos?"
+  ],
+  [
+   46.76,
+   49.7,
+   "We answer with numbers and distance formulas."
+  ],
+  [
+   50.4,
+   51.28,
+   "Where are we?"
+  ],
+  [
+   51.28,
+   54.77,
+   "The foundations are done: prophets, risk, ERM, PAC."
+  ],
+  [
+   54.77,
+   59.08,
+   "This is the classical methods stage, and the first real method."
+  ],
+  [
+   59.08,
+   64.76,
+   "The next video reuses these distances for retrieval, anomaly detection and K-means."
+  ],
+  [
+   64.76,
+   70.36,
+   "Our running examples are the football prophets and the patient with a temperature."
+  ],
+  [
+   71.06,
+   71.81,
+   "A refresh."
+  ],
+  [
+   71.81,
+   75.78,
+   "In supervised learning the data is a set of examples."
+  ],
+  [
+   75.78,
+   83.18,
+   "Each has an input x, what we see, like a game or a patient, and a label y, what we want to predict."
+  ],
+  [
+   83.18,
+   90.29,
+   "A category label, like healthy or sick, is classification; a number, like goals, is regression."
+  ],
+  [
+   90.29,
+   93.81,
+   "Unsupervised learning has only x's: next video."
+  ],
+  [
+   93.81,
+   97.92,
+   "The goal is a hypothesis h that predicts y for a new x."
+  ],
+  [
+   98.62,
+   106.32,
+   "From week one: the hypothesis class is the pool we choose from, and ERM picks the member with the smallest training error."
+  ],
+  [
+   106.32,
+   115.34,
+   "True risk is the error on fresh data, empirical risk the error on the training set, and overfitting is low training error with high true error."
+  ],
+  [
+   115.34,
+   123.23,
+   "We split data into train, validation and test: validation chooses between options, and the test set is used once, at the end."
+  ],
+  [
+   123.23,
+   128.21,
+   "Nearest neighbours has no fitting step, but it has choices, made on validation."
+  ],
+  [
+   128.91,
+   132.95,
+   "Real prophets are hard to find, so we want prophets we can code."
+  ],
+  [
+   132.95,
+   136.55,
+   "An analogy: you move to a new city and need a restaurant."
+  ],
+  [
+   136.55,
+   138.7,
+   "You do not build a theory of food."
+  ],
+  [
+   138.7,
+   143.5,
+   "You ask the friend whose taste is most like yours, and copy their favourite."
+  ],
+  [
+   143.5,
+   146.72,
+   "That is the nearest neighbour method, NN for short."
+  ],
+  [
+   147.42,
+   149.12,
+   "The method has three steps."
+  ],
+  [
+   149.12,
+   154.64,
+   "Step one: collect a training set, which is a set of examples together with their labels."
+  ],
+  [
+   155.34,
+   162.14,
+   "Step two: for the new example, which we call the target, find the training example that is most similar to it."
+  ],
+  [
+   162.84,
+   166.34,
+   "Step three: use that example's label as the prediction."
+  ],
+  [
+   166.34,
+   170.42,
+   "Notice what is missing: no training step, no formula with knobs."
+  ],
+  [
+   170.42,
+   172.27,
+   "The data itself is the model."
+  ],
+  [
+   172.27,
+   177.25,
+   "This is a non-parametric method, unlike the parametric models from week three."
+  ],
+  [
+   177.25,
+   186.43,
+   "As the lecturer said, nearest neighbour is a selection algorithm that picks one labeling of the world, using the training points and a distance."
+  ],
+  [
+   187.13,
+   189.66,
+   "The football version from the lecture."
+  ],
+  [
+   189.66,
+   192.65,
+   "Step one: collect previous games and results."
+  ],
+  [
+   192.65,
+   196.98,
+   "Step two: find the previous game most similar to the target game."
+  ],
+  [
+   196.98,
+   198.77,
+   "Step three: use its result."
+  ],
+  [
+   198.77,
+   204.43,
+   "We describe each game by two numbers: the rank of the home team and of the away team."
+  ],
+  [
+   204.43,
+   206.16,
+   "Rank one is the best team."
+  ],
+  [
+   206.86,
+   208.27,
+   "The worked example."
+  ],
+  [
+   208.27,
+   212.05,
+   "The new game has home rank four and away rank nine."
+  ],
+  [
+   212.05,
+   213.54,
+   "Four training games."
+  ],
+  [
+   213.54,
+   217.61,
+   "Game one: home rank one against away rank eight, a win."
+  ],
+  [
+   217.61,
+   220.43,
+   "Game two: twelve against four, a loss."
+  ],
+  [
+   220.43,
+   223.25,
+   "Game three: six against seven, a draw."
+  ],
+  [
+   223.25,
+   226.07,
+   "Game four: two against fifteen, a win."
+  ],
+  [
+   226.07,
+   228.52,
+   "Each game is a point on the plot."
+  ],
+  [
+   228.52,
+   231.48,
+   "Which is closest to the orange new game?"
+  ],
+  [
+   232.18,
+   236.04,
+   "We measure straight-line distance, the Euclidean distance."
+  ],
+  [
+   236.04,
+   241.62,
+   "To game one, one comma eight: the home ranks differ by three, the away ranks by one."
+  ],
+  [
+   241.62,
+   244.14,
+   "Three squared plus one squared is ten."
+  ],
+  [
+   244.14,
+   248.53,
+   "The distance is the square root of ten, about three point one six."
+  ],
+  [
+   249.23,
+   253.81,
+   "Second game, twelve comma four: the differences are eight and five."
+  ],
+  [
+   253.81,
+   260.31,
+   "Sixty-four plus twenty-five is eighty-nine, and the square root is about nine point four three."
+  ],
+  [
+   260.31,
+   261.13,
+   "That is far."
+  ],
+  [
+   261.83,
+   265.94,
+   "Third game, six comma seven: the differences are two and two."
+  ],
+  [
+   265.94,
+   271.67,
+   "Four plus four is eight, and the square root of eight is about two point eight three."
+  ],
+  [
+   272.37,
+   276.84,
+   "Fourth game, two comma fifteen: the differences are two and six."
+  ],
+  [
+   276.84,
+   282.43,
+   "Four plus thirty-six is forty, and the square root is about six point three two."
+  ],
+  [
+   283.13,
+   288.5,
+   "The smallest distance is two point eight three, to the third game, which ended in a draw."
+  ],
+  [
+   288.5,
+   290.98,
+   "So one nearest neighbour predicts a draw."
+  ],
+  [
+   290.98,
+   292.49,
+   "That is the whole method."
+  ],
+  [
+   293.19,
+   295.01,
+   "One more fact from the slide."
+  ],
+  [
+   295.01,
+   301.23,
+   "Sorted by distance: the draw, then a win at three point one six, then a win at six point three two."
+  ],
+  [
+   301.23,
+   305.31,
+   "The single nearest neighbour says draw, but the next two say win."
+  ],
+  [
+   305.31,
+   309.27,
+   "Hold on to that: it is why we will use more than one neighbour."
+  ],
+  [
+   309.97,
+   312.67,
+   "The same method as code, from the lecture."
+  ],
+  [
+   312.67,
+   319.49,
+   "The function takes the target, target x, and the training dataset, a list of pairs of features and labels."
+  ],
+  [
+   319.49,
+   324.63,
+   "The function called distance is a placeholder that we will choose in this video."
+  ],
+  [
+   324.63,
+   326.05,
+   "Let's go line by line."
+  ],
+  [
+   326.75,
+   328.7,
+   "We start with nothing found."
+  ],
+  [
+   328.7,
+   336.78,
+   "The label y is set to minus one, and the best distance so far, current dist, is a huge number, ten to the power ten."
+  ],
+  [
+   336.78,
+   338.94,
+   "Any real distance will beat it."
+  ],
+  [
+   339.64,
+   342.07,
+   "Then we loop over every training example."
+  ],
+  [
+   342.07,
+   344.32,
+   "We compute its distance to the target."
+  ],
+  [
+   344.32,
+   351.06,
+   "If that distance is smaller than the best so far, we remember both the new best distance and that example's label."
+  ],
+  [
+   351.76,
+   357.56,
+   "At the end we return the label of the closest example: one pass over the data, no sorting."
+  ],
+  [
+   357.56,
+   361.94,
+   "Remember: for every prediction we look at all the training examples."
+  ],
+  [
+   361.94,
+   363.81,
+   "That matters for speed later."
+  ],
+  [
+   364.51,
+   365.9,
+   "Here is a quick check."
+  ],
+  [
+   365.9,
+   372.64,
+   "Three training patients: temperature thirty-six healthy, thirty-seven point five healthy, thirty-nine sick."
+  ],
+  [
+   372.64,
+   375.34,
+   "A new patient has temperature thirty-eight."
+  ],
+  [
+   375.34,
+   377.86,
+   "What does one nearest neighbour predict?"
+  ],
+  [
+   377.86,
+   380.26,
+   "Pause the video if you need more time."
+  ],
+  [
+   385.26,
+   392.33,
+   "Distances: to thirty-six it is two, to thirty-seven point five it is zero point five, to thirty-nine it is one."
+  ],
+  [
+   392.33,
+   396.16,
+   "The smallest is zero point five, a healthy patient: healthy."
+  ],
+  [
+   396.16,
+   403.81,
+   "Note that the sick thirty-nine patient is not the closest, even though a threshold at thirty-eight would have said sick."
+  ],
+  [
+   404.51,
+   412.42,
+   "We have a method, but it hides what the lecture calls the elephant in the room: how do we define the distance between two pieces of data?"
+  ],
+  [
+   412.42,
+   416.46,
+   "A good distance is low for similar things and high for different ones."
+  ],
+  [
+   416.46,
+   418.31,
+   "But is there one right distance?"
+  ],
+  [
+   418.31,
+   419.87,
+   "Look at two football games."
+  ],
+  [
+   420.57,
+   422.39,
+   "Meet Bob, a football coach."
+  ],
+  [
+   422.39,
+   427.33,
+   "He wants his team to win, and believes the result depends on the defence."
+  ],
+  [
+   427.33,
+   432.07,
+   "For Bob, two games are close when the defensive positions are similar."
+  ],
+  [
+   432.07,
+   435.45,
+   "Games A and B have the same defensive line: close."
+  ],
+  [
+   436.15,
+   437.49,
+   "Now Harry, a hooligan."
+  ],
+  [
+   437.49,
+   443.89,
+   "He wants to run onto the pitch and get on television, and believes that depends on where he can break in."
+  ],
+  [
+   443.89,
+   448.27,
+   "In game A he would enter at the bottom left, in game B at the top right."
+  ],
+  [
+   448.27,
+   450.96,
+   "For Harry, the same two games are far apart."
+  ],
+  [
+   451.66,
+   453.3,
+   "Would Bob and Harry agree?"
+  ],
+  [
+   453.3,
+   453.49,
+   "No."
+  ],
+  [
+   453.49,
+   456.77,
+   "The right distance depends on the task and the data."
+  ],
+  [
+   456.77,
+   459.04,
+   "There is no single correct distance."
+  ],
+  [
+   459.04,
+   468.82,
+   "Choosing it is part of designing the method and, as the lecturer said, these choices fix the hypothesis class: they are not part of the automatic learning."
+  ],
+  [
+   469.52,
+   472.27,
+   "The lecture's core idea has two steps."
+  ],
+  [
+   472.27,
+   475.9,
+   "First, represent each item by a vector of numbers."
+  ],
+  [
+   475.9,
+   479.96,
+   "Then measure the geometric distance between the vectors."
+  ],
+  [
+   479.96,
+   482.42,
+   "Take two items, game A and game B."
+  ],
+  [
+   482.42,
+   486.7,
+   "They could be anything: games, patients, photos, documents."
+  ],
+  [
+   487.4,
+   492.55,
+   "We define a function, called F, that extracts a representation from each item."
+  ],
+  [
+   492.55,
+   495.19,
+   "Think of F as a form with several boxes."
+  ],
+  [
+   495.19,
+   498.49,
+   "A doctor measures a patient and fills the form in."
+  ],
+  [
+   499.19,
+   503.01,
+   "What comes out is a feature vector, a short list of numbers."
+  ],
+  [
+   503.01,
+   506.52,
+   "For our football games, F just reads off the two ranks."
+  ],
+  [
+   506.52,
+   510.78,
+   "Game A becomes four comma nine, and game B becomes six comma seven."
+  ],
+  [
+   510.78,
+   513.59,
+   "Each number in the list is called a feature."
+  ],
+  [
+   514.29,
+   518.52,
+   "Now we can apply a geometric distance, called D, to the two vectors."
+  ],
+  [
+   518.52,
+   526.62,
+   "This is the ordinary distance between two points, and for these two it gives two point eight three, the number we computed before."
+  ],
+  [
+   527.32,
+   533.51,
+   "In one line: the distance between two items is D applied to F of the first and F of the second."
+  ],
+  [
+   533.51,
+   537.62,
+   "Two choices are ours: the representation F, and the distance D."
+  ],
+  [
+   537.62,
+   543.09,
+   "The first is the subject of this chapter, and the second is the subject of the next."
+  ],
+  [
+   543.79,
+   545.74,
+   "A real example from the lecture."
+  ],
+  [
+   545.74,
+   549.56,
+   "Each word has been turned into a vector, shown here on a plane."
+  ],
+  [
+   549.56,
+   554.05,
+   "Kitchen words sit together, power tools together, lighting words together."
+  ],
+  [
+   554.05,
+   558.73,
+   "Related words are close, so geometric distance reflects how related they are."
+  ],
+  [
+   558.73,
+   560.73,
+   "Where do these vectors come from?"
+  ],
+  [
+   560.73,
+   564.86,
+   "Later in the course, when representations are learned automatically."
+  ],
+  [
+   565.56,
+   568.1,
+   "How do we represent the world as numbers?"
+  ],
+  [
+   568.1,
+   574.41,
+   "The lecture calls this the mammoth in the room: a deep question that depends on the task and the data."
+  ],
+  [
+   574.41,
+   577.93,
+   "A good representation selects the most relevant features."
+  ],
+  [
+   577.93,
+   581.76,
+   "This week we choose them by hand, an art that needs intuition."
+  ],
+  [
+   581.76,
+   584.24,
+   "Later, a neural network will learn them."
+  ],
+  [
+   584.94,
+   587.16,
+   "Let's practise choosing features."
+  ],
+  [
+   587.16,
+   590.54,
+   "Objective one: classify the country a phone is in."
+  ],
+  [
+   590.54,
+   594.99,
+   "The natural features are the GPS longitude, latitude and altitude."
+  ],
+  [
+   594.99,
+   597.9,
+   "Objective two: tell a banana from an apple."
+  ],
+  [
+   597.9,
+   600.8,
+   "Good features are the colour and the shape."
+  ],
+  [
+   601.5,
+   604.76,
+   "Objective three: will a client pay back a loan?"
+  ],
+  [
+   604.76,
+   607.81,
+   "Features: credit history and payment delays."
+  ],
+  [
+   607.81,
+   611.49,
+   "Objective four: which candidate will win an election?"
+  ],
+  [
+   611.49,
+   616.69,
+   "Features: previous polls and how fast the candidate's popularity is rising."
+  ],
+  [
+   616.69,
+   620.51,
+   "In each case ask: what would a sensible person look at?"
+  ],
+  [
+   621.21,
+   621.4,
+   "A short, important warning."
+  ],
+  [
+   621.4,
+   622.02,
+   "For loans, the features should be credit rating and payment history, not skin colour."
+  ],
+  [
+   622.02,
+   622.8,
+   "A feature can look useful in past data simply because of past discrimination, and your model would repeat it."
+  ],
+  [
+   622.8,
+   623.25,
+   "Accuracy on the past is not the same as doing the right thing."
+  ],
+  [
+   623.95,
+   633.11,
+   "A real research table with hand-designed features per country: number of users, photos, countries visited, an entropy, and the country's size."
+  ],
+  [
+   633.11,
+   640.46,
+   "Look at the scales: one column in the tens of thousands, another around zero point five, the area in the millions."
+  ],
+  [
+   640.46,
+   642.52,
+   "This problem leads to rescaling."
+  ],
+  [
+   643.22,
+   644.02,
+   "Why rescale?"
+  ],
+  [
+   644.02,
+   648.6,
+   "Two patients described by temperature in degrees and weight in grams."
+  ],
+  [
+   648.6,
+   652.38,
+   "Patient A: thirty-six degrees and seventy thousand grams."
+  ],
+  [
+   652.38,
+   657.1,
+   "Patient B: thirty-nine degrees and seventy thousand five hundred grams."
+  ],
+  [
+   657.1,
+   660.22,
+   "The temperature differs by three, a real fever."
+  ],
+  [
+   660.22,
+   663.54,
+   "The weight differs by five hundred grams, nothing."
+  ],
+  [
+   663.54,
+   670.11,
+   "But the distance is the square root of three squared plus five hundred squared, about five hundred."
+  ],
+  [
+   670.11,
+   671.83,
+   "The grams drown the fever."
+  ],
+  [
+   672.53,
+   676.03,
+   "The fix: rescale each feature to a comparable range."
+  ],
+  [
+   676.03,
+   681.27,
+   "Min-max scaling: subtract the smallest possible value and divide by the range."
+  ],
+  [
+   681.27,
+   687.46,
+   "Temperature runs from thirty-five to forty-one, so the gap of three becomes zero point five."
+  ],
+  [
+   687.46,
+   693.51,
+   "Weight runs from fifty to a hundred kilograms, so half a kilo becomes zero point zero one."
+  ],
+  [
+   693.51,
+   694.98,
+   "Now the fever decides."
+  ],
+  [
+   694.98,
+   701.24,
+   "Important for the exam: normalise features so a feature with large numbers does not dominate."
+  ],
+  [
+   701.94,
+   710.71,
+   "In one sentence: rescale features to comparable ranges, so that a feature with huge numbers, like square kilometres, does not dominate."
+  ],
+  [
+   710.71,
+   715.78,
+   "Another common choice: subtract the mean and divide by the standard deviation."
+  ],
+  [
+   715.78,
+   718.45,
+   "Either way, it comes before any distance."
+  ],
+  [
+   719.15,
+   721.51,
+   "The second choice: the distance D."
+  ],
+  [
+   721.51,
+   725.13,
+   "Take P1 at one comma one and P2 at four comma three."
+  ],
+  [
+   725.13,
+   729.58,
+   "The straight line between them is the Euclidean distance, L two."
+  ],
+  [
+   729.58,
+   732.64,
+   "Analogy: a bird flying between two rooftops."
+  ],
+  [
+   732.64,
+   740.99,
+   "The flight is the square root of three squared plus two squared, the square root of thirteen, about three point six one."
+  ],
+  [
+   741.69,
+   745.11,
+   "The second option is the Manhattan distance, L one."
+  ],
+  [
+   745.11,
+   752.02,
+   "A taxi in a city of square blocks must drive along the streets: three blocks across and two up is five."
+  ],
+  [
+   752.02,
+   754.24,
+   "You add the gaps along each axis."
+  ],
+  [
+   754.94,
+   760.42,
+   "The third option, L infinity, looks only at the single biggest gap, here three."
+  ],
+  [
+   760.42,
+   763.82,
+   "Analogy: a team is as slow as its slowest member."
+  ],
+  [
+   763.82,
+   767.64,
+   "It reacts strongly when just one coordinate is far off."
+  ],
+  [
+   768.34,
+   770.8,
+   "The fourth option is the cosine distance."
+  ],
+  [
+   770.8,
+   776.87,
+   "It ignores how far the points are from the origin and compares only the directions of the two arrows."
+  ],
+  [
+   776.87,
+   784.08,
+   "Analogy: two people pointing at the same star from different places agree on the direction, even if one stands far away."
+  ],
+  [
+   784.78,
+   786.72,
+   "The formulas, one at a time."
+  ],
+  [
+   786.72,
+   791.37,
+   "The vectors are f one and f two, and s runs over their coordinates."
+  ],
+  [
+   791.37,
+   796.85,
+   "L two, Euclidean: square the gap in each coordinate, add, take the square root."
+  ],
+  [
+   796.85,
+   801.92,
+   "Important for the exam: know all five distances and compute them by hand."
+  ],
+  [
+   802.62,
+   810.39,
+   "L one, the Manhattan distance: take the absolute value of each gap, which means drop the minus sign, and add them up."
+  ],
+  [
+   811.09,
+   817.01,
+   "L zero: for each coordinate, count one if the two numbers are different and zero if they are the same."
+  ],
+  [
+   817.01,
+   821.94,
+   "So it simply counts how many coordinates differ, whatever the size of the difference."
+  ],
+  [
+   822.64,
+   826.99,
+   "L infinity: take the largest absolute gap over all coordinates."
+  ],
+  [
+   826.99,
+   829.26,
+   "Only the worst coordinate counts."
+  ],
+  [
+   829.96,
+   831.43,
+   "And the cosine distance."
+  ],
+  [
+   831.43,
+   837.64,
+   "We divide each vector by its length, written with double bars, so each becomes an arrow of length one."
+  ],
+  [
+   837.64,
+   842.52,
+   "Their dot product is the cosine of the angle between them; subtract it from one."
+  ],
+  [
+   842.52,
+   847.94,
+   "Same direction gives zero, and the further apart the directions, the bigger the distance."
+  ],
+  [
+   848.64,
+   852.26,
+   "The lecture's figure calls this the Minkowski family."
+  ],
+  [
+   852.26,
+   860.51,
+   "It is not a formula on the slide, but worth knowing: raise each absolute gap to the power p, add, and take the p-th root."
+  ],
+  [
+   860.51,
+   868.97,
+   "With p equal to one you get Manhattan, with two Euclidean, and as p grows towards infinity the largest gap wins: L infinity."
+  ],
+  [
+   868.97,
+   872.93,
+   "L zero is not a true norm, and cosine is a different idea."
+  ],
+  [
+   873.63,
+   876.2,
+   "Now the lecture's worked example."
+  ],
+  [
+   876.2,
+   884.21,
+   "Take two vectors with three numbers each: f one equals one, two, three, and f two equals two, two, one."
+  ],
+  [
+   884.21,
+   889.5,
+   "The absolute gaps, coordinate by coordinate, are one, zero, and two."
+  ],
+  [
+   889.5,
+   892.23,
+   "We will compute all five distances."
+  ],
+  [
+   892.93,
+   893.38,
+   "L two."
+  ],
+  [
+   893.38,
+   896.37,
+   "The squared gaps are one, zero and four."
+  ],
+  [
+   896.37,
+   902.12,
+   "They add up to five, and the square root of five is about two point two four."
+  ],
+  [
+   902.82,
+   906.64,
+   "L one: one plus zero plus two, which is three."
+  ],
+  [
+   907.34,
+   913.15,
+   "L zero: the first coordinates differ, the second are equal, the third differ."
+  ],
+  [
+   913.15,
+   916.55,
+   "So two coordinates differ, and L zero is two."
+  ],
+  [
+   917.25,
+   922.12,
+   "L infinity: the biggest of one, zero and two, which is two."
+  ],
+  [
+   922.82,
+   924.79,
+   "Cosine needs two ingredients."
+  ],
+  [
+   924.79,
+   930.35,
+   "The dot product: one times two, plus two times two, plus three times one, is nine."
+  ],
+  [
+   930.35,
+   938.83,
+   "The length of f one is the square root of one plus four plus nine, the square root of fourteen, about three point seven four."
+  ],
+  [
+   938.83,
+   944.33,
+   "The length of f two is the square root of four plus four plus one: exactly three."
+  ],
+  [
+   945.03,
+   951.03,
+   "So the cosine distance is one minus nine, divided by the square root of fourteen times three."
+  ],
+  [
+   951.03,
+   958.0,
+   "That is one minus nine over eleven point two two, which is one minus zero point eight, about zero point two."
+  ],
+  [
+   958.0,
+   961.23,
+   "The two arrows point in nearly the same direction."
+  ],
+  [
+   961.93,
+   963.09,
+   "A second example."
+  ],
+  [
+   963.09,
+   969.47,
+   "Take f three equal to two, four, six: exactly two times f one, same direction, twice as long."
+  ],
+  [
+   969.47,
+   977.01,
+   "The dot product is twenty-eight; the lengths are the square root of fourteen and the square root of fifty-six."
+  ],
+  [
+   977.01,
+   981.81,
+   "Twenty-eight over the square root of seven hundred eighty-four is one."
+  ],
+  [
+   981.81,
+   983.94,
+   "So the cosine distance is zero."
+  ],
+  [
+   984.64,
+   992.31,
+   "But the Euclidean distance between them is the length of f one: the square root of fourteen, about three point seven four."
+  ],
+  [
+   992.31,
+   995.08,
+   "Cosine says identical, L two says far apart."
+  ],
+  [
+   995.08,
+   1004.7,
+   "Use cosine when only direction matters, as with word counts: a long and a short document on the same topic have the same direction but different lengths."
+  ],
+  [
+   1005.4,
+   1006.58,
+   "How do you choose?"
+  ],
+  [
+   1006.58,
+   1010.45,
+   "There is no universal answer, but there are rules of thumb."
+  ],
+  [
+   1010.45,
+   1011.83,
+   "L two is the default."
+  ],
+  [
+   1011.83,
+   1016.28,
+   "L one adds gaps linearly, so one huge gap does not dominate as much."
+  ],
+  [
+   1016.28,
+   1021.79,
+   "L infinity looks only at the worst coordinate, so one measurement error can ruin it."
+  ],
+  [
+   1022.49,
+   1031.82,
+   "L zero is almost never useful for continuous data: a new point differs from every training point in every coordinate, so it is equally far from all."
+  ],
+  [
+   1031.82,
+   1036.23,
+   "Cosine is the choice when only direction matters, as with word counts."
+  ],
+  [
+   1036.23,
+   1039.51,
+   "L zero is not a true norm, but the lecture lists it."
+  ],
+  [
+   1040.21,
+   1041.36,
+   "Pause and think."
+  ],
+  [
+   1041.36,
+   1045.75,
+   "The vector f is zero, three, four, and g is zero, six, eight."
+  ],
+  [
+   1045.75,
+   1052.23,
+   "Which statement is true about the cosine distance and the Euclidean distance between them?"
+  ],
+  [
+   1052.23,
+   1054.97,
+   "Pause the video if you need more time."
+  ],
+  [
+   1059.97,
+   1065.03,
+   "Look at g: it is exactly two times f, so the cosine distance is zero."
+  ],
+  [
+   1065.03,
+   1071.72,
+   "The Euclidean distance is the length of the difference, the vector zero, three, four: five."
+  ],
+  [
+   1071.72,
+   1075.24,
+   "The answer is A: cosine zero, L two equals five."
+  ],
+  [
+   1075.24,
+   1078.4,
+   "The same pattern as f three in the lecture."
+  ],
+  [
+   1079.1,
+   1082.99,
+   "The whole one nearest neighbour algorithm, as on the slide."
+  ],
+  [
+   1082.99,
+   1085.89,
+   "Step one: extract features and rescale them."
+  ],
+  [
+   1085.89,
+   1089.84,
+   "Step two: collect the training pairs of features and labels."
+  ],
+  [
+   1089.84,
+   1097.41,
+   "Step three: for a new example, compute the distance to every training example and predict the label of the nearest."
+  ],
+  [
+   1097.41,
+   1102.09,
+   "The slide says to sort, but a single minimum is enough, as in the code."
+  ],
+  [
+   1102.09,
+   1104.92,
+   "Our choices: features, rescaling, distance."
+  ],
+  [
+   1105.62,
+   1107.33,
+   "The lecture's illustration."
+  ],
+  [
+   1107.33,
+   1111.99,
+   "The task: from the GPS coordinates of a phone, say which country it is in."
+  ],
+  [
+   1111.99,
+   1114.51,
+   "The features are longitude and latitude."
+  ],
+  [
+   1114.51,
+   1123.02,
+   "The blue squares are training phones with country labels; notice how many lie over Canada and the United States, and how few elsewhere."
+  ],
+  [
+   1123.72,
+   1126.11,
+   "Now a new phone appears, near the border."
+  ],
+  [
+   1126.11,
+   1130.48,
+   "We find the nearest training phone, which is circled in the zoomed picture."
+  ],
+  [
+   1130.48,
+   1135.48,
+   "It lies just south of the border, so one nearest neighbour predicts the United States."
+  ],
+  [
+   1135.48,
+   1136.59,
+   "Here that is right."
+  ],
+  [
+   1137.29,
+   1139.6,
+   "But one nearest neighbour is fragile."
+  ],
+  [
+   1139.6,
+   1145.14,
+   "Suppose one training phone has a wrong label: it sits in the USA, but is labelled Canada."
+  ],
+  [
+   1145.14,
+   1148.32,
+   "This is our own redrawing of the lecture's example."
+  ],
+  [
+   1148.32,
+   1156.06,
+   "The dashed line is the border, the wrong-label phone has the yellow ring, and the new phone, the orange ring, is in the USA."
+  ],
+  [
+   1156.76,
+   1161.03,
+   "With K equal to one, we copy the label of the single nearest phone."
+  ],
+  [
+   1161.03,
+   1164.35,
+   "That is the wrong-label phone, so we predict Canada."
+  ],
+  [
+   1164.35,
+   1167.03,
+   "Wrong, and all because of one noisy label."
+  ],
+  [
+   1167.73,
+   1170.34,
+   "So ask more neighbours and let them vote."
+  ],
+  [
+   1170.34,
+   1178.05,
+   "With K equal to three, the three nearest are the wrong-label phone, which says Canada, and two genuine phones in the USA."
+  ],
+  [
+   1178.05,
+   1180.28,
+   "The vote is two to one for the USA."
+  ],
+  [
+   1180.28,
+   1182.7,
+   "Correct: the vote fixed the bad label."
+  ],
+  [
+   1183.4,
+   1190.43,
+   "But with K equal to five, the circle also reaches two phones north of the border: Canada three, US two."
+  ],
+  [
+   1190.43,
+   1191.25,
+   "Wrong again."
+  ],
+  [
+   1191.25,
+   1198.35,
+   "So a larger K is not always better; it depends on the density of the data and how many labels are wrong."
+  ],
+  [
+   1198.35,
+   1202.24,
+   "This is the example on slides thirty-five and thirty-six."
+  ],
+  [
+   1202.94,
+   1203.63,
+   "The method."
+  ],
+  [
+   1203.63,
+   1207.95,
+   "Compute the distance to all training examples and take the K nearest."
+  ],
+  [
+   1207.95,
+   1210.64,
+   "Classification: predict the majority label."
+  ],
+  [
+   1210.64,
+   1216.33,
+   "Regression, where the label is a number such as goals: predict the average of the K labels."
+  ],
+  [
+   1216.33,
+   1223.09,
+   "A hyper-parameter is a setting we choose, not one the method learns; here there are two: K and the distance."
+  ],
+  [
+   1223.09,
+   1227.47,
+   "We use plain majority, though one could weight closer neighbours more."
+  ],
+  [
+   1228.17,
+   1228.93,
+   "In symbols."
+  ],
+  [
+   1228.93,
+   1234.56,
+   "Call N sub K of x the set of the K training examples nearest to the new example x."
+  ],
+  [
+   1234.56,
+   1239.02,
+   "The letter j is just an index that numbers the training examples."
+  ],
+  [
+   1239.72,
+   1246.91,
+   "For classification, the prediction, written y hat, is the mode of the neighbours' labels: the most common one."
+  ],
+  [
+   1246.91,
+   1252.27,
+   "For example, three neighbours with labels win, draw, win give a prediction of win."
+  ],
+  [
+   1252.97,
+   1258.66,
+   "For regression, the prediction is the average: add up the K labels and divide by K."
+  ],
+  [
+   1258.66,
+   1264.49,
+   "If the three neighbours scored two, three and one goals, the prediction is two goals."
+  ],
+  [
+   1265.19,
+   1266.94,
+   "Back to the football game."
+  ],
+  [
+   1266.94,
+   1275.36,
+   "The three nearest games were a draw at two point eight three, a win at three point one six, and a win at six point three two."
+  ],
+  [
+   1275.36,
+   1281.42,
+   "With K equal to one we predict a draw; with K equal to three, draw one and win two, a win."
+  ],
+  [
+   1281.42,
+   1283.38,
+   "The two values of K disagree."
+  ],
+  [
+   1283.38,
+   1287.08,
+   "We need a principled way to choose K: the next chapter."
+  ],
+  [
+   1287.78,
+   1292.58,
+   "A worked example from Recitation two, showing that the distance matters."
+  ],
+  [
+   1292.58,
+   1304.66,
+   "Four training points: x one at minus one comma zero and x two at three comma three, class A in cyan; x three at minus three comma two and x four at five comma zero, class B in pink."
+  ],
+  [
+   1304.66,
+   1311.73,
+   "Classify the new point at the origin with K equal to three, first with Euclidean, then Manhattan distance."
+  ],
+  [
+   1312.43,
+   1313.73,
+   "Euclidean first."
+  ],
+  [
+   1313.73,
+   1314.86,
+   "To x one: one."
+  ],
+  [
+   1314.86,
+   1321.51,
+   "To x two: three squared plus three squared is eighteen, about four point two four."
+  ],
+  [
+   1321.51,
+   1328.15,
+   "To x three: three squared plus two squared is thirteen, about three point six one."
+  ],
+  [
+   1328.15,
+   1330.1,
+   "To x four: exactly five."
+  ],
+  [
+   1330.8,
+   1337.0,
+   "Sorted: x one at one, x three at three point six one, x two at four point two four."
+  ],
+  [
+   1337.0,
+   1341.04,
+   "Those are the three nearest, inside the orange circle."
+  ],
+  [
+   1341.04,
+   1342.69,
+   "Their labels: A, B, A."
+  ],
+  [
+   1342.69,
+   1346.95,
+   "Two votes for A, one for B, so the prediction is class A."
+  ],
+  [
+   1347.65,
+   1351.57,
+   "Now Manhattan, adding the absolute gaps."
+  ],
+  [
+   1351.57,
+   1355.0,
+   "X one: one plus zero, which is one."
+  ],
+  [
+   1355.0,
+   1357.85,
+   "X two: three plus three, six."
+  ],
+  [
+   1357.85,
+   1360.79,
+   "X three: three plus two, five."
+  ],
+  [
+   1360.79,
+   1363.63,
+   "X four: five plus zero, five."
+  ],
+  [
+   1364.33,
+   1370.85,
+   "The three nearest are now x one at one, and x three and x four, both tied at five."
+  ],
+  [
+   1370.85,
+   1372.6,
+   "X two, at six, is out."
+  ],
+  [
+   1372.6,
+   1376.97,
+   "The Manhattan neighbourhood is a diamond, not a circle."
+  ],
+  [
+   1376.97,
+   1378.24,
+   "Labels: A, B, B."
+  ],
+  [
+   1378.24,
+   1381.9,
+   "Two votes for B, so the prediction is class B."
+  ],
+  [
+   1382.6,
+   1388.02,
+   "So the same data and the same K gave class A with Euclidean and class B with Manhattan."
+  ],
+  [
+   1388.02,
+   1394.06,
+   "The prediction changes with the distance, which is why the distance is a hyper-parameter, like K."
+  ],
+  [
+   1394.06,
+   1401.54,
+   "One detail: x three and x four tied at distance five, but both were inside the three nearest, so the tie did not matter."
+  ],
+  [
+   1401.54,
+   1404.66,
+   "A tie at the last place needs a tie-breaking rule."
+  ],
+  [
+   1405.36,
+   1406.06,
+   "Your turn."
+  ],
+  [
+   1406.06,
+   1412.08,
+   "Training points on a line: one and two are class A, three, four and five are class B."
+  ],
+  [
+   1412.08,
+   1414.55,
+   "A new point sits at two point four."
+  ],
+  [
+   1414.55,
+   1417.6,
+   "What does three nearest neighbours predict?"
+  ],
+  [
+   1417.6,
+   1420.28,
+   "Pause the video if you need more time."
+  ],
+  [
+   1425.28,
+   1434.17,
+   "Distances: to two, zero point four; to three, zero point six; to one, one point four; to four, one point six."
+  ],
+  [
+   1434.17,
+   1439.96,
+   "The three nearest are two, three and one, with labels A, B, A: class A."
+  ],
+  [
+   1439.96,
+   1449.67,
+   "If the new point were at two point six, the three nearest would be three, two and four, and the answer would flip to B."
+  ],
+  [
+   1450.37,
+   1451.66,
+   "How do we choose K?"
+  ],
+  [
+   1451.66,
+   1452.48,
+   "A trade-off."
+  ],
+  [
+   1452.48,
+   1460.67,
+   "Asking one friend for advice is quick, but if he is having a bad day, you get bad advice: a small K, sensitive to noise."
+  ],
+  [
+   1460.67,
+   1468.05,
+   "Asking a hundred people smooths that out, but they may know nothing about you: a large K needs lots of data."
+  ],
+  [
+   1468.05,
+   1474.87,
+   "Ask everyone in the country and you always get the same answer: K equal to N, the most common label."
+  ],
+  [
+   1474.87,
+   1477.46,
+   "For two classes, an odd K avoids ties."
+  ],
+  [
+   1478.16,
+   1479.02,
+   "A simulation."
+  ],
+  [
+   1479.02,
+   1485.17,
+   "Two classes in the plane, pink with forty-five points and cyan with thirty-five, overlapping."
+  ],
+  [
+   1485.17,
+   1488.67,
+   "The shading shows what kNN predicts at each location."
+  ],
+  [
+   1488.67,
+   1499.04,
+   "With K equal to one the training error is zero, since each point is its own nearest neighbour, but the boundary is jagged, with islands around single points."
+  ],
+  [
+   1499.04,
+   1503.27,
+   "It follows the noise: a flexible model, low bias, high variance."
+  ],
+  [
+   1503.97,
+   1507.04,
+   "With K equal to fifteen, the boundary is smooth."
+  ],
+  [
+   1507.04,
+   1510.38,
+   "A single odd point no longer carries its own island."
+  ],
+  [
+   1510.38,
+   1515.25,
+   "The training error is higher than before, but the model is much more stable."
+  ],
+  [
+   1515.95,
+   1523.71,
+   "With K equal to eighty, all the training points, the prediction is the same everywhere: the majority class, pink."
+  ],
+  [
+   1523.71,
+   1528.11,
+   "Training error is thirty-five out of eighty, forty-four percent."
+  ],
+  [
+   1528.11,
+   1530.79,
+   "A rigid model: high bias, low variance."
+  ],
+  [
+   1530.79,
+   1537.67,
+   "This is the picture from Recitation two, slide seventeen, with K equal to one, four and two hundred."
+  ],
+  [
+   1538.37,
+   1539.61,
+   "How do we pick K?"
+  ],
+  [
+   1539.61,
+   1541.22,
+   "Not by training error."
+  ],
+  [
+   1541.22,
+   1548.01,
+   "The cyan curve, the training error, is zero at K equal to one and only gets worse as K grows."
+  ],
+  [
+   1548.01,
+   1551.81,
+   "Choosing by it, we would always pick K equal to one."
+  ],
+  [
+   1552.51,
+   1560.07,
+   "Now add the validation error, the orange curve: the error on a separate set of examples that were not used for the lookup."
+  ],
+  [
+   1560.07,
+   1568.76,
+   "It starts high at K equal to one, falls as K grows, stays low for a long stretch, and then shoots up to fifty percent when K gets too large."
+  ],
+  [
+   1569.46,
+   1573.04,
+   "The best K is where the validation error is lowest."
+  ],
+  [
+   1573.04,
+   1577.4,
+   "Too small: overfitting, perfect on training, poor on new data."
+  ],
+  [
+   1577.4,
+   1579.09,
+   "Too large: underfitting."
+  ],
+  [
+   1579.09,
+   1585.63,
+   "Important for the exam: a bigger K means higher bias and lower variance, so less overfitting."
+  ],
+  [
+   1585.63,
+   1589.78,
+   "For a decision tree, a bigger depth means MORE overfitting."
+  ],
+  [
+   1589.78,
+   1593.72,
+   "The direction is opposite, and the lecturer asked exactly this."
+  ],
+  [
+   1594.42,
+   1597.73,
+   "In week one language: each value of K is a prophet."
+  ],
+  [
+   1597.73,
+   1603.45,
+   "We try each, measure the validation error, and pick the best: ERM on the validation set."
+  ],
+  [
+   1603.45,
+   1610.33,
+   "The same rule applies to the distance and the features: compare on validation, never tune on the test set."
+  ],
+  [
+   1610.33,
+   1614.29,
+   "Use the test set once, at the end, to estimate the true risk."
+  ],
+  [
+   1614.99,
+   1616.13,
+   "Pause and think."
+  ],
+  [
+   1616.13,
+   1620.12,
+   "You train kNN with K equal to one, five and twenty-five."
+  ],
+  [
+   1620.12,
+   1623.89,
+   "Training errors are zero, eight and fourteen percent."
+  ],
+  [
+   1623.89,
+   1627.95,
+   "Validation errors are twenty, twelve and fifteen percent."
+  ],
+  [
+   1627.95,
+   1629.52,
+   "Which K do you choose?"
+  ],
+  [
+   1629.52,
+   1632.22,
+   "Pause the video if you need more time."
+  ],
+  [
+   1637.22,
+   1641.69,
+   "Choose K equal to five, the lowest validation error, twelve percent."
+  ],
+  [
+   1641.69,
+   1650.22,
+   "K equal to one has the lowest training error, zero, but that is exactly what overfitting looks like: twenty percent on validation."
+  ],
+  [
+   1650.22,
+   1655.8,
+   "Training error is always best at K equal to one, so it can never be used to choose K."
+  ],
+  [
+   1656.5,
+   1657.32,
+   "Next, speed."
+  ],
+  [
+   1657.32,
+   1658.4,
+   "kNN can be slow."
+  ],
+  [
+   1658.4,
+   1661.46,
+   "There is no training: we just store the data."
+  ],
+  [
+   1661.46,
+   1669.76,
+   "But every prediction computes the distance to every training example: with m examples of n features, m times n operations."
+  ],
+  [
+   1669.76,
+   1679.41,
+   "Picking the K smallest costs only about m more, with QuickSelect, so the total is order m times n, O of N per query in the lecture's notation."
+  ],
+  [
+   1679.41,
+   1684.58,
+   "With a billion training examples, every prediction touches a billion points."
+  ],
+  [
+   1685.28,
+   1690.82,
+   "On the plus side, kNN is easy to explain: you can show the neighbours that decided."
+  ],
+  [
+   1690.82,
+   1697.97,
+   "On the minus side, in very many dimensions almost all points are equally far, so nearest loses its meaning."
+  ],
+  [
+   1697.97,
+   1704.05,
+   "A common variation is weighted kNN: closer neighbours count more, or features are weighted."
+  ],
+  [
+   1704.75,
+   1710.99,
+   "To cope with speed, the lecture points to FAISS, a very fast library for nearest-neighbour search."
+  ],
+  [
+   1710.99,
+   1712.58,
+   "Here is the slide's code."
+  ],
+  [
+   1712.58,
+   1720.85,
+   "A note from the lecture: the code was not covered in class, so treat it as an example of the interface, not something to memorise."
+  ],
+  [
+   1721.55,
+   1729.23,
+   "First the data: one hundred training points with five features each, random labels zero or one, and k equal to three."
+  ],
+  [
+   1729.23,
+   1732.44,
+   "FAISS needs the numbers as thirty-two-bit floats."
+  ],
+  [
+   1732.44,
+   1736.05,
+   "The data is random, so the predictions are meaningless."
+  ],
+  [
+   1736.05,
+   1738.28,
+   "We only want to see the interface."
+  ],
+  [
+   1738.98,
+   1740.45,
+   "Next, build an index."
+  ],
+  [
+   1740.45,
+   1744.36,
+   "IndexFlatL2 means an exact search using the L2 distance."
+  ],
+  [
+   1744.36,
+   1746.8,
+   "Then add the training points to it."
+  ],
+  [
+   1746.8,
+   1750.64,
+   "This is the training step, and it only stores the data."
+  ],
+  [
+   1751.34,
+   1752.41,
+   "Finally, search."
+  ],
+  [
+   1752.41,
+   1759.68,
+   "For each of ten test points it returns the indices of its three nearest training points, and their distances."
+  ],
+  [
+   1759.68,
+   1765.42,
+   "Then bincount counts each label and argmax picks the most frequent: the majority vote."
+  ],
+  [
+   1765.42,
+   1773.23,
+   "One detail the slide omits: this flat index is still an exact scan of all points, heavily optimised, and GPU-capable."
+  ],
+  [
+   1773.23,
+   1776.36,
+   "FAISS also has much faster approximate indexes."
+  ],
+  [
+   1776.36,
+   1779.23,
+   "The distances it returns are squared L two."
+  ],
+  [
+   1779.93,
+   1782.02,
+   "The kNN part of Exercise two."
+  ],
+  [
+   1782.02,
+   1790.51,
+   "About thirty thousand US cities, with longitude and latitude as features and the state, about fifty classes, as label."
+  ],
+  [
+   1790.51,
+   1799.21,
+   "In task five point one you implement kNN as we saw: all distances, sort, first k, count classes, predict the most common."
+  ],
+  [
+   1799.21,
+   1802.52,
+   "It must support L one and L two and use faiss."
+  ],
+  [
+   1802.52,
+   1809.0,
+   "Run five values of k with two distances and report a five by two table of test accuracies."
+  ],
+  [
+   1809.0,
+   1813.68,
+   "Save all ten models: later you choose by validation, not by test."
+  ],
+  [
+   1814.38,
+   1816.78,
+   "The questions follow our chapters."
+  ],
+  [
+   1816.78,
+   1819.26,
+   "Question one: the trend as k grows."
+  ],
+  [
+   1819.26,
+   1822.45,
+   "A tiny k follows noise, a huge k oversmooths."
+  ],
+  [
+   1822.45,
+   1833.15,
+   "With thirty thousand cities and fifty states, a state has about six hundred cities on average, so k equal to three thousand reaches across many states."
+  ],
+  [
+   1833.15,
+   1836.55,
+   "Question two: plot decision regions and compare."
+  ],
+  [
+   1836.55,
+   1841.23,
+   "A small k gives jagged, patchy regions; the best k, smoother ones."
+  ],
+  [
+   1841.23,
+   1843.92,
+   "For L one versus L two, remember this."
+  ],
+  [
+   1844.62,
+   1848.63,
+   "Look at the set of points at distance exactly one from the centre."
+  ],
+  [
+   1848.63,
+   1851.72,
+   "For L one, the Manhattan distance, it is a diamond."
+  ],
+  [
+   1852.42,
+   1856.1,
+   "For L two, the Euclidean distance, it is a circle."
+  ],
+  [
+   1856.8,
+   1863.28,
+   "kNN gathers neighbours in these shapes, so the neighbour sets differ, and so do the decision borders."
+  ],
+  [
+   1863.28,
+   1866.68,
+   "L one tends to give borders that lean along the axes."
+  ],
+  [
+   1866.68,
+   1871.05,
+   "In this exercise, explain every plot and every number in the report."
+  ],
+  [
+   1871.05,
+   1876.38,
+   "The anomaly detection part, which also uses kNN distances, comes in the next video."
+  ],
+  [
+   1877.08,
+   1880.45,
+   "The lecturer's 2026 Moed A, question two, six points."
+  ],
+  [
+   1880.45,
+   1884.91,
+   "Important for the exam: it is exactly what this video taught."
+  ],
+  [
+   1884.91,
+   1888.13,
+   "A big dataset of N examples with d features."
+  ],
+  [
+   1888.13,
+   1895.81,
+   "Choose between a decision tree of maximum depth k and k nearest neighbours with parameter k, brute force."
+  ],
+  [
+   1895.81,
+   1898.08,
+   "N and d are much larger than k."
+  ],
+  [
+   1898.08,
+   1900.13,
+   "Part a: which trains faster?"
+  ],
+  [
+   1900.13,
+   1902.33,
+   "Part b: which predicts faster?"
+  ],
+  [
+   1902.33,
+   1909.28,
+   "Part c: if you increase k significantly, how does the risk of overfitting change in each model?"
+  ],
+  [
+   1909.28,
+   1909.86,
+   "Justify."
+  ],
+  [
+   1910.56,
+   1912.09,
+   "Part a: training time."
+  ],
+  [
+   1912.09,
+   1916.03,
+   "kNN trains faster: its training is only storing the data."
+  ],
+  [
+   1916.03,
+   1927.18,
+   "A decision tree must build many nodes, and at each node it goes over all features of every example and computes the entropy, or accuracy, of each possible split."
+  ],
+  [
+   1927.18,
+   1928.71,
+   "That is a lot of work."
+  ],
+  [
+   1929.41,
+   1932.53,
+   "Part b: prediction time, the other way round."
+  ],
+  [
+   1932.53,
+   1940.49,
+   "The tree is faster: a new example passes through at most k nodes, checking one feature against a threshold at each."
+  ],
+  [
+   1940.49,
+   1947.15,
+   "kNN computes the distance to all N points, order N times d, then picks the k smallest and votes."
+  ],
+  [
+   1947.15,
+   1949.64,
+   "That is much more than k operations."
+  ],
+  [
+   1950.34,
+   1951.65,
+   "Part c is the trap."
+  ],
+  [
+   1951.65,
+   1956.26,
+   "The same letter k means two things, pulling in opposite directions."
+  ],
+  [
+   1956.26,
+   1964.86,
+   "In the tree, k is the depth: a deeper tree is far more expressive and fits the training set easily: high risk of overfitting."
+  ],
+  [
+   1964.86,
+   1971.33,
+   "In kNN, k is the number of neighbours: more neighbours mean a smoother, less expressive model."
+  ],
+  [
+   1971.33,
+   1975.11,
+   "Higher bias, lower variance: lower risk of overfitting."
+  ],
+  [
+   1975.11,
+   1978.35,
+   "Two decisive sentences, and you get the points."
+  ],
+  [
+   1979.05,
+   1982.82,
+   "Now an older exam, twenty nineteen Moed B, question nine."
+  ],
+  [
+   1982.82,
+   1986.99,
+   "For a k nearest neighbours classifier, which statement is true?"
+  ],
+  [
+   1986.99,
+   1996.33,
+   "The variance increases when k increases; the training error increases when k increases; the bias increases when k increases; or none is true."
+  ],
+  [
+   1996.33,
+   1998.85,
+   "Pause the video if you need more time."
+  ],
+  [
+   2003.85,
+   2007.41,
+   "The answer is that the bias increases when k increases."
+  ],
+  [
+   2007.41,
+   2014.39,
+   "A larger k averages over more neighbours, so the variance goes down and the bias goes up; option a is false."
+  ],
+  [
+   2014.39,
+   2023.25,
+   "Option b is true on average, since k equal to one has zero training error, but not guaranteed at every step, so c is the cleanest answer."
+  ],
+  [
+   2023.25,
+   2026.74,
+   "That is our answer; the official key is not available."
+  ],
+  [
+   2027.44,
+   2030.18,
+   "Next, 2022 Moed A, question fourteen."
+  ],
+  [
+   2030.18,
+   2035.15,
+   "A classifier reaches zero training loss but is not perfect on test."
+  ],
+  [
+   2035.15,
+   2038.55,
+   "Claim one: kNN always gets zero training risk."
+  ],
+  [
+   2038.55,
+   2042.85,
+   "False: with K above one, a training point can be outvoted."
+  ],
+  [
+   2042.85,
+   2045.44,
+   "Claim two: only K equal to one can."
+  ],
+  [
+   2045.44,
+   2045.89,
+   "False."
+  ],
+  [
+   2045.89,
+   2052.48,
+   "Claim three: if every test point also appears in the training set, the test loss is zero."
+  ],
+  [
+   2052.48,
+   2056.48,
+   "True: the prediction is a fixed function of the point."
+  ],
+  [
+   2056.48,
+   2061.59,
+   "Claim four: going from K one to two always improves test performance."
+  ],
+  [
+   2061.59,
+   2062.03,
+   "False."
+  ],
+  [
+   2062.03,
+   2063.52,
+   "The answer is three."
+  ],
+  [
+   2064.22,
+   2066.74,
+   "One more, 2022 Moed B, question ten."
+  ],
+  [
+   2066.74,
+   2070.47,
+   "Twelve points in the plane, six plus and six circles."
+  ],
+  [
+   2070.47,
+   2073.63,
+   "Euclidean kNN, ties broken in favour of plus."
+  ],
+  [
+   2073.63,
+   2078.55,
+   "We want the twelve-fold cross-validation 0-1 loss with K equal to one."
+  ],
+  [
+   2078.55,
+   2083.46,
+   "Twelve folds on twelve points means one point per fold: leave-one-out."
+  ],
+  [
+   2083.46,
+   2088.17,
+   "Hide a point, predict it from the other eleven, count the mistakes."
+  ],
+  [
+   2088.87,
+   2095.07,
+   "Look at the dashed lines: each point is connected to its nearest neighbours, all at distance one."
+  ],
+  [
+   2095.07,
+   2098.71,
+   "Each point's nearest neighbours carry the opposite label."
+  ],
+  [
+   2098.71,
+   2102.8,
+   "The top plus at zero, three has circles on both sides and below."
+  ],
+  [
+   2102.8,
+   2106.89,
+   "The circle at three, zero has three pluses around it, and so on."
+  ],
+  [
+   2107.59,
+   2115.18,
+   "So every hidden point is predicted wrongly: twelve mistakes out of twelve, cross-validation loss one point zero zero."
+  ],
+  [
+   2115.18,
+   2118.22,
+   "The later parts ask which K minimises the loss."
+  ],
+  [
+   2118.22,
+   2128.79,
+   "Our best answer is around five, with a loss near one half, but it depends on tie handling, which the exam does not state, so we trust only the K equal to one part."
+  ],
+  [
+   2128.79,
+   2132.94,
+   "K equal to one is the WORST here, even with zero training error."
+  ],
+  [
+   2133.64,
+   2137.15,
+   "Last exam question, 2024 Moed B, question four."
+  ],
+  [
+   2137.15,
+   2141.04,
+   "Part one: does kNN have a parameter vector w in R d?"
+  ],
+  [
+   2141.04,
+   2143.14,
+   "False: it is non-parametric."
+  ],
+  [
+   2143.14,
+   2147.85,
+   "Part two: its hyper-parameters are K and the distance function."
+  ],
+  [
+   2147.85,
+   2159.67,
+   "Part three, from a picture: the three nearest points to the star are a plus, a circle and a plus, so plus; to flip it, change the label of one plus neighbour."
+  ],
+  [
+   2159.67,
+   2162.96,
+   "Part four: increasing K reduces overfitting."
+  ],
+  [
+   2163.66,
+   2164.74,
+   "Common mix-ups."
+  ],
+  [
+   2164.74,
+   2167.31,
+   "There is no single correct distance."
+  ],
+  [
+   2167.31,
+   2171.23,
+   "Forgetting to rescale lets a big-number feature decide."
+  ],
+  [
+   2171.23,
+   2174.66,
+   "Cosine zero means same direction, not identical."
+  ],
+  [
+   2174.66,
+   2177.59,
+   "L zero only counts differing coordinates."
+  ],
+  [
+   2177.59,
+   2182.8,
+   "A bigger K is not always better: K equal to N gives one label everywhere."
+  ],
+  [
+   2182.8,
+   2187.73,
+   "Small K overfits, but large tree depth overfits: opposite directions."
+  ],
+  [
+   2187.73,
+   2191.38,
+   "Choose K by validation, not training or test error."
+  ],
+  [
+   2191.38,
+   2199.16,
+   "kNN does not train and has no weight vector: prediction is slow, and K and the distance are hyper-parameters."
+  ],
+  [
+   2199.86,
+   2200.46,
+   "Summary."
+  ],
+  [
+   2200.46,
+   2209.44,
+   "Nearest neighbour copies the label of the most similar training example; kNN takes the K nearest and votes, or averages."
+  ],
+  [
+   2209.44,
+   2212.73,
+   "There is no training: the data is the model."
+  ],
+  [
+   2212.73,
+   2220.06,
+   "Items become rescaled feature vectors with a distance: L two, L one, L zero, L infinity or cosine."
+  ],
+  [
+   2220.06,
+   2227.32,
+   "A small K follows noise; a large K is smooth and rigid; K equal to N predicts the majority label."
+  ],
+  [
+   2227.32,
+   2231.88,
+   "Choose K and the distance on a validation set, and test once."
+  ],
+  [
+   2231.88,
+   2234.72,
+   "Each prediction costs order N times d."
+  ],
+  [
+   2234.72,
+   2239.44,
+   "Exams: kNN against trees, K and risk, cross-validation by hand."
+  ],
+  [
+   2240.14,
+   2242.31,
+   "Before video five, from memory."
+  ],
+  [
+   2242.31,
+   2255.13,
+   "One: the three steps of nearest neighbour, why there is no training, why features are rescaled, and the five distances for f one equals one, two, three and f two equals two, two, one."
+  ],
+  [
+   2255.13,
+   2263.12,
+   "Two: why does K equal to one have zero training error yet can be a bad choice, and what does K equal to N predict?"
+  ],
+  [
+   2263.12,
+   2270.19,
+   "Three: compare kNN and a decision tree on training time, prediction time, and overfitting as k grows."
+  ],
+  [
+   2270.19,
+   2273.9,
+   "Next video: retrieval, anomaly detection and K-means."
+  ]
+ ],
+ "file": "videos/v04-nearest-neighbours.mp4",
+ "captions": "videos/v04-nearest-neighbours.vtt",
+ "questions": [
+  {
+   "q": "Patients are described by (temperature in degrees, weight in grams). Without rescaling, which feature will almost completely decide the Euclidean distance?",
+   "options": [
+    "Temperature",
+    "Weight",
+    "Both equally",
+    "Neither"
+   ],
+   "answer": 1,
+   "explain": "Weight differences are in the hundreds or thousands, temperature differences are around 1 to 3, so weight dominates the square root of the sum of squares. Rescaling fixes this.",
+   "exam": true
+  },
+  {
+   "q": "f1 = (1, 2, 3), f2 = (2, 2, 1). What is the L1 (Manhattan) distance?",
+   "options": [
+    "2",
+    "3",
+    "5",
+    "sqrt(5)"
+   ],
+   "answer": 1,
+   "explain": "|1-2| + |2-2| + |3-1| = 1 + 0 + 2 = 3."
+  },
+  {
+   "q": "f1 = (1, 2, 3) and f3 = (2, 4, 6). What is the cosine distance between them?",
+   "options": [
+    "0",
+    "1",
+    "3.74",
+    "14"
+   ],
+   "answer": 0,
+   "explain": "f3 = 2 f1, same direction, so cosine similarity is 1 and the cosine distance is 0 (although the L2 distance is sqrt(14) = 3.74)."
+  },
+  {
+   "q": "Training games (home, away) with results: (1,8) Win, (12,4) Loss, (6,7) Draw, (2,15) Win. A new game is (4, 9). With Euclidean distance, what does 1NN predict?",
+   "options": [
+    "Win",
+    "Loss",
+    "Draw",
+    "Win or Draw, tie"
+   ],
+   "answer": 2,
+   "explain": "Distances: sqrt(10) = 3.16, sqrt(89) = 9.43, sqrt(8) = 2.83, sqrt(40) = 6.32. The closest is (6,7), a Draw."
+  },
+  {
+   "q": "Why do we rescale features before computing distances? Give a small numeric example.",
+   "open": true,
+   "explain": "If one feature has much bigger numbers it dominates the distance and the others are ignored. Example: patients A (36 degrees, 70000 g) and B (39 degrees, 70500 g): raw L2 = sqrt(3^2 + 500^2) = about 500, the 3-degree fever is invisible. After min-max scaling (temperature range 6, weight range 50000 g): gaps 0.5 and 0.01, distance about 0.50, and now the fever decides. (Lecturer: normalising features is important.)",
+   "exam": true
+  },
+  {
+   "q": "Recitation 2, slide 15. Points x1 = (-1,0) A, x2 = (3,3) A, x3 = (-3,2) B, x4 = (5,0) B. New point (0,0), K = 3, MANHATTAN distance. What class?",
+   "options": [
+    "A",
+    "B",
+    "A and B tie",
+    "Cannot be decided"
+   ],
+   "answer": 1,
+   "explain": "Manhattan distances: x1 = 1, x2 = 6, x3 = 5, x4 = 5. The three nearest are x1 (A), x3 (B), x4 (B): B wins 2 to 1. (With Euclidean the answer is A.)"
+  },
+  {
+   "q": "As K increases in kNN, which is correct?",
+   "options": [
+    "bias goes down, variance goes up",
+    "bias goes up, variance goes down",
+    "both go up",
+    "both go down"
+   ],
+   "answer": 1,
+   "explain": "Larger K averages over more neighbours: smoother, more rigid. Higher bias, lower variance, less overfitting. (Like 2019 Moed B, Q9, and 2026 Moed A, Q2c.)",
+   "exam": true
+  },
+  {
+   "q": "Which data should you use to choose K?",
+   "options": [
+    "The training set (lowest training error)",
+    "The test set",
+    "A separate validation set",
+    "Any, they are the same"
+   ],
+   "answer": 2,
+   "explain": "K=1 always has the lowest training error (it overfits). The test set is for the final estimate only. Choose K, the distance and the features on a validation set.",
+   "exam": true
+  },
+  {
+   "q": "(Like 2026 Moed A, Q2.) N examples with d features, N >> k and d >> k. Which is faster to PREDICT one new point: a decision tree of depth k or brute-force k-NN?",
+   "options": [
+    "The decision tree: at most k threshold checks",
+    "k-NN: it needs no training",
+    "They cost the same",
+    "k-NN, it only looks at k points"
+   ],
+   "answer": 0,
+   "explain": "The tree checks at most k features against thresholds. k-NN computes N distances in d dimensions: O(N d), far more than k operations.",
+   "exam": true
+  },
+  {
+   "q": "(Like 2024 Moed B, Q4.) True or false: a kNN classifier has a vector of parameters w in R^d.",
+   "options": [
+    "True",
+    "False: it is non-parametric, with hyper-parameters K and the distance"
+   ],
+   "answer": 1,
+   "explain": "kNN just stores the training set. Its settings (K, the distance) are hyper-parameters, chosen on a validation set.",
+   "exam": true
+  },
+  {
+   "q": "(Like 2022 Moed B, Q10.) 12 points, 6 plus and 6 circles. Every point's nearest neighbours have the OPPOSITE label. What is the leave-one-out (12-fold) 0-1 loss of 1NN?",
+   "options": [
+    "0",
+    "0.5",
+    "1.0",
+    "0.25"
+   ],
+   "answer": 2,
+   "explain": "Each hidden point is predicted with the wrong label: 12 mistakes in 12. The loss is 1.00.",
+   "exam": true
+  },
+  {
+   "q": "(Like 2026 Moed A, Q2.) Compare a decision tree of depth k and brute-force k-NN with parameter k: training time, prediction time, and the effect of increasing k on overfitting.",
+   "open": true,
+   "explain": "Training: k-NN is faster (it only stores the data); the tree builds many nodes, scanning every feature of every example to score splits. Prediction: the tree is faster (at most k threshold checks); k-NN computes N distances in d dimensions, O(N d), then selects the k smallest and votes. Overfitting: a larger tree depth means a much more expressive tree and a HIGH risk of overfitting; a larger k in k-NN means a smoother, less expressive model (higher bias, lower variance) and a LOWER risk.",
+   "exam": true
+  },
+  {
+   "q": "Why can K = 1 not be chosen by training error? Describe what happens at K = 1 and at K = N, and how you do choose K.",
+   "open": true,
+   "explain": "At K = 1 every training point is its own nearest neighbour, so the training error is 0 even when K = 1 is a poor choice: it measures memorisation. K = 1 follows the noise (low bias, high variance); a wrong label directly causes a wrong prediction. At K = N the prediction is the majority label everywhere (high bias, low variance). We choose K (and the distance) by the lowest error on a separate validation set, and use the test set once, at the end."
+  }
+ ],
+ "cheatsheet": [
+  "Nearest neighbour (NN): 1) collect labelled training examples, 2) find the training example most similar to the new one, 3) copy its label. No training: the data is the model (non-parametric).",
+  "Representation: F(x) = feature vector (list of numbers). distance(x1, x2) = D(F(x1), F(x2)). Choices: F and D. Both depend on the task (Bob vs Harry).",
+  "Rescale features to comparable ranges first (min-max: x' = (x - min) / (max - min), or z-score). Otherwise big-number features dominate.",
+  "L2 = sqrt(sum_s |f1_s - f2_s|^2); L1 = sum_s |f1_s - f2_s|; L0 = number of coordinates that differ; L-inf = max_s |f1_s - f2_s|.",
+  "Cosine distance = 1 - (f1 . f2) / (||f1|| ||f2||). Depends only on the angle. (1,2,3) and (2,4,6): cosine 0, L2 = sqrt(14) = 3.74.",
+  "Minkowski: L_p = (sum |gap|^p)^(1/p); p = 1 Manhattan, p = 2 Euclidean, p = infinity largest gap. L0 is not a true norm.",
+  "Worked example: f1 = (1,2,3), f2 = (2,2,1): L2 = sqrt5 = 2.24, L1 = 3, L0 = 2, L-inf = 2, cosine = 1 - 9/(sqrt14 * 3) = 0.20.",
+  "kNN: distance to all training examples, take the K nearest. Classification: majority label. Regression: average of the K labels. Hyper-parameters: K and the distance. Non-parametric (no weight vector).",
+  "K = 1: follows the noise (low bias, high variance, zero training error, sensitive to wrong labels). Large K: smooth (high bias, low variance). K = N: always the majority label. Odd K avoids ties for 2 classes.",
+  "Choose K, the distance and the features on a VALIDATION set (each K is a prophet); the test set only once at the end. Training error always prefers K = 1.",
+  "FAISS: faiss.IndexFlatL2(d); index.add(x_train); distances, idx = index.search(x_test, k). Exact brute force (squared L2), optimised; approximate indexes exist.",
+  "Recitation 2 example: new (0,0), K = 3. Euclidean: x1 1 (A), x3 3.61 (B), x2 4.24 (A) -> A. Manhattan: x1 1 (A), x3 5 (B), x4 5 (B) -> B. The distance changes the answer.",
+  "Football (4,9): sorted distances Draw 2.83, Win 3.16, Win 6.32. 1NN = Draw, 3NN = Win.",
+  "2026 Moed A Q2: kNN trains faster (stores data); tree predicts faster (at most k checks vs O(N d)); larger k: tree overfits MORE, kNN overfits LESS."
+ ],
+ "exam_focus": [
+  "Compute L2, L1, L0, L-infinity and cosine distances by hand for small vectors, and know when each is useful (cosine: direction only).",
+  "Explain why features must be rescaled before measuring distances, with an example (the lecturer called normalisation important).",
+  "Run 1NN by hand: compute the distance to every training example and copy the label of the nearest (the base for every kNN exam question later in this video).",
+  "Distance and features depend on the task: representation and distance are choices, not facts.",
+  "kNN vs a decision tree (2026 Moed A, Q2): no training vs expensive training; O(N d) prediction vs at most k checks; larger k reduces overfitting in kNN but depth increases it in a tree.",
+  "Effect of K: small K = low bias, high variance (follows noise); large K = high bias, low variance; K = N = the majority label. Choose K and the distance on a validation set.",
+  "kNN is non-parametric: hyper-parameters (K, the distance), no weight vector. Run kNN by hand (vote or average), also with L1 vs L2 (Recitation 2).",
+  "Cross-validation of kNN by hand (2022 Moed B, Q10) and the claims about zero training error (2022 Moed A, Q14)."
+ ],
+ "exam_practice": [
+  "Direct practice for this part: no exam asks for the distance formulas alone, so do the worked example (f1 = (1, 2, 3), f2 = (2, 2, 1)) from memory, then with new vectors of your own.",
+  "2026 Moed A, Question 2 (exams/IML_2026_Moed_A.pdf, page 3): decision tree vs k-NN, training time, prediction time and overfitting; official answer: exams/IML_2026_Moed_A_Answer.pdf (page 2, in Hebrew).",
+  "2019 Moed B, Question 9 (exams/67577_2019_2_2_1.pdf): which kNN statement is true (our answer: bias increases with k; the official key is not available).",
+  "2022 Moed A, Question 14 (version-1 file exams/67577_2022_2_1_1.pdf): kNN with zero training loss; answer 3. Stretch: Question 8 in the same file (the CrazyAlgorithm code: which algorithm does it resemble, a mutual-nearest-neighbours k-NN; our solution is in notes/exams_older.md).",
+  "2022 Moed B, Question 10 (version-1 file exams/67577_2022_2_2_1.pdf): 12-fold cross-validation of kNN on 12 points. K = 1 gives loss 1.00; the other parts depend on tie-breaking.",
+  "2024 Moed B, Question 4 (exams/67577_2024_2_2_1.pdf): kNN parameters, hyper-parameters, a 3NN vote from a picture, and a way to reduce overfitting. No official solutions exist for these older exams; our answers are in notes/exams_older.md."
+ ],
+ "recitation_practice": [
+  "Lecture 2, slide 28: recompute all five distances for f1 = (1, 2, 3), f2 = (2, 2, 1), and the cosine distance to f3 = (2, 4, 6).",
+  "Lecture 2, slide 17: run 1NN for the new game (4, 9) using the Manhattan distance instead of the Euclidean one (distances 4, 13, 4, 8). Does the prediction change? Careful: two games tie for nearest, so say what a tie-breaking rule would do.",
+  "Lecture 2, slide 25: for three new prediction tasks of your own, write down which features you would choose and which you would rescale.",
+  "Recitation 2, slide 13: for each of 5 tasks of your own, say whether it is supervised classification, supervised regression or unsupervised.",
+  "Recitation 2, slide 15: redo the example with K = 1 and K = 2 for both distances, and with the L-infinity distance for K = 3.",
+  "Recitation 2, slide 17: for the three plots (K = 1, 4, 200) say which is overfitting and which is underfitting, and what K = 200 means for the whole data set.",
+  "Exercise 2, Part 5.1-5.2 (Ex/all Ex2/Exercise_2_2026.pdf): implement KNNClassifier with faiss, run the 5 x 2 table of K and L1 / L2, and answer the questions about the trend and the decision regions.",
+  "Lecture 2, slides 35-36: redraw the border example with 7 points and find K for which the vote is right and K for which it is wrong."
+ ],
+ "flashcards": [
+  {
+   "front": "State the three steps of nearest neighbour (NN).",
+   "back": "1) Collect a labelled training set. 2) Find the training example most similar to the target. 3) Use its label as the prediction.",
+   "exam": true
+  },
+  {
+   "front": "Why is NN called non-parametric, and what does it train?",
+   "back": "There are no parameters to fit. It just stores the training data; the data is the model. All the work happens at prediction time.",
+   "exam": false
+  },
+  {
+   "front": "How do we turn items into a distance?",
+   "back": "A feature extractor F maps each item to a vector, then distance(x1, x2) = D(F(x1), F(x2)) for a geometric distance D.",
+   "exam": false
+  },
+  {
+   "front": "Why does the best distance depend on the task? (Bob and Harry)",
+   "back": "Bob, the coach, cares about the defence; Harry, the hooligan, cares about where he can enter the pitch. The same two games are close for one and far for the other.",
+   "exam": false
+  },
+  {
+   "front": "Why rescale features?",
+   "back": "To bring them to comparable ranges so that a feature with huge numbers (km^2, grams) does not dominate the distance. The lecturer called it important.",
+   "exam": true
+  },
+  {
+   "front": "Formula and meaning of the L2 distance.",
+   "back": "sqrt(sum_s |f1_s - f2_s|^2): the straight-line (Euclidean) distance.",
+   "exam": true
+  },
+  {
+   "front": "Formula and meaning of the L1 distance.",
+   "back": "sum_s |f1_s - f2_s|: add the absolute gaps (Manhattan, taxi distance).",
+   "exam": true
+  },
+  {
+   "front": "What do L0 and L-infinity compute?",
+   "back": "L0: the number of coordinates that differ. L-infinity: the largest absolute gap max_s |f1_s - f2_s|.",
+   "exam": false
+  },
+  {
+   "front": "Cosine distance: formula and when to use it?",
+   "back": "1 - (f1/||f1||) . (f2/||f2||). Depends only on the direction; use it when length does not matter, such as word counts.",
+   "exam": true
+  },
+  {
+   "front": "Why can hand-made features be dangerous?",
+   "back": "A feature may work on past data only because of past discrimination (e.g. skin colour for loans) and then repeats the bias. Accuracy on the past is not the same as the right choice.",
+   "exam": false
+  },
+  {
+   "front": "The kNN rule (classification and regression)?",
+   "back": "Find the K training examples nearest to the new one. Classification: predict the majority label. Regression: predict the average of the K labels.",
+   "exam": true
+  },
+  {
+   "front": "What are the hyper-parameters of kNN? Does it have parameters?",
+   "back": "K and the distance function (also feature scaling / weighting). No parameters: it is non-parametric, it stores the training set (2024 Moed B Q4).",
+   "exam": true
+  },
+  {
+   "front": "What does K = N predict? What does K = 1 do?",
+   "back": "K = N: the most common label in the training set, for every new point. K = 1: copies the nearest label: zero training error, sensitive to noise and wrong labels.",
+   "exam": false
+  },
+  {
+   "front": "Effect of increasing K on bias, variance and overfitting?",
+   "back": "Bias up, variance down, less overfitting (smoother, more rigid). Opposite direction to a decision tree's depth.",
+   "exam": true
+  },
+  {
+   "front": "How do you choose K?",
+   "back": "On a validation set: pick the K with the lowest validation error (each K is a prophet). Training error always prefers K = 1; the test set is used once at the end.",
+   "exam": true
+  },
+  {
+   "front": "kNN vs decision tree: training time and prediction time?",
+   "back": "Training: kNN faster (it just stores the data). Prediction: tree faster (at most k threshold checks) vs kNN O(N d) distances. (2026 Moed A Q2)",
+   "exam": true
+  },
+  {
+   "front": "Why is kNN prediction slow, and what are the costs?",
+   "back": "Each query computes the distance to all m training points in n dimensions: O(mn) (plus O(m) to select the K smallest). Training memory O(mn).",
+   "exam": false
+  },
+  {
+   "front": "What does FAISS's IndexFlatL2 do?",
+   "back": "Exact brute-force nearest-neighbour search with the L2 distance, heavily optimised (GPU-capable). Returns squared distances and indices. Approximate indexes are faster.",
+   "exam": false
+  },
+  {
+   "front": "2022 Moed A Q14: can kNN with zero training loss still be imperfect on test? Which claim is true?",
+   "back": "Yes. Only 'if every test point appears in the training set, the test loss is zero' is true: kNN is a fixed function of the point. K > 1 can still have training errors; larger K does not always improve test.",
+   "exam": true
+  },
+  {
+   "front": "How do L1 and L2 differ in kNN (Exercise 2)?",
+   "back": "L1 neighbourhoods are diamonds, L2 neighbourhoods are circles, so the neighbours chosen and the decision borders differ (L1 borders lean along the axes).",
+   "exam": false
+  }
+ ]
+}

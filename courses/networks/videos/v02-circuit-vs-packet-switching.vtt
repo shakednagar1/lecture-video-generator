@@ -1,0 +1,1067 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.783
+Welcome back.
+
+00:00:00.783 --> 00:00:05.364
+This is video two of lecture one: circuit switching versus packet switching.
+
+00:00:05.364 --> 00:00:13.560
+By the end you will know the two big ways to build a network, why the telephone network chose one, and why the Internet chose the other.
+
+00:00:14.560 --> 00:00:15.524
+Here is the hook.
+
+00:00:15.524 --> 00:00:21.418
+Your laptop opens a web page, and its data has to cross many links shared with millions of other people.
+
+00:00:21.418 --> 00:00:26.633
+Should the network set aside a private line for you, like the phone network does for a call?
+
+00:00:26.633 --> 00:00:31.224
+Or should it chop your data into small packets and mix them with everyone else's?
+
+00:00:31.224 --> 00:00:38.536
+We are still in the foundations: this video builds on the vocabulary of video one, and prepares us for the layers in video three.
+
+00:00:39.236 --> 00:00:42.041
+Before we start, a quick recap of video one.
+
+00:00:42.041 --> 00:00:44.718
+A host is an end device, like your laptop.
+
+00:00:44.718 --> 00:00:48.160
+A node is a router or a switch that passes data along.
+
+00:00:48.160 --> 00:00:50.582
+A link is the connection between them.
+
+00:00:50.582 --> 00:00:53.960
+Bandwidth is how many bits per second a link carries.
+
+00:00:53.960 --> 00:00:57.976
+Transmission delay is the packet size divided by the bandwidth.
+
+00:00:57.976 --> 00:01:01.928
+Propagation delay is the distance divided by the signal speed.
+
+00:01:01.928 --> 00:01:06.644
+And queueing delay is the time spent waiting in line behind other packets.
+
+00:01:06.644 --> 00:01:08.684
+We will meet all of these again.
+
+00:01:09.384 --> 00:01:10.991
+Let's start with an analogy.
+
+00:01:10.991 --> 00:01:17.536
+Imagine that before you may travel to a friend, you must book a private road all the way from your door to theirs.
+
+00:01:17.536 --> 00:01:23.162
+While you hold the booking, nobody else can use any part of that road, even when you stop to rest.
+
+00:01:23.162 --> 00:01:25.344
+That is the idea of circuit switching.
+
+00:01:26.044 --> 00:01:28.980
+The best known example is the telephone network.
+
+00:01:28.980 --> 00:01:35.525
+Alexander Graham Bell demonstrated the telephone in eighteen seventy-six, at an exhibition in Philadelphia.
+
+00:01:35.525 --> 00:01:43.660
+A phone call needs a steady, uninterrupted stream of voice, so the telephone network was built around reserving a path for each call.
+
+00:01:44.360 --> 00:01:46.490
+Here is a small telephone network.
+
+00:01:46.490 --> 00:01:48.243
+Alice and Bob are the hosts.
+
+00:01:48.243 --> 00:01:52.878
+The squares marked S are switches: nodes that connect one link to another.
+
+00:01:52.878 --> 00:01:57.576
+Switching just means moving data from an incoming link to an outgoing link.
+
+00:01:57.576 --> 00:02:03.651
+Circuit switching means that a whole circuit, a reserved path from Alice to Bob, is set up first.
+
+00:02:03.651 --> 00:02:04.904
+It has three phases.
+
+00:02:05.604 --> 00:02:07.059
+Phase one is establish.
+
+00:02:07.059 --> 00:02:09.463
+Alice's call creates a circuit to Bob.
+
+00:02:09.463 --> 00:02:15.725
+Every switch along the path stores information about this connection and reserves resources for it.
+
+00:02:15.725 --> 00:02:21.924
+If no circuit is available, because every resource on the way is taken, Alice hears a busy signal.
+
+00:02:22.624 --> 00:02:24.090
+Phase two is transfer.
+
+00:02:24.090 --> 00:02:27.890
+Alice sends data over the circuit, as a continual stream.
+
+00:02:27.890 --> 00:02:31.756
+Notice that the data does not carry a destination address.
+
+00:02:31.756 --> 00:02:36.088
+It doesn't need one, because every switch already knows the path.
+
+00:02:36.788 --> 00:02:38.254
+Phase three is teardown.
+
+00:02:38.254 --> 00:02:46.196
+When the call is over, Alice tears the circuit down, and all the reserved resources are released so that other calls can use them.
+
+00:02:46.896 --> 00:02:48.908
+Now let's look inside one switch.
+
+00:02:48.908 --> 00:02:54.090
+Several circuits arrive on incoming links, and each must leave on some outgoing link.
+
+00:02:54.090 --> 00:02:58.968
+The question is: how does the node connect an incoming link to an outgoing link?
+
+00:02:59.668 --> 00:03:02.192
+In circuit switching the answer is simple.
+
+00:03:02.192 --> 00:03:10.484
+The switch is configured at setup time so that each circuit is wired straight through, from its incoming link to its chosen outgoing link.
+
+00:03:10.484 --> 00:03:13.368
+It never needs to read anything inside the data.
+
+00:03:13.368 --> 00:03:15.892
+That makes switching very simple and fast.
+
+00:03:16.592 --> 00:03:19.566
+In the early days, the switch really was a person.
+
+00:03:19.566 --> 00:03:25.575
+An operator sat at a switchboard and plugged each caller straight through to the line they asked for.
+
+00:03:25.575 --> 00:03:33.368
+Later, in eighteen eighty-nine, Almon Strowger invented the first automatic mechanical switch, and modern switches descend from it.
+
+00:03:34.068 --> 00:03:36.495
+Let's draw the timing of a circuit.
+
+00:03:36.495 --> 00:03:41.417
+Each vertical line is one device: Host one, two switches, and Host two.
+
+00:03:41.417 --> 00:03:42.735
+Time runs downward.
+
+00:03:42.735 --> 00:03:45.300
+A slanted bar is a message in flight.
+
+00:03:46.000 --> 00:03:47.912
+First the setup message goes out.
+
+00:03:47.912 --> 00:03:49.882
+Two delays show up in the picture.
+
+00:03:49.882 --> 00:03:54.401
+The slope of the bar is the propagation delay, the time to cross the distance.
+
+00:03:54.401 --> 00:04:00.311
+The thickness of the bar is the transmission delay, the time to push the message's bits onto the link.
+
+00:04:00.311 --> 00:04:05.584
+The setup message is passed from Host one to Switch one, to Switch two, and on to Host two.
+
+00:04:06.284 --> 00:04:10.501
+Host two answers back along the same path, saying the circuit is ready.
+
+00:04:10.501 --> 00:04:13.828
+Only when this reply arrives can Host one start sending.
+
+00:04:13.828 --> 00:04:16.857
+So establishing a circuit costs a whole round trip.
+
+00:04:16.857 --> 00:04:22.916
+Remember from video one that a round trip to New York takes at least a hundred and forty milliseconds.
+
+00:04:23.616 --> 00:04:24.687
+Now the transfer.
+
+00:04:24.687 --> 00:04:31.872
+After the setup, the information flows from Host one to Host two as one continuous stream along the reserved path.
+
+00:04:32.572 --> 00:04:36.336
+And at the end, the teardown message releases the circuit.
+
+00:04:36.336 --> 00:04:40.684
+Establish, transfer, teardown: that is the whole life of a circuit.
+
+00:04:41.384 --> 00:04:43.537
+A tiny example with real numbers.
+
+00:04:43.537 --> 00:04:46.930
+Send one packet of a thousand bits over three links.
+
+00:04:46.930 --> 00:04:55.478
+Each link has a bandwidth of one megabit per second, so transmission takes one millisecond, and propagation takes two milliseconds.
+
+00:04:55.478 --> 00:05:03.569
+With a circuit, the setup message takes three times one plus two, which is nine milliseconds, and the reply takes nine more.
+
+00:05:03.569 --> 00:05:06.766
+The first bit leaves after eighteen milliseconds.
+
+00:05:06.766 --> 00:05:11.269
+Then the data needs one millisecond to transmit and six to propagate.
+
+00:05:11.269 --> 00:05:13.748
+Total, about twenty-five milliseconds.
+
+00:05:13.748 --> 00:05:18.642
+Packet switching just sends: three times one plus two is nine milliseconds.
+
+00:05:18.642 --> 00:05:21.056
+For small transfers, setup dominates.
+
+00:05:21.756 --> 00:05:22.699
+Pause and think.
+
+00:05:22.699 --> 00:05:31.538
+A circuit is set up over a path with a round trip of a hundred and forty milliseconds, and then you want to send a message that takes one millisecond.
+
+00:05:31.538 --> 00:05:32.717
+What is the problem?
+
+00:05:32.717 --> 00:05:34.956
+Pause the video if you need more time.
+
+00:05:39.956 --> 00:05:40.937
+The answer is B.
+
+00:05:40.937 --> 00:05:48.173
+Before a single bit moves, you wait a full round trip, about a hundred and forty times longer than the message itself.
+
+00:05:48.173 --> 00:05:52.772
+This is the setup time weakness, and we will list all four weaknesses soon.
+
+00:05:53.472 --> 00:05:56.491
+Two circuits might need the same outgoing link.
+
+00:05:56.491 --> 00:05:59.060
+Does that break the idea of reservation?
+
+00:05:59.060 --> 00:05:59.252
+No.
+
+00:05:59.252 --> 00:06:05.354
+Circuit switching lets circuits share a link by splitting the link's capacity into fixed parts.
+
+00:06:05.354 --> 00:06:09.336
+This is called multiplexing, meaning many signals on one link.
+
+00:06:10.036 --> 00:06:11.767
+There are two classic ways.
+
+00:06:11.767 --> 00:06:21.450
+Time-division multiplexing, or TDM, gives each circuit certain time slots in a repeating pattern: it uses the whole link, but only for its own moments.
+
+00:06:21.450 --> 00:06:30.748
+Frequency-division multiplexing, or FDM, gives each circuit its own band of frequencies, all the time, like radio stations on different channels.
+
+00:06:31.448 --> 00:06:33.449
+Let's look at TDM more closely.
+
+00:06:33.449 --> 00:06:37.515
+On the left are three calls, the blue, the orange and the teal.
+
+00:06:37.515 --> 00:06:41.840
+They are merged onto one cable, and separated again at the far end.
+
+00:06:42.540 --> 00:06:47.677
+Time on the cable is divided into frames, and each frame is divided into slots.
+
+00:06:47.677 --> 00:06:50.928
+Here a frame has six slots, numbered zero to five.
+
+00:06:50.928 --> 00:06:55.284
+Notice what a frame means here: it is one repeating cycle of slots.
+
+00:06:55.984 --> 00:07:01.320
+The position of a slot inside the frame tells you which conversation the data belongs to.
+
+00:07:01.320 --> 00:07:08.815
+For example, slot zero of every frame always belongs to the blue call, and slots three and four to the orange and teal calls.
+
+00:07:08.815 --> 00:07:12.712
+The slot is bound to the conversation when the circuit is set up.
+
+00:07:13.412 --> 00:07:14.553
+Two consequences.
+
+00:07:14.553 --> 00:07:21.802
+First, the sender and the receiver must be synchronized, so that the receiver knows where each frame starts.
+
+00:07:21.802 --> 00:07:28.178
+Second, if a conversation has nothing to say, its slots go empty, and nobody else may use them.
+
+00:07:28.178 --> 00:07:29.588
+The capacity is lost.
+
+00:07:30.288 --> 00:07:31.750
+A warning about words.
+
+00:07:31.750 --> 00:07:35.140
+In TDM, a frame means one repeating cycle of slots.
+
+00:07:35.140 --> 00:07:43.846
+In lecture two, you will meet the link-layer frame, which is a very different thing: a unit of data with a header sent over a link.
+
+00:07:43.846 --> 00:07:45.774
+Same word, different meaning.
+
+00:07:45.774 --> 00:07:47.900
+Always check which one is meant.
+
+00:07:47.900 --> 00:07:57.936
+Tiny example: a six megabit per second link split into six equal slots gives each circuit exactly one megabit per second, whether it is talking or not.
+
+00:07:58.636 --> 00:08:01.808
+Here is the lecture's own picture of the same idea.
+
+00:08:01.808 --> 00:08:06.225
+Three conversations, blue, green and orange, are merged onto one cable.
+
+00:08:06.225 --> 00:08:15.928
+Time is divided into frames, frames into slots, numbered zero to five, and the position of a slot inside the frame decides which conversation it belongs to.
+
+00:08:15.928 --> 00:08:25.756
+To do this the network must dynamically bind a slot to a conversation when the call starts, and if a conversation does not use its slot, the capacity is lost.
+
+00:08:26.456 --> 00:08:28.932
+So what is good about circuit switching?
+
+00:08:28.932 --> 00:08:34.812
+Performance is predictable: once the circuit exists, the delay is known and nothing is dropped.
+
+00:08:34.812 --> 00:08:36.793
+It is also easy to reason about.
+
+00:08:36.793 --> 00:08:39.641
+Then why isn't the whole world built this way?
+
+00:08:39.641 --> 00:08:41.312
+Because of four weaknesses.
+
+00:08:42.012 --> 00:08:44.626
+Weakness one: not resilient to failure.
+
+00:08:44.626 --> 00:08:53.876
+Any failure along the path, a broken link or a crashed switch, prevents the transmission, and the entire transmission has to be restarted.
+
+00:08:53.876 --> 00:08:55.284
+It is all or nothing.
+
+00:08:55.984 --> 00:08:57.915
+Weakness two needs a picture.
+
+00:08:57.915 --> 00:09:01.576
+Look at the traffic of a typical application over time.
+
+00:09:01.576 --> 00:09:02.575
+It is not flat.
+
+00:09:02.575 --> 00:09:07.168
+It reaches a peak, which we call P, and is idle for much of the time.
+
+00:09:07.868 --> 00:09:11.582
+Averaged over time, the traffic has a much lower rate.
+
+00:09:11.582 --> 00:09:13.508
+We call this average rate A.
+
+00:09:14.208 --> 00:09:21.848
+A circuit has to reserve the peak rate P for the whole connection, because the network can't know when the next burst comes.
+
+00:09:21.848 --> 00:09:24.312
+But only the average A is actually used.
+
+00:09:24.312 --> 00:09:30.288
+So the utilization, the fraction of the reserved capacity that is really used, is A divided by P.
+
+00:09:30.988 --> 00:09:31.972
+How bad is it?
+
+00:09:31.972 --> 00:09:41.668
+A voice call is smooth: its peak is only about three times its average, a P to A ratio of three to one, so utilization is about one third.
+
+00:09:41.668 --> 00:09:42.581
+That is fine.
+
+00:09:42.581 --> 00:09:44.900
+But data applications are bursty.
+
+00:09:44.900 --> 00:09:52.137
+A P to A ratio of a hundred to one, or more, is common, which means utilization of one percent or less.
+
+00:09:52.137 --> 00:09:55.158
+A factor of two wasted might be acceptable.
+
+00:09:55.158 --> 00:09:57.196
+A factor of a hundred is not.
+
+00:09:57.896 --> 00:10:01.165
+Weakness three: the design is tied to one application.
+
+00:10:01.165 --> 00:10:04.858
+The telephone network was designed around the needs of voice.
+
+00:10:04.858 --> 00:10:12.608
+The lecture is careful here: this is not a general feature of circuit switching, but part of how the phone network was designed.
+
+00:10:13.308 --> 00:10:14.899
+Weakness four: setup time.
+
+00:10:14.899 --> 00:10:18.938
+Every connection needs a round trip before the first bit can move.
+
+00:10:18.938 --> 00:10:25.854
+For a long phone call that is nothing, but it hurts short transfers, like loading a small web page, a great deal.
+
+00:10:25.854 --> 00:10:36.564
+Important for the exam: these weaknesses, especially wasted bandwidth and setup time, are the standard material for explaining why the Internet does not use circuit switching.
+
+00:10:37.264 --> 00:10:38.435
+Quick calculation.
+
+00:10:38.435 --> 00:10:45.980
+An application has a peak rate of ten megabits per second and an average rate of zero point one megabits per second.
+
+00:10:45.980 --> 00:10:47.151
+It uses a circuit.
+
+00:10:47.151 --> 00:10:48.712
+What is the utilization?
+
+00:10:48.712 --> 00:10:51.184
+Pause the video if you need more time.
+
+00:10:56.184 --> 00:10:57.282
+The answer is C.
+
+00:10:57.282 --> 00:11:05.177
+Utilization is average divided by peak: zero point one divided by ten is zero point zero one, which is one percent.
+
+00:11:05.177 --> 00:11:09.227
+Ninety nine percent of what the circuit reserves is wasted.
+
+00:11:09.227 --> 00:11:11.424
+That is a data-like application.
+
+00:11:12.124 --> 00:11:14.033
+How can we fix these problems?
+
+00:11:14.033 --> 00:11:19.504
+In nineteen sixty-four, Paul Baran wrote a paper called On Distributed Communications.
+
+00:11:19.504 --> 00:11:34.074
+His ideas: distributed control, so no single machine is in charge; transferring a message in small blocks called packets; and store-and-forward delivery, meaning each node receives a whole packet, stores it, and then forwards it.
+
+00:11:34.074 --> 00:11:41.137
+Leonard Kleinrock later analyzed the maths of sharing links this way, which is called statistical multiplexing.
+
+00:11:41.137 --> 00:11:43.300
+We will get to both ideas shortly.
+
+00:11:44.000 --> 00:11:47.004
+Let's organize what we know in a family tree.
+
+00:11:47.004 --> 00:11:49.408
+At the top: a communication network.
+
+00:11:49.408 --> 00:11:53.480
+We classify networks by how their nodes exchange information.
+
+00:11:54.180 --> 00:11:56.149
+There are two main branches.
+
+00:11:56.149 --> 00:11:59.244
+A broadcast network, and a switched network.
+
+00:11:59.944 --> 00:12:05.709
+In a broadcast network, whatever one node transmits is received by every other node.
+
+00:12:05.709 --> 00:12:09.689
+This usually happens only in local area networks, or LANs.
+
+00:12:09.689 --> 00:12:17.512
+Examples: WiFi, classic Ethernet, and even a lecture hall, where whatever the lecturer says is heard by everybody.
+
+00:12:18.212 --> 00:12:27.748
+A switched network splits again into two: circuit-switched, like the phone network, and packet-switched, also called a datagram network, like the Internet.
+
+00:12:27.748 --> 00:12:30.332
+The rest of this video compares these two.
+
+00:12:31.032 --> 00:12:35.373
+Broadcast networks come back in lecture two, which is the link layer.
+
+00:12:35.373 --> 00:12:37.512
+But first, why are they a problem?
+
+00:12:38.212 --> 00:12:41.144
+Broadcast networks raise three problems.
+
+00:12:41.144 --> 00:12:43.124
+Problem one: limited range.
+
+00:12:43.124 --> 00:12:48.988
+A signal on a shared medium only reaches so far, so it covers just a small area.
+
+00:12:49.688 --> 00:12:53.011
+Problem two: coordinating access to the shared medium.
+
+00:12:53.011 --> 00:12:56.026
+If two nodes talk at once, their signals collide.
+
+00:12:56.026 --> 00:13:02.240
+Deciding who talks when is called the multiple access problem, and it fills a big part of the course.
+
+00:13:02.940 --> 00:13:04.423
+Problem three: privacy.
+
+00:13:04.423 --> 00:13:08.679
+Everybody receives everything, so everyone can read what you send.
+
+00:13:08.679 --> 00:13:14.676
+These three problems are why we cannot build the whole Internet as one big broadcast network.
+
+00:13:15.376 --> 00:13:16.584
+Now the other side.
+
+00:13:16.584 --> 00:13:18.363
+Think of the postal service.
+
+00:13:18.363 --> 00:13:19.825
+You do not book a road.
+
+00:13:19.825 --> 00:13:23.448
+You write an address on an envelope and drop it in a box.
+
+00:13:23.448 --> 00:13:30.312
+Every letter is handled on its own, and letters from many people share the same trucks and sorting machines.
+
+00:13:30.312 --> 00:13:32.283
+Nothing is reserved in advance.
+
+00:13:32.283 --> 00:13:33.808
+That's packet switching.
+
+00:13:34.508 --> 00:13:37.495
+A packet, also called a datagram, has two parts.
+
+00:13:37.495 --> 00:13:40.732
+The payload, or body, is the data being transferred.
+
+00:13:40.732 --> 00:13:47.205
+The header holds instructions to the network about how to handle the packet, such as where it should go.
+
+00:13:47.205 --> 00:13:52.806
+Think of a parcel: the address label is the header, and what is in the box is the payload.
+
+00:13:52.806 --> 00:14:02.204
+In packet switching, each packet is switched independently, each header carries the full destination address, and no resources are reserved in advance.
+
+00:14:02.904 --> 00:14:05.466
+Here is the timing diagram for packets.
+
+00:14:05.466 --> 00:14:07.175
+Host one sends packet one.
+
+00:14:07.175 --> 00:14:10.920
+As before, the slope of the bar is the propagation delay.
+
+00:14:11.620 --> 00:14:18.700
+The thickness of the bar is the transmission time of the packet at Host one: how long it takes to put all its bits onto the link.
+
+00:14:19.400 --> 00:14:23.973
+Node one waits until it has received the whole packet, then reads the header.
+
+00:14:23.973 --> 00:14:29.080
+That is the processing delay, the small gap before it forwards the packet to Node two.
+
+00:14:29.080 --> 00:14:31.040
+Then the packet goes to Host two.
+
+00:14:31.740 --> 00:14:32.894
+Now three packets.
+
+00:14:32.894 --> 00:14:37.509
+While packet one is on the second link, packet two is on the first link.
+
+00:14:37.509 --> 00:14:39.368
+The packets form a staircase.
+
+00:14:39.368 --> 00:14:46.932
+This is called pipelining: all the links work in parallel, instead of waiting for one packet to finish its whole trip.
+
+00:14:47.632 --> 00:14:49.764
+A tiny example with real numbers.
+
+00:14:49.764 --> 00:14:58.162
+Every link has bandwidth one megabit per second, each packet is one thousand bits, so transmission takes one millisecond per link.
+
+00:14:58.162 --> 00:15:02.685
+Propagation takes two milliseconds per link, and we ignore processing.
+
+00:15:02.685 --> 00:15:04.106
+There are three links.
+
+00:15:04.106 --> 00:15:08.628
+One packet needs three times one plus two, which is nine milliseconds.
+
+00:15:08.628 --> 00:15:13.538
+Three packets sent back to back arrive at nine, ten and eleven milliseconds.
+
+00:15:13.538 --> 00:15:14.636
+Not twenty-seven.
+
+00:15:14.636 --> 00:15:16.768
+That is the gain from pipelining.
+
+00:15:17.468 --> 00:15:22.131
+Here is the lecture's example network: hosts A to E, and nodes one to seven.
+
+00:15:22.131 --> 00:15:25.076
+Packets are routed one by one through the nodes.
+
+00:15:25.776 --> 00:15:27.965
+Host A sends packets to Host D.
+
+00:15:27.965 --> 00:15:31.849
+They travel through Node one, Node five and Node three.
+
+00:15:31.849 --> 00:15:34.320
+The dark blue path shows the route.
+
+00:15:35.020 --> 00:15:39.948
+Now Host B also sends to Host D, through Node four, Node five and Node three.
+
+00:15:39.948 --> 00:15:44.812
+The orange packets are interleaved with A's packets on the links they share.
+
+00:15:44.812 --> 00:15:48.396
+No one reserved anything: the packets simply take turns.
+
+00:15:48.396 --> 00:15:54.412
+Because every packet is routed independently, a later packet could even take a different path.
+
+00:15:55.112 --> 00:15:55.990
+Now the catch.
+
+00:15:55.990 --> 00:16:01.697
+Traffic is bursty: instead of evenly spaced packets, they arrive in clusters, then silence.
+
+00:16:01.697 --> 00:16:10.478
+Even if the long-term average arrival rate is below the link's transmission rate, during a burst the arrival rate can temporarily exceed it.
+
+00:16:10.478 --> 00:16:13.112
+What should the router do with the excess?
+
+00:16:13.812 --> 00:16:16.840
+One option is to drop the packets that don't fit.
+
+00:16:16.840 --> 00:16:21.228
+That works, but it wastes the work already done to bring them this far.
+
+00:16:21.928 --> 00:16:27.877
+Typically, it is better to add a buffer: memory that saves the excess packets until the burst ends.
+
+00:16:27.877 --> 00:16:29.560
+The packets wait in a queue.
+
+00:16:30.260 --> 00:16:31.932
+But buffers are not magic.
+
+00:16:31.932 --> 00:16:36.564
+Even with a buffer, packets are sometimes lost, once the buffer is full.
+
+00:16:36.564 --> 00:16:41.967
+In fact, even with an infinite buffer, packets can still be lost in some situations.
+
+00:16:41.967 --> 00:16:45.312
+And a buffer adds latency, because packets now wait.
+
+00:16:45.312 --> 00:16:49.172
+That waiting time is the queueing delay we met in video one.
+
+00:16:49.872 --> 00:16:52.125
+Queueing theory gives us a few terms.
+
+00:16:52.125 --> 00:16:57.605
+The arrival process describes how packets arrive: the average rate A, and the peak rate P.
+
+00:16:57.605 --> 00:17:04.242
+The service process describes how long it takes to send a packet; for networks it depends on the packet size.
+
+00:17:04.242 --> 00:17:08.383
+W is the average time a packet waits in the queue, the waiting time.
+
+00:17:08.383 --> 00:17:13.559
+And L is the average number of packets waiting in the queue, the length of the queue.
+
+00:17:13.559 --> 00:17:17.760
+These are background now, and we will use them in later calculations.
+
+00:17:18.460 --> 00:17:19.460
+A tiny example.
+
+00:17:19.460 --> 00:17:22.126
+A link sends one packet per millisecond.
+
+00:17:22.126 --> 00:17:25.726
+A burst of five packets arrives at once, then nothing.
+
+00:17:25.726 --> 00:17:28.259
+The first packet goes out immediately.
+
+00:17:28.259 --> 00:17:33.991
+The second waits one millisecond, the third two, the fourth three, and the fifth four.
+
+00:17:33.991 --> 00:17:41.857
+The average waiting time W is zero plus one plus two plus three plus four, divided by five, which is two milliseconds.
+
+00:17:41.857 --> 00:17:49.456
+At the start, four packets are waiting in the buffer, so the queue length L peaks at four and then drains to zero.
+
+00:17:49.456 --> 00:17:53.455
+Without a buffer, four of the five packets would be dropped.
+
+00:17:53.455 --> 00:17:55.588
+With one, they are only delayed.
+
+00:17:56.288 --> 00:17:57.735
+Now for the big idea.
+
+00:17:57.735 --> 00:18:02.215
+Here are three flows with bursty arrivals, over eight time slots.
+
+00:18:02.215 --> 00:18:07.040
+Flow one is busy early, flow two in the middle, flow three at the end.
+
+00:18:07.740 --> 00:18:12.677
+Suppose each flow is given a third of the capacity, like a circuit would do.
+
+00:18:12.677 --> 00:18:16.185
+During its burst, each flow wants more than its third.
+
+00:18:16.185 --> 00:18:19.498
+The red parts are overload: data that does not fit.
+
+00:18:19.498 --> 00:18:21.902
+Meanwhile, the other thirds sit idle.
+
+00:18:21.902 --> 00:18:23.916
+So we get frequent overloading.
+
+00:18:24.616 --> 00:18:27.630
+Now let all three flows share the total capacity.
+
+00:18:27.630 --> 00:18:33.287
+Because their bursts happen at different times, they never add up to more than the capacity.
+
+00:18:33.287 --> 00:18:35.194
+There is no overloading at all.
+
+00:18:35.194 --> 00:18:40.606
+Statistical multiplexing relies on one assumption: not all flows burst at the same time.
+
+00:18:40.606 --> 00:18:48.232
+It is very similar to insurance, and has the same failure case: if everyone has an accident at once, the insurer cannot pay.
+
+00:18:48.932 --> 00:18:50.445
+Let's put numbers on it.
+
+00:18:50.445 --> 00:18:53.029
+The link capacity is four units per slot.
+
+00:18:53.029 --> 00:18:55.866
+The three flows have the rates in this table.
+
+00:18:55.866 --> 00:19:00.971
+With fixed shares, each flow gets four thirds, about one point three three units.
+
+00:19:00.971 --> 00:19:07.464
+Flow one wants three in the first slot, so it is overloaded, and so are the others during their bursts.
+
+00:19:07.464 --> 00:19:14.019
+But if they share, the total in each slot is never more than three, which is below the capacity of four.
+
+00:19:14.019 --> 00:19:17.108
+Nothing is dropped, using the very same capacity.
+
+00:19:17.808 --> 00:19:19.583
+Let's make it more precise.
+
+00:19:19.583 --> 00:19:22.936
+Time is divided into frames, and frames into slots.
+
+00:19:22.936 --> 00:19:25.960
+Each flow generates packets during each frame.
+
+00:19:25.960 --> 00:19:30.168
+Its peak number of packets per frame is P, and its average is A.
+
+00:19:30.168 --> 00:19:34.639
+A single flow would need to be given P slots to never drop a packet.
+
+00:19:34.639 --> 00:19:38.452
+But P might be much bigger than A, which is very wasteful.
+
+00:19:38.452 --> 00:19:42.528
+With many flows, however, we can use the Law of Large Numbers.
+
+00:19:43.228 --> 00:19:53.340
+The Law of Large Numbers, from about seventeen thirteen, says: take any probability distribution, even a very variable one that ranges from zero to P.
+
+00:19:53.340 --> 00:19:54.351
+Take N samples.
+
+00:19:54.351 --> 00:20:01.429
+Then their sum is very close to N times the average, and it gets closer, percentage-wise, as N increases.
+
+00:20:01.429 --> 00:20:12.957
+For networks: with many flows sharing, the total number of packets per frame stays near N times A, so you only need to allocate slightly more than A slots per flow, not P.
+
+00:20:12.957 --> 00:20:15.316
+Sharing smooths out the variations.
+
+00:20:16.016 --> 00:20:18.308
+An illustration with real numbers.
+
+00:20:18.308 --> 00:20:24.443
+Say each flow sends ten packets in a frame with probability one in five, otherwise nothing.
+
+00:20:24.443 --> 00:20:27.342
+So the peak is ten, and the average is two.
+
+00:20:27.342 --> 00:20:29.432
+One flow alone needs ten slots.
+
+00:20:30.132 --> 00:20:32.613
+Now share the link between more flows.
+
+00:20:32.613 --> 00:20:35.682
+With four flows we need about eight slots each.
+
+00:20:35.682 --> 00:20:38.686
+With twenty-five flows, about four point four.
+
+00:20:38.686 --> 00:20:41.167
+With a hundred, about three point two.
+
+00:20:41.167 --> 00:20:46.260
+With ten thousand flows, only about two point one, almost exactly the average.
+
+00:20:46.260 --> 00:20:52.332
+The numbers are rough, but the trend is the point: the more flows, the closer to the average.
+
+00:20:53.032 --> 00:20:54.035
+Pause and think.
+
+00:20:54.035 --> 00:20:58.859
+Why does statistical multiplexing work better with more flows sharing a link?
+
+00:20:58.859 --> 00:21:01.240
+Pause the video if you need more time.
+
+00:21:06.240 --> 00:21:07.303
+The answer is B.
+
+00:21:07.303 --> 00:21:15.807
+Ups and downs of individual flows average out, so the total is close to N times the average, and you need little extra capacity.
+
+00:21:15.807 --> 00:21:18.000
+This is the Law of Large Numbers.
+
+00:21:18.700 --> 00:21:19.639
+Now the verdict.
+
+00:21:19.639 --> 00:21:22.867
+If you were building a network, which would you choose?
+
+00:21:22.867 --> 00:21:25.156
+Let's list what each approach gives us.
+
+00:21:25.856 --> 00:21:28.039
+Advantages of circuit switching.
+
+00:21:28.039 --> 00:21:33.495
+One: guaranteed bandwidth, so performance is predictable instead of best-effort.
+
+00:21:33.495 --> 00:21:40.521
+Two: a simple abstraction for the application, a reliable channel with no lost or out-of-order packets.
+
+00:21:40.521 --> 00:21:47.341
+Three: simple forwarding, because switches act by time slot or frequency and never inspect a header.
+
+00:21:47.341 --> 00:21:52.184
+Four: low per-packet overhead, since there is no header on each packet.
+
+00:21:52.884 --> 00:21:53.789
+Disadvantages.
+
+00:21:53.789 --> 00:22:01.224
+Wasted bandwidth: the connection is idle in silent periods, and we can't get the gains of statistical multiplexing.
+
+00:22:01.224 --> 00:22:08.853
+Blocked connections: if resources are insufficient, the connection is refused, so we can't give everyone okay service.
+
+00:22:08.853 --> 00:22:14.801
+Network state: nodes store per-connection information, which makes failures more disruptive.
+
+00:22:14.801 --> 00:22:19.068
+And setup delay: no communication happens until the setup is done.
+
+00:22:19.768 --> 00:22:22.172
+Packet switching has three advantages.
+
+00:22:22.172 --> 00:22:30.144
+Reliability: routers know nothing about individual conversations, so after a failure it is easy to switch to a different path.
+
+00:22:30.144 --> 00:22:33.244
+Efficiency: it exploits statistical multiplexing.
+
+00:22:33.244 --> 00:22:41.975
+Deployability: it is easier for different parties to connect their networks, because nobody promises to reserve resources for anyone else.
+
+00:22:41.975 --> 00:22:45.645
+The disadvantage: packet switching must handle congestion.
+
+00:22:45.645 --> 00:22:52.288
+Routers need more buffering and smarter dropping, and it is harder to give delay or bandwidth guarantees.
+
+00:22:52.988 --> 00:22:55.111
+Here is everything side by side.
+
+00:22:55.111 --> 00:22:58.628
+Setup: circuits need a round trip, packets just send.
+
+00:22:58.628 --> 00:23:01.946
+Resources: reserved for the whole call, or shared.
+
+00:23:01.946 --> 00:23:07.852
+Address: not in the data for circuits, a full destination address in every packet header.
+
+00:23:07.852 --> 00:23:11.899
+Bursty traffic: wasteful for circuits, efficient for packets.
+
+00:23:11.899 --> 00:23:17.739
+After a failure: a circuit breaks and must restart, while packets simply go another way.
+
+00:23:17.739 --> 00:23:23.445
+Guarantees: circuits can promise bandwidth and delay, packet switching is best effort.
+
+00:23:23.445 --> 00:23:28.820
+The phone network is the circuit example, and the Internet is the packet example.
+
+00:23:29.520 --> 00:23:35.975
+Here is how to answer the typical exam question: give two differences between circuit and packet switching.
+
+00:23:35.975 --> 00:23:46.652
+One: circuit switching reserves resources for the whole connection, with setup, transfer and teardown, while packet switching reserves nothing and routes each packet on its own.
+
+00:23:46.652 --> 00:23:56.726
+Two: circuits give guaranteed performance but waste bandwidth on bursty traffic, while packets share links through statistical multiplexing but must handle congestion.
+
+00:23:56.726 --> 00:24:02.879
+If asked which one the Internet uses, say packet switching, and give one advantage such as efficiency.
+
+00:24:02.879 --> 00:24:05.232
+Always give a reason, not just a label.
+
+00:24:05.932 --> 00:24:10.235
+Important for the exam: you may be asked to choose for a scenario.
+
+00:24:10.235 --> 00:24:16.233
+A fixed number of stations with fixed connection times: circuit, because the load is steady.
+
+00:24:16.233 --> 00:24:20.666
+A network with many link failures: packet, because packets re-route.
+
+00:24:20.666 --> 00:24:27.121
+Very many sources each sending a little, unpredictably: packet, thanks to statistical multiplexing.
+
+00:24:27.121 --> 00:24:32.401
+Urgent messages that must arrive in real time: circuit, for its guaranteed delay.
+
+00:24:32.401 --> 00:24:35.596
+And remember: the Internet uses packet switching.
+
+00:24:36.296 --> 00:24:37.623
+A few common mix-ups.
+
+00:24:37.623 --> 00:24:44.195
+Circuit switching reserves the peak rate, so utilization is average over peak, not the other way around.
+
+00:24:44.195 --> 00:24:50.072
+A frame in TDM is a repeating cycle of slots, and is not the link-layer frame of lecture two.
+
+00:24:50.072 --> 00:24:56.392
+Packets need a destination address in every header, while data in an established circuit needs none.
+
+00:24:56.392 --> 00:25:03.217
+Packet switching is not always better: it can't promise delay or bandwidth, and it has to handle congestion.
+
+00:25:03.217 --> 00:25:09.536
+And statistical multiplexing fails if all flows burst together, which is the insurance failure case.
+
+00:25:10.236 --> 00:25:11.294
+Let's summarize.
+
+00:25:11.294 --> 00:25:17.374
+Circuit switching sets up a reserved path in three phases: establish, transfer and teardown.
+
+00:25:17.374 --> 00:25:20.943
+It multiplexes a link by time slots or by frequencies.
+
+00:25:20.943 --> 00:25:27.090
+Its weaknesses are poor resilience, wasted bandwidth, a design tied to voice, and setup time.
+
+00:25:27.090 --> 00:25:32.907
+Utilization is average over peak: about a third for voice, one percent or less for data.
+
+00:25:32.907 --> 00:25:39.781
+Packet switching sends packets with a header and a payload, routed independently, with nothing reserved.
+
+00:25:39.781 --> 00:25:42.821
+Bursts need buffers, which add queueing delay.
+
+00:25:42.821 --> 00:25:47.910
+Statistical multiplexing and the Law of Large Numbers make sharing efficient.
+
+00:25:47.910 --> 00:25:55.908
+Packet switching is reliable, efficient and easy to deploy, but must handle congestion, and it is what the Internet uses.
+
+00:25:56.608 --> 00:26:00.709
+Before video three, close your notes and answer these from memory.
+
+00:26:00.709 --> 00:26:06.613
+One: name the three phases of circuit switching, and explain why setup costs a full round trip.
+
+00:26:06.613 --> 00:26:13.511
+Two: why is the utilization of a circuit average over peak, and what are the typical ratios for voice and data?
+
+00:26:13.511 --> 00:26:17.737
+Three: give two advantages and one disadvantage of packet switching.
+
+00:26:17.737 --> 00:26:22.522
+In the next video we move to lecture two and meet the layers of the Internet.
+
+00:26:22.522 --> 00:26:23.392
+See you there.
+

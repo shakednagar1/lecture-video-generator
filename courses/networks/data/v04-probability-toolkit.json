@@ -1,0 +1,2336 @@
+{
+ "id": "v04-probability-toolkit",
+ "number": 4,
+ "lecture": 2,
+ "lecture_title": "Layers + broadcast",
+ "title": "Probability toolkit for networks",
+ "subtitle": "Probability from zero: events, Bayes, expected value, and the geometric distribution you will use in every ALOHA and Stop-and-Wait question",
+ "source": "Lecture 2, slides 49-67 + Recitation week 1",
+ "recitation": "Unit A: Recitations/week1.pdf, slides 8-38",
+ "duration": 2042.2,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Need first",
+   "start": 117.92
+  },
+  {
+   "title": "Events",
+   "start": 191.12
+  },
+  {
+   "title": "Bayes",
+   "start": 391.05
+  },
+  {
+   "title": "Random variables",
+   "start": 824.46
+  },
+  {
+   "title": "Distributions",
+   "start": 980.68
+  },
+  {
+   "title": "Examples",
+   "start": 1398.56
+  },
+  {
+   "title": "Poisson process",
+   "start": 1600.65
+  },
+  {
+   "title": "Summary",
+   "start": 1904.66
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   4.5,
+   "This is video four of the course Introduction to Communication Networks."
+  ],
+  [
+   4.5,
+   6.38,
+   "It is the probability toolkit."
+  ],
+  [
+   6.38,
+   9.5,
+   "You do not need any maths beyond school fractions."
+  ],
+  [
+   9.5,
+   16.13,
+   "We will build everything from zero, with small numbers, and every idea here comes back in the next videos."
+  ],
+  [
+   17.13,
+   19.26,
+   "Here is a question to keep in mind."
+  ],
+  [
+   19.26,
+   24.85,
+   "A WiFi frame is lost with probability point two, so it arrives with probability point eight."
+  ],
+  [
+   24.85,
+   29.41,
+   "On average, how many times must your laptop send it before it gets through?"
+  ],
+  [
+   29.41,
+   34.03,
+   "The answer is one divided by point eight, which is one point two five tries."
+  ],
+  [
+   34.03,
+   37.13,
+   "By the end of this video you will know exactly why."
+  ],
+  [
+   37.13,
+   39.87,
+   "And another one: three nodes share a channel."
+  ],
+  [
+   39.87,
+   43.15,
+   "What is the chance that exactly one of them transmits?"
+  ],
+  [
+   43.15,
+   47.9,
+   "That one decides how well the channel is used, and we answer it in this video."
+  ],
+  [
+   48.6,
+   49.47,
+   "Where are we?"
+  ],
+  [
+   49.47,
+   51.63,
+   "This video is not about a layer."
+  ],
+  [
+   51.63,
+   54.4,
+   "It is a maths toolbox for the link layer."
+  ],
+  [
+   54.4,
+   57.31,
+   "In video three we saw layers and protocols."
+  ],
+  [
+   57.31,
+   65.68,
+   "Next, in video five A, we study how many devices share one wire or one radio channel, starting with a protocol called ALOHA."
+  ],
+  [
+   65.68,
+   68.65,
+   "Part two, video five B, continues with CSMA."
+  ],
+  [
+   68.65,
+   73.24,
+   "Those protocols are analysed with exactly the tools from this video."
+  ],
+  [
+   73.24,
+   83.04,
+   "In our running story, when your laptop opens a web page over WiFi, its frame may collide with someone else's, and probability tells us how often."
+  ],
+  [
+   83.74,
+   85.86,
+   "Why do networks need probability?"
+  ],
+  [
+   85.86,
+   88.5,
+   "Because they are mostly a game of chance."
+  ],
+  [
+   88.5,
+   91.4,
+   "A frame over WiFi may or may not get through."
+  ],
+  [
+   91.4,
+   92.11,
+   "Links fail."
+  ],
+  [
+   92.11,
+   93.2,
+   "Packets are lost."
+  ],
+  [
+   93.2,
+   96.87,
+   "Two devices may start sending at exactly the same moment."
+  ],
+  [
+   96.87,
+   98.93,
+   "We use probability for two jobs."
+  ],
+  [
+   98.93,
+   102.54,
+   "The first is modelling how often links and packets fail."
+  ],
+  [
+   102.54,
+   110.78,
+   "The second is analysing how efficient a protocol is, for example what fraction of the time a shared channel carries useful data."
+  ],
+  [
+   110.78,
+   117.22,
+   "The lecture and the first recitation both give a quick course on this, and this video combines them."
+  ],
+  [
+   117.92,
+   120.29,
+   "Before we start, four small things."
+  ],
+  [
+   120.29,
+   128.84,
+   "First, from videos one to three: a packet can be lost on a link, and when two devices send at once, their signals can collide."
+  ],
+  [
+   128.84,
+   137.04,
+   "Second, fractions, decimals and percent are three ways to write the same number: one half is point five is fifty percent."
+  ],
+  [
+   137.04,
+   147.56,
+   "Third, a power means repeated multiplication: point nine to the power three is point nine times point nine times point nine, which is point seven two nine."
+  ],
+  [
+   147.56,
+   151.36,
+   "Fourth, the big sigma sign just means add up many terms."
+  ],
+  [
+   151.36,
+   153.46,
+   "That is all the maths you need."
+  ],
+  [
+   154.16,
+   156.9,
+   "A probability is a number from zero to one."
+  ],
+  [
+   156.9,
+   163.0,
+   "Zero means it never happens, one means it always happens, and point five means as likely as not."
+  ],
+  [
+   163.0,
+   170.07,
+   "If success has probability point eight, then failure has probability one minus point eight, which is point two."
+  ],
+  [
+   170.07,
+   183.04,
+   "And powers of a number below one get smaller as the power grows: point nine squared is point eight one, point nine cubed is point seven two nine, and point nine to the tenth is only point three four nine."
+  ],
+  [
+   183.04,
+   187.56,
+   "Keep that in mind: many small chances multiplied together become small."
+  ],
+  [
+   187.56,
+   190.42,
+   "That will explain why long paths are fragile."
+  ],
+  [
+   191.12,
+   193.89,
+   "Let's start with chances in everyday life."
+  ],
+  [
+   193.89,
+   197.85,
+   "When you roll a die, there are six things that could happen."
+  ],
+  [
+   197.85,
+   204.77,
+   "The list of everything that could happen is called the sample space, written with the Greek letter omega."
+  ],
+  [
+   204.77,
+   208.0,
+   "For a die it is one, two, three, four, five, six."
+  ],
+  [
+   208.0,
+   210.18,
+   "For a coin it is heads and tails."
+  ],
+  [
+   210.18,
+   216.05,
+   "The sample space can be finite, like these, or infinite, like all possible waiting times."
+  ],
+  [
+   216.05,
+   221.12,
+   "In networking, an outcome might be: the frame arrived, or the frame was lost."
+  ],
+  [
+   221.82,
+   227.88,
+   "An event is a group of outcomes we care about, in other words a subset of the sample space."
+  ],
+  [
+   227.88,
+   231.75,
+   "Take a small sample space with five outcomes, one to five."
+  ],
+  [
+   231.75,
+   234.87,
+   "The event A is the outcomes one, two and three."
+  ],
+  [
+   234.87,
+   237.67,
+   "An event can be a single outcome, or many."
+  ],
+  [
+   237.67,
+   241.27,
+   "For a die, the event even is the group two, four, six."
+  ],
+  [
+   241.27,
+   247.79,
+   "For a network, the event delivered might be: the frame got through on the first try or the second."
+  ],
+  [
+   248.49,
+   251.69,
+   "Now a second event B is the outcomes four and five."
+  ],
+  [
+   251.69,
+   255.08,
+   "A and B share no outcome, so they are called disjoint."
+  ],
+  [
+   255.08,
+   260.48,
+   "And because together they cover the whole sample space, B is also the complement of A."
+  ],
+  [
+   260.48,
+   262.74,
+   "The complement of A is simply not A."
+  ],
+  [
+   262.74,
+   265.0,
+   "It is written with a bar over the A."
+  ],
+  [
+   265.0,
+   271.03,
+   "This idea is very useful: the chance that something fails is one minus the chance that it works."
+  ],
+  [
+   271.73,
+   275.08,
+   "A probability function follows three simple rules."
+  ],
+  [
+   275.08,
+   278.22,
+   "One: every probability is between zero and one."
+  ],
+  [
+   278.22,
+   283.71,
+   "Two: the whole sample space has probability one, because something always happens."
+  ],
+  [
+   283.71,
+   286.79,
+   "Three: for disjoint events, probabilities add."
+  ],
+  [
+   286.79,
+   298.65,
+   "For a fair die each number has probability one sixth, so the event even, which is two or four or six, has probability one sixth plus one sixth plus one sixth, which is one half."
+  ],
+  [
+   298.65,
+   305.61,
+   "From these rules we get the complement rule: the probability of not A is one minus the probability of A."
+  ],
+  [
+   305.61,
+   310.97,
+   "The probability of an odd number is one minus one half, which is one half again."
+  ],
+  [
+   311.67,
+   313.52,
+   "What if two events overlap?"
+  ],
+  [
+   313.52,
+   318.2,
+   "Take a die, with A equal to one or two, and B equal to two or three."
+  ],
+  [
+   318.2,
+   320.05,
+   "They share the outcome two."
+  ],
+  [
+   320.05,
+   324.11,
+   "Each has probability two sixths, so the sum is four sixths."
+  ],
+  [
+   324.11,
+   328.65,
+   "But A or B is one, two, three, which has probability three sixths."
+  ],
+  [
+   328.65,
+   331.4,
+   "Adding counted the shared outcome twice."
+  ],
+  [
+   331.4,
+   340.13,
+   "So in general, the probability of A or B is at most the probability of A plus the probability of B, written less than or equal."
+  ],
+  [
+   340.13,
+   343.29,
+   "Equality holds only when A and B are disjoint."
+  ],
+  [
+   343.29,
+   348.17,
+   "This upper bound is called the union bound, and it is a handy shortcut."
+  ],
+  [
+   348.87,
+   349.98,
+   "Pause and think."
+  ],
+  [
+   349.98,
+   351.43,
+   "A fair die is rolled."
+  ],
+  [
+   351.43,
+   356.97,
+   "What is the probability of getting an even number, or a number bigger than four?"
+  ],
+  [
+   356.97,
+   360.71,
+   "Is it five sixths, two thirds, one half, or one sixth?"
+  ],
+  [
+   360.71,
+   363.34,
+   "Pause the video if you need more time."
+  ],
+  [
+   368.34,
+   370.43,
+   "The answer is B, two thirds."
+  ],
+  [
+   370.43,
+   375.04,
+   "List the outcomes: two, four, six, together with five and six."
+  ],
+  [
+   375.04,
+   380.69,
+   "That is two, four, five, six: four outcomes out of six, which is two thirds."
+  ],
+  [
+   380.69,
+   387.15,
+   "If you added three sixths and two sixths to get five sixths, you counted the six twice."
+  ],
+  [
+   387.15,
+   390.35,
+   "The events overlap, so you cannot just add."
+  ],
+  [
+   391.05,
+   393.47,
+   "Next idea: conditional probability."
+  ],
+  [
+   393.47,
+   395.33,
+   "The analogy is a game show."
+  ],
+  [
+   395.33,
+   396.92,
+   "First you know nothing."
+  ],
+  [
+   396.92,
+   401.61,
+   "Then the host whispers a hint, and the set of possibilities shrinks."
+  ],
+  [
+   401.61,
+   402.72,
+   "Take a fair die."
+  ],
+  [
+   402.72,
+   405.0,
+   "The chance of a two is one sixth."
+  ],
+  [
+   405.7,
+   408.7,
+   "Now somebody tells you: the result is even."
+  ],
+  [
+   408.7,
+   413.23,
+   "The odd numbers are ruled out, and only two, four and six remain."
+  ],
+  [
+   413.93,
+   420.44,
+   "Inside that smaller world, three results are equally likely, so the chance of a two is one third."
+  ],
+  [
+   420.44,
+   429.31,
+   "The formula says the same: the probability of A given B equals the probability of A and B together, divided by the probability of B."
+  ],
+  [
+   429.31,
+   438.3,
+   "Here, the chance of two and even is one sixth, the chance of even is three sixths, and one sixth divided by three sixths is one third."
+  ],
+  [
+   438.3,
+   441.53,
+   "We write it with a vertical bar: P of A given B."
+  ],
+  [
+   441.53,
+   445.08,
+   "It needs the probability of B to be bigger than zero."
+  ],
+  [
+   445.78,
+   448.67,
+   "Let's try a network example with real counts."
+  ],
+  [
+   448.67,
+   453.41,
+   "Of one hundred frames, twenty went over WiFi, and four of those were lost."
+  ],
+  [
+   453.41,
+   459.81,
+   "Given that a frame went over WiFi, the chance it was lost is four out of twenty, which is point two."
+  ],
+  [
+   459.81,
+   467.82,
+   "The formula can also be turned around: the chance that both A and B happen is the chance of A given B, times the chance of B."
+  ],
+  [
+   468.52,
+   473.23,
+   "Two events are independent when knowing one tells you nothing about the other."
+  ],
+  [
+   473.23,
+   477.83,
+   "Then the probability of both is simply the product of the two probabilities."
+  ],
+  [
+   477.83,
+   483.94,
+   "Two coin tosses: the chance of heads and then heads is one half times one half, which is one quarter."
+  ],
+  [
+   483.94,
+   492.89,
+   "Two independent links, each working with probability point nine: the chance that both work is point nine times point nine, which is point eight one."
+  ],
+  [
+   492.89,
+   495.43,
+   "Be careful: not every pair is independent."
+  ],
+  [
+   495.43,
+   500.39,
+   "Even, and the number two, are linked: if you know it is two, it is certainly even."
+  ],
+  [
+   500.39,
+   502.14,
+   "So you cannot multiply there."
+  ],
+  [
+   502.84,
+   506.26,
+   "Here is the lecture's first example, slide fifty-six."
+  ],
+  [
+   506.26,
+   512.07,
+   "A communication uses fifty components, and each one works ninety-nine percent of the time."
+  ],
+  [
+   512.07,
+   515.55,
+   "For the communication to succeed, all fifty must work."
+  ],
+  [
+   515.55,
+   521.36,
+   "Independent, so we multiply: point nine nine to the fiftieth power is point six zero five."
+  ],
+  [
+   521.36,
+   526.59,
+   "So the chance of failure is one minus that, about thirty-nine point five percent."
+  ],
+  [
+   526.59,
+   533.88,
+   "Even with components that are ninety-nine point nine percent reliable, the failure chance is nearly five percent."
+  ],
+  [
+   533.88,
+   538.07,
+   "The lesson from the lecture: design the system to expect failure."
+  ],
+  [
+   538.77,
+   540.88,
+   "Now the most useful trick of all."
+  ],
+  [
+   540.88,
+   544.08,
+   "Imagine one thousand packets crossing two routers."
+  ],
+  [
+   544.08,
+   548.49,
+   "Router A handles seven hundred packets and loses one percent of them."
+  ],
+  [
+   548.49,
+   552.45,
+   "Router B handles three hundred packets and loses five percent."
+  ],
+  [
+   552.45,
+   554.69,
+   "How many packets are lost in total?"
+  ],
+  [
+   554.69,
+   561.09,
+   "Router A loses seven, router B loses fifteen, so twenty-two out of one thousand: point zero two two."
+  ],
+  [
+   561.09,
+   572.27,
+   "This is the law of total probability: split the world into cases that do not overlap and cover everything, and add up the chance of each case times the chance within the case."
+  ],
+  [
+   572.27,
+   578.54,
+   "Point seven times point zero one plus point three times point zero five equals point zero two two."
+  ],
+  [
+   579.24,
+   581.0,
+   "Now turn the question around."
+  ],
+  [
+   581.0,
+   582.09,
+   "A packet was lost."
+  ],
+  [
+   582.09,
+   584.09,
+   "Which router did it come through?"
+  ],
+  [
+   584.09,
+   587.73,
+   "Of the twenty-two lost packets, seven came through router A."
+  ],
+  [
+   587.73,
+   591.61,
+   "So the chance is seven twenty-seconds, about thirty-two percent."
+  ],
+  [
+   591.61,
+   593.98,
+   "This reversal is called Bayes' theorem."
+  ],
+  [
+   593.98,
+   596.71,
+   "We knew the chance of loss given each router."
+  ],
+  [
+   596.71,
+   600.71,
+   "Bayes gives us the chance of each router given that we saw a loss."
+  ],
+  [
+   600.71,
+   609.26,
+   "Notice the surprise: router A carries seventy percent of the traffic, but only thirty-two percent of the losses, because it is more reliable."
+  ],
+  [
+   609.96,
+   613.93,
+   "Here is the formula, as on slides fifty-four and fifty-five."
+  ],
+  [
+   613.93,
+   622.25,
+   "The probability of A given B equals the probability of B given A, times the probability of A, divided by the probability of B."
+  ],
+  [
+   622.25,
+   633.08,
+   "The denominator is found with the law of total probability, which is the sum, over all cases, of the chance of the effect in that case times the chance of the case."
+  ],
+  [
+   633.08,
+   642.65,
+   "For our routers: point zero one times point seven, divided by the sum of point zero one times point seven plus point zero five times point three."
+  ],
+  [
+   642.65,
+   647.74,
+   "That is point zero zero seven over point zero two two, point three one eight."
+  ],
+  [
+   648.44,
+   655.19,
+   "A simple recipe: first multiply each case's chance by its chance of the effect, then divide by the total."
+  ],
+  [
+   655.19,
+   661.42,
+   "Important for the exam: this shape of question appears when a sender chooses between two methods."
+  ],
+  [
+   662.12,
+   664.27,
+   "Now the lecture's second example."
+  ],
+  [
+   664.27,
+   666.87,
+   "A network has only two kinds of packets."
+  ],
+  [
+   666.87,
+   671.81,
+   "A good packet survives at least t seconds with probability e to the minus t."
+  ],
+  [
+   671.81,
+   678.77,
+   "A bad packet survives with probability e to the minus one thousand t, which drops to almost zero very fast."
+  ],
+  [
+   678.77,
+   682.41,
+   "And the chance that a newly created packet is good is p."
+  ],
+  [
+   682.41,
+   684.81,
+   "The graph shows the two decay curves."
+  ],
+  [
+   684.81,
+   688.52,
+   "Good packets last, bad packets vanish almost immediately."
+  ],
+  [
+   688.52,
+   692.75,
+   "The letter e is just a constant, about two point seven one eight."
+  ],
+  [
+   692.75,
+   694.96,
+   "You only need a calculator for it."
+  ],
+  [
+   695.66,
+   699.94,
+   "The first question: a single packet is created at time zero."
+  ],
+  [
+   699.94,
+   703.29,
+   "What is the chance it is still alive at time t?"
+  ],
+  [
+   703.29,
+   708.85,
+   "Define A as the packet survived t seconds, and B as a good packet was created."
+  ],
+  [
+   708.85,
+   718.34,
+   "Two cases, good or bad, so total probability gives: e to the minus t, times p, plus e to the minus one thousand t, times one minus p."
+  ],
+  [
+   718.34,
+   725.33,
+   "Let's try numbers: p equals point five and t equals two milliseconds, point zero zero two seconds."
+  ],
+  [
+   725.33,
+   731.54,
+   "The good term is point five times point nine nine eight, which is point four nine nine."
+  ],
+  [
+   732.24,
+   738.42,
+   "The bad term is point five times point one three five, which is point zero six eight."
+  ],
+  [
+   738.42,
+   741.12,
+   "Together: about point five six seven."
+  ],
+  [
+   741.82,
+   742.63,
+   "Question two."
+  ],
+  [
+   742.63,
+   745.0,
+   "We know the packet survived t seconds."
+  ],
+  [
+   745.0,
+   747.31,
+   "What is the chance it was a good one?"
+  ],
+  [
+   747.31,
+   748.75,
+   "This is Bayes' theorem."
+  ],
+  [
+   748.75,
+   755.12,
+   "The top is the chance of surviving given good, times the chance of good: that is point four nine nine."
+  ],
+  [
+   755.12,
+   759.25,
+   "The bottom is the total chance of surviving, point five six seven."
+  ],
+  [
+   759.25,
+   764.25,
+   "Point four nine nine divided by point five six seven is about point eight eight."
+  ],
+  [
+   764.25,
+   767.43,
+   "Before we saw anything, half the packets were good."
+  ],
+  [
+   767.43,
+   772.68,
+   "After seeing that the packet survived, we are eighty-eight percent sure it was good."
+  ],
+  [
+   772.68,
+   775.99,
+   "Seeing the effect updated our belief about the cause."
+  ],
+  [
+   776.69,
+   777.74,
+   "Pause and think."
+  ],
+  [
+   777.74,
+   782.15,
+   "Link A carries sixty percent of the packets and loses five percent."
+  ],
+  [
+   782.15,
+   785.5,
+   "Link B carries forty percent and loses ten percent."
+  ],
+  [
+   785.5,
+   786.68,
+   "A packet was lost."
+  ],
+  [
+   786.68,
+   789.77,
+   "What is the probability it came through link A?"
+  ],
+  [
+   789.77,
+   792.27,
+   "Pause the video if you need more time."
+  ],
+  [
+   797.27,
+   801.27,
+   "The answer is B, three sevenths, about point four three."
+  ],
+  [
+   801.27,
+   806.62,
+   "Lost through A: point six times point zero five, which is point zero three."
+  ],
+  [
+   806.62,
+   811.55,
+   "Lost through B: point four times point one, which is point zero four."
+  ],
+  [
+   811.55,
+   813.69,
+   "Total losses point zero seven."
+  ],
+  [
+   813.69,
+   819.19,
+   "So A's share is point zero three divided by point zero seven, three sevenths."
+  ],
+  [
+   819.19,
+   823.76,
+   "Notice it is not sixty percent, because link B loses more often."
+  ],
+  [
+   824.46,
+   826.93,
+   "Now we upgrade from events to numbers."
+  ],
+  [
+   826.93,
+   831.55,
+   "Think of a random variable as a scoreboard: every outcome gets a score."
+  ],
+  [
+   831.55,
+   838.24,
+   "Formally, a random variable X is a function that attaches a number to each outcome of the sample space."
+  ],
+  [
+   838.24,
+   842.47,
+   "For a coin, we can say X equals one for heads and zero for tails."
+  ],
+  [
+   842.47,
+   846.88,
+   "This special kind, with values zero and one, is called an indicator."
+  ],
+  [
+   846.88,
+   851.11,
+   "Numbers can be added and averaged, which words like heads cannot."
+  ],
+  [
+   851.11,
+   857.15,
+   "A random variable can be discrete, like counting packets, or continuous, like measuring time."
+  ],
+  [
+   857.85,
+   863.46,
+   "For a discrete random variable, we describe it by listing the probability of each value."
+  ],
+  [
+   863.46,
+   865.05,
+   "We write P of X equals x."
+  ],
+  [
+   865.05,
+   870.85,
+   "For a fair coin, X equals one with probability one half and zero with probability one half."
+  ],
+  [
+   870.85,
+   876.84,
+   "A biased coin with bias b gives one with probability b, and zero with probability one minus b."
+  ],
+  [
+   876.84,
+   881.11,
+   "Another one: X is the number of heads in two tosses of a fair coin."
+  ],
+  [
+   881.11,
+   887.48,
+   "Zero heads happens with probability one quarter, one head with one half, two heads with one quarter."
+  ],
+  [
+   887.48,
+   889.96,
+   "All probabilities always add up to one."
+  ],
+  [
+   890.66,
+   897.73,
+   "The expected value, also called the mean or expectation, is the averaged value over many experiments."
+  ],
+  [
+   897.73,
+   902.07,
+   "To compute it, multiply each value by its probability and add."
+  ],
+  [
+   902.07,
+   909.69,
+   "For a fair die: one plus two plus three plus four plus five plus six, divided by six, gives three point five."
+  ],
+  [
+   909.69,
+   914.45,
+   "You never roll a three point five, but that is the long-run average."
+  ],
+  [
+   914.45,
+   923.12,
+   "A network example: a frame needs zero retransmissions with probability point five, one with point three, two with point two."
+  ],
+  [
+   923.12,
+   931.58,
+   "The expected number is zero times point five, plus one times point three, plus two times point two, which is point seven."
+  ],
+  [
+   932.28,
+   933.69,
+   "Two useful properties."
+  ],
+  [
+   933.69,
+   940.86,
+   "Linearity of expectation: the expected value of a sum is the sum of the expected values, and constants come out."
+  ],
+  [
+   940.86,
+   946.24,
+   "This is true even if the variables are not independent, which makes it a superpower."
+  ],
+  [
+   946.24,
+   953.8,
+   "For example, five hops that each need on average one point one sends need, on average, five point five sends in total."
+  ],
+  [
+   953.8,
+   965.71,
+   "Variance measures how spread out values are around the mean: it is the expected squared distance from the mean, which also equals the expected value of X squared, minus the mean squared."
+  ],
+  [
+   965.71,
+   971.21,
+   "For a zero-or-one variable with success chance p, the variance is p times one minus p."
+  ],
+  [
+   971.91,
+   975.35,
+   "With p equal to point nine, that is point zero nine."
+  ],
+  [
+   975.35,
+   979.98,
+   "None of the past exams asks for a variance, so treat it as background."
+  ],
+  [
+   980.68,
+   985.58,
+   "Now four named distributions, the ones in the table on slide sixty-three."
+  ],
+  [
+   985.58,
+   988.33,
+   "They are all built from one little brick."
+  ],
+  [
+   988.33,
+   989.88,
+   "The first is Bernoulli."
+  ],
+  [
+   989.88,
+   991.49,
+   "One experiment, one try."
+  ],
+  [
+   991.49,
+   994.17,
+   "It succeeds with probability p or fails."
+  ],
+  [
+   994.17,
+   996.93,
+   "We write X distributed as Bernoulli of p."
+  ],
+  [
+   996.93,
+   1000.55,
+   "Its mean is p and its variance is p times one minus p."
+  ],
+  [
+   1000.55,
+   1006.46,
+   "A link that works with probability point nine is a Bernoulli with p equal to point nine."
+  ],
+  [
+   1006.46,
+   1010.29,
+   "Think of one toss of a coin that is not necessarily fair."
+  ],
+  [
+   1010.99,
+   1012.31,
+   "Next, the binomial."
+  ],
+  [
+   1012.31,
+   1017.22,
+   "Run n independent Bernoulli experiments, and let X count the successes."
+  ],
+  [
+   1017.22,
+   1027.1,
+   "The chance of exactly k successes is: the number of ways to choose which k tries succeed, times p to the k, times one minus p to the n minus k."
+  ],
+  [
+   1027.1,
+   1029.94,
+   "The number of ways is written n choose k."
+  ],
+  [
+   1029.94,
+   1033.53,
+   "For four tries and two successes there are six ways."
+  ],
+  [
+   1033.53,
+   1038.44,
+   "The mean is n times p, and the variance is n times p times one minus p."
+  ],
+  [
+   1038.44,
+   1042.8,
+   "Example: ten frames, each arriving with probability point nine."
+  ],
+  [
+   1042.8,
+   1044.53,
+   "We expect nine to arrive."
+  ],
+  [
+   1044.53,
+   1048.26,
+   "All ten arrive with probability point three four nine."
+  ],
+  [
+   1048.96,
+   1056.84,
+   "Exactly nine arrive with probability ten times point nine to the ninth, times point one, which is point three eight seven."
+  ],
+  [
+   1057.54,
+   1061.23,
+   "Now the star of this video: the geometric distribution."
+  ],
+  [
+   1061.23,
+   1068.87,
+   "Do independent experiments until the first success, and let X be the number of tries, counting the successful one."
+  ],
+  [
+   1068.87,
+   1072.03,
+   "The analogy: rolling a die until you get a six."
+  ],
+  [
+   1072.03,
+   1076.52,
+   "Sometimes you are lucky on the first throw, sometimes it takes ten."
+  ],
+  [
+   1076.52,
+   1085.31,
+   "To need exactly k tries, the first k minus one must fail and the k-th must succeed: one minus p, to the power k minus one, times p."
+  ],
+  [
+   1085.31,
+   1092.83,
+   "For a fair coin, p is one half: one try has probability one half, two tries one quarter, three tries one eighth."
+  ],
+  [
+   1092.83,
+   1096.25,
+   "Each extra try is half as likely as the one before."
+  ],
+  [
+   1096.95,
+   1100.36,
+   "Why is the expected number of tries one over p?"
+  ],
+  [
+   1100.36,
+   1103.78,
+   "Here is a short argument you can redo on paper."
+  ],
+  [
+   1103.78,
+   1106.54,
+   "Let E be the expected number of tries."
+  ],
+  [
+   1106.54,
+   1109.22,
+   "You try once, and that costs one try."
+  ],
+  [
+   1109.22,
+   1111.55,
+   "With probability p you are done."
+  ],
+  [
+   1111.55,
+   1121.21,
+   "With probability one minus p you failed, and you are back at the start, because the past does not matter, so you expect E more tries."
+  ],
+  [
+   1121.21,
+   1124.19,
+   "So E equals one plus one minus p times E."
+  ],
+  [
+   1124.19,
+   1128.33,
+   "Move terms: p times E equals one, so E equals one over p."
+  ],
+  [
+   1128.33,
+   1131.16,
+   "A die: one over one sixth is six tries."
+  ],
+  [
+   1131.16,
+   1132.47,
+   "A coin: two tries."
+  ],
+  [
+   1133.17,
+   1138.22,
+   "And our WiFi frame with success chance point eight: one point two five tries."
+  ],
+  [
+   1138.22,
+   1145.05,
+   "Important for the exam: this one over p result is used in almost every ALOHA and Stop-and-Wait question."
+  ],
+  [
+   1145.75,
+   1148.79,
+   "An important detail that costs students points."
+  ],
+  [
+   1148.79,
+   1153.58,
+   "The expected number of tries, including the successful one, is one over p."
+  ],
+  [
+   1153.58,
+   1158.7,
+   "But the expected number of failures before the success is one over p minus one."
+  ],
+  [
+   1158.7,
+   1164.53,
+   "With a success chance of point two five, that is four tries on average and three failures."
+  ],
+  [
+   1164.53,
+   1169.13,
+   "With point eight, one point two five tries and point two five failures."
+  ],
+  [
+   1169.13,
+   1170.49,
+   "Why does this matter?"
+  ],
+  [
+   1170.49,
+   1177.35,
+   "Because failures usually cost time, like a timeout or a wasted slot, and the success costs different time."
+  ],
+  [
+   1177.35,
+   1185.71,
+   "Important for the exam: the expected time equals one over p minus one, times the time of a failure, plus the time of the success."
+  ],
+  [
+   1186.41,
+   1189.53,
+   "You will see this in many Stop-and-Wait questions."
+  ],
+  [
+   1190.23,
+   1191.25,
+   "Pause and think."
+  ],
+  [
+   1191.25,
+   1197.26,
+   "A WiFi frame is delivered with probability point two five each time it is sent, independently."
+  ],
+  [
+   1197.26,
+   1202.82,
+   "On average, how many tries are needed, and how many failures happen before the success?"
+  ],
+  [
+   1202.82,
+   1205.25,
+   "Pause the video if you need more time."
+  ],
+  [
+   1210.25,
+   1211.4,
+   "The answer is A."
+  ],
+  [
+   1211.4,
+   1215.08,
+   "Tries equal one over point two five, which is four."
+  ],
+  [
+   1215.08,
+   1217.16,
+   "Failures are one less, three."
+  ],
+  [
+   1217.16,
+   1220.26,
+   "A frequent mistake is to say four failures."
+  ],
+  [
+   1220.26,
+   1224.0,
+   "The last try is the success, so it is not a failure."
+  ],
+  [
+   1224.7,
+   1229.71,
+   "Here is the second formula to master, and it is the heart of the next video."
+  ],
+  [
+   1229.71,
+   1231.68,
+   "Several nodes share a channel."
+  ],
+  [
+   1231.68,
+   1236.56,
+   "In one time slot, each of n nodes sends with probability p, independently."
+  ],
+  [
+   1236.56,
+   1239.65,
+   "What is the chance that exactly one node sends?"
+  ],
+  [
+   1239.65,
+   1248.28,
+   "If it is node one: node one sends, with probability p, and each of the other n minus one stays quiet, with probability one minus p."
+  ],
+  [
+   1248.28,
+   1252.16,
+   "But any of the n nodes could be that one, so multiply by n."
+  ],
+  [
+   1252.16,
+   1259.54,
+   "With three nodes and p equal to one third: three times one third times two thirds squared, which is four ninths."
+  ],
+  [
+   1259.54,
+   1261.45,
+   "That is point four four four."
+  ],
+  [
+   1262.15,
+   1265.64,
+   "This is a binomial probability with k equal to one."
+  ],
+  [
+   1265.64,
+   1274.46,
+   "Important for the exam: the formula n p one minus p to the n minus one is the success probability in almost every ALOHA question."
+  ],
+  [
+   1275.16,
+   1281.23,
+   "What happens when we pick p equal to one over n, meaning on average one node tries per slot?"
+  ],
+  [
+   1281.23,
+   1286.11,
+   "The success chance becomes one minus one over n, to the power n minus one."
+  ],
+  [
+   1286.11,
+   1288.16,
+   "For two nodes that is one half."
+  ],
+  [
+   1288.16,
+   1290.67,
+   "For three nodes, point four four four."
+  ],
+  [
+   1290.67,
+   1294.82,
+   "For four nodes, twenty-seven sixty-fourths, point four two two."
+  ],
+  [
+   1294.82,
+   1297.4,
+   "For ten nodes, point three eight seven."
+  ],
+  [
+   1297.4,
+   1299.58,
+   "For a hundred, point three seven."
+  ],
+  [
+   1299.58,
+   1302.08,
+   "For a thousand, point three six eight."
+  ],
+  [
+   1302.08,
+   1306.5,
+   "It settles near point three six eight, which is exactly one over e."
+  ],
+  [
+   1306.5,
+   1312.58,
+   "So with many nodes, at best about thirty-seven percent of the slots carry exactly one frame."
+  ],
+  [
+   1313.28,
+   1318.56,
+   "Video five A proves that this p is the best choice, and uses the result for ALOHA."
+  ],
+  [
+   1319.26,
+   1321.6,
+   "The fourth distribution is Poisson."
+  ],
+  [
+   1321.6,
+   1329.51,
+   "It counts how many events happen during a period of time, like packet arrivals, when the average is lambda per period."
+  ],
+  [
+   1329.51,
+   1336.41,
+   "The chance of exactly k events is lambda to the k, times e to the minus lambda, divided by k factorial."
+  ],
+  [
+   1336.41,
+   1339.89,
+   "Its mean is lambda, and its variance is also lambda."
+  ],
+  [
+   1339.89,
+   1342.97,
+   "Suppose packets arrive at two per millisecond."
+  ],
+  [
+   1342.97,
+   1349.07,
+   "In one millisecond, the chance of zero packets is e to the minus two, point one three five."
+  ],
+  [
+   1349.07,
+   1351.21,
+   "One packet, point two seven one."
+  ],
+  [
+   1351.21,
+   1353.76,
+   "Two packets, also point two seven one."
+  ],
+  [
+   1353.76,
+   1355.83,
+   "Three packets, point one eight."
+  ],
+  [
+   1356.53,
+   1364.19,
+   "Also, when n is big and p is tiny, the binomial is well approximated by a Poisson with lambda equal to n times p."
+  ],
+  [
+   1364.89,
+   1368.5,
+   "Here is the table from the lecture, slide sixty-three."
+  ],
+  [
+   1368.5,
+   1374.45,
+   "Look at the rows: what each distribution counts, its notation, its mean and its variance."
+  ],
+  [
+   1374.45,
+   1376.73,
+   "Bernoulli is one try, with mean p."
+  ],
+  [
+   1376.73,
+   1380.21,
+   "Binomial counts successes in n tries, with mean n p."
+  ],
+  [
+   1380.21,
+   1387.5,
+   "Geometric counts tries until the first success, with mean one over p and variance one minus p over p squared."
+  ],
+  [
+   1387.5,
+   1391.24,
+   "And Poisson counts events in a period, with mean lambda."
+  ],
+  [
+   1391.24,
+   1397.86,
+   "For the exam, the ones you will use constantly are the geometric mean and the binomial probability."
+  ],
+  [
+   1398.56,
+   1400.67,
+   "Back to the lecture's examples."
+  ],
+  [
+   1400.67,
+   1406.7,
+   "Example one, the fifty components, and example two, good and bad packets, we already did."
+  ],
+  [
+   1406.7,
+   1408.94,
+   "Example three is the most useful."
+  ],
+  [
+   1408.94,
+   1415.18,
+   "Node S sends a message to node D over a chain of n links, with n minus one nodes in between."
+  ],
+  [
+   1415.18,
+   1418.57,
+   "Each link fails with probability p, independently."
+  ],
+  [
+   1418.57,
+   1420.88,
+   "At time zero, S sends the message."
+  ],
+  [
+   1420.88,
+   1425.08,
+   "Question one: what is the probability that D gets the message?"
+  ],
+  [
+   1425.78,
+   1428.52,
+   "D gets the message only if no link fails."
+  ],
+  [
+   1428.52,
+   1431.66,
+   "One link succeeds with probability one minus p."
+  ],
+  [
+   1431.66,
+   1438.08,
+   "All n links must succeed, and they are independent, so we multiply: one minus p, to the power n."
+  ],
+  [
+   1438.08,
+   1443.95,
+   "Let's put numbers in: p equals point one, so each link works ninety percent of the time."
+  ],
+  [
+   1443.95,
+   1448.3,
+   "With five links: point nine to the fifth is point five nine zero."
+  ],
+  [
+   1448.3,
+   1453.17,
+   "With twenty links: point nine to the twentieth is only point one two two."
+  ],
+  [
+   1453.17,
+   1455.78,
+   "With fifty links, point zero zero five."
+  ],
+  [
+   1455.78,
+   1458.79,
+   "Long chains deliver almost nothing in one go."
+  ],
+  [
+   1458.79,
+   1464.66,
+   "Important for the exam: the success probability of a path is the product over its links."
+  ],
+  [
+   1465.36,
+   1470.32,
+   "Question two: if the message does not reach D, S sends it again until success."
+  ],
+  [
+   1470.32,
+   1471.97,
+   "How many sends on average?"
+  ],
+  [
+   1471.97,
+   1475.84,
+   "Each attempt succeeds with probability one minus p, to the n."
+  ],
+  [
+   1475.84,
+   1482.19,
+   "That is a geometric distribution, so the expected number of sends is one over, one minus p to the n."
+  ],
+  [
+   1482.19,
+   1487.21,
+   "With p equal to point one: five links need on average one point six nine sends."
+  ],
+  [
+   1487.21,
+   1489.37,
+   "Twenty links need eight point two."
+  ],
+  [
+   1489.37,
+   1492.48,
+   "Fifty links need a hundred and ninety-four sends."
+  ],
+  [
+   1492.48,
+   1499.78,
+   "The expected effort explodes as the path gets longer, because a single failure anywhere sends us back to the start."
+  ],
+  [
+   1500.48,
+   1506.48,
+   "Now a better mechanism: every node keeps sending the message to its next hop until it gets there."
+  ],
+  [
+   1506.48,
+   1510.01,
+   "In the lecture's version, the first node sends only once."
+  ],
+  [
+   1510.01,
+   1514.83,
+   "That is a slightly odd choice, made so that question three has a clean answer."
+  ],
+  [
+   1514.83,
+   1518.18,
+   "Question three: what is the chance D gets the message?"
+  ],
+  [
+   1518.18,
+   1524.36,
+   "Every later hop eventually succeeds, so it is just the chance that the first hop works, one minus p."
+  ],
+  [
+   1524.36,
+   1527.7,
+   "Question four: how many times does a single node send?"
+  ],
+  [
+   1527.7,
+   1533.64,
+   "It is geometric with success chance one minus p, so the expected number is one over one minus p."
+  ],
+  [
+   1533.64,
+   1536.55,
+   "With p of point one, that is one point one one."
+  ],
+  [
+   1537.25,
+   1547.07,
+   "If the first node also retried, the message would be delivered for sure, and linearity of expectation says the total number of sends is n over one minus p."
+  ],
+  [
+   1547.07,
+   1553.98,
+   "For fifty hops, that is fifty-five point six sends, instead of a hundred and ninety-four whole-path attempts."
+  ],
+  [
+   1553.98,
+   1556.96,
+   "This is why networks recover errors hop by hop."
+  ],
+  [
+   1557.66,
+   1558.7,
+   "Pause and think."
+  ],
+  [
+   1558.7,
+   1561.25,
+   "A message crosses three links in a row."
+  ],
+  [
+   1561.25,
+   1565.04,
+   "Each link fails with probability point two, independently."
+  ],
+  [
+   1565.04,
+   1567.98,
+   "S resends the whole message until it arrives."
+  ],
+  [
+   1567.98,
+   1570.46,
+   "On average, how many sends are needed?"
+  ],
+  [
+   1570.46,
+   1572.94,
+   "Pause the video if you need more time."
+  ],
+  [
+   1577.94,
+   1580.79,
+   "The answer is B, about one point nine five."
+  ],
+  [
+   1580.79,
+   1585.21,
+   "All three links must work: point eight cubed is point five one two."
+  ],
+  [
+   1585.21,
+   1591.89,
+   "Then the expected number of sends is one over point five one two, which is about one point nine five."
+  ],
+  [
+   1591.89,
+   1599.95,
+   "Option C, three point seven five, is the hop-by-hop total, where each of the three links needs one over point eight sends."
+  ],
+  [
+   1600.65,
+   1604.75,
+   "From the recitation, one more family: continuous random variables."
+  ],
+  [
+   1604.75,
+   1606.43,
+   "Think of waiting for a bus."
+  ],
+  [
+   1606.43,
+   1615.19,
+   "The wait could be any real number, so there are infinitely many values, and the chance of exactly three point zero zero zero minutes is zero."
+  ],
+  [
+   1615.19,
+   1621.47,
+   "So instead we ask for the chance of a range, and it equals the area under a curve called the density."
+  ],
+  [
+   1621.47,
+   1623.83,
+   "The total area under the curve is one."
+  ],
+  [
+   1623.83,
+   1632.41,
+   "The mean is the integral of x times the density, and the variance is the integral of the squared distance from the mean times the density."
+  ],
+  [
+   1632.41,
+   1637.56,
+   "The simplest is the uniform distribution: every value in a range is equally likely."
+  ],
+  [
+   1638.26,
+   1644.93,
+   "Uniform between zero and ten: the chance of landing between two and five is three tenths."
+  ],
+  [
+   1644.93,
+   1651.3,
+   "The mean is in the middle, five, and the variance is b minus a, squared, over twelve."
+  ],
+  [
+   1652.0,
+   1657.08,
+   "The one you need in networking is the exponential distribution, with a rate lambda."
+  ],
+  [
+   1657.08,
+   1660.14,
+   "It models the waiting time until the next arrival."
+  ],
+  [
+   1660.14,
+   1663.02,
+   "Short waits are likely and long waits are rare."
+  ],
+  [
+   1663.02,
+   1669.2,
+   "The chance of waiting longer than t is e to the minus lambda t, and the mean wait is one over lambda."
+  ],
+  [
+   1669.2,
+   1679.18,
+   "With two arrivals per minute, the mean wait is half a minute, and the chance of waiting more than a whole minute is e to the minus two, about point one three five."
+  ],
+  [
+   1679.18,
+   1681.63,
+   "The variance is one over lambda squared."
+  ],
+  [
+   1681.63,
+   1688.0,
+   "The recitation also lists the Gaussian, or normal, distribution: the famous bell curve around a mean mu."
+  ],
+  [
+   1688.7,
+   1693.17,
+   "Its variance is sigma squared, where sigma is the standard deviation."
+  ],
+  [
+   1693.17,
+   1698.23,
+   "Careful: the slide's table writes just sigma as the variance, which is a typo."
+  ],
+  [
+   1698.23,
+   1701.08,
+   "We will not use the Gaussian in this course."
+  ],
+  [
+   1701.78,
+   1702.78,
+   "Memorylessness."
+  ],
+  [
+   1702.78,
+   1711.36,
+   "A random variable is memoryless if, having already waited t, the chance of waiting s more is the same as if you had just started."
+  ],
+  [
+   1711.36,
+   1720.54,
+   "In symbols: the probability that X is bigger than s plus t, given that X is bigger than t, equals the probability that X is bigger than s."
+  ],
+  [
+   1720.54,
+   1724.73,
+   "The geometric and the exponential distributions are memoryless."
+  ],
+  [
+   1724.73,
+   1729.65,
+   "Roll a die until you get a six, and suppose you already failed five times."
+  ],
+  [
+   1729.65,
+   1732.98,
+   "The expected number of further rolls is still six."
+  ],
+  [
+   1732.98,
+   1734.71,
+   "The die does not remember."
+  ],
+  [
+   1735.41,
+   1743.59,
+   "With the exponential: after waiting half a minute with no arrival, the chance of waiting a whole extra minute is still e to the minus two."
+  ],
+  [
+   1743.59,
+   1752.3,
+   "The recitation's version: the time until a new customer arrives after the ninth customer has the same distribution as the time until the first one."
+  ],
+  [
+   1752.3,
+   1756.22,
+   "This is the idea behind our one plus one minus p times E argument."
+  ],
+  [
+   1756.92,
+   1765.24,
+   "Real networks change over time, so we model packets entering and leaving a node as a stochastic, or random, process."
+  ],
+  [
+   1765.24,
+   1770.98,
+   "Suppose the times between arrivals are random variables X one, X two, and so on."
+  ],
+  [
+   1770.98,
+   1780.24,
+   "Then the arrival epochs, the exact moments that packets arrive, are S one equals X one, S two equals S one plus X two, and so on."
+  ],
+  [
+   1780.24,
+   1785.4,
+   "In this example, S one is at two seconds, S two at five, S three at six."
+  ],
+  [
+   1786.1,
+   1790.63,
+   "The gaps between them are two seconds, three seconds, and one second."
+  ],
+  [
+   1790.63,
+   1795.55,
+   "The counting process N of t counts how many arrivals happened up to time t."
+  ],
+  [
+   1795.55,
+   1801.53,
+   "It starts at zero, never decreases, and N of t minus N of s counts the arrivals in between."
+  ],
+  [
+   1801.53,
+   1807.69,
+   "Here, N of one is zero, N of three is one, N of five and a half is two, and N of six is three."
+  ],
+  [
+   1807.69,
+   1811.57,
+   "Think of counting how many frisbees you have caught so far."
+  ],
+  [
+   1811.57,
+   1819.44,
+   "One more fact from slide thirty-two: the total number of successes in a row of independent Bernoulli trials is binomial."
+  ],
+  [
+   1820.14,
+   1825.4,
+   "A Poisson process is a counting process with a rate lambda and three extra properties."
+  ],
+  [
+   1825.4,
+   1830.73,
+   "One: independent increments, meaning counts in separate time intervals are independent."
+  ],
+  [
+   1830.73,
+   1842.72,
+   "Two: stationary increments, meaning the number of events in an interval of length t is Poisson with parameter lambda times t, so it depends on the length of the interval and not on when it starts."
+  ],
+  [
+   1842.72,
+   1847.86,
+   "Three: no bunching, so the chance of two arrivals at the same instant is negligible."
+  ],
+  [
+   1847.86,
+   1853.55,
+   "A beautiful fact: the gaps between arrivals are independent and exponential with rate lambda."
+  ],
+  [
+   1854.25,
+   1863.3,
+   "As a counter-example, the number of people boarding a bus is not a Poisson process: people arrive in groups, and there are more of them at rush hour."
+  ],
+  [
+   1864.0,
+   1868.9,
+   "The recitation ends with an example that points straight to the next video."
+  ],
+  [
+   1868.9,
+   1872.17,
+   "Packets are sent as a Poisson process with rate g."
+  ],
+  [
+   1872.17,
+   1876.81,
+   "In a period of length T, the count is Poisson with parameter g times T."
+  ],
+  [
+   1876.81,
+   1881.9,
+   "So the chance that exactly one packet is sent is g T times e to the minus g T."
+  ],
+  [
+   1881.9,
+   1893.67,
+   "With g equal to two packets per millisecond, and T equal to half a millisecond, g T is one, and the chance of exactly one packet is e to the minus one, about point three six eight."
+  ],
+  [
+   1893.67,
+   1900.14,
+   "Exactly one packet in a slot means success, and we get the same thirty-seven percent we saw before."
+  ],
+  [
+   1900.84,
+   1903.96,
+   "That is the seed of the slotted ALOHA analysis."
+  ],
+  [
+   1904.66,
+   1907.06,
+   "Let's finish with the common mix-ups."
+  ],
+  [
+   1907.06,
+   1911.6,
+   "One: multiplying probabilities is only correct for independent events."
+  ],
+  [
+   1911.6,
+   1916.33,
+   "Two: do not confuse the chance of A given B with the chance of B given A."
+  ],
+  [
+   1916.33,
+   1922.17,
+   "The chance of a loss through router A is not the chance that a loss came through router A."
+  ],
+  [
+   1922.17,
+   1926.51,
+   "Three: tries equal one over p, failures equal one over p minus one."
+  ],
+  [
+   1926.51,
+   1930.46,
+   "Four: for at least one, compute one minus the chance of none."
+  ],
+  [
+   1930.46,
+   1937.47,
+   "Five: a path works only if all links work, so the chance is the quantity one minus p, raised to the power n."
+  ],
+  [
+   1937.47,
+   1940.71,
+   "It is not one minus the quantity p to the power n."
+  ],
+  [
+   1941.41,
+   1948.2,
+   "Six: binomial and Poisson count successes, geometric counts the tries until the first success."
+  ],
+  [
+   1948.9,
+   1949.94,
+   "Let's summarize."
+  ],
+  [
+   1949.94,
+   1955.3,
+   "A sample space lists outcomes, events are groups of them, and disjoint events add."
+  ],
+  [
+   1955.3,
+   1960.2,
+   "Conditional probability shrinks the world, and independent events multiply."
+  ],
+  [
+   1960.2,
+   1964.83,
+   "Total probability and Bayes help us go from causes to effects and back."
+  ],
+  [
+   1964.83,
+   1969.2,
+   "Expected value is the long-run average, and linearity always works."
+  ],
+  [
+   1969.2,
+   1974.82,
+   "The geometric distribution counts tries until the first success, with mean one over p."
+  ],
+  [
+   1974.82,
+   1983.57,
+   "The chance of exactly one of n nodes sending is n p one minus p to the n minus one, about thirty-seven percent at p equals one over n."
+  ],
+  [
+   1983.57,
+   1990.23,
+   "And continuous waiting times are exponential, and memoryless, while a Poisson process counts arrivals."
+  ],
+  [
+   1990.93,
+   1996.74,
+   "You will use all of these in video five A, and again in part two, video five B."
+  ],
+  [
+   1997.44,
+   2003.33,
+   "Before you start video five A, close your notes and answer these three questions from memory."
+  ],
+  [
+   2003.33,
+   2009.72,
+   "First, a frame arrives with probability point four: how many tries on average, and how many failures?"
+  ],
+  [
+   2009.72,
+   2016.12,
+   "Second, four nodes each send with probability one quarter: what is the chance that exactly one sends?"
+  ],
+  [
+   2016.12,
+   2021.44,
+   "Third, write the Bayes formula for the chance that a lost packet came from router A."
+  ],
+  [
+   2021.44,
+   2026.25,
+   "Then try the understanding questions under this video on the course website."
+  ],
+  [
+   2026.25,
+   2034.23,
+   "In video five A we put these tools to work on TDMA, FDMA and ALOHA, the first protocols that decide who may use a shared wire."
+  ],
+  [
+   2034.93,
+   2040.26,
+   "Part two, video five B, then covers CSMA, Ethernet and WiFi."
+  ],
+  [
+   2040.26,
+   2041.5,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v04-probability-toolkit.mp4",
+ "captions": "videos/v04-probability-toolkit.vtt",
+ "questions": [
+  {
+   "q": "A fair die is rolled. P(result is 5 or 6, or the result is even)?",
+   "options": [
+    "5/6",
+    "2/3",
+    "1/2",
+    "1/3"
+   ],
+   "answer": 1,
+   "explain": "Outcomes {2, 4, 5, 6} = 4 out of 6 = 2/3. The events overlap in 6, so you cannot add 2/6 + 3/6."
+  },
+  {
+   "q": "A and B are independent events with P(A) = 0.5 and P(B) = 0.2. What is P(A and B)?",
+   "options": [
+    "0.7",
+    "0.1",
+    "0.2",
+    "0.25"
+   ],
+   "answer": 1,
+   "explain": "Independent events multiply: 0.5 x 0.2 = 0.1."
+  },
+  {
+   "q": "Route through 4 independent links, each fails with probability 0.1. What is the probability the message arrives (no link fails)?",
+   "options": [
+    "0.9",
+    "0.6561",
+    "0.4",
+    "0.0001"
+   ],
+   "answer": 1,
+   "explain": "(1 - 0.1)^4 = 0.9^4 = 0.6561. All links must work.",
+   "exam": true
+  },
+  {
+   "q": "A frame is delivered with probability 0.2 on each attempt. What is the expected number of attempts (including the successful one)?",
+   "options": [
+    "0.2",
+    "4",
+    "5",
+    "10"
+   ],
+   "answer": 2,
+   "explain": "Geometric: E = 1/p = 1/0.2 = 5. (Like the expected-attempts items 2019 Moed B Q2.2 and 2023 Moed A Q2b.)",
+   "exam": true
+  },
+  {
+   "q": "Same frame as before (success 0.2 per attempt). What is the expected number of FAILURES before the success?",
+   "options": [
+    "4",
+    "5",
+    "0.8",
+    "1"
+   ],
+   "answer": 0,
+   "explain": "Failures = tries - 1 = 5 - 1 = 4 = (1 - p)/p.",
+   "exam": true
+  },
+  {
+   "q": "Three nodes each transmit in a slot with probability 1/3, independently. What is the probability that exactly one transmits?",
+   "options": [
+    "1/3",
+    "4/9",
+    "8/27",
+    "2/3"
+   ],
+   "answer": 1,
+   "explain": "n p (1-p)^(n-1) = 3 x (1/3) x (2/3)^2 = 4/9. (The slotted-ALOHA success probability, used in ALOHA questions such as 2019 Moed B Q2, 2023 Moed A Q2 and 2024 Moed B Q2.)",
+   "exam": true
+  },
+  {
+   "q": "Link A carries 60% of the packets and loses 5%. Link B carries 40% and loses 10%. A packet was lost. What is the probability it used link A?",
+   "options": [
+    "0.60",
+    "3/7",
+    "0.03",
+    "0.5"
+   ],
+   "answer": 1,
+   "explain": "P(A | lost) = 0.6 x 0.05 / (0.6 x 0.05 + 0.4 x 0.1) = 0.03 / 0.07 = 3/7. (Bayes, like 2025 Moed A Q2 item 3 and 2025 Moed B Q2 item 4.)",
+   "exam": true
+  },
+  {
+   "q": "Which expected value is correct for X ~ Bin(10, 0.9), the number of frames that arrive out of 10?",
+   "options": [
+    "0.9",
+    "1/0.9",
+    "9",
+    "10"
+   ],
+   "answer": 2,
+   "explain": "The binomial mean is n p = 10 x 0.9 = 9."
+  },
+  {
+   "q": "What does 'memoryless' mean for the exponential distribution?",
+   "options": [
+    "It never takes the same value twice",
+    "Having already waited t, the chance of waiting s more is the same as if you just started",
+    "Its mean is zero",
+    "It only models discrete counts"
+   ],
+   "answer": 1,
+   "explain": "P(X > s + t | X > t) = P(X > s). The geometric distribution has the same property."
+  },
+  {
+   "q": "Packets arrive as a Poisson process of rate 3 per second. What is the probability that exactly one packet arrives in 1/3 of a second?",
+   "options": [
+    "e^-1 = 0.368",
+    "3 e^-3 = 0.149",
+    "1/3",
+    "0.5"
+   ],
+   "answer": 0,
+   "explain": "g T = 3 x 1/3 = 1, and P(exactly 1) = g T e^(-g T) = 1 x e^-1 = 0.368."
+  },
+  {
+   "q": "Explain in your own words why the expected number of tries until a success with probability p is 1/p. Give one example.",
+   "open": true,
+   "explain": "Let E be the expected number of tries. One try is always made; with probability p we stop, with probability 1-p we are back at the start (no memory), so E = 1 + (1-p)E, which gives E = 1/p. Example: a die until a six needs 1/(1/6) = 6 rolls on average."
+  },
+  {
+   "q": "A message crosses n links, each failing with probability p independently. Give (a) the probability it arrives; (b) the expected number of end-to-end sends until it arrives; (c) why retrying on every hop is cheaper.",
+   "open": true,
+   "explain": "(a) (1-p)^n. (b) Geometric with success (1-p)^n, so 1/(1-p)^n. (c) With hop-by-hop retries each link needs on average 1/(1-p) sends, so the total grows only linearly, n/(1-p), instead of exponentially in n."
+  }
+ ],
+ "cheatsheet": [
+  "P(not A) = 1 - P(A).  Disjoint: P(A or B) = P(A) + P(B).  In general P(A or B) <= P(A) + P(B).",
+  "P(A | B) = P(A and B) / P(B).  Independent: P(A and B) = P(A) P(B).",
+  "Total probability: P(A) = sum of P(A | Bi) P(Bi).  Bayes: P(Bi | A) = P(A | Bi) P(Bi) / P(A).",
+  "E(X) = sum of x P(X = x).  E(aX + bY) = a E(X) + b E(Y), always.  Var = E[X^2] - E[X]^2.",
+  "Bernoulli(p): E = p.  Binomial(n, p): E = np, P(k) = C(n,k) p^k (1-p)^(n-k).",
+  "Geometric(p): P(k) = (1-p)^(k-1) p.  Expected tries = 1/p.  Expected failures = 1/p - 1.",
+  "Exactly one of n senders (each with prob p): n p (1-p)^(n-1).  At p = 1/n and large n: about 1/e = 0.368.",
+  "Path of n links, each failing w.p. p: success (1-p)^n, expected end-to-end sends 1/(1-p)^n; hop-by-hop: n/(1-p) in total.",
+  "Poisson(lambda): P(k) = lambda^k e^-lambda / k!, E = Var = lambda.  Exactly one in period T: gT e^(-gT).",
+  "Exponential(lambda): E = 1/lambda, P(X > t) = e^(-lambda t).  Geometric and exponential are memoryless."
+ ],
+ "exam_focus": [
+  "Geometric distribution: expected tries = 1/p and expected failures = 1/p - 1. It sits inside almost every ALOHA and Stop-and-Wait question.",
+  "Success probability of exactly one of n senders: n p (1-p)^(n-1), and the product rule for independent links ((1-p)^n for a path).",
+  "Bayes and total probability: P(case | failure) = P(failure | case) P(case) / P(failure).",
+  "Expected time = (1/p - 1) x (time of a failure) + (time of the success)."
+ ],
+ "exam_practice": [
+  "2019 Moed B, Question 2 items 1-2: success probability and expected attempts (exam/67594_2019_1_2_1.pdf; no official solution in the folder).",
+  "2020 Moed B, Question 2 item 2 (b, c): path success probability averaged over two routes, expected number of sends and expected time (exam/67594_2020_1_2_1.pdf; no official solution in the folder).",
+  "2023 Moed A, Question 2 (a)-(c): ALOHA success probability and expected attempts 1/P (exam/67594_2023_1_1_1.pdf); official solution: exam/exam - solved/Exam_2023A_-_solution.pdf.",
+  "2017 Moed B, Question 2 Part A (A2-A3) and Part B (B2): success probability and expected wasted time, path success probability (exam/67594_2017_1_2_1.pdf).",
+  "2025 Moed A, Question 2 item 1 (expected failures 1/(1-p) - 1) and item 3 (Bayes with two methods) (exam/67594_2025_1_1_1.pdf); official solution: exam/exam - solved/moed-a-sol.pdf.",
+  "2025 Moed B, Question 2 items 3-5: success with two rates, Bayes P(R/2 | failure), expected waste (exam/67594_2025_1_2_1.pdf); official solution: exam/exam - solved/moed-b-sol.pdf."
+ ]
+}

@@ -1,0 +1,2462 @@
+{
+ "glossary": [
+  {
+   "he": "מבחן מבוא ללמידת מכונה",
+   "en": "Introduction to Machine Learning exam",
+   "videos": [],
+   "note": "Exam title"
+  },
+  {
+   "he": "מועד א",
+   "en": "Moed A (first exam date)",
+   "videos": [],
+   "note": "First sitting; Moed B is the second chance"
+  },
+  {
+   "he": "מועד ב",
+   "en": "Moed B (second exam date)",
+   "videos": [],
+   "note": "Second sitting"
+  },
+  {
+   "he": "הוראות",
+   "en": "instructions",
+   "videos": [],
+   "note": "Rules at the top of the exam"
+  },
+  {
+   "he": "חומר עזר",
+   "en": "auxiliary material / aids",
+   "videos": [],
+   "note": "Not allowed except a calculator"
+  },
+  {
+   "he": "איני יודע/ת",
+   "en": "I do not know",
+   "videos": [],
+   "note": "Write only this in a section and get 20 percent of its points"
+  },
+  {
+   "he": "ניקוד",
+   "en": "scoring / points",
+   "videos": [],
+   "note": "Points for each question are printed at its start"
+  },
+  {
+   "he": "סעיף",
+   "en": "section / sub-question",
+   "videos": [],
+   "note": "Lettered part of a question"
+  },
+  {
+   "he": "תשובות ברורות ותמציתיות",
+   "en": "clear and concise answers",
+   "videos": [],
+   "note": "Long convoluted answers lose points"
+  },
+  {
+   "he": "מחברת הבחינה",
+   "en": "exam notebook",
+   "videos": [],
+   "note": "Answers go here; the question sheet is not graded"
+  },
+  {
+   "he": "נמקו",
+   "en": "justify",
+   "videos": [],
+   "note": "Give a reason; required in Moed B for every answer"
+  },
+  {
+   "he": "הסבירו",
+   "en": "explain",
+   "videos": [],
+   "note": "Give mechanism or reasoning"
+  },
+  {
+   "he": "הוכיחו או הפריכו באמצעות דוגמה נגדית",
+   "en": "prove or disprove with a counterexample",
+   "videos": [
+    "6"
+   ],
+   "note": "Decide true/false and prove, or give a counterexample"
+  },
+  {
+   "he": "חשבו",
+   "en": "compute / calculate",
+   "videos": [],
+   "note": "Show the steps"
+  },
+  {
+   "he": "שרטטו סקיצה",
+   "en": "sketch",
+   "videos": [],
+   "note": "Draw a rough picture"
+  },
+  {
+   "he": "תארו",
+   "en": "describe",
+   "videos": [],
+   "note": "Describe in words"
+  },
+  {
+   "he": "ציינו",
+   "en": "state / mention",
+   "videos": [],
+   "note": "List the requested items"
+  },
+  {
+   "he": "בקצרה",
+   "en": "briefly",
+   "videos": [],
+   "note": "Short answer expected"
+  },
+  {
+   "he": "פתרון מוצע",
+   "en": "proposed solution",
+   "videos": [],
+   "note": "Heading of the official answer"
+  },
+  {
+   "he": "הניחו",
+   "en": "assume",
+   "videos": [],
+   "note": "Given assumption"
+  },
+  {
+   "he": "מימד VC",
+   "en": "VC dimension",
+   "videos": [
+    "6"
+   ],
+   "note": "Size of the largest set the class can shatter"
+  },
+  {
+   "he": "מנתצת",
+   "en": "shatters",
+   "videos": [
+    "6"
+   ],
+   "note": "Class realizes every possible labeling of the set"
+  },
+  {
+   "he": "מחלקת היפותזות",
+   "en": "hypothesis class",
+   "videos": [
+    "1",
+    "6"
+   ],
+   "note": "Set of candidate functions H"
+  },
+  {
+   "he": "היפותזה",
+   "en": "hypothesis",
+   "videos": [
+    "1",
+    "2"
+   ],
+   "note": "A single function h in H"
+  },
+  {
+   "he": "קמור",
+   "en": "convex hull / convex",
+   "videos": [
+    "6",
+    "9"
+   ],
+   "note": "Used in the unit-square VC proof"
+  },
+  {
+   "he": "עץ החלטה",
+   "en": "decision tree",
+   "videos": [
+    "7"
+   ],
+   "note": "Tree of feature-threshold splits"
+  },
+  {
+   "he": "עומק מקסימלי",
+   "en": "maximum depth",
+   "videos": [
+    "7"
+   ],
+   "note": "Depth limit of a tree; more depth means more overfitting"
+  },
+  {
+   "he": "שכנים קרובים",
+   "en": "nearest neighbors",
+   "videos": [
+    "4"
+   ],
+   "note": "k-NN classifier"
+  },
+  {
+   "he": "זמן ריצה",
+   "en": "running time / runtime",
+   "videos": [
+    "4",
+    "7"
+   ],
+   "note": "Training or prediction cost"
+  },
+  {
+   "he": "אימון",
+   "en": "training",
+   "videos": [
+    "1"
+   ],
+   "note": "Fitting the model to data"
+  },
+  {
+   "he": "ניבוי",
+   "en": "prediction",
+   "videos": [
+    "1",
+    "4"
+   ],
+   "note": "Output of the model on a new point"
+  },
+  {
+   "he": "התאמת יתר",
+   "en": "overfitting",
+   "videos": [
+    "1",
+    "2"
+   ],
+   "note": "Low training error, high test error"
+  },
+  {
+   "he": "תת-התאמה",
+   "en": "underfitting",
+   "videos": [
+    "1",
+    "2"
+   ],
+   "note": "Model too simple, high training error"
+  },
+  {
+   "he": "הטיה גבוהה",
+   "en": "high bias",
+   "videos": [
+    "2"
+   ],
+   "note": "Model too simple, systematic error"
+  },
+  {
+   "he": "שונות גבוהה",
+   "en": "high variance",
+   "videos": [
+    "2"
+   ],
+   "note": "Model too sensitive to the training sample"
+  },
+  {
+   "he": "רגולריזציה",
+   "en": "regularization",
+   "videos": [
+    "10"
+   ],
+   "note": "Penalty on weight size, e.g. L2"
+  },
+  {
+   "he": "היפרפרמטר",
+   "en": "hyperparameter",
+   "videos": [
+    "4",
+    "10"
+   ],
+   "note": "Setting chosen outside training, e.g. lambda or k"
+  },
+  {
+   "he": "קבוצת אימון",
+   "en": "training set",
+   "videos": [
+    "1"
+   ],
+   "note": "Data used to fit"
+  },
+  {
+   "he": "קבוצת ולידציה",
+   "en": "validation set",
+   "videos": [
+    "1",
+    "4"
+   ],
+   "note": "Data used to choose hyperparameters"
+  },
+  {
+   "he": "קבוצת מבחן",
+   "en": "test set",
+   "videos": [
+    "1"
+   ],
+   "note": "Data used once for final performance estimate"
+  },
+  {
+   "he": "רגרסיה ליניארית",
+   "en": "linear regression",
+   "videos": [
+    "10"
+   ],
+   "note": "Fit a linear function with squared loss"
+  },
+  {
+   "he": "רגרסיה לוגיסטית",
+   "en": "logistic regression",
+   "videos": [
+    "11"
+   ],
+   "note": "Linear classifier with sigmoid and cross-entropy"
+  },
+  {
+   "he": "מעבר קדמי",
+   "en": "forward pass",
+   "videos": [
+    "14a",
+    "14b"
+   ],
+   "note": "Compute node values from inputs to loss"
+  },
+  {
+   "he": "מעבר אחורי",
+   "en": "backward pass",
+   "videos": [
+    "14a",
+    "14b"
+   ],
+   "note": "Compute gradients from loss to inputs"
+  },
+  {
+   "he": "נגזרת חלקית",
+   "en": "partial derivative",
+   "videos": [
+    "3"
+   ],
+   "note": "Derivative with respect to one variable"
+  },
+  {
+   "he": "גרדיאנט",
+   "en": "gradient",
+   "videos": [
+    "3",
+    "9"
+   ],
+   "note": "Vector of partial derivatives"
+  },
+  {
+   "he": "פונקציית הפסד",
+   "en": "loss function",
+   "videos": [
+    "1",
+    "9"
+   ],
+   "note": "Hebrew for Loss; the exam writes Loss in English"
+  },
+  {
+   "he": "קונבולוציה",
+   "en": "convolution",
+   "videos": [
+    "16a",
+    "16b"
+   ],
+   "note": "Sliding-filter operation"
+  },
+  {
+   "he": "פילטר",
+   "en": "filter",
+   "videos": [
+    "16a",
+    "16b"
+   ],
+   "note": "Learned kernel in a conv layer"
+  },
+  {
+   "he": "גודל קרנל",
+   "en": "kernel size",
+   "videos": [
+    "16a",
+    "16b"
+   ],
+   "note": "K, spatial size of the filter"
+  },
+  {
+   "he": "ריפוד",
+   "en": "padding",
+   "videos": [
+    "16a",
+    "16b"
+   ],
+   "note": "Zeros added around the input"
+  },
+  {
+   "he": "צעד",
+   "en": "stride",
+   "videos": [
+    "16a",
+    "16b"
+   ],
+   "note": "Step of the sliding filter"
+  },
+  {
+   "he": "ערוצים",
+   "en": "channels",
+   "videos": [
+    "16a",
+    "16b"
+   ],
+   "note": "Depth of the input or number of filters"
+  },
+  {
+   "he": "פרמטרים נלמדים",
+   "en": "learned parameters",
+   "videos": [
+    "16a",
+    "16b",
+    "14a",
+    "14b"
+   ],
+   "note": "Weights plus biases"
+  },
+  {
+   "he": "איבר הטיה",
+   "en": "bias term",
+   "videos": [
+    "10",
+    "16a",
+    "16b"
+   ],
+   "note": "Additive constant b"
+  },
+  {
+   "he": "שדה קלט",
+   "en": "receptive field",
+   "videos": [
+    "16a",
+    "16b"
+   ],
+   "note": "Input region that affects one output neuron"
+  },
+  {
+   "he": "נורמליזציה",
+   "en": "normalization",
+   "videos": [],
+   "note": "Later topic: rescale activations to zero mean and unit variance"
+  },
+  {
+   "he": "התניה גרועה",
+   "en": "poor conditioning",
+   "videos": [
+    "9"
+   ],
+   "note": "Elongated loss surface that slows optimization"
+  },
+  {
+   "he": "קלאסטר",
+   "en": "cluster",
+   "videos": [
+    "5"
+   ],
+   "note": "Group of points in K-means"
+  },
+  {
+   "he": "מרכז",
+   "en": "centroid",
+   "videos": [
+    "5"
+   ],
+   "note": "Cluster mean in K-means"
+  },
+  {
+   "he": "אתחול",
+   "en": "initialization",
+   "videos": [
+    "5"
+   ],
+   "note": "Starting centroids"
+  },
+  {
+   "he": "מרחק אוקלידי",
+   "en": "Euclidean (L2) distance",
+   "videos": [
+    "4",
+    "5"
+   ],
+   "note": "sqrt of sum of squared differences"
+  },
+  {
+   "he": "ממוצע אריתמטי",
+   "en": "arithmetic mean",
+   "videos": [
+    "5"
+   ],
+   "note": "Centroid update in K-means"
+  },
+  {
+   "he": "דאטה לא מאוזן",
+   "en": "imbalanced data",
+   "videos": [
+    "13"
+   ],
+   "note": "One class much rarer than the other"
+  },
+  {
+   "he": "דיוק",
+   "en": "accuracy",
+   "videos": [
+    "13"
+   ],
+   "note": "Fraction of correct predictions"
+  },
+  {
+   "he": "סף ההחלטה",
+   "en": "decision threshold",
+   "videos": [
+    "13"
+   ],
+   "note": "Probability cutoff, default 0.5"
+  },
+  {
+   "he": "קו ההפרדה",
+   "en": "decision boundary",
+   "videos": [
+    "12",
+    "11"
+   ],
+   "note": "Line separating predicted classes"
+  },
+  {
+   "he": "יער אקראי",
+   "en": "random forest",
+   "videos": [
+    "8"
+   ],
+   "note": "Bagged trees with random feature subsets"
+  },
+  {
+   "he": "קורלציה",
+   "en": "correlation",
+   "videos": [
+    "8"
+   ],
+   "note": "Similarity of errors between trees"
+  },
+  {
+   "he": "שגיאת הכללה",
+   "en": "generalization error",
+   "videos": [
+    "1",
+    "2"
+   ],
+   "note": "True risk on new data"
+  },
+  {
+   "he": "פתרון סגור",
+   "en": "closed-form solution",
+   "videos": [
+    "10"
+   ],
+   "note": "Direct formula for the optimum"
+  },
+  {
+   "he": "קצב למידה",
+   "en": "learning rate",
+   "videos": [
+    "9"
+   ],
+   "note": "Step size of gradient descent"
+  },
+  {
+   "he": "דעיכת גרדיאנטים",
+   "en": "vanishing gradients",
+   "videos": [
+    "15"
+   ],
+   "note": "Gradients shrink toward zero in deep nets"
+  },
+  {
+   "he": "התפוצצות גרדיאנטים",
+   "en": "exploding gradients",
+   "videos": [
+    "15"
+   ],
+   "note": "Gradients grow without bound"
+  },
+  {
+   "he": "ממוצע נע אקספוננציאלי",
+   "en": "exponential moving average",
+   "videos": [],
+   "note": "Later topic: used by momentum and Adam"
+  },
+  {
+   "he": "ערך עצמי",
+   "en": "eigenvalue",
+   "videos": [],
+   "note": "Later topic: PCA, variance along a principal component"
+  },
+  {
+   "he": "וקטור עצמי",
+   "en": "eigenvector",
+   "videos": [],
+   "note": "Later topic: PCA direction"
+  },
+  {
+   "he": "מטריצת קווריאנס",
+   "en": "covariance matrix",
+   "videos": [],
+   "note": "Later topic: PCA"
+  },
+  {
+   "he": "התפלגות אחידה",
+   "en": "uniform distribution",
+   "videos": [],
+   "note": "Later topic: target in the KL question"
+  },
+  {
+   "he": "איגום",
+   "en": "pooling",
+   "videos": [
+    "16a",
+    "16b"
+   ],
+   "note": "Max-pooling downsamples; has no learned parameters"
+  }
+ ],
+ "exams": [
+  {
+   "id": "Exam2026A",
+   "title": "2026 Moed A",
+   "date": "2026 (semester A, Moed A); no calendar date printed",
+   "lecturer": "course lecturer (2026)",
+   "file": "exams/IML_2026_Moed_A.pdf",
+   "solution": "exams/IML_2026_Moed_A_Answer.pdf",
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 7,
+     "summary": "VC dimension of axis-parallel unit squares in R^2 (answer 3, shatter 3 points, no 4 points)",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 6,
+     "summary": "Decision tree of depth k vs brute-force k-NN: training time, prediction time, effect of increasing k on overfitting",
+     "videos": [
+      "4",
+      "7",
+      "1"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 7,
+     "summary": "Ridge with high-degree polynomial: match lambda=10 and 0.0005 to two plots, bias vs variance, train/validation/test procedure to choose lambda",
+     "videos": [
+      "10",
+      "1",
+      "2",
+      "4"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4",
+     "points": 10,
+     "summary": "Backpropagation on a computational graph (+, *, +1, 1/x): fill gradients A-J",
+     "videos": [
+      "14a",
+      "14b",
+      "3"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q5",
+     "points": 6,
+     "summary": "1D convolution by hand (x=[2,0,3,1,4], w=[1,-1]) and conv-layer parameter count (D=64, M=20, K=5)",
+     "videos": [
+      "16a",
+      "16b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q6",
+     "points": 11,
+     "summary": "Windowed self-attention: band-matrix structure, O(N^2 d) vs O(N k d), receptive field growth over stacked layers",
+     "videos": [
+      "19b",
+      "16b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q7",
+     "points": 8,
+     "summary": "Batch, Layer and Instance Normalization axes on an N x C x H x W tensor, and why normalize",
+     "videos": [
+      "9"
+     ],
+     "status": "later",
+     "later": "normalization layers (poor conditioning background is video 9)"
+    },
+    {
+     "q": "Q8",
+     "points": 6,
+     "summary": "Logistic regression vs hard SVM when a far-away point is added; why accuracy fails on imbalanced data and which metric to use",
+     "videos": [
+      "12",
+      "11",
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 12,
+     "summary": "Masked self-attention: parallel training vs sequential inference, softmax of equal scores with causal mask, window-mask failure on long dependencies",
+     "videos": [
+      "19b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q10",
+     "points": 9,
+     "summary": "PCA: top eigenvector maximizes variance, explained variance 15/16 = 93.75 percent, Var(u)=u^T Sigma u = 3.5",
+     "videos": [
+      "3"
+     ],
+     "status": "later",
+     "later": "PCA"
+    },
+    {
+     "q": "Q11",
+     "points": 9,
+     "summary": "Greedy decoding weakness, how top-K sampling works, reducing K to curb hallucinations",
+     "videos": [
+      "11"
+     ],
+     "status": "later",
+     "later": "text sampling (greedy, top-K)"
+    },
+    {
+     "q": "Q12",
+     "points": 9,
+     "summary": "Momentum SGD, Adam first and second moments, AdamW decoupled weight decay",
+     "videos": [
+      "11"
+     ],
+     "status": "later",
+     "later": "momentum, Adam, AdamW"
+    }
+   ]
+  },
+  {
+   "id": "Exam2026B",
+   "title": "2026 Moed B",
+   "date": "2026 (semester A, Moed B); no calendar date printed",
+   "lecturer": "course lecturer (2026)",
+   "file": "exams/IML_2026_Moed_B.pdf",
+   "solution": "exams/IML_2026_Moed_B_Answer.pdf",
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 6,
+     "summary": "K-means one step on {2,3,8,12} with centroids 2 and 10: assignments and updated centroids 2.5 and 10",
+     "videos": [
+      "5"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 6,
+     "summary": "Non-linear RNN: what vanishing/exploding gradients are, and why repeated multiplication by W_D causes them",
+     "videos": [
+      "19a",
+      "19b",
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 6,
+     "summary": "Dropout (operation, intuition) and Stochastic Depth (definition, training vs test behavior)",
+     "videos": [
+      "15"
+     ],
+     "status": "later",
+     "later": "dropout and stochastic depth (skip connections from video 15 are the prerequisite)"
+    },
+    {
+     "q": "Q4",
+     "points": 11,
+     "summary": "Minimize KL(q||p) of a Gaussian fit to a Uniform[a,b]: objective, optimal mu=(a+b)/2, optimal sigma^2=(b-a)^2/12",
+     "videos": [
+      "3"
+     ],
+     "status": "later",
+     "later": "KL divergence / probabilistic ML"
+    },
+    {
+     "q": "Q5",
+     "points": 10,
+     "summary": "VC dimension of the class of all functions (infinite) and prove VCdim(H2) >= d when H1 subset of H2 with VCdim(H1)=d",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q6",
+     "points": 6,
+     "summary": "Random forest without feature subsampling: effect on tree correlation and generalization error; bagging as the other source of decorrelation",
+     "videos": [
+      "8"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q7",
+     "points": 10,
+     "summary": "Logistic regression: cross-entropy loss, accuracy from logits via argmax (softmax monotone), spam probability sigma(1.4)=0.802",
+     "videos": [
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q8",
+     "points": 10,
+     "summary": "CNN on 32x32x3: output shapes 32x32x16 and 16x16x16, 448 parameters, receptive field 5x5",
+     "videos": [
+      "16a",
+      "16b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 8,
+     "summary": "Self-attention is permutation-equivariant (bag of words); why sinusoidal positional encoding rather than a counter, and extrapolation to longer inputs",
+     "videos": [
+      "19b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q10",
+     "points": 9,
+     "summary": "Rare disease: maximize recall, why F1 beats accuracy under imbalance, effect of lowering threshold to 0.1 on precision and recall",
+     "videos": [
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q11",
+     "points": 12,
+     "summary": "Ridge closed form w=(X^T X + lambda I)^-1 X^T y, why O(d^3) is infeasible for huge d, single-example SGD update",
+     "videos": [
+      "10",
+      "11",
+      "9",
+      "3"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q12",
+     "points": 6,
+     "summary": "Two advantages of mini-batch SGD; training loss that oscillates means learning rate too high, fix by decreasing (scheduler)",
+     "videos": [
+      "11",
+      "9"
+     ],
+     "status": "partly",
+     "later": "learning-rate schedules"
+    }
+   ]
+  },
+  {
+   "id": "2018A",
+   "title": "2018 Moed A",
+   "date": "2018-07-24",
+   "lecturer": "earlier course staff",
+   "file": "exams/67577_2018_2_1_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 10,
+     "summary": "ROC curve statements; AUC/dominance do not imply lower 0-1 loss at every threshold (false: C)",
+     "videos": [
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 10,
+     "summary": "Four linear regressions without intercept: prediction on (2,1,1,0) by linearity = (1.181, 0.1344, 1.6795, -0.2682)",
+     "videos": [
+      "10",
+      "9"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 10,
+     "summary": "PAC learnability from k averaged distributions: take D_1=...=D_k=D, A is a learner (C)",
+     "videos": [
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4",
+     "points": 10,
+     "summary": "Which loss suits subgradient descent for a linear classifier: shifted hinge loss (A)",
+     "videos": [
+      "9",
+      "12"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q5",
+     "points": 10,
+     "summary": "Boosted stumps/halfspaces vs trees with 10 leaves: false that boosted halfspaces are a subset of DT_10 (A)",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q6",
+     "points": 10,
+     "summary": "Value iteration with all values 1 after one step: false that every policy has equal return (B)",
+     "videos": [],
+     "status": "later",
+     "later": "reinforcement learning (MDPs, value iteration)"
+    },
+    {
+     "q": "Q7",
+     "points": 10,
+     "summary": "AdaBoost bound exp(-2 gamma^2 T) plus uniform convergence: L_D <= bound + eps (B)",
+     "videos": [
+      "8",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q8",
+     "points": 10,
+     "summary": "Linear regression with orthogonal X: false that X^T X may have small singular values (B)",
+     "videos": [
+      "10",
+      "9"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 10,
+     "summary": "Existence of a class and algorithm with L_D(h)=min L_D(h') with probability 1: single-hypothesis class works for any m (D)",
+     "videos": [
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q10",
+     "points": 10,
+     "summary": "VC dimension of radial-interval class in R^100 = 3",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    }
+   ],
+   "notes": "10 multiple-choice questions x 10 points; Q9 duplicates 2018B Q2"
+  },
+  {
+   "id": "2018B",
+   "title": "2018 Moed B",
+   "date": "2018-08-17",
+   "lecturer": "not printed on the exam",
+   "file": "exams/67577_2018_2_2_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 10,
+     "summary": "AdaBoost with D^(1)=(1,0,...,0): weights never change, same hypothesis returned every round (C)",
+     "videos": [
+      "8"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 10,
+     "summary": "Duplicate of 2018A Q9 (existence of algorithm with L_D(h)=min L_D(h') w.p. 1) (C)",
+     "videos": [
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 10,
+     "summary": "Policy evaluation update for a stochastic policy: sum over a of pi(a|s) p (r + gamma v) (a)",
+     "videos": [],
+     "status": "later",
+     "later": "reinforcement learning (MDPs, policy evaluation)"
+    },
+    {
+     "q": "Q4",
+     "points": 10,
+     "summary": "Loss for the Perceptron via subgradient descent: max(0, -y<w,x>) (a)",
+     "videos": [
+      "9",
+      "12"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q5",
+     "points": 10,
+     "summary": "k-fold CV with random labels and constant predictor: expected loss 0.5 (b)",
+     "videos": [
+      "1",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q6",
+     "points": 10,
+     "summary": "Is <x,y>^2 a kernel: yes, polynomial kernel satisfies Mercer (a)",
+     "videos": [],
+     "status": "later",
+     "later": "kernels"
+    },
+    {
+     "q": "Q7",
+     "points": 10,
+     "summary": "PAC learnability of all functions on the (finite) English vocabulary: yes, finite class (c)",
+     "videos": [
+      "2",
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q8",
+     "points": 10,
+     "summary": "Best method for sign of polynomial features of 30,000 samples: feature map + SVM; ambiguous (a) vs (b)",
+     "videos": [
+      "9",
+      "12"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 10,
+     "summary": "Asynchronous value iteration on a chain MDP: reverse state order converges in one sweep (b)",
+     "videos": [],
+     "status": "later",
+     "later": "reinforcement learning (value iteration)"
+    },
+    {
+     "q": "Q10",
+     "points": 10,
+     "summary": "Ridge vs Lasso regularisation paths: exact zeros = Lasso (path 1), smooth shrinkage = Ridge (path 2) (a)",
+     "videos": [
+      "10"
+     ],
+     "status": "partly",
+     "later": "Lasso/L1 sparsity (only as a side note)"
+    }
+   ],
+   "notes": "10 multiple-choice questions x 10 points; Q2 duplicates 2018A Q9"
+  },
+  {
+   "id": "2019A",
+   "title": "2019 Moed A",
+   "date": "2019-07-22",
+   "lecturer": "not printed on the exam",
+   "file": "exams/67577_2019_2_1_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 10,
+     "summary": "VC dimension of arcs on the unit circle = 3",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 10,
+     "summary": "Engine alarm ROC TPR=1-(1-FPR)^2 at FPR 0.2: expected 332 mistakes in 1000 flights",
+     "videos": [
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 10,
+     "summary": "Logistic regression with weights (-5,2,1,0): classes of three test points by monotonicity (x1 +, x2 unknown, x3 +)",
+     "videos": [
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4",
+     "points": 10,
+     "summary": "Convexity: xy not convex, x^2+6y^2 convex (Hessians)",
+     "videos": [
+      "9",
+      "3"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q5",
+     "points": 10,
+     "summary": "Sets of unbounded size shattered implies infinite VC dimension, so not PAC learnable (b)",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q6",
+     "points": 10,
+     "summary": "Ridge regression: false that the number of zero entries increases with lambda (c)",
+     "videos": [
+      "10"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q7",
+     "points": 10,
+     "summary": "PCA with exactly two zero principal values: false that dim Ker(X'X)=0 (a)",
+     "videos": [],
+     "status": "later",
+     "later": "PCA"
+    },
+    {
+     "q": "Q8",
+     "points": 10,
+     "summary": "Pruned CART E(k,alpha): E(k+1,0) >= E(k,0) is the sometimes-false one (a)",
+     "videos": [
+      "7"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 10,
+     "summary": "AdaBoost: with uniform convergence L_D(h_S) <= exp(-2 gamma^2 T)+eps (c)",
+     "videos": [
+      "8",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q10",
+     "points": 10,
+     "summary": "Which loss suits subgradient descent: exp(1 - y<w,x>) (d)",
+     "videos": [
+      "9",
+      "11",
+      "12"
+     ],
+     "status": "now"
+    }
+   ],
+   "notes": "10 multiple-choice questions x 10 points"
+  },
+  {
+   "id": "2019B",
+   "title": "2019 Moed B",
+   "date": "2019-08-18",
+   "lecturer": "not printed on the exam",
+   "file": "exams/67577_2019_2_2_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 10,
+     "summary": "VC dimension of sign of degree-d polynomials on R = d+1",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 10,
+     "summary": "Which function is convex in w: hinge+L2 and logistic loss are convex, L0 is not (d)",
+     "videos": [
+      "9",
+      "11",
+      "12"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 10,
+     "summary": "AdaBoost: increasing T lowers approximation error (c); training error not monotone (ambiguous)",
+     "videos": [
+      "8",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4",
+     "points": 10,
+     "summary": "0-1 loss of halfspaces has non-global local minima whether or not S is realizable (c)",
+     "videos": [
+      "9"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q5",
+     "points": 10,
+     "summary": "PCA with exactly two zero principal values: origin in the convex hull is sometimes false (b)",
+     "videos": [],
+     "status": "later",
+     "later": "PCA"
+    },
+    {
+     "q": "Q6",
+     "points": 10,
+     "summary": "Logistic regression overfitting (train loss << validation loss): regularisation may raise approximation error, lowers estimation error (b)",
+     "videos": [
+      "1",
+      "2",
+      "10",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q7",
+     "points": 10,
+     "summary": "Ridge with orthogonal 4x4 X and lambda=2: ||beta||/||y|| = 1/3",
+     "videos": [
+      "10"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q8",
+     "points": 10,
+     "summary": "Best-of-100 trees (Josh) vs averaging (Jeff): Josh has higher variance, higher optimism, lower training error (a)",
+     "videos": [
+      "8",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 10,
+     "summary": "kNN: bias increases with k (c); variance decreases",
+     "videos": [
+      "4",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q10",
+     "points": 10,
+     "summary": "Infinite VC dimension: false that some such class is PAC learnable by a non-ERM rule (d)",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    }
+   ],
+   "notes": "10 multiple-choice questions x 10 points"
+  },
+  {
+   "id": "2022A-v1",
+   "title": "2022 Moed A (version 1, Column 1)",
+   "date": "2022 second semester (day not printed)",
+   "lecturer": "not printed on the exam (IML staff)",
+   "file": "exams/67577_2022_2_1_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 6,
+     "summary": "CART worst-case training time O(D d m log m) and prediction time O(D)",
+     "videos": [
+      "7"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 8,
+     "summary": "OLS twice (w2=w1, ratio 1.00) and projection of a=(-2,3,5,-1) (a is in col(X), unchanged)",
+     "videos": [
+      "10",
+      "9"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 6,
+     "summary": "A single subgradient of the l1 norm at (0,1,0,1,0): (0,1,0,1,0)",
+     "videos": [
+      "9",
+      "12",
+      "3"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4",
+     "points": 8,
+     "summary": "Majority vote of trees on rotated vs positively-scaled features: G2 < G1 = G3",
+     "videos": [
+      "7",
+      "8"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q5",
+     "points": 6,
+     "summary": "Kernel ridge with high-degree polynomial kernel: reduce the number of samples m",
+     "videos": [
+      "10"
+     ],
+     "status": "later",
+     "later": "kernels (kernel ridge regression)"
+    },
+    {
+     "q": "Q6",
+     "points": 6,
+     "summary": "Which algorithms can give different rules after permuting the training set: SGD neural nets (batch 1 and 4)",
+     "videos": [
+      "9",
+      "11",
+      "12",
+      "14a",
+      "14b",
+      "7"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q7",
+     "points": 8,
+     "summary": "Growth function vs VC: true are tau=2^m => VC>=m; tau non-decreasing; tau<2^m => VC<m",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q8",
+     "points": 8,
+     "summary": "numpy mutual weighted neighbour code resembles k-NN; output on the given data = 1.00",
+     "videos": [
+      "4"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 6,
+     "summary": "AdaBoost with the sign of the exponent flipped: more correlated rules",
+     "videos": [
+      "8"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q10",
+     "points": 8,
+     "summary": "Decision-boundary pictures of 3-class classifiers (LDA, QDA, kernel SVM, ReLU NN, linear NN, kNN)",
+     "videos": [
+      "4",
+      "14a",
+      "14b"
+     ],
+     "status": "partly",
+     "later": "LDA/QDA and Gaussian-kernel SVM"
+    },
+    {
+     "q": "Q11",
+     "points": 6,
+     "summary": "PCs after dividing features by 3 and appending two zero features: same first d PCs",
+     "videos": [],
+     "status": "later",
+     "later": "PCA"
+    },
+    {
+     "q": "Q12",
+     "points": 5,
+     "summary": "Kernel ridge fits: smoother model has larger lambda",
+     "videos": [
+      "10"
+     ],
+     "status": "partly",
+     "later": "Gaussian kernel"
+    },
+    {
+     "q": "Q13",
+     "points": 8,
+     "summary": "Spectral clustering of two sine waves: smaller Gaussian scale separates the waves; K-means gives the left/right split",
+     "videos": [
+      "5"
+     ],
+     "status": "later",
+     "later": "spectral clustering / clustering theory beyond K-means"
+    },
+    {
+     "q": "Q14",
+     "points": 5,
+     "summary": "kNN with zero training loss: test points seen in train get zero loss (3)",
+     "videos": [
+      "4",
+      "1"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q15",
+     "points": 6,
+     "summary": "VC dimension of axis-aligned right triangles: at least 5 and finite",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    }
+   ],
+   "notes": "15 questions, 100 points"
+  },
+  {
+   "id": "2022A-v2",
+   "title": "2022 Moed A (version 2, Column 2)",
+   "date": "2022 second semester (day not printed)",
+   "lecturer": "not printed on the exam (IML staff)",
+   "file": "exams/67577_2022_2_1_2.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 6,
+     "summary": "VC dimension of axis-aligned right triangles: at least 5 and finite",
+     "videos": [
+      "6"
+     ],
+     "status": "now",
+     "same_as_v1": "Q15"
+    },
+    {
+     "q": "Q2",
+     "points": 8,
+     "summary": "OLS twice (w2=w1, ratio 1.00) and projection of a=(-2,3,5,-1) (a is in col(X), unchanged)",
+     "videos": [
+      "10",
+      "9"
+     ],
+     "status": "now",
+     "same_as_v1": "Q2"
+    },
+    {
+     "q": "Q3",
+     "points": 6,
+     "summary": "Which algorithms can give different rules after permuting the training set: SGD neural nets (batch 1 and 4)",
+     "videos": [
+      "9",
+      "11",
+      "12",
+      "14a",
+      "14b",
+      "7"
+     ],
+     "status": "now",
+     "same_as_v1": "Q6"
+    },
+    {
+     "q": "Q4",
+     "points": 6,
+     "summary": "A single subgradient of the l1 norm at (0,1,0,1,0): (0,1,0,1,0)",
+     "videos": [
+      "9",
+      "12",
+      "3"
+     ],
+     "status": "now",
+     "same_as_v1": "Q3"
+    },
+    {
+     "q": "Q5",
+     "points": 8,
+     "summary": "Majority vote of trees on rotated vs positively-scaled features: G2 < G1 = G3",
+     "videos": [
+      "7",
+      "8"
+     ],
+     "status": "now",
+     "same_as_v1": "Q4"
+    },
+    {
+     "q": "Q6",
+     "points": 6,
+     "summary": "Kernel ridge with high-degree polynomial kernel: reduce the number of samples m",
+     "videos": [
+      "10"
+     ],
+     "status": "later",
+     "later": "kernels (kernel ridge regression)",
+     "same_as_v1": "Q5"
+    },
+    {
+     "q": "Q7",
+     "points": 6,
+     "summary": "CART worst-case training time O(D d m log m) and prediction time O(D)",
+     "videos": [
+      "7"
+     ],
+     "status": "now",
+     "same_as_v1": "Q1"
+    },
+    {
+     "q": "Q8",
+     "points": 8,
+     "summary": "Decision-boundary pictures of 3-class classifiers (LDA, QDA, kernel SVM, ReLU NN, linear NN, kNN)",
+     "videos": [
+      "4",
+      "14a",
+      "14b"
+     ],
+     "status": "partly",
+     "later": "LDA/QDA and Gaussian-kernel SVM",
+     "same_as_v1": "Q10"
+    },
+    {
+     "q": "Q9",
+     "points": 8,
+     "summary": "numpy mutual weighted neighbour code resembles k-NN; output on the given data = 1.00",
+     "videos": [
+      "4"
+     ],
+     "status": "now",
+     "same_as_v1": "Q8"
+    },
+    {
+     "q": "Q10",
+     "points": 6,
+     "summary": "AdaBoost with the sign of the exponent flipped: more correlated rules",
+     "videos": [
+      "8"
+     ],
+     "status": "now",
+     "same_as_v1": "Q9"
+    },
+    {
+     "q": "Q11",
+     "points": 6,
+     "summary": "PCs after dividing features by 3 and appending two zero features: same first d PCs",
+     "videos": [],
+     "status": "later",
+     "later": "PCA",
+     "same_as_v1": "Q11"
+    },
+    {
+     "q": "Q12",
+     "points": 5,
+     "summary": "Kernel ridge fits: smoother model has larger lambda",
+     "videos": [
+      "10"
+     ],
+     "status": "partly",
+     "later": "Gaussian kernel",
+     "same_as_v1": "Q12"
+    },
+    {
+     "q": "Q13",
+     "points": 8,
+     "summary": "Spectral clustering of two sine waves: smaller Gaussian scale separates the waves; K-means gives the left/right split",
+     "videos": [
+      "5"
+     ],
+     "status": "later",
+     "later": "spectral clustering / clustering theory beyond K-means",
+     "same_as_v1": "Q13"
+    },
+    {
+     "q": "Q14",
+     "points": 5,
+     "summary": "kNN with zero training loss: test points seen in train get zero loss (3)",
+     "videos": [
+      "4",
+      "1"
+     ],
+     "status": "now",
+     "same_as_v1": "Q14"
+    },
+    {
+     "q": "Q15",
+     "points": 8,
+     "summary": "Growth function vs VC: true are tau=2^m => VC>=m; tau non-decreasing; tau<2^m => VC<m",
+     "videos": [
+      "6"
+     ],
+     "status": "now",
+     "same_as_v1": "Q7"
+    }
+   ],
+   "duplicate_of": "2022A-v1",
+   "notes": "Same 15 questions as version 1 in shuffled order (see same_as_v1)"
+  },
+  {
+   "id": "2022A-v3",
+   "title": "2022 Moed A (version 3, Column 3)",
+   "date": "2022 second semester (day not printed)",
+   "lecturer": "not printed on the exam (IML staff)",
+   "file": "exams/67577_2022_2_1_3.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 6,
+     "summary": "Kernel ridge with high-degree polynomial kernel: reduce the number of samples m",
+     "videos": [
+      "10"
+     ],
+     "status": "later",
+     "later": "kernels (kernel ridge regression)",
+     "same_as_v1": "Q5"
+    },
+    {
+     "q": "Q2",
+     "points": 5,
+     "summary": "Kernel ridge fits: smoother model has larger lambda",
+     "videos": [
+      "10"
+     ],
+     "status": "partly",
+     "later": "Gaussian kernel",
+     "same_as_v1": "Q12"
+    },
+    {
+     "q": "Q3",
+     "points": 6,
+     "summary": "VC dimension of axis-aligned right triangles: at least 5 and finite",
+     "videos": [
+      "6"
+     ],
+     "status": "now",
+     "same_as_v1": "Q15"
+    },
+    {
+     "q": "Q4",
+     "points": 8,
+     "summary": "OLS twice (w2=w1, ratio 1.00) and projection of a=(-2,3,5,-1) (a is in col(X), unchanged)",
+     "videos": [
+      "10",
+      "9"
+     ],
+     "status": "now",
+     "same_as_v1": "Q2"
+    },
+    {
+     "q": "Q5",
+     "points": 6,
+     "summary": "Which algorithms can give different rules after permuting the training set: SGD neural nets (batch 1 and 4)",
+     "videos": [
+      "9",
+      "11",
+      "12",
+      "14a",
+      "14b",
+      "7"
+     ],
+     "status": "now",
+     "same_as_v1": "Q6"
+    },
+    {
+     "q": "Q6",
+     "points": 6,
+     "summary": "A single subgradient of the l1 norm at (0,1,0,1,0): (0,1,0,1,0)",
+     "videos": [
+      "9",
+      "12",
+      "3"
+     ],
+     "status": "now",
+     "same_as_v1": "Q3"
+    },
+    {
+     "q": "Q7",
+     "points": 8,
+     "summary": "Majority vote of trees on rotated vs positively-scaled features: G2 < G1 = G3",
+     "videos": [
+      "7",
+      "8"
+     ],
+     "status": "now",
+     "same_as_v1": "Q4"
+    },
+    {
+     "q": "Q8",
+     "points": 6,
+     "summary": "CART worst-case training time O(D d m log m) and prediction time O(D)",
+     "videos": [
+      "7"
+     ],
+     "status": "now",
+     "same_as_v1": "Q1"
+    },
+    {
+     "q": "Q9",
+     "points": 8,
+     "summary": "Decision-boundary pictures of 3-class classifiers (LDA, QDA, kernel SVM, ReLU NN, linear NN, kNN)",
+     "videos": [
+      "4",
+      "14a",
+      "14b"
+     ],
+     "status": "partly",
+     "later": "LDA/QDA and Gaussian-kernel SVM",
+     "same_as_v1": "Q10"
+    },
+    {
+     "q": "Q10",
+     "points": 8,
+     "summary": "numpy mutual weighted neighbour code resembles k-NN; output on the given data = 1.00",
+     "videos": [
+      "4"
+     ],
+     "status": "now",
+     "same_as_v1": "Q8"
+    },
+    {
+     "q": "Q11",
+     "points": 8,
+     "summary": "Spectral clustering of two sine waves: smaller Gaussian scale separates the waves; K-means gives the left/right split",
+     "videos": [
+      "5"
+     ],
+     "status": "later",
+     "later": "spectral clustering / clustering theory beyond K-means",
+     "same_as_v1": "Q13"
+    },
+    {
+     "q": "Q12",
+     "points": 6,
+     "summary": "PCs after dividing features by 3 and appending two zero features: same first d PCs",
+     "videos": [],
+     "status": "later",
+     "later": "PCA",
+     "same_as_v1": "Q11"
+    },
+    {
+     "q": "Q13",
+     "points": 5,
+     "summary": "kNN with zero training loss: test points seen in train get zero loss (3)",
+     "videos": [
+      "4",
+      "1"
+     ],
+     "status": "now",
+     "same_as_v1": "Q14"
+    },
+    {
+     "q": "Q14",
+     "points": 8,
+     "summary": "Growth function vs VC: true are tau=2^m => VC>=m; tau non-decreasing; tau<2^m => VC<m",
+     "videos": [
+      "6"
+     ],
+     "status": "now",
+     "same_as_v1": "Q7"
+    },
+    {
+     "q": "Q15",
+     "points": 6,
+     "summary": "AdaBoost with the sign of the exponent flipped: more correlated rules",
+     "videos": [
+      "8"
+     ],
+     "status": "now",
+     "same_as_v1": "Q9"
+    }
+   ],
+   "duplicate_of": "2022A-v1",
+   "notes": "Same 15 questions as version 1 in shuffled order (see same_as_v1)"
+  },
+  {
+   "id": "2022B-v1",
+   "title": "2022 Moed B (version 1, Column 1)",
+   "date": "2022 second semester (day not printed)",
+   "lecturer": "not printed on the exam (IML staff)",
+   "file": "exams/67577_2022_2_2_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 6,
+     "summary": "5-5-5 network with sigmoid(ReLU): outputs positive; 50 weights (+10 biases = 60); not linear; no global guarantee",
+     "videos": [
+      "14a",
+      "14b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 6,
+     "summary": "Agnostic PAC definition true/false (no realizability, fewer samples for larger eps/delta, needs more than PAC)",
+     "videos": [
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 8,
+     "summary": "VC dimension facts: monotone under inclusion; union bound needs +1; one unshattered k-set does not bound VC",
+     "videos": [
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4",
+     "points": 6,
+     "summary": "Bulls-eye bias/variance diagrams: 1=II, 2=IV, 3=I, 4=III",
+     "videos": [
+      "1",
+      "2",
+      "10",
+      "14a",
+      "14b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q5",
+     "points": 8,
+     "summary": "Effect of regularisation, k, pruning, hidden units, boosting rounds, support vectors, Gaussian kernel on bias and variance",
+     "videos": [
+      "2",
+      "4",
+      "7",
+      "8",
+      "10",
+      "11",
+      "12",
+      "14a",
+      "14b"
+     ],
+     "status": "partly",
+     "later": "Gaussian kernel (item 8 only)"
+    },
+    {
+     "q": "Q6",
+     "points": 6,
+     "summary": "Three data problems in a car-price table (missing cell, -99 sentinel, mixed currency/units) and fixes",
+     "videos": [
+      "1",
+      "4",
+      "10"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q7",
+     "points": 6,
+     "summary": "Ridge after rescaling a feature (grams to kg): none of the listed claims holds for all lambda",
+     "videos": [
+      "10"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q8",
+     "points": 6,
+     "summary": "Leader clustering (K-means with new-centroid threshold): at least k clusters, handles outliers, no less overfitting",
+     "videos": [
+      "5"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 6,
+     "summary": "K-means never revisits a configuration (objective strictly decreases): False",
+     "videos": [
+      "5"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q10",
+     "points": 8,
+     "summary": "kNN leave-one-out on 12 grid points: k=1 gives 1.00, best k about 5 with loss about 0.50",
+     "videos": [
+      "4",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q11",
+     "points": 8,
+     "summary": "numpy code is gradient ascent on probit likelihood: variant of logistic regression",
+     "videos": [
+      "11"
+     ],
+     "status": "partly",
+     "later": "maximum likelihood / probit link"
+    },
+    {
+     "q": "Q12",
+     "points": 6,
+     "summary": "Kernel facts: cost depends on m not on feature dimension, product of kernels is a kernel, representer theorem wording",
+     "videos": [],
+     "status": "later",
+     "later": "kernels"
+    },
+    {
+     "q": "Q13",
+     "points": 6,
+     "summary": "GD on x^2 with step 0.75 (1, -0.5, 0.25) and true/false on step sizes and backtracking",
+     "videos": [
+      "9"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q14",
+     "points": 6,
+     "summary": "Zero test loss of linear regression does not require realizability or no noise",
+     "videos": [
+      "10",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q15",
+     "points": 8,
+     "summary": "Linear bottleneck autoencoder equals PCA; ReLU version does not; no-hidden-layer network cannot",
+     "videos": [],
+     "status": "later",
+     "later": "PCA (and autoencoders)"
+    }
+   ],
+   "notes": "15 questions, 100 points"
+  },
+  {
+   "id": "2022B-v2",
+   "title": "2022 Moed B (version 2, Column 2)",
+   "date": "2022 second semester (day not printed)",
+   "lecturer": "not printed on the exam (IML staff)",
+   "file": "exams/67577_2022_2_2_2.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 6,
+     "summary": "Zero test loss of linear regression does not require realizability or no noise",
+     "videos": [
+      "10",
+      "2"
+     ],
+     "status": "now",
+     "same_as_v1": "Q14"
+    },
+    {
+     "q": "Q2",
+     "points": 8,
+     "summary": "Linear bottleneck autoencoder equals PCA; ReLU version does not; no-hidden-layer network cannot",
+     "videos": [],
+     "status": "later",
+     "later": "PCA (and autoencoders)",
+     "same_as_v1": "Q15"
+    },
+    {
+     "q": "Q3",
+     "points": 6,
+     "summary": "Agnostic PAC definition true/false (no realizability, fewer samples for larger eps/delta, needs more than PAC)",
+     "videos": [
+      "2"
+     ],
+     "status": "now",
+     "same_as_v1": "Q2"
+    },
+    {
+     "q": "Q4",
+     "points": 8,
+     "summary": "VC dimension facts: monotone under inclusion; union bound needs +1; one unshattered k-set does not bound VC",
+     "videos": [
+      "6"
+     ],
+     "status": "now",
+     "same_as_v1": "Q3"
+    },
+    {
+     "q": "Q5",
+     "points": 6,
+     "summary": "Bulls-eye bias/variance diagrams: 1=II, 2=IV, 3=I, 4=III",
+     "videos": [
+      "1",
+      "2",
+      "10",
+      "14a",
+      "14b"
+     ],
+     "status": "now",
+     "same_as_v1": "Q4"
+    },
+    {
+     "q": "Q6",
+     "points": 8,
+     "summary": "Effect of regularisation, k, pruning, hidden units, boosting rounds, support vectors, Gaussian kernel on bias and variance",
+     "videos": [
+      "2",
+      "4",
+      "7",
+      "8",
+      "10",
+      "11",
+      "12",
+      "14a",
+      "14b"
+     ],
+     "status": "partly",
+     "later": "Gaussian kernel (item 8 only)",
+     "same_as_v1": "Q5"
+    },
+    {
+     "q": "Q7",
+     "points": 6,
+     "summary": "Leader clustering (K-means with new-centroid threshold): at least k clusters, handles outliers, no less overfitting",
+     "videos": [
+      "5"
+     ],
+     "status": "now",
+     "same_as_v1": "Q8"
+    },
+    {
+     "q": "Q8",
+     "points": 6,
+     "summary": "K-means never revisits a configuration (objective strictly decreases): False",
+     "videos": [
+      "5"
+     ],
+     "status": "now",
+     "same_as_v1": "Q9"
+    },
+    {
+     "q": "Q9",
+     "points": 8,
+     "summary": "kNN leave-one-out on 12 grid points: k=1 gives 1.00, best k about 5 with loss about 0.50",
+     "videos": [
+      "4",
+      "2"
+     ],
+     "status": "now",
+     "same_as_v1": "Q10"
+    },
+    {
+     "q": "Q10",
+     "points": 6,
+     "summary": "5-5-5 network with sigmoid(ReLU): outputs positive; 50 weights (+10 biases = 60); not linear; no global guarantee",
+     "videos": [
+      "14a",
+      "14b"
+     ],
+     "status": "now",
+     "same_as_v1": "Q1"
+    },
+    {
+     "q": "Q11",
+     "points": 8,
+     "summary": "numpy code is gradient ascent on probit likelihood: variant of logistic regression",
+     "videos": [
+      "11"
+     ],
+     "status": "partly",
+     "later": "maximum likelihood / probit link",
+     "same_as_v1": "Q11"
+    },
+    {
+     "q": "Q12",
+     "points": 6,
+     "summary": "Three data problems in a car-price table (missing cell, -99 sentinel, mixed currency/units) and fixes",
+     "videos": [
+      "1",
+      "4",
+      "10"
+     ],
+     "status": "now",
+     "same_as_v1": "Q6"
+    },
+    {
+     "q": "Q13",
+     "points": 6,
+     "summary": "Ridge after rescaling a feature (grams to kg): none of the listed claims holds for all lambda",
+     "videos": [
+      "10"
+     ],
+     "status": "now",
+     "same_as_v1": "Q7"
+    },
+    {
+     "q": "Q14",
+     "points": 6,
+     "summary": "Kernel facts: cost depends on m not on feature dimension, product of kernels is a kernel, representer theorem wording",
+     "videos": [],
+     "status": "later",
+     "later": "kernels",
+     "same_as_v1": "Q12"
+    },
+    {
+     "q": "Q15",
+     "points": 6,
+     "summary": "GD on x^2 with step 0.75 (1, -0.5, 0.25) and true/false on step sizes and backtracking",
+     "videos": [
+      "9"
+     ],
+     "status": "now",
+     "same_as_v1": "Q13"
+    }
+   ],
+   "duplicate_of": "2022B-v1",
+   "notes": "Same 15 questions as version 1 in shuffled order (see same_as_v1)"
+  },
+  {
+   "id": "2022B-v3",
+   "title": "2022 Moed B (version 3, Column 3)",
+   "date": "2022 second semester (day not printed)",
+   "lecturer": "not printed on the exam (IML staff)",
+   "file": "exams/67577_2022_2_2_3.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 6,
+     "summary": "Leader clustering (K-means with new-centroid threshold): at least k clusters, handles outliers, no less overfitting",
+     "videos": [
+      "5"
+     ],
+     "status": "now",
+     "same_as_v1": "Q8"
+    },
+    {
+     "q": "Q2",
+     "points": 6,
+     "summary": "K-means never revisits a configuration (objective strictly decreases): False",
+     "videos": [
+      "5"
+     ],
+     "status": "now",
+     "same_as_v1": "Q9"
+    },
+    {
+     "q": "Q3",
+     "points": 6,
+     "summary": "Zero test loss of linear regression does not require realizability or no noise",
+     "videos": [
+      "10",
+      "2"
+     ],
+     "status": "now",
+     "same_as_v1": "Q14"
+    },
+    {
+     "q": "Q4",
+     "points": 8,
+     "summary": "Linear bottleneck autoencoder equals PCA; ReLU version does not; no-hidden-layer network cannot",
+     "videos": [],
+     "status": "later",
+     "later": "PCA (and autoencoders)",
+     "same_as_v1": "Q15"
+    },
+    {
+     "q": "Q5",
+     "points": 6,
+     "summary": "5-5-5 network with sigmoid(ReLU): outputs positive; 50 weights (+10 biases = 60); not linear; no global guarantee",
+     "videos": [
+      "14a",
+      "14b"
+     ],
+     "status": "now",
+     "same_as_v1": "Q1"
+    },
+    {
+     "q": "Q6",
+     "points": 6,
+     "summary": "Bulls-eye bias/variance diagrams: 1=II, 2=IV, 3=I, 4=III",
+     "videos": [
+      "1",
+      "2",
+      "10",
+      "14a",
+      "14b"
+     ],
+     "status": "now",
+     "same_as_v1": "Q4"
+    },
+    {
+     "q": "Q7",
+     "points": 8,
+     "summary": "Effect of regularisation, k, pruning, hidden units, boosting rounds, support vectors, Gaussian kernel on bias and variance",
+     "videos": [
+      "2",
+      "4",
+      "7",
+      "8",
+      "10",
+      "11",
+      "12",
+      "14a",
+      "14b"
+     ],
+     "status": "partly",
+     "later": "Gaussian kernel (item 8 only)",
+     "same_as_v1": "Q5"
+    },
+    {
+     "q": "Q8",
+     "points": 6,
+     "summary": "Three data problems in a car-price table (missing cell, -99 sentinel, mixed currency/units) and fixes",
+     "videos": [
+      "1",
+      "4",
+      "10"
+     ],
+     "status": "now",
+     "same_as_v1": "Q6"
+    },
+    {
+     "q": "Q9",
+     "points": 6,
+     "summary": "Ridge after rescaling a feature (grams to kg): none of the listed claims holds for all lambda",
+     "videos": [
+      "10"
+     ],
+     "status": "now",
+     "same_as_v1": "Q7"
+    },
+    {
+     "q": "Q10",
+     "points": 8,
+     "summary": "numpy code is gradient ascent on probit likelihood: variant of logistic regression",
+     "videos": [
+      "11"
+     ],
+     "status": "partly",
+     "later": "maximum likelihood / probit link",
+     "same_as_v1": "Q11"
+    },
+    {
+     "q": "Q11",
+     "points": 6,
+     "summary": "Kernel facts: cost depends on m not on feature dimension, product of kernels is a kernel, representer theorem wording",
+     "videos": [],
+     "status": "later",
+     "later": "kernels",
+     "same_as_v1": "Q12"
+    },
+    {
+     "q": "Q12",
+     "points": 6,
+     "summary": "GD on x^2 with step 0.75 (1, -0.5, 0.25) and true/false on step sizes and backtracking",
+     "videos": [
+      "9"
+     ],
+     "status": "now",
+     "same_as_v1": "Q13"
+    },
+    {
+     "q": "Q13",
+     "points": 6,
+     "summary": "Agnostic PAC definition true/false (no realizability, fewer samples for larger eps/delta, needs more than PAC)",
+     "videos": [
+      "2"
+     ],
+     "status": "now",
+     "same_as_v1": "Q2"
+    },
+    {
+     "q": "Q14",
+     "points": 8,
+     "summary": "VC dimension facts: monotone under inclusion; union bound needs +1; one unshattered k-set does not bound VC",
+     "videos": [
+      "6"
+     ],
+     "status": "now",
+     "same_as_v1": "Q3"
+    },
+    {
+     "q": "Q15",
+     "points": 8,
+     "summary": "kNN leave-one-out on 12 grid points: k=1 gives 1.00, best k about 5 with loss about 0.50",
+     "videos": [
+      "4",
+      "2"
+     ],
+     "status": "now",
+     "same_as_v1": "Q10"
+    }
+   ],
+   "duplicate_of": "2022B-v1",
+   "notes": "Same 15 questions as version 1 in shuffled order (see same_as_v1)"
+  },
+  {
+   "id": "2024B",
+   "title": "2024 Moed B",
+   "date": "2024 spring semester (day not printed)",
+   "lecturer": "not printed on the exam (IML staff)",
+   "file": "exams/67577_2024_2_2_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 10,
+     "summary": "Analytical vs numerical optimisation, GD on a double-well curve is not guaranteed, escaping local minima in SGD",
+     "videos": [
+      "9",
+      "11",
+      "14a",
+      "14b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 10,
+     "summary": "ML in practice: test-set contamination, baselines, fitting imputation/normalisation on train, tuning on validation",
+     "videos": [
+      "1",
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 10,
+     "summary": "Agnostic PAC i.i.d. assumption, two conditions for VC dimension n, VC dimension of halfspaces in R^2 = 3",
+     "videos": [
+      "2",
+      "6"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4",
+     "points": 10,
+     "summary": "kNN: non-parametric, hyper-parameters (k, distance), 3-NN vote on a scatter plot, label flip, reduce overfitting",
+     "videos": [
+      "4"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q5",
+     "points": 10,
+     "summary": "Forward pass of a small ReLU network (output 4, bias h0, dead ReLU so w2 not updated, 6 parameters)",
+     "videos": [
+      "14a",
+      "14b",
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q6",
+     "points": 10,
+     "summary": "Logistic regression with binary weights: PAC learnable, ridge equals lasso on {0,1}, benefits, feature attribution",
+     "videos": [
+      "11",
+      "2",
+      "6",
+      "10"
+     ],
+     "status": "partly",
+     "later": "Lasso/L1 regularisation"
+    },
+    {
+     "q": "Q7",
+     "points": 10,
+     "summary": "Precision/recall definitions, threshold alpha=1 gives Pr=1, expected recall 1/2, PR curves: logistic regression best at precision 0.8",
+     "videos": [
+      "13",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q8",
+     "points": 10,
+     "summary": "Gradient descent facts, gradient ascent for a reward, two NN hyper-parameters",
+     "videos": [
+      "9",
+      "14a",
+      "14b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q9",
+     "points": 10,
+     "summary": "Lasso on a 2M-weight network: k=2M, l1 ball has 2k corners for every t, ridge has none",
+     "videos": [
+      "10"
+     ],
+     "status": "partly",
+     "later": "Lasso/L1 geometry"
+    },
+    {
+     "q": "Q10",
+     "points": 10,
+     "summary": "Pseudo-code is K-means with model selection over the number of clusters: t*=m, ERM, not regularised (add lambda*t)",
+     "videos": [
+      "5",
+      "2",
+      "10"
+     ],
+     "status": "now"
+    }
+   ],
+   "notes": "10 multi-part questions x 10 points"
+  }
+ ]
+}

@@ -1,0 +1,1127 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.933
+Welcome back.
+
+00:00:00.933 --> 00:00:05.601
+This is lecture four, IP, and video ten: attacking DNS, and IPv6.
+
+00:00:05.601 --> 00:00:09.622
+In the last video DNS looked like a friendly phone book.
+
+00:00:09.622 --> 00:00:17.448
+Today we meet the people who want to write wrong numbers into it, and we see how the Internet defends itself.
+
+00:00:18.448 --> 00:00:20.021
+Here is today's question.
+
+00:00:20.021 --> 00:00:23.166
+Your laptop asks DNS for the address of your bank.
+
+00:00:23.166 --> 00:00:24.487
+An answer comes back.
+
+00:00:24.487 --> 00:00:26.123
+It looks perfectly normal.
+
+00:00:26.123 --> 00:00:30.149
+But what if it is a lie, and the address belongs to an attacker?
+
+00:00:30.149 --> 00:00:32.162
+Nothing in plain DNS stops that.
+
+00:00:32.162 --> 00:00:41.536
+We will see exactly how an attacker pulls this off, why one famous trick from two thousand and eight was so dangerous, and what the long-term fix is.
+
+00:00:42.236 --> 00:00:43.181
+Where are we?
+
+00:00:43.181 --> 00:00:46.668
+We are still at the application layer, with DNS.
+
+00:00:46.668 --> 00:00:50.156
+Video nine showed how a name becomes an address.
+
+00:00:50.156 --> 00:00:51.973
+This video has two parts.
+
+00:00:51.973 --> 00:00:56.042
+First, how DNS answers get forged and how that is fixed.
+
+00:00:56.042 --> 00:00:59.384
+Second, IPv6, the new version of IP addresses.
+
+00:00:59.384 --> 00:01:03.889
+In our running story, your laptop is about to open a web page.
+
+00:01:03.889 --> 00:01:08.612
+Before it connects, it has to trust the address that DNS gave it.
+
+00:01:09.312 --> 00:01:12.229
+Let's recap the DNS essentials from video nine.
+
+00:01:12.229 --> 00:01:16.014
+Your host asks its local resolver for www dot google dot com.
+
+00:01:16.014 --> 00:01:20.730
+A resolver is the DNS server that does the work of looking names up for you.
+
+00:01:20.730 --> 00:01:30.535
+If it does not know the answer, it asks the root server, which points it to the dot com servers, which point it to the authoritative server of google dot com.
+
+00:01:30.535 --> 00:01:33.824
+That last server owns the truth about google dot com.
+
+00:01:33.824 --> 00:01:36.120
+The answer travels back to your host.
+
+00:01:36.820 --> 00:01:38.664
+Two facts matter for today.
+
+00:01:38.664 --> 00:01:41.738
+First, these messages are small UDP messages.
+
+00:01:41.738 --> 00:01:45.563
+UDP means no handshake: you just send a packet and hope.
+
+00:01:45.563 --> 00:01:52.120
+Each query carries a sixteen-bit number called the transaction ID, and the reply must repeat it.
+
+00:01:52.120 --> 00:01:54.237
+Second, notice what is missing.
+
+00:01:54.237 --> 00:02:02.092
+There is no password, no signature, nothing that proves a reply really came from the server it claims to come from.
+
+00:02:02.792 --> 00:02:04.706
+One more recap fact: caching.
+
+00:02:04.706 --> 00:02:10.714
+Resolvers remember the answers they get, so the next person who asks is answered instantly.
+
+00:02:10.714 --> 00:02:17.382
+Every record comes with a time to live, or TTL, which says how many seconds the resolver may keep it.
+
+00:02:17.382 --> 00:02:21.409
+After that, the entry is deleted and the resolver asks again.
+
+00:02:21.409 --> 00:02:26.096
+Caching makes DNS fast, and as we will see, it also makes attacks last.
+
+00:02:26.796 --> 00:02:29.174
+Why is DNS such an attractive target?
+
+00:02:29.174 --> 00:02:32.902
+First, without it you could not reach any website by name.
+
+00:02:32.902 --> 00:02:36.822
+Second, your identity on most websites is your email address.
+
+00:02:36.822 --> 00:02:44.149
+If an attacker hijacks the DNS of your mail server, he can receive the password reset mails for all your accounts.
+
+00:02:44.149 --> 00:02:46.977
+Third, DNS is the root of trust for the web.
+
+00:02:46.977 --> 00:02:50.384
+When you type your bank's name, you expect your bank.
+
+00:02:50.384 --> 00:02:55.140
+If the DNS record is wrong, the best website in the world cannot help you.
+
+00:02:55.840 --> 00:03:02.890
+The simplest attack is denial of service, or DoS: send so many requests that the server cannot answer real users.
+
+00:03:02.890 --> 00:03:11.624
+The lecture mentions that in two thousand and two, and again in two thousand and fifteen, the root name servers were hit by massive attacks.
+
+00:03:11.624 --> 00:03:12.560
+And the effect?
+
+00:03:12.560 --> 00:03:17.800
+Users did not even notice, because the root information is cached almost everywhere.
+
+00:03:17.800 --> 00:03:19.672
+So the root is a tough target.
+
+00:03:20.372 --> 00:03:22.693
+More targeted attacks work better.
+
+00:03:22.693 --> 00:03:29.247
+Flood the local resolver that your ISP or your company runs, and every user behind it loses DNS.
+
+00:03:29.247 --> 00:03:34.436
+They can still reach the Internet by raw IP address, but nobody types those.
+
+00:03:35.136 --> 00:03:38.256
+Or flood the authoritative server of one domain.
+
+00:03:38.256 --> 00:03:44.949
+Then that domain, and only that domain, cannot be reached by name, unless the answer is already cached.
+
+00:03:44.949 --> 00:03:49.694
+A denial of service attack knocks DNS over, but it does not make DNS lie.
+
+00:03:49.694 --> 00:03:54.048
+The next attacks are more subtle: they make DNS give wrong answers.
+
+00:03:54.748 --> 00:03:55.571
+Quick check.
+
+00:03:55.571 --> 00:04:00.165
+An attacker floods the authoritative DNS server of example dot com.
+
+00:04:00.165 --> 00:04:01.262
+Who is affected?
+
+00:04:01.262 --> 00:04:03.868
+Pause the video if you need more time.
+
+00:04:08.868 --> 00:04:09.889
+The answer is B.
+
+00:04:09.889 --> 00:04:16.401
+Only names under example dot com are affected, and only for users whose resolver has no cached answer.
+
+00:04:16.401 --> 00:04:21.252
+This is why attacks on the root were hardly noticed: everyone had it cached.
+
+00:04:21.952 --> 00:04:23.364
+Security problem two.
+
+00:04:23.364 --> 00:04:27.061
+Imagine you sip an espresso at a cafe and surf the web.
+
+00:04:27.061 --> 00:04:29.817
+How does your laptop find google dot com?
+
+00:04:29.817 --> 00:04:34.791
+It asks the local name server, which is run by the cafe or its contractor.
+
+00:04:34.791 --> 00:04:37.815
+That server can return any answer it pleases.
+
+00:04:37.815 --> 00:04:48.839
+A related danger is the man in the middle: someone who sits on the path, forwards your query to Google, gets the reply, and can change anything in either direction.
+
+00:04:48.839 --> 00:04:51.394
+How can you know you got correct data?
+
+00:04:51.394 --> 00:04:52.536
+Often you cannot.
+
+00:04:52.536 --> 00:04:57.376
+If the site uses HTTPS, that helps, but plain DNS itself gives no proof.
+
+00:04:58.076 --> 00:04:59.425
+Let's give it a name.
+
+00:04:59.425 --> 00:05:04.564
+Spoofing means sending a forged message that pretends to come from someone else.
+
+00:05:04.564 --> 00:05:07.198
+In DNS, spoofing is easy for two reasons.
+
+00:05:07.198 --> 00:05:11.824
+UDP has no handshake, so a sender can write any source address it likes.
+
+00:05:11.824 --> 00:05:17.156
+And the resolver has no way to check a reply except by matching it to its question.
+
+00:05:17.156 --> 00:05:21.524
+Think of a letter: anyone can write a return address on an envelope.
+
+00:05:22.224 --> 00:05:24.384
+Here is the race from slide fifty.
+
+00:05:24.384 --> 00:05:28.386
+The resolver asked the real server about www dot darpa dot mil.
+
+00:05:28.386 --> 00:05:33.087
+The honest answer is one nine two dot five dot eighteen dot one nine five.
+
+00:05:33.087 --> 00:05:41.218
+But an attacker sends a forged answer too, with the address one twenty-eight dot nine dot one twenty-eight dot one twenty-seven.
+
+00:05:41.218 --> 00:05:48.142
+The rule of the resolver is simple: the first response wins, and the second is silently dropped on the floor.
+
+00:05:48.142 --> 00:05:51.191
+So the attacker does not need to break anything.
+
+00:05:51.191 --> 00:05:54.240
+He only needs to be faster than the real server.
+
+00:05:54.940 --> 00:05:57.330
+The other two cases need no race at all.
+
+00:05:57.330 --> 00:06:03.126
+If the resolver itself is dishonest, like a cafe's resolver, it simply returns the wrong address.
+
+00:06:03.126 --> 00:06:08.205
+And a man in the middle sees your question and the answer, so he can edit either one.
+
+00:06:08.205 --> 00:06:13.761
+Notice the difference: a pure spoofer who is not on the path must guess details of the query.
+
+00:06:13.761 --> 00:06:17.884
+A man in the middle sees them, so he does not need to guess anything.
+
+00:06:18.584 --> 00:06:23.307
+Before we upgrade the attack, one more look at caching, slide fifty-one.
+
+00:06:23.307 --> 00:06:28.227
+Resolvers cache answers, and also the servers for a domain, the NS records.
+
+00:06:28.227 --> 00:06:33.737
+They even cache negative results, so a misspelled name is remembered as nonexistent.
+
+00:06:33.737 --> 00:06:37.935
+Every record has a TTL, and when it expires the entry times out.
+
+00:06:37.935 --> 00:06:43.904
+Remember this: whatever a resolver believes, it will keep believing until the TTL runs out.
+
+00:06:44.604 --> 00:06:46.528
+Spoofing fools one user once.
+
+00:06:46.528 --> 00:06:48.518
+Cache poisoning is much worse.
+
+00:06:48.518 --> 00:06:54.356
+Picture a university resolver, dns dot huji dot ac dot il, serving thousands of clients.
+
+00:06:54.356 --> 00:06:57.938
+Everyone shares its cache, like a shared address book.
+
+00:06:57.938 --> 00:07:02.582
+Now suppose someone writes a wrong phone number into that shared book.
+
+00:07:02.582 --> 00:07:05.700
+Everyone who looks it up gets the wrong number.
+
+00:07:06.400 --> 00:07:14.659
+Here the attacker forges an answer for bank of america dot com, claiming it is sixty-six dot sixty-six dot sixty-six dot ninety-two.
+
+00:07:14.659 --> 00:07:20.728
+If it arrives first and looks right, the resolver stores it in its cache, like any honest answer.
+
+00:07:21.428 --> 00:07:23.276
+From then on, until the TTL expires, all queries for bank of america to that resolver return the poisoned result.
+
+00:07:23.276 --> 00:07:23.881
+Every client is sent to the attacker.
+
+00:07:23.881 --> 00:07:25.876
+That is why the lecture says it is much worse than spoofing or the man in the middle, and that whole ISPs can be impacted.
+
+00:07:25.876 --> 00:07:27.054
+The attacker wins once, and the cache serves his lie thousands of times.
+
+00:07:27.054 --> 00:07:30.554
+Important for the exam: a past exam described a student who reaches the real bank site through the university network, but a fake site from home, and asked what could cause it and how the fake site's owners did it.
+
+00:07:30.554 --> 00:07:31.388
+Cache poisoning of the home resolver is the answer.
+
+00:07:32.088 --> 00:07:33.796
+This is slide fifty-two as the professor drew it.
+
+00:07:33.796 --> 00:07:38.538
+Two clients ask dns dot huji, the resolver talks to the real google server, and the red devil injects a fake answer for bank of america.
+
+00:07:38.538 --> 00:07:43.488
+Keep the roles straight: the clients are victims, the resolver is the thing being poisoned, and the real server is the one being impersonated.
+
+00:07:44.188 --> 00:07:45.782
+So what is supposed to prevent this?
+
+00:07:45.782 --> 00:07:46.623
+The transaction ID.
+
+00:07:46.623 --> 00:07:49.944
+When the resolver sends a query, it puts a sixteen-bit random number in it.
+
+00:07:49.944 --> 00:07:52.468
+Here, forty-one thousand eight hundred and seventy-three.
+
+00:07:53.168 --> 00:07:59.081
+The real server knows the number, because it is in the query, and copies it into its reply.
+
+00:07:59.081 --> 00:08:03.824
+The resolver only accepts a reply whose ID matches its outstanding query.
+
+00:08:04.524 --> 00:08:06.762
+The attacker never saw the query.
+
+00:08:06.762 --> 00:08:08.050
+So he has to guess.
+
+00:08:08.050 --> 00:08:13.476
+Sixteen bits means sixty-five thousand five hundred and thirty-six possible IDs.
+
+00:08:13.476 --> 00:08:20.257
+A single blind guess works with probability one in sixty-five thousand, five hundred and thirty-six.
+
+00:08:20.257 --> 00:08:21.410
+That sounds safe.
+
+00:08:21.410 --> 00:08:25.140
+But the lecture shows several ways to improve the odds.
+
+00:08:25.840 --> 00:08:26.966
+Slide fifty-four.
+
+00:08:26.966 --> 00:08:30.145
+Early DNS servers did not use random IDs at all.
+
+00:08:30.145 --> 00:08:32.661
+They incremented the number each time.
+
+00:08:32.661 --> 00:08:34.780
+How would the attacker learn it?
+
+00:08:34.780 --> 00:08:39.284
+Easily: he makes the resolver query his own server and reads the ID.
+
+00:08:39.284 --> 00:08:43.787
+Later, researchers found weaknesses in the random number generators.
+
+00:08:43.787 --> 00:08:48.224
+If the attacker sees several previous IDs, he can predict the next.
+
+00:08:48.224 --> 00:08:50.608
+So the secret was not really secret.
+
+00:08:51.308 --> 00:08:53.841
+Slide fifty-five suggests another trick.
+
+00:08:53.841 --> 00:08:59.667
+Have hundreds of clients ask the resolver for the same name, so that each generates a query.
+
+00:08:59.667 --> 00:09:03.973
+At the same moment, send hundreds of forged replies with random IDs.
+
+00:09:03.973 --> 00:09:10.432
+Because of the birthday paradox, the chance that some forged ID matches some real one grows very fast.
+
+00:09:10.432 --> 00:09:17.714
+The paradox says that in a room of just twenty-three people, two probably share a birthday, because pairs multiply.
+
+00:09:17.714 --> 00:09:20.311
+Here the pairs are queries times replies.
+
+00:09:20.311 --> 00:09:25.820
+Hundreds times hundreds is tens of thousands of pairs, against sixty-five thousand IDs.
+
+00:09:26.520 --> 00:09:28.283
+But would this attack work?
+
+00:09:28.283 --> 00:09:32.724
+Slide fifty-six says: the server could just query for the name once.
+
+00:09:32.724 --> 00:09:36.315
+A sensible resolver sends one query per name and waits.
+
+00:09:36.315 --> 00:09:40.495
+So hundreds of clients asking does not create hundreds of races.
+
+00:09:40.495 --> 00:09:43.172
+There is a single race, with a single ID.
+
+00:09:43.172 --> 00:09:44.478
+And that is not all.
+
+00:09:44.478 --> 00:09:48.984
+If the attacker loses the race, the real answer is cached with a TTL.
+
+00:09:49.684 --> 00:09:55.617
+Once the honest answer is cached, any new attempt on that name is simply answered from the cache.
+
+00:09:55.617 --> 00:09:59.164
+The resolver never asks again, so there is no race to win.
+
+00:09:59.864 --> 00:10:05.198
+So the attacker has to wait for the TTL to run out, maybe an hour, for each try.
+
+00:10:05.198 --> 00:10:08.799
+Poisoning a popular name like google dot com was hard.
+
+00:10:08.799 --> 00:10:13.799
+Then came summer two thousand and eight, and Dan Kaminsky changed the game.
+
+00:10:13.799 --> 00:10:20.000
+DNS servers worldwide were quickly patched, but, as the lecture says, patches only go so far.
+
+00:10:20.700 --> 00:10:21.827
+Pause and think.
+
+00:10:21.827 --> 00:10:27.322
+The attacker lost the race for www dot example dot com, whose TTL is one hour.
+
+00:10:27.322 --> 00:10:31.127
+Can he try again for the same name after five minutes?
+
+00:10:31.127 --> 00:10:33.804
+Pause the video if you need more time.
+
+00:10:38.804 --> 00:10:39.875
+The answer is B.
+
+00:10:39.875 --> 00:10:47.375
+The honest answer sits in the cache, so the resolver does not ask again, and no race happens until the TTL ends.
+
+00:10:47.375 --> 00:10:50.924
+This waiting is exactly the problem Kaminsky removed.
+
+00:10:51.624 --> 00:10:54.512
+Here is the key idea, on slide fifty-eight.
+
+00:10:54.512 --> 00:10:57.736
+The attacker does not need to wait to try again.
+
+00:10:57.736 --> 00:11:04.788
+If he asks for www dot google dot com and loses, further attempts on that name are suppressed by the TTL.
+
+00:11:04.788 --> 00:11:15.401
+But if he asks for one dot google dot com, two dot google dot com, three dot google dot com, and so on, every name is new, so every query starts a fresh race.
+
+00:11:15.401 --> 00:11:16.677
+Eventually he wins.
+
+00:11:16.677 --> 00:11:20.841
+Say he spoofs one hundred and eighty-three dot google dot com.
+
+00:11:20.841 --> 00:11:21.378
+So what?
+
+00:11:21.378 --> 00:11:26.080
+No one wants to visit one hundred and eighty-three dot google dot com!
+
+00:11:26.080 --> 00:11:28.968
+The next slides show why it matters anyway.
+
+00:11:29.668 --> 00:11:30.351
+An analogy.
+
+00:11:30.351 --> 00:11:36.496
+In the old attack the burglar had one lock, and after each failed key guess he had to wait an hour.
+
+00:11:36.496 --> 00:11:41.523
+Kaminsky's insight: ring a different doorbell every time, so there is no waiting.
+
+00:11:41.523 --> 00:11:45.930
+And better still, winning at any one door gives you the whole building.
+
+00:11:45.930 --> 00:11:47.668
+Let's see how, step by step.
+
+00:11:48.368 --> 00:11:48.937
+Step one.
+
+00:11:48.937 --> 00:11:55.957
+The attacker asks the victim's resolver for a random name inside the target domain, say one dot google dot com.
+
+00:11:55.957 --> 00:12:04.304
+He can do this because resolvers answer questions from anyone, or from any of their users, and the attacker can be one of the users.
+
+00:12:05.004 --> 00:12:05.610
+Step two.
+
+00:12:05.610 --> 00:12:12.011
+That name is not in the cache, so the resolver must ask the real name server of google dot com.
+
+00:12:12.011 --> 00:12:16.323
+It sends a query with a random ID, and by now a random port too.
+
+00:12:16.323 --> 00:12:19.692
+A race has started: the real answer is on its way.
+
+00:12:20.392 --> 00:12:21.046
+Step three.
+
+00:12:21.046 --> 00:12:29.552
+At once, the attacker floods the resolver with forged replies that pretend to come from the real name server, each with a different guessed ID.
+
+00:12:29.552 --> 00:12:34.013
+He knows exactly when to send them, because he triggered the query himself.
+
+00:12:34.013 --> 00:12:39.544
+With a good number of replies he has a real chance, and he can afford to try again and again.
+
+00:12:40.244 --> 00:12:42.889
+Step four, and this is the clever part.
+
+00:12:42.889 --> 00:12:44.992
+What does the forged reply say?
+
+00:12:44.992 --> 00:12:52.656
+The answer section says one dot google dot com has address six dot six dot six dot six, which no one cares about.
+
+00:12:52.656 --> 00:13:00.455
+But it also carries an authority record: the name servers for google dot com are www dot badguy dot google dot com.
+
+00:13:00.455 --> 00:13:06.356
+And an additional record gives the address of that server: six dot six dot six dot six.
+
+00:13:07.056 --> 00:13:08.425
+Why that odd name?
+
+00:13:08.425 --> 00:13:17.476
+Slide sixty-one first tried: google dot com name server is www dot google dot com, address six dot six dot six dot six.
+
+00:13:17.476 --> 00:13:28.124
+Slide sixty-two points out the problem: the real address of www dot google dot com is probably already in the cache, so the fake is ignored.
+
+00:13:28.124 --> 00:13:28.885
+Who cares?
+
+00:13:28.885 --> 00:13:33.904
+Slide sixty-three fixes it: use www dot badguy dot google dot com.
+
+00:13:33.904 --> 00:13:36.947
+Nobody has it cached, so it gets stored.
+
+00:13:36.947 --> 00:13:43.944
+A name server record is an instruction: for questions about google dot com, ask this server.
+
+00:13:44.644 --> 00:13:45.348
+Step five.
+
+00:13:45.348 --> 00:13:53.931
+If one forged reply matches the ID and arrives first, the resolver accepts the whole message, including the extra records.
+
+00:13:53.931 --> 00:14:02.866
+Its cache now says that the name server of google dot com is www dot badguy dot google dot com, at six dot six dot six dot six.
+
+00:14:02.866 --> 00:14:04.765
+That is the poisoned entry.
+
+00:14:04.765 --> 00:14:11.308
+And the attacker can give it a very high TTL, so that at some point only this entry survives.
+
+00:14:12.008 --> 00:14:14.466
+What if the real server answered first?
+
+00:14:14.466 --> 00:14:15.474
+Nothing is lost.
+
+00:14:15.474 --> 00:14:24.801
+The cache holds an honest answer for one dot google dot com, but the attacker simply asks for two dot google dot com, then three dot google dot com.
+
+00:14:24.801 --> 00:14:27.574
+Each name is new, so each starts a new race.
+
+00:14:27.574 --> 00:14:35.326
+There is no wait penalty for losing, and the attack can start at any time, without waiting for old cache entries to expire.
+
+00:14:35.326 --> 00:14:38.792
+The attack is only limited by the attacker's bandwidth.
+
+00:14:39.492 --> 00:14:41.179
+Step seven, the payoff.
+
+00:14:41.179 --> 00:14:49.247
+Later, any user asks for www dot google dot com, or mail dot google dot com, or any name under google dot com.
+
+00:14:49.247 --> 00:14:58.048
+At some point, the resolver follows the poisoned name server record, and sends the query to six dot six dot six dot six.
+
+00:14:58.048 --> 00:15:00.909
+The attacker answers whatever he wants.
+
+00:15:00.909 --> 00:15:03.036
+All of google dot com is his.
+
+00:15:03.736 --> 00:15:05.465
+How fast does this succeed?
+
+00:15:05.465 --> 00:15:08.859
+Suppose he sends one hundred forged replies per race.
+
+00:15:08.859 --> 00:15:16.863
+Each race then succeeds with probability about one hundred over sixty-five thousand, which is roughly point one five percent.
+
+00:15:16.863 --> 00:15:23.907
+After a thousand races, that is already about seventy-eight percent, and after three thousand, almost certain.
+
+00:15:23.907 --> 00:15:27.493
+Races take milliseconds, so this is a matter of minutes.
+
+00:15:27.493 --> 00:15:33.448
+That is my own arithmetic, not from the slides, but it shows why the attack was so dangerous.
+
+00:15:34.148 --> 00:15:36.604
+Now the defense, from slide sixty-four.
+
+00:15:36.604 --> 00:15:39.502
+Randomize the UDP port used to send the query.
+
+00:15:39.502 --> 00:15:48.508
+The attacker now has to guess the port correctly as well, which multiplies his work by tens of thousands, to roughly four billion combinations.
+
+00:15:48.508 --> 00:15:53.861
+But look at the wording on the slide: this mitigates, but does not solve the problem.
+
+00:15:53.861 --> 00:15:56.507
+The attack is still possible, only slower.
+
+00:15:56.507 --> 00:16:01.671
+Important for the exam: if asked what the attacker has to guess, name every field.
+
+00:16:01.671 --> 00:16:06.332
+One graded sheet lost a point for forgetting the port in a similar attack.
+
+00:16:07.032 --> 00:16:15.352
+Important for the exam: an exam asked, in two thousand and twenty, to explain the purpose of the Kaminsky attack and all its stages.
+
+00:16:15.352 --> 00:16:23.167
+The purpose: poison a resolver's cache so that a whole domain is served by the attacker, and do it without waiting for TTLs.
+
+00:16:23.167 --> 00:16:24.995
+The stages are on the screen.
+
+00:16:24.995 --> 00:16:28.272
+Practise saying them in order, in a few short lines.
+
+00:16:28.972 --> 00:16:29.895
+Check yourself.
+
+00:16:29.895 --> 00:16:32.970
+What is the main new trick in the Kaminsky attack?
+
+00:16:32.970 --> 00:16:35.308
+Pause the video if you need more time.
+
+00:16:40.308 --> 00:16:41.344
+The answer is B.
+
+00:16:41.344 --> 00:16:51.636
+Random sub-names mean every query is a fresh race with no waiting, and the poisoned name server record gives the attacker the entire domain, not just one name.
+
+00:16:52.336 --> 00:16:58.968
+The patches slow the attack down but do not remove the real problem: DNS replies carry no proof.
+
+00:16:58.968 --> 00:17:01.248
+The long-term solution is DNSSEC.
+
+00:17:01.248 --> 00:17:05.531
+Slide sixty-five is only a picture, so let's read it together.
+
+00:17:05.531 --> 00:17:09.814
+On the left, a resolver asks where bank of america dot com is.
+
+00:17:09.814 --> 00:17:16.653
+It sends queries to the root zone, run by ICANN, to dot com, run by Verisign, and to a fake server.
+
+00:17:16.653 --> 00:17:18.726
+Each real zone has a key icon.
+
+00:17:18.726 --> 00:17:24.667
+The fake server answers with an address, its own key, and a signature that is garbage.
+
+00:17:24.667 --> 00:17:27.016
+Let's build the idea step by step.
+
+00:17:27.716 --> 00:17:31.759
+First, a minute on digital signatures, which the slide assumes.
+
+00:17:31.759 --> 00:17:33.042
+Think of a wax seal.
+
+00:17:33.042 --> 00:17:39.075
+A zone has two keys: a private key that only it knows, and a public key that everyone can see.
+
+00:17:39.075 --> 00:17:41.577
+Only the private key can sign a record.
+
+00:17:41.577 --> 00:17:44.850
+Anyone with the public key can check the signature.
+
+00:17:44.850 --> 00:17:50.497
+If the record is changed even slightly, or signed with a different key, the check fails.
+
+00:17:50.497 --> 00:17:54.476
+That is standard cryptography background, not from the slides.
+
+00:17:55.176 --> 00:17:56.037
+Now the chain.
+
+00:17:56.037 --> 00:17:58.804
+Every zone has a key, shown by the key icons.
+
+00:17:58.804 --> 00:18:03.847
+The resolver knows the root zone's public key in advance, built into its software.
+
+00:18:03.847 --> 00:18:07.905
+That is the trust anchor, the one thing it believes without proof.
+
+00:18:07.905 --> 00:18:10.488
+Everything else must be proven from there.
+
+00:18:11.188 --> 00:18:11.758
+Link one.
+
+00:18:11.758 --> 00:18:14.230
+The root zone signs the key of dot com.
+
+00:18:14.230 --> 00:18:19.871
+In the picture, the grey arrow from the root's key to the dot com key means: vouches for.
+
+00:18:19.871 --> 00:18:24.244
+Since the resolver trusts the root, it can now trust the dot com key.
+
+00:18:24.944 --> 00:18:25.510
+Link two.
+
+00:18:25.510 --> 00:18:28.591
+The dot com zone signs the key of google dot com.
+
+00:18:28.591 --> 00:18:35.006
+Now the resolver can trust google dot com's key, with trust passed down from the root through dot com.
+
+00:18:35.006 --> 00:18:36.704
+That is the chain of trust.
+
+00:18:37.404 --> 00:18:38.222
+Link three.
+
+00:18:38.222 --> 00:18:46.476
+The google dot com zone signs its own records, so the answer for www dot google dot com comes with a signature.
+
+00:18:47.176 --> 00:18:49.691
+The resolver now checks from the bottom up.
+
+00:18:49.691 --> 00:18:53.318
+Is the signature on the record valid for google dot com's key?
+
+00:18:53.318 --> 00:18:55.365
+Is that key vouched for by dot com?
+
+00:18:55.365 --> 00:18:59.284
+Is dot com's key vouched for by the root, whose key I already know?
+
+00:18:59.284 --> 00:19:01.624
+Three yeses, and the answer is accepted.
+
+00:19:02.324 --> 00:19:03.409
+Now the attacker.
+
+00:19:03.409 --> 00:19:07.556
+His fake server returns an address, his own key, and a signature.
+
+00:19:07.556 --> 00:19:13.362
+In the picture, the arrow from dot com down to the fake server is crossed out by the big X.
+
+00:19:13.362 --> 00:19:20.317
+Dot com never vouched for his key, and he cannot forge dot com's signature, because he lacks its private key.
+
+00:19:20.317 --> 00:19:24.018
+The chain breaks, and the resolver throws the answer away.
+
+00:19:24.018 --> 00:19:27.591
+A forged reply, even one that wins the race, is useless.
+
+00:19:27.591 --> 00:19:33.716
+Note what DNSSEC does not do: it does not hide the data, and it does not stop denial of service.
+
+00:19:34.416 --> 00:19:37.069
+Slide sixty-six: how widely is DNSSEC used?
+
+00:19:37.069 --> 00:19:39.845
+The roots adopted it in two thousand and ten.
+
+00:19:39.845 --> 00:19:50.517
+A two thousand and sixteen study found that ninety percent of top-level domains had registered public keys, and eighty-three percent of recursive resolvers supported DNSSEC.
+
+00:19:50.517 --> 00:19:57.550
+But only about three quarters of a percent to one percent of second-level domains, like example dot com, had keys.
+
+00:19:57.550 --> 00:20:06.680
+By two thousand and twenty-one, about ninety-one point five percent of top-level domains, and in two thousand and twenty-five, ninety-three percent.
+
+00:20:06.680 --> 00:20:10.320
+So the top of the tree is signed, but the long tail is not.
+
+00:20:11.020 --> 00:20:12.915
+Slide sixty-eight sums up DNS.
+
+00:20:12.915 --> 00:20:15.695
+It is hierarchical, distributed, and cached.
+
+00:20:15.695 --> 00:20:24.477
+But it lacks authentication: you cannot tell whether a reply comes from the right source, or whether the right source is telling the truth.
+
+00:20:24.477 --> 00:20:33.005
+A malicious source can insert extra information, a bystander can spoof, and playing with caching lifetimes adds extra power to attacks.
+
+00:20:33.005 --> 00:20:36.859
+We saw short-term patches and the long-term solution, DNSSEC.
+
+00:20:36.859 --> 00:20:41.092
+The slide ends with a question: what does deploying DNSSEC involve?
+
+00:20:41.792 --> 00:20:47.993
+The slide leaves this question open, so here is the standard answer, flagged as not from the slides.
+
+00:20:47.993 --> 00:20:51.651
+Every zone owner has to generate keys and sign all records.
+
+00:20:51.651 --> 00:20:57.108
+The parent must publish a fingerprint of the child's key, so every level must cooperate.
+
+00:20:57.108 --> 00:21:00.767
+Keys must be replaced regularly without breaking the chain.
+
+00:21:00.767 --> 00:21:04.301
+Resolvers must verify signatures, and answers get bigger.
+
+00:21:04.301 --> 00:21:11.432
+Most small domain owners never bother, which explains why only about one percent of second-level domains have keys.
+
+00:21:12.132 --> 00:21:13.133
+Check yourself.
+
+00:21:13.133 --> 00:21:15.403
+Which attack does DNSSEC not stop?
+
+00:21:15.403 --> 00:21:17.940
+Pause the video if you need more time.
+
+00:21:22.940 --> 00:21:24.709
+The answer is C, the flood.
+
+00:21:24.709 --> 00:21:32.372
+Signatures make forged or edited answers fail verification, but they do not make a server immune to being overloaded.
+
+00:21:33.072 --> 00:21:35.652
+Now the second part of the video: IPv6.
+
+00:21:35.652 --> 00:21:40.149
+In lecture four we learned that an IPv4 address has thirty-two bits.
+
+00:21:40.149 --> 00:21:45.706
+That gives two to the power of thirty-two addresses, about four point three billion.
+
+00:21:45.706 --> 00:21:53.246
+Lecture one mentioned that there were about thirty-four billion connected devices in two thousand and twenty-five.
+
+00:21:53.246 --> 00:21:54.767
+The numbers do not fit.
+
+00:21:54.767 --> 00:22:02.506
+Slide seventy-five gives the initial motivation: the thirty-two-bit address space is soon to be completely allocated.
+
+00:22:02.506 --> 00:22:11.568
+IPv6 uses one hundred and twenty-eight bits instead, which gives about three point four times ten to the power of thirty-eight addresses.
+
+00:22:11.568 --> 00:22:19.704
+Important for the exam: you may be asked for the main difference between IPv4 and IPv6, and for two reasons to prefer IPv6.
+
+00:22:20.404 --> 00:22:22.659
+The slide lists extra motivations.
+
+00:22:22.659 --> 00:22:26.771
+A header format that helps speed up processing and forwarding.
+
+00:22:26.771 --> 00:22:33.602
+Changes that help quality of service, or QoS, which means giving different traffic different treatment.
+
+00:22:33.602 --> 00:22:35.592
+And a fixed forty-byte header.
+
+00:22:35.592 --> 00:22:39.505
+In my own words: the big win is simply many more addresses.
+
+00:22:39.505 --> 00:22:52.372
+A workaround for the shortage is NAT, which hides many devices behind one public address, but it has drawbacks: outsiders cannot easily reach those devices, and the NAT box becomes a bottleneck.
+
+00:22:53.072 --> 00:22:57.034
+Here is the IPv6 header, laid out in rows of thirty-two bits.
+
+00:22:57.034 --> 00:23:06.453
+The fixed part is just eight bytes of fields: the version, a traffic class, a flow label, the payload length, the next header, and the hop limit.
+
+00:23:06.453 --> 00:23:13.404
+Then two big boxes: the source address and the destination address, one hundred and twenty-eight bits each.
+
+00:23:13.404 --> 00:23:16.651
+Add it up and you get exactly forty bytes, always.
+
+00:23:16.651 --> 00:23:21.848
+The slide only states the forty bytes; the field names are standard facts I add.
+
+00:23:22.548 --> 00:23:24.988
+Why does a fixed header help routers?
+
+00:23:24.988 --> 00:23:27.890
+Compared with IPv4, several fields are gone.
+
+00:23:27.890 --> 00:23:30.660
+No header length, since the size is fixed.
+
+00:23:30.660 --> 00:23:35.078
+No header checksum, so a router does not recompute it at every hop.
+
+00:23:35.078 --> 00:23:39.035
+No fragmentation fields, so routers no longer split packets.
+
+00:23:39.035 --> 00:23:41.937
+Options moved to separate extension headers.
+
+00:23:41.937 --> 00:23:47.938
+The time to live became the hop limit, and the upper layer field is now called next header.
+
+00:23:47.938 --> 00:23:53.412
+A simpler header means faster forwarding, which is exactly what the slide promises.
+
+00:23:54.112 --> 00:23:57.039
+Slide seventy-six asks the hard question.
+
+00:23:57.039 --> 00:24:00.393
+Not all routers can be upgraded simultaneously.
+
+00:24:00.393 --> 00:24:05.319
+There are no flag days, where everybody switches on the same morning.
+
+00:24:05.319 --> 00:24:09.816
+So how will a network operate with mixed IPv4 and IPv6 routers?
+
+00:24:09.816 --> 00:24:11.529
+The slide just says: So?
+
+00:24:11.529 --> 00:24:12.671
+A question mark.
+
+00:24:12.671 --> 00:24:17.097
+The answers I give now are standard ones, not from the slides.
+
+00:24:17.097 --> 00:24:22.236
+Important for the exam: you may be asked why IPv6 adoption is difficult.
+
+00:24:22.236 --> 00:24:27.304
+The answer is exactly this: no flag days, so two versions must coexist.
+
+00:24:28.004 --> 00:24:29.538
+Answer one: dual stack.
+
+00:24:29.538 --> 00:24:37.408
+A host or router runs both versions of IP at the same time, and talks to each neighbour in the version it understands.
+
+00:24:37.408 --> 00:24:40.076
+Most computers and phones today do this.
+
+00:24:40.776 --> 00:24:42.675
+Answer two: tunneling.
+
+00:24:42.675 --> 00:24:53.811
+When an IPv6 packet must cross IPv4-only routers, the first IPv6 router wraps the entire IPv6 packet inside a normal IPv4 packet.
+
+00:24:53.811 --> 00:25:00.285
+The IPv4 routers see only an IPv4 packet, and carry it as ordinary payload.
+
+00:25:00.285 --> 00:25:03.048
+The last IPv6 router unwraps it.
+
+00:25:03.048 --> 00:25:09.781
+Remember slide seventeen, where the upper layer field tells IP what is inside?
+
+00:25:09.781 --> 00:25:13.752
+For IPv6 inside IPv4, that value is forty-one.
+
+00:25:14.452 --> 00:25:16.420
+Answer three: translation.
+
+00:25:16.420 --> 00:25:24.370
+A gateway converts packets between the two formats, so an IPv6-only device can reach an IPv4-only server.
+
+00:25:24.370 --> 00:25:31.108
+It works, but it is the least elegant option, because the two versions are not identical.
+
+00:25:31.808 --> 00:25:40.278
+Slide seventy-seven shows the result so far, a chart from Google statistics: the percentage of users that reach Google over IPv6.
+
+00:25:40.278 --> 00:25:48.091
+It was almost zero until around twenty twelve, then rises roughly steadily, to about half by around twenty twenty-five.
+
+00:25:48.091 --> 00:25:52.819
+I cannot read exact values from the chart, so treat that as approximate.
+
+00:25:52.819 --> 00:25:58.203
+The message: the transition took more than a decade, and it is still not finished.
+
+00:25:58.203 --> 00:26:04.112
+That is also why IPv6 adoption is hard: benefits come only when many others have upgraded.
+
+00:26:04.812 --> 00:26:09.390
+The lecture ends with a riddle: why can't the Internet be one big IP network?
+
+00:26:09.390 --> 00:26:10.936
+The slide gives no answer.
+
+00:26:10.936 --> 00:26:17.298
+Think about who owns the different parts of the Internet, and how large one routing table would have to be.
+
+00:26:17.298 --> 00:26:20.628
+We will come back to this when we study routing and BGP.
+
+00:26:21.328 --> 00:26:22.330
+Common mix-ups.
+
+00:26:22.330 --> 00:26:32.413
+Spoofing is forging a message; cache poisoning is a forged answer that gets stored, and it is worse because it repeats for everyone until the TTL ends.
+
+00:26:32.413 --> 00:26:36.086
+The Kaminsky trick is not about guessing the ID faster.
+
+00:26:36.086 --> 00:26:43.631
+It is random sub-names, which remove the waiting, plus a forged name server record, which gives the whole domain.
+
+00:26:43.631 --> 00:26:46.837
+Port randomization mitigates but does not solve.
+
+00:26:46.837 --> 00:26:51.044
+DNSSEC signs answers, but does not encrypt them or stop floods.
+
+00:26:51.044 --> 00:26:55.384
+And IPv6 does not make IPv4 disappear: the two coexist for years.
+
+00:26:56.084 --> 00:26:57.143
+Let's summarize.
+
+00:26:57.143 --> 00:27:02.705
+DNS has no authentication: it uses UDP, a sixteen-bit ID, and the first answer wins.
+
+00:27:02.705 --> 00:27:08.731
+The attacks are denial of service, spoofing and the man in the middle, and cache poisoning.
+
+00:27:08.731 --> 00:27:17.735
+The Kaminsky attack uses random sub-names for unlimited races and a forged name server record to steal a whole domain, with no TTL wait.
+
+00:27:17.735 --> 00:27:25.019
+Defenses: port randomization, which mitigates, and DNSSEC with its chain of trust, which is the long-term fix.
+
+00:27:25.019 --> 00:27:35.348
+And IPv6 gives one hundred and twenty-eight-bit addresses and a fixed forty-byte header, with a slow transition through dual stack, tunnels and translation.
+
+00:27:36.048 --> 00:27:39.208
+Before video eleven, answer these from memory.
+
+00:27:39.208 --> 00:27:45.941
+One: list the stages of the Kaminsky attack, and explain why a random sub-name helps the attacker.
+
+00:27:45.941 --> 00:27:51.300
+Two: what is a DNSSEC chain of trust, and why can a forged answer not pass it?
+
+00:27:51.300 --> 00:27:55.903
+Three: give two advantages of IPv6 and one reason adoption is slow.
+
+00:27:55.903 --> 00:27:59.201
+Next time is a special video: the exam workshop.
+
+00:27:59.201 --> 00:28:05.590
+We solve Question one of a real exam, step by step, using everything from videos six to nine.
+
+00:28:05.590 --> 00:28:06.552
+See you there.
+

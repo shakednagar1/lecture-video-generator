@@ -1,0 +1,1823 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.890
+Welcome back.
+
+00:00:00.890 --> 00:00:07.601
+This is lecture five, video eleven: logistic regression, softmax, and stochastic gradient descent.
+
+00:00:07.601 --> 00:00:10.614
+Until now, linear models predicted a number.
+
+00:00:10.614 --> 00:00:18.351
+Today they answer a yes or no question, is this patient sick or healthy, and, better, they say how sure they are.
+
+00:00:18.351 --> 00:00:31.704
+We also handle many classes, derive the wonderfully simple gradient of the cross-entropy loss, learn mini-batches, and solve the lecturer's Moed B questions seven and twelve, sixteen points on one exam.
+
+00:00:32.704 --> 00:00:34.614
+Here is the question for today.
+
+00:00:34.614 --> 00:00:43.302
+A rule like above thirty-eight means sick answers yes or no, but a patient at thirty-eight point one is very different from one at forty-one.
+
+00:00:43.302 --> 00:00:48.293
+We want the model to say how sure it is: seventy-three percent sick, for example.
+
+00:00:48.293 --> 00:00:55.379
+That is logistic regression: a score, turned into a probability, trained with a loss that gradient descent can use.
+
+00:00:55.379 --> 00:01:00.308
+With three diagnoses, can a model output three probabilities that add up to one?
+
+00:01:00.308 --> 00:01:04.129
+And with a million patients, must every step read all of them?
+
+00:01:04.129 --> 00:01:07.456
+The answers: softmax, and stochastic gradient descent.
+
+00:01:08.156 --> 00:01:08.973
+Where are we?
+
+00:01:08.973 --> 00:01:11.110
+In the linear block of the course.
+
+00:01:11.110 --> 00:01:15.257
+In videos nine and ten we predicted numbers with the squared loss.
+
+00:01:15.257 --> 00:01:17.331
+Now we go back to classification.
+
+00:01:17.331 --> 00:01:20.033
+Video twelve is the support vector machine.
+
+00:01:20.033 --> 00:01:23.804
+Our running example is still the patient with a temperature.
+
+00:01:24.504 --> 00:01:26.391
+Four ideas before we start.
+
+00:01:26.391 --> 00:01:28.068
+First, the linear score.
+
+00:01:28.068 --> 00:01:30.583
+A patient is a vector x of features.
+
+00:01:30.583 --> 00:01:34.776
+A linear model has one weight per feature, w, and a bias, b.
+
+00:01:34.776 --> 00:01:38.549
+The score is the weighted sum plus b: a single number.
+
+00:01:38.549 --> 00:01:43.441
+Add a constant feature one to x, and the bias becomes one more weight.
+
+00:01:43.441 --> 00:01:45.048
+That is the bias trick.
+
+00:01:45.748 --> 00:01:46.802
+Second, losses.
+
+00:01:46.802 --> 00:01:53.832
+A loss measures how wrong one prediction is, and the risk is the average loss over the training set.
+
+00:01:53.832 --> 00:01:59.808
+We minimize the risk by gradient descent: w becomes w minus alpha times the gradient.
+
+00:01:59.808 --> 00:02:03.604
+The gradient is the slope, and alpha is the step size.
+
+00:02:04.304 --> 00:02:05.567
+A tiny example.
+
+00:02:05.567 --> 00:02:10.788
+The loss is w minus three, squared, with its minimum at three.
+
+00:02:10.788 --> 00:02:13.904
+Its slope is two times w minus three.
+
+00:02:14.604 --> 00:02:17.791
+At w equal to zero the slope is minus six.
+
+00:02:17.791 --> 00:02:22.116
+A negative slope means the loss goes down when w goes up.
+
+00:02:22.816 --> 00:02:27.298
+With alpha zero point one, the new w is zero point six.
+
+00:02:27.298 --> 00:02:29.091
+We moved toward three.
+
+00:02:29.091 --> 00:02:31.373
+Remember: no slope, no step.
+
+00:02:31.373 --> 00:02:33.736
+That is what goes wrong next.
+
+00:02:34.436 --> 00:02:36.492
+Third, the natural logarithm.
+
+00:02:36.492 --> 00:02:39.896
+The number e is about two point seven one eight.
+
+00:02:39.896 --> 00:02:45.427
+The natural log, ln, is the inverse of e to the power x, so ln of one is zero.
+
+00:02:45.427 --> 00:02:56.489
+For numbers between zero and one the log is negative: ln of zero point five is minus zero point six nine, and ln of zero point one is minus two point three.
+
+00:02:56.489 --> 00:03:04.219
+So minus ln of a probability is positive: zero for probability one, growing as the probability falls to zero.
+
+00:03:04.219 --> 00:03:07.268
+In the lecture, log means this natural log.
+
+00:03:07.968 --> 00:03:08.985
+Fourth, labels.
+
+00:03:08.985 --> 00:03:19.286
+The lecture uses two conventions: minus one and plus one for the zero-one loss and the support vector machine, and zero and one for logistic regression.
+
+00:03:19.286 --> 00:03:20.303
+One means sick.
+
+00:03:20.303 --> 00:03:23.353
+Always check which convention a formula uses.
+
+00:03:23.353 --> 00:03:27.216
+And for two classes, the two probabilities add up to one.
+
+00:03:27.916 --> 00:03:29.740
+Let's start with a question.
+
+00:03:29.740 --> 00:03:36.839
+For classification, the most natural loss is to count mistakes: one for a mistake, zero for a correct answer.
+
+00:03:36.839 --> 00:03:38.272
+Why not train on that?
+
+00:03:38.272 --> 00:03:40.226
+Picture a ball on a staircase.
+
+00:03:40.226 --> 00:03:42.440
+On a flat step, there is no slope.
+
+00:03:42.440 --> 00:03:44.981
+The ball cannot tell which way to roll.
+
+00:03:44.981 --> 00:03:48.172
+Counting mistakes gives exactly such a staircase.
+
+00:03:48.872 --> 00:03:57.996
+What we want instead is a bowl: a loss that changes smoothly, so that at every point there is a slope, and gradient descent knows where downhill is.
+
+00:03:57.996 --> 00:04:01.448
+Today's goal is to build such a loss for classification.
+
+00:04:02.148 --> 00:04:07.391
+Here is the zero-one loss for one example, with labels minus one and plus one.
+
+00:04:07.391 --> 00:04:13.037
+The bold one is an indicator: one when the statement inside is true, zero otherwise.
+
+00:04:13.037 --> 00:04:22.044
+The model predicts the sign of w dot x, so a mistake means the sign differs from y, which is exactly when y times w dot x is negative.
+
+00:04:22.744 --> 00:04:23.434
+A number.
+
+00:04:23.434 --> 00:04:28.417
+A sick patient, y equal to plus one, and a positive score of two.
+
+00:04:28.417 --> 00:04:33.400
+The product is two, positive, so no mistake and the loss is zero.
+
+00:04:34.100 --> 00:04:34.823
+The same patient with a negative score of minus one.
+
+00:04:34.823 --> 00:04:35.880
+The product is minus one, negative, so it is a mistake, and the loss is one.
+
+00:04:35.880 --> 00:04:37.340
+Notice that the loss does not care how big the mistake is: minus one and minus one hundred both cost one.
+
+00:04:38.040 --> 00:04:40.530
+The lecture shows the problem with the smallest example possible: one patient.
+
+00:04:40.530 --> 00:04:42.573
+His feature is x equal to two, and he is sick, so y is plus one.
+
+00:04:42.573 --> 00:04:44.520
+The model has just one weight, w, and the score is w times x.
+
+00:04:45.320 --> 00:04:46.096
+The rule is: predict sick when w times x is above zero.
+
+00:04:46.096 --> 00:04:46.661
+Since x is two, that means w above zero.
+
+00:04:46.661 --> 00:04:47.522
+So for negative w the model predicts healthy, which is wrong.
+
+00:04:47.522 --> 00:04:48.200
+For positive w it predicts sick, which is right.
+
+00:04:48.900 --> 00:04:49.487
+Now plot the loss as a function of the weight w.
+
+00:04:49.487 --> 00:04:50.356
+For every negative w, the patient is misclassified, so the loss is one.
+
+00:04:50.356 --> 00:04:50.833
+For every positive w, the loss is zero.
+
+00:04:50.833 --> 00:04:51.102
+The picture is a step.
+
+00:04:51.102 --> 00:04:52.020
+The little open circles say the value exactly at w equal to zero is a jump.
+
+00:04:52.720 --> 00:04:53.958
+Look at the slope.
+
+00:04:53.958 --> 00:04:56.848
+On the left flat piece, the slope is zero.
+
+00:04:56.848 --> 00:04:59.806
+On the right flat piece, the slope is zero.
+
+00:04:59.806 --> 00:05:03.040
+There is nowhere that the slope tells us to go.
+
+00:05:03.740 --> 00:05:05.592
+Now run gradient descent.
+
+00:05:05.592 --> 00:05:09.221
+Start from a bad weight: w zero equals minus one.
+
+00:05:09.221 --> 00:05:10.406
+The loss is one.
+
+00:05:10.406 --> 00:05:13.220
+The patient is wrongly called healthy.
+
+00:05:13.920 --> 00:05:19.778
+The gradient step is alpha times the slope, and the slope is zero, so the weight never moves.
+
+00:05:19.778 --> 00:05:23.179
+Gradient descent is stuck forever at the wrong answer.
+
+00:05:23.179 --> 00:05:27.840
+The zero-one loss tells us we are wrong, but gives no hint how to improve.
+
+00:05:28.540 --> 00:05:32.487
+Here is the general statement, for any number of features.
+
+00:05:32.487 --> 00:05:38.884
+If y times w dot x is positive, the loss is flat at zero around here, so the gradient is zero.
+
+00:05:39.584 --> 00:05:44.781
+If it is negative, the loss is flat at one, and the gradient is also zero.
+
+00:05:44.781 --> 00:05:48.152
+A small change in w does not change a flat loss.
+
+00:05:48.852 --> 00:05:53.460
+Exactly on the boundary the loss jumps, and the gradient is not defined.
+
+00:05:54.160 --> 00:05:58.919
+So the gradient descent update is w minus alpha times zero, which is w.
+
+00:05:58.919 --> 00:05:59.924
+It never moves.
+
+00:05:59.924 --> 00:06:05.286
+Important for the exam: this is the reason classification losses must be smooth.
+
+00:06:05.286 --> 00:06:16.480
+Older exams ask which of several losses can be used with gradient or subgradient descent, and the answer is never the zero-one loss, or a loss built from sign outputs.
+
+00:06:17.180 --> 00:06:21.936
+With many patients the loss is a sum of such steps, still flat or jumping.
+
+00:06:21.936 --> 00:06:25.535
+The lecturer repeated this in class because it confused people.
+
+00:06:25.535 --> 00:06:31.834
+In regression the output is a continuous number, so a small change in w changes the loss a little.
+
+00:06:31.834 --> 00:06:38.775
+In classification the outputs are finitely many, so a small change changes nothing until some patient flips.
+
+00:06:38.775 --> 00:06:41.732
+We need a loss that measures how wrong we are.
+
+00:06:42.432 --> 00:06:45.509
+Compare with the squared loss from video nine.
+
+00:06:45.509 --> 00:06:51.864
+It measures how far the score is from the target, and its gradient is w dot x minus y, times x.
+
+00:06:52.564 --> 00:06:58.313
+Take our patient again, x equal to two, target one, w equal to minus one.
+
+00:06:58.313 --> 00:07:03.590
+The gradient is minus two minus one, times two, which is minus six.
+
+00:07:03.590 --> 00:07:05.716
+A clear signal: increase w.
+
+00:07:06.416 --> 00:07:14.642
+With learning rate zero point one, the new w is minus one minus zero point one times minus six, which is minus zero point four.
+
+00:07:14.642 --> 00:07:17.557
+The weight moved up, toward the correct side.
+
+00:07:17.557 --> 00:07:23.840
+The squared loss works for numbers, but for classification we want a loss built on probabilities.
+
+00:07:24.540 --> 00:07:25.653
+Pause and think.
+
+00:07:25.653 --> 00:07:28.225
+One sick patient with x equal to two.
+
+00:07:28.225 --> 00:07:36.222
+We run gradient descent on the zero-one loss, starting at w equal to minus one, with learning rate zero point five.
+
+00:07:36.222 --> 00:07:37.474
+What happens to w?
+
+00:07:37.474 --> 00:07:40.116
+Pause the video if you need more time.
+
+00:07:45.116 --> 00:07:46.263
+The answer is B.
+
+00:07:46.263 --> 00:07:53.288
+The slope of the zero-one loss is zero, so each step is zero point five times zero, which is zero.
+
+00:07:53.288 --> 00:07:56.012
+The weight stays at minus one forever.
+
+00:07:56.712 --> 00:07:58.689
+The recitation shows real data.
+
+00:07:58.689 --> 00:08:03.025
+Each point is a person, with average glucose on the horizontal axis.
+
+00:08:03.025 --> 00:08:07.744
+Red dots at height zero are healthy, blue dots at height one are diabetic.
+
+00:08:07.744 --> 00:08:14.568
+Around one twenty to one forty the classes overlap, with a question mark: we cannot predict with certainty.
+
+00:08:15.268 --> 00:08:19.440
+So instead of the label, we predict the probability of the class.
+
+00:08:19.440 --> 00:08:30.287
+The recitation first tries a plain regression line through the zero-one labels, but it goes below zero and above one, and a probability of one point four makes no sense.
+
+00:08:30.287 --> 00:08:34.972
+We need to squash the line into the range zero to one: the sigmoid, soon.
+
+00:08:35.672 --> 00:08:37.895
+Now the first ingredient: the score.
+
+00:08:37.895 --> 00:08:44.504
+Think of the decision boundary as a border between two countries, the healthy country and the sick country.
+
+00:08:45.204 --> 00:08:51.968
+A patient right next to the border: a tiny measurement error and he is in the other country, so we should be unsure.
+
+00:08:51.968 --> 00:08:57.332
+A patient deep inside: even a big error does not change the country, so we can be confident.
+
+00:08:57.332 --> 00:09:02.988
+How sure we are depends on the distance from the border, and that is what the score will measure.
+
+00:09:03.688 --> 00:09:07.087
+A linear classifier is described by a hyperplane.
+
+00:09:07.087 --> 00:09:11.389
+In two dimensions that is a line, in three dimensions a plane.
+
+00:09:11.389 --> 00:09:16.384
+It is the set of all points z that satisfy w dot z plus b equal to zero.
+
+00:09:17.084 --> 00:09:21.398
+For a patient x, the number w dot x plus b is called the score.
+
+00:09:21.398 --> 00:09:23.863
+The lecture also calls it the logit.
+
+00:09:23.863 --> 00:09:29.204
+It is zero on the hyperplane, positive on one side, and negative on the other.
+
+00:09:29.904 --> 00:09:36.359
+The sign of the score tells us which side of the border the patient is on, and its size tells us how far inside.
+
+00:09:36.359 --> 00:09:42.123
+The lecture states it exactly: the score is proportional to the signed distance from the hyperplane.
+
+00:09:42.123 --> 00:09:44.544
+Let's see it on a picture, then derive it.
+
+00:09:45.244 --> 00:09:55.129
+The lecture's figure: the hyperplane, the arrow w perpendicular to it, and dotted perpendicular distances, one for a close point and fifty for a far one.
+
+00:09:55.129 --> 00:10:02.236
+The far pink point on the w side looks like an outlier this line gets wrong; the slide does not comment on it.
+
+00:10:02.936 --> 00:10:05.687
+Take the line three x one plus four x two minus five equals zero.
+
+00:10:05.687 --> 00:10:08.522
+The weights are w equal to three, four, and the bias is minus five.
+
+00:10:08.522 --> 00:10:11.696
+The plane splits into two half-planes, the sick side, and the healthy side.
+
+00:10:12.396 --> 00:10:16.201
+The vector w, three four, is perpendicular to the line.
+
+00:10:16.201 --> 00:10:18.346
+It points toward the sick side.
+
+00:10:18.346 --> 00:10:22.428
+Compare this arrow to a compass: it says which way is sick.
+
+00:10:23.128 --> 00:10:25.630
+Now a patient at x equal to two, one.
+
+00:10:25.630 --> 00:10:30.836
+His score is three times two, plus four times one, minus five, which is five.
+
+00:10:30.836 --> 00:10:32.662
+Positive, so the sick side.
+
+00:10:32.662 --> 00:10:39.355
+But in the picture the nearest point on the line is very close: his true distance is one, not five.
+
+00:10:39.355 --> 00:10:42.736
+How do we get from the score to the true distance?
+
+00:10:43.436 --> 00:10:45.178
+The lecture's derivation.
+
+00:10:45.178 --> 00:10:51.032
+By Pythagoras, the shortest way from x to the plane is perpendicular to it, along w.
+
+00:10:51.032 --> 00:10:58.628
+So walk from x along the unit vector w hat, which is w divided by its length: direction without extra length.
+
+00:10:58.628 --> 00:11:06.572
+The nearest point is x plus k times w hat, where k is a step length, nothing to do with the regularization lambda.
+
+00:11:07.272 --> 00:11:13.305
+That nearest point lies on the plane, so it must satisfy the equation of the plane.
+
+00:11:13.305 --> 00:11:17.520
+We substitute it in: w dot the point, plus b, equals zero.
+
+00:11:18.220 --> 00:11:19.727
+Open the brackets.
+
+00:11:19.727 --> 00:11:23.831
+We get w dot x, plus k times w dot w hat, plus b.
+
+00:11:23.831 --> 00:11:33.628
+And w dot w hat is w dot w, divided by the length, which is the length squared over the length: just the length of w.
+
+00:11:34.328 --> 00:11:35.660
+Now solve for k.
+
+00:11:35.660 --> 00:11:41.406
+Move w dot x plus b to the other side, and divide by the length of w.
+
+00:11:41.406 --> 00:11:46.568
+We get k equal to minus, w dot x plus b, over the length of w.
+
+00:11:47.268 --> 00:11:50.252
+The distance from x to the plane is the size of k.
+
+00:11:50.252 --> 00:11:56.101
+And the signed distance, with the sign saying which side, is the score divided by the length of w.
+
+00:11:56.101 --> 00:12:02.964
+So the score is proportional to the signed distance, with the constant of proportionality equal to the length of w.
+
+00:12:03.664 --> 00:12:08.376
+Back to our line, three x one plus four x two minus five.
+
+00:12:08.376 --> 00:12:14.080
+So w is three, four, b is minus five, and the patient is at two, one.
+
+00:12:14.780 --> 00:12:20.492
+The score is three times two, plus four times one, minus five, which is five.
+
+00:12:21.192 --> 00:12:28.848
+The length of w is the square root of three squared plus four squared, which is the square root of twenty-five, which is five.
+
+00:12:29.548 --> 00:12:33.472
+So the signed distance is five divided by five, which is one.
+
+00:12:33.472 --> 00:12:37.396
+The patient is one unit away from the line, on the sick side.
+
+00:12:38.096 --> 00:12:40.664
+We can even find the nearest point.
+
+00:12:40.664 --> 00:12:48.955
+Walk back from x by one unit, along the unit vector zero point six, zero point eight, which is w divided by five.
+
+00:12:48.955 --> 00:12:51.743
+We get one point four, zero point two.
+
+00:12:51.743 --> 00:13:01.135
+Check: three times one point four is four point two, plus four times zero point two is zero point eight, minus five, gives zero.
+
+00:13:01.135 --> 00:13:02.456
+It is on the line.
+
+00:13:03.156 --> 00:13:07.588
+Here is our line with w equal to three, four, and b minus five.
+
+00:13:07.588 --> 00:13:13.428
+The score of the patient is five, the length of w is five, and the distance is one.
+
+00:13:14.128 --> 00:13:15.570
+Double both w and b.
+
+00:13:15.570 --> 00:13:17.083
+The line is the same.
+
+00:13:17.083 --> 00:13:24.436
+The score doubles to ten, but the length of w doubles too, so the distance is ten over ten, still one.
+
+00:13:24.436 --> 00:13:27.824
+The score scales with w; the distance does not.
+
+00:13:27.824 --> 00:13:34.744
+A bigger w means bigger scores for the same patient and, as we will see, a more confident model.
+
+00:13:35.444 --> 00:13:36.368
+To summarize.
+
+00:13:36.368 --> 00:13:41.982
+The score is w dot x plus b: its sign is the side, its size is how deep inside.
+
+00:13:41.982 --> 00:13:45.677
+Distance is the absolute score over the length of w.
+
+00:13:45.677 --> 00:13:50.581
+Scaling w and b changes the scores but not the line or the distances.
+
+00:13:50.581 --> 00:13:56.195
+Near the border we want probability near one half, far away we want confidence.
+
+00:13:56.195 --> 00:13:59.180
+How do we turn a score into a probability?
+
+00:13:59.880 --> 00:14:00.981
+Pause and think.
+
+00:14:00.981 --> 00:14:07.312
+Same line, three x one plus four x two minus five, and a new patient at x equal to one, two.
+
+00:14:07.312 --> 00:14:09.721
+What is his distance from the line?
+
+00:14:09.721 --> 00:14:12.336
+Pause the video if you need more time.
+
+00:14:17.336 --> 00:14:19.649
+The answer is B, one point two.
+
+00:14:19.649 --> 00:14:25.318
+The score is three times one, plus four times two, minus five, which is six.
+
+00:14:25.318 --> 00:14:27.109
+The length of w is five.
+
+00:14:27.109 --> 00:14:30.913
+The distance is six divided by five, one point two.
+
+00:14:30.913 --> 00:14:34.345
+Answer A, six, is the score, not the distance.
+
+00:14:34.345 --> 00:14:38.000
+That is the mistake the lecture is warning about.
+
+00:14:38.700 --> 00:14:41.213
+Think of a light switch and a dimmer.
+
+00:14:41.213 --> 00:14:43.862
+A switch is on or off: a hard decision.
+
+00:14:43.862 --> 00:14:45.424
+A dimmer goes smoothly.
+
+00:14:45.424 --> 00:14:58.260
+The sigmoid is a dimmer for the score: very negative gives probability near zero, very positive near one, and zero gives exactly one half, like a forecast of seventy percent chance of rain.
+
+00:14:58.960 --> 00:15:02.790
+The sigmoid of s is one over one plus e to the power minus s.
+
+00:15:02.790 --> 00:15:07.687
+It takes any real number s and returns a number strictly between zero and one.
+
+00:15:07.687 --> 00:15:12.836
+It is also called the logistic function, which gives logistic regression its name.
+
+00:15:12.836 --> 00:15:20.872
+Important for the exam: The lecturer's Moed B question seven gives you this formula and asks you to compute a probability from a score.
+
+00:15:21.572 --> 00:15:22.126
+Numbers.
+
+00:15:22.126 --> 00:15:28.150
+When s is zero, e to the zero is one, so the sigmoid is one over two, exactly one half.
+
+00:15:28.150 --> 00:15:38.468
+When s is two, e to the minus two is zero point one three five, so the sigmoid is one over one point one three five, which is zero point eight eight.
+
+00:15:39.168 --> 00:15:41.929
+And negative scores mirror positive ones.
+
+00:15:41.929 --> 00:15:47.989
+The sigmoid of minus two is zero point one two, which is one minus zero point eight eight.
+
+00:15:47.989 --> 00:15:51.288
+A big negative score means probability near zero.
+
+00:15:51.988 --> 00:15:53.259
+Here is the curve.
+
+00:15:53.259 --> 00:15:59.121
+The horizontal axis is the score, any number from minus six to plus six and beyond.
+
+00:15:59.121 --> 00:16:02.935
+The vertical axis is the output, between zero and one.
+
+00:16:02.935 --> 00:16:06.820
+It has an S shape, which is why it is called a sigmoid.
+
+00:16:07.520 --> 00:16:14.157
+At a score of zero, we are exactly on the border, and the probability is exactly zero point five.
+
+00:16:14.157 --> 00:16:16.278
+The model says: I have no idea.
+
+00:16:16.278 --> 00:16:23.600
+Notice also that the curve is smooth and has a slope everywhere, unlike the staircase of the zero-one loss.
+
+00:16:24.300 --> 00:16:32.026
+For large positive scores the curve flattens toward one but never reaches it; for large negative scores, toward zero.
+
+00:16:32.026 --> 00:16:34.932
+So the output is always a valid probability.
+
+00:16:35.632 --> 00:16:40.646
+A score of two gives zero point eight eight, and minus two gives zero point one two.
+
+00:16:40.646 --> 00:16:47.272
+The lecture adds that a temperature parameter could squeeze or stretch the curve, but we use the basic version.
+
+00:16:47.972 --> 00:16:48.983
+Now the model.
+
+00:16:48.983 --> 00:16:55.916
+The probability that patient x has label one, sick, is the sigmoid of the score, w dot x plus b.
+
+00:16:55.916 --> 00:17:04.004
+The slide writes just w dot x, because the bias is folded into x by the bias trick, but the meaning is the same.
+
+00:17:04.704 --> 00:17:11.073
+The probability of label zero, healthy, is what is left over: one minus the probability of sick.
+
+00:17:11.073 --> 00:17:15.120
+By the mirror property, it is the sigmoid of minus the score.
+
+00:17:15.820 --> 00:17:20.628
+To make a hard decision, predict sick when the probability is above one half.
+
+00:17:20.628 --> 00:17:27.059
+That happens exactly when the score is positive, so the decision boundary is still the same hyperplane.
+
+00:17:27.059 --> 00:17:29.744
+Logistic regression is a linear classifier.
+
+00:17:29.744 --> 00:17:31.804
+It just adds a confidence on top.
+
+00:17:32.504 --> 00:17:35.421
+The recitation shows it on the glucose data.
+
+00:17:35.421 --> 00:17:37.477
+On the left, the straight line.
+
+00:17:37.477 --> 00:17:46.096
+On the right, the sigmoid: flat near zero below about one hundred, steep in the overlap zone, flat near one above about one sixty.
+
+00:17:46.096 --> 00:17:50.936
+It is steep exactly where the classes overlap, where the model is unsure.
+
+00:17:51.636 --> 00:17:53.604
+The lecture's worked example.
+
+00:17:53.604 --> 00:17:59.238
+The feature is the temperature t, and the score is z equal to t minus thirty-eight.
+
+00:17:59.238 --> 00:18:02.497
+So w is one, and the bias is minus thirty-eight.
+
+00:18:02.497 --> 00:18:05.076
+The border is at thirty-eight degrees.
+
+00:18:05.776 --> 00:18:12.083
+At thirty-eight degrees the score is zero and the probability of sick is exactly zero point five.
+
+00:18:12.083 --> 00:18:17.934
+At thirty-nine degrees the score is one, and the sigmoid of one is zero point seven three.
+
+00:18:17.934 --> 00:18:21.640
+One degree hotter, and we are seventy-three percent sure.
+
+00:18:22.340 --> 00:18:28.802
+At thirty-seven degrees the score is minus one, and the probability is zero point two seven.
+
+00:18:28.802 --> 00:18:34.772
+At forty-one degrees, the score is three and the probability is zero point nine five.
+
+00:18:34.772 --> 00:18:37.652
+Seventy-three, twenty-seven, ninety-five.
+
+00:18:38.352 --> 00:18:42.776
+Now double the weight, so the score is two times t minus thirty-eight.
+
+00:18:42.776 --> 00:18:53.016
+The border is still at thirty-eight, but at thirty-nine degrees the score is two, and the probability is zero point eight eight instead of zero point seven three.
+
+00:18:53.716 --> 00:18:55.967
+Here are the numbers as a picture.
+
+00:18:55.967 --> 00:19:02.056
+The blue curve is the probability of sick for weight one, crossing one half at thirty-eight.
+
+00:19:02.056 --> 00:19:10.132
+The red dots are our four points: zero point two seven, zero point five, zero point seven three, and zero point nine five.
+
+00:19:10.832 --> 00:19:12.684
+The green curve has weight two.
+
+00:19:12.684 --> 00:19:18.479
+It is steeper: more confident far from the border, but it still crosses one half at thirty-eight.
+
+00:19:18.479 --> 00:19:24.632
+So a larger weight means a steeper sigmoid and a more confident model, with the same decision boundary.
+
+00:19:25.332 --> 00:19:29.145
+The direction of w, with b, decides where the border is.
+
+00:19:29.145 --> 00:19:32.686
+The length of w decides how sharp the transition is.
+
+00:19:32.686 --> 00:19:37.044
+Doubling w and b gives the same line but a more confident model.
+
+00:19:37.044 --> 00:19:45.828
+Very large weights make the model extremely sure, even when wrong, which is one reason to add L2 regularization, as in video ten.
+
+00:19:46.528 --> 00:19:47.616
+Pause and think.
+
+00:19:47.616 --> 00:19:49.927
+The score is t minus thirty-eight.
+
+00:19:49.927 --> 00:19:53.257
+What is the probability of sick at forty degrees?
+
+00:19:53.257 --> 00:19:55.840
+Pause the video if you need more time.
+
+00:20:00.840 --> 00:20:03.706
+The answer is C, zero point eight eight.
+
+00:20:03.706 --> 00:20:07.432
+The score is forty minus thirty-eight, which is two.
+
+00:20:07.432 --> 00:20:10.656
+The sigmoid of two is zero point eight eight.
+
+00:20:11.356 --> 00:20:12.255
+Now the loss.
+
+00:20:12.255 --> 00:20:16.265
+We have a probability for each patient and the true label.
+
+00:20:16.265 --> 00:20:18.339
+Think of a weather forecaster.
+
+00:20:18.339 --> 00:20:22.694
+He says ninety-nine percent sunny and it rains: very surprised.
+
+00:20:22.694 --> 00:20:25.805
+Sixty percent and it rains: mildly surprised.
+
+00:20:25.805 --> 00:20:29.331
+Ninety-nine percent and it is sunny: not surprised.
+
+00:20:29.331 --> 00:20:32.788
+The loss measures this surprise at the true label.
+
+00:20:33.488 --> 00:20:34.801
+The lecture's loss.
+
+00:20:34.801 --> 00:20:39.914
+Write p sub w of x for the probability the model gives to label one, sick.
+
+00:20:39.914 --> 00:20:47.031
+If the patient really is sick, y equals one, and the loss is minus the natural log of that probability.
+
+00:20:47.031 --> 00:20:52.904
+Probability near one gives a loss near zero; probability near zero gives a huge loss.
+
+00:20:53.604 --> 00:21:00.617
+If the patient is healthy, y equals zero, the probability that the model gave to the truth is one minus p.
+
+00:21:00.617 --> 00:21:03.528
+So the loss is minus the log of one minus p.
+
+00:21:03.528 --> 00:21:08.292
+In both cases: minus the log of the probability given to the true class.
+
+00:21:08.992 --> 00:21:16.251
+Both cases in one formula: minus, in brackets, y times log p, plus one minus y times log of one minus p.
+
+00:21:16.251 --> 00:21:21.556
+When y is one the second term disappears; when y is zero the first one does.
+
+00:21:21.556 --> 00:21:24.208
+This is the binary cross-entropy, BCE.
+
+00:21:24.208 --> 00:21:38.656
+Important for the exam: in the lecturer's Moed B, question seven, part one, the question is which loss trains logistic regression and what it measures: cross-entropy, the negative log probability of the true class.
+
+00:21:39.356 --> 00:21:41.284
+Here is the loss as a curve.
+
+00:21:41.284 --> 00:21:45.485
+Horizontal: the probability the model gave to the true class.
+
+00:21:45.485 --> 00:21:46.794
+Vertical: the loss.
+
+00:21:46.794 --> 00:21:50.444
+Small loss when the true class gets high probability.
+
+00:21:51.144 --> 00:21:58.884
+Take the patient from the fever model at thirty-nine degrees, where the probability of sick is zero point seven three.
+
+00:21:58.884 --> 00:22:05.771
+If he really is sick, the loss is minus the log of zero point seven three, which is zero point three one.
+
+00:22:05.771 --> 00:22:06.624
+A small loss.
+
+00:22:07.324 --> 00:22:12.007
+Now suppose another patient with the very same score turns out to be healthy.
+
+00:22:12.007 --> 00:22:20.583
+The model gave him only zero point two seven for healthy, so the loss is minus the log of zero point two seven, which is one point three one.
+
+00:22:20.583 --> 00:22:24.172
+The same prediction costs four times more when it is wrong.
+
+00:22:24.872 --> 00:22:26.563
+More points on the curve.
+
+00:22:26.563 --> 00:22:31.637
+If the model gave the true class one half, the loss is zero point six nine.
+
+00:22:31.637 --> 00:22:35.019
+At ninety-five percent, only zero point zero five.
+
+00:22:35.019 --> 00:22:36.981
+At five percent, about three.
+
+00:22:36.981 --> 00:22:40.904
+These are the black dots in the picture on the next slide.
+
+00:22:41.604 --> 00:22:43.420
+Here are all those points.
+
+00:22:43.420 --> 00:22:48.238
+The black dots: zero point zero five, zero point six nine, and three.
+
+00:22:48.238 --> 00:22:57.804
+The cyan dot is the sick patient, zero point three one, and the pink dot is the healthy patient with the same score, one point three one.
+
+00:22:58.504 --> 00:23:03.383
+As always, the risk is the average of the loss over the N training patients.
+
+00:23:03.383 --> 00:23:06.400
+The big symbol means: sum over i from one to N.
+
+00:23:07.100 --> 00:23:07.762
+A tiny example with the fever model.
+
+00:23:07.762 --> 00:23:08.957
+A sick patient at thirty-nine degrees: loss zero point three one.
+
+00:23:08.957 --> 00:23:11.605
+A healthy patient at thirty-seven: the model gave sick zero point two seven, so healthy zero point seven three, loss zero point three one again.
+
+00:23:11.605 --> 00:23:12.690
+A healthy patient at thirty-nine: loss one point three one.
+
+00:23:12.690 --> 00:23:13.333
+The average is zero point six four.
+
+00:23:13.333 --> 00:23:13.940
+The one bad prediction dominates.
+
+00:23:14.640 --> 00:23:20.612
+Unlike ridge regression, this risk has no closed-form solution, as the recitation points out.
+
+00:23:20.612 --> 00:23:22.988
+We minimize it with gradient descent.
+
+00:23:22.988 --> 00:23:29.987
+The loss is smooth, so there is a slope everywhere, and convex, so gradient descent finds the global minimum.
+
+00:23:29.987 --> 00:23:33.840
+Next we compute this gradient, and it is beautifully simple.
+
+00:23:34.540 --> 00:23:35.953
+Questions from class.
+
+00:23:35.953 --> 00:23:37.904
+Does the log punish too hard?
+
+00:23:37.904 --> 00:23:42.142
+One wrong, confident example costs a lot, and that is intended.
+
+00:23:42.142 --> 00:23:51.762
+A far example on the right side costs almost nothing, so the loss concentrates on wrong or near-border examples, which keep teaching the model.
+
+00:23:51.762 --> 00:23:53.444
+Worried about an outlier?
+
+00:23:53.444 --> 00:23:56.068
+Add L2 regularization, as in video ten.
+
+00:23:56.768 --> 00:23:57.900
+Pause and think.
+
+00:23:57.900 --> 00:24:02.285
+A sick patient gets probability zero point five of being sick.
+
+00:24:02.285 --> 00:24:03.488
+What is his loss?
+
+00:24:03.488 --> 00:24:06.176
+Pause the video if you need more time.
+
+00:24:11.176 --> 00:24:13.583
+The answer is C, zero point six nine.
+
+00:24:13.583 --> 00:24:22.105
+The loss is minus the natural log of the probability given to the truth: minus ln of zero point five, which is zero point six nine.
+
+00:24:22.105 --> 00:24:25.423
+This is the loss of a model that says I don't know.
+
+00:24:25.423 --> 00:24:30.952
+Any model that does better than zero point six nine on average has learned something.
+
+00:24:31.652 --> 00:24:34.504
+How do we go from two classes to K classes?
+
+00:24:34.504 --> 00:24:36.959
+Think of a talent show with K judges.
+
+00:24:36.959 --> 00:24:41.469
+Each class has its own judge, who scores the patient for that class.
+
+00:24:41.469 --> 00:24:46.909
+Scores can be negative or huge, but we want shares of the vote that add up to one.
+
+00:24:46.909 --> 00:24:52.481
+Step one: e to the power of each score, which makes it positive and keeps the order.
+
+00:24:52.481 --> 00:24:54.471
+Step two: divide by the total.
+
+00:24:54.471 --> 00:24:55.532
+That is softmax.
+
+00:24:56.232 --> 00:24:58.268
+Here is the lecture's model.
+
+00:24:58.268 --> 00:25:05.104
+Each class has its own weight vector w k, and the score of class k is z k, equal to w k dot x.
+
+00:25:05.104 --> 00:25:08.085
+The bias trick removes the separate bias.
+
+00:25:08.085 --> 00:25:12.448
+All the weight vectors form the matrix W, one row per class.
+
+00:25:12.448 --> 00:25:15.648
+The vector of scores z is called the logits.
+
+00:25:16.348 --> 00:25:24.724
+Softmax: the probability of class k is e to the z k, over the sum, over all classes j, of e to the z j.
+
+00:25:25.424 --> 00:25:31.529
+Every probability is strictly between zero and one, because the exponential is positive.
+
+00:25:31.529 --> 00:25:33.680
+And they add up to exactly one.
+
+00:25:34.380 --> 00:25:40.115
+The loss: minus the natural log of the probability of the true class y, as before.
+
+00:25:40.115 --> 00:25:44.172
+We optimize all the weights, the whole matrix W, together.
+
+00:25:44.872 --> 00:25:49.987
+The lecture's worked example: three classes, with scores two, one, zero.
+
+00:25:49.987 --> 00:25:53.752
+They can be anything, they are not probabilities yet.
+
+00:25:54.452 --> 00:26:01.785
+Step one: e to the power of each score: seven point three nine, two point seven two, and exactly one.
+
+00:26:01.785 --> 00:26:03.601
+All positive, order kept.
+
+00:26:03.601 --> 00:26:05.924
+The sum is eleven point one one.
+
+00:26:06.624 --> 00:26:14.692
+Step two: divide each by the sum: zero point six six five, zero point two four five, and zero point zero nine.
+
+00:26:14.692 --> 00:26:16.086
+They add up to one.
+
+00:26:16.086 --> 00:26:19.680
+The model is sixty-six percent sure of class one.
+
+00:26:20.380 --> 00:26:24.052
+Now the loss, using the probabilities we just computed.
+
+00:26:24.752 --> 00:26:34.856
+If the true class is one, the loss is minus ln of zero point six six five, zero point four one: small, because the truth got the biggest probability.
+
+00:26:35.556 --> 00:26:41.133
+True class two: minus ln of zero point two four five, one point four one.
+
+00:26:41.133 --> 00:26:43.959
+True class three: two point four one.
+
+00:26:43.959 --> 00:26:47.244
+Less probability on the truth, bigger loss.
+
+00:26:47.944 --> 00:26:50.950
+A sanity check: softmax with two classes.
+
+00:26:50.950 --> 00:26:57.328
+The probability of class one is e to the z one over e to the z one plus e to the z two.
+
+00:26:58.028 --> 00:27:04.844
+Divide top and bottom by e to the z one: one over one plus e to the minus, z one minus z two.
+
+00:27:05.544 --> 00:27:08.856
+That is the sigmoid of the difference of the scores.
+
+00:27:08.856 --> 00:27:12.168
+So the two-class model is a special case of softmax.
+
+00:27:12.868 --> 00:27:19.348
+Recitation six shows the whole pipeline with four classes: a data point x with four features.
+
+00:27:20.048 --> 00:27:26.688
+Multiplying by the weight matrix W gives the logits: ten, seven, one, and twelve.
+
+00:27:26.688 --> 00:27:28.328
+Big gaps are normal.
+
+00:27:29.028 --> 00:27:38.664
+Softmax gives probabilities: about zero point one one eight, zero point zero zero six, almost zero, and zero point eight seven five.
+
+00:27:38.664 --> 00:27:43.044
+The largest logit, class four, gets the largest probability.
+
+00:27:43.744 --> 00:27:48.179
+If the true class is four, the loss is zero point one three three.
+
+00:27:48.179 --> 00:27:51.405
+If it were class one, two point one three three.
+
+00:27:51.405 --> 00:27:54.832
+The training loss is the average over all examples.
+
+00:27:55.532 --> 00:28:05.371
+A trick for the exam and for real programs: subtracting the same number from all logits does not change the softmax, because it cancels.
+
+00:28:05.371 --> 00:28:10.580
+Subtract the largest, twelve: minus two, minus five, minus eleven, zero.
+
+00:28:11.280 --> 00:28:20.112
+Now the exponentials are easy: zero point one three five, zero point zero zero six seven, a tiny number, and one.
+
+00:28:20.812 --> 00:28:22.885
+The sum is one point one four two.
+
+00:28:22.885 --> 00:28:28.921
+Class four gets one over that, zero point eight seven six, class one gets zero point one one eight.
+
+00:28:28.921 --> 00:28:34.348
+Without the trick you would need e to the twelve, about one hundred sixty-three thousand.
+
+00:28:35.048 --> 00:28:37.184
+One more fact, an exam question.
+
+00:28:37.184 --> 00:28:43.326
+A bigger logit has a bigger exponential, and every class is divided by the same denominator.
+
+00:28:43.326 --> 00:28:46.664
+So softmax never changes the order of the classes.
+
+00:28:47.364 --> 00:28:53.270
+In numbers: logits two point one, five point three, minus one, zero point four.
+
+00:28:53.270 --> 00:28:57.083
+The largest is class two, before and after softmax.
+
+00:28:57.083 --> 00:29:07.175
+Important for the exam: The lecturer's Moed B question seven, part two, asks whether accuracy can be computed from the logits without softmax.
+
+00:29:07.175 --> 00:29:09.791
+Yes, because softmax is increasing.
+
+00:29:09.791 --> 00:29:11.436
+We redo it at the end.
+
+00:29:12.136 --> 00:29:13.335
+Pause and think.
+
+00:29:13.335 --> 00:29:19.028
+A four-class model gives equal scores, five, five, five, five, to a patient.
+
+00:29:19.028 --> 00:29:21.649
+What are the softmax probabilities?
+
+00:29:21.649 --> 00:29:24.496
+Pause the video if you need more time.
+
+00:29:29.496 --> 00:29:31.892
+The answer is B, one quarter each.
+
+00:29:31.892 --> 00:29:39.432
+All four exponentials are equal, so each probability is e to the five over four e to the five, one quarter.
+
+00:29:39.432 --> 00:29:43.096
+Softmax only cares about differences between scores.
+
+00:29:43.096 --> 00:29:48.240
+Softmax of equal scores also appeared in the lecturer's Moed A, question nine b.
+
+00:29:48.940 --> 00:29:51.559
+Now we derive the gradient for training.
+
+00:29:51.559 --> 00:30:04.002
+We need three tools: the derivative of ln u is one over u, and of e to the u is e to the u; the quotient rule, f prime g minus f g prime, over g squared; and the chain rule from video three.
+
+00:30:04.002 --> 00:30:08.193
+A one-hot label has a one at the true class and zeros elsewhere.
+
+00:30:08.193 --> 00:30:13.759
+Think of a driver who steers by the error: training steers by prediction minus truth.
+
+00:30:13.759 --> 00:30:24.302
+If the model gave the true class zero point seven but it should be one, push that score up; if a wrong class got zero point two but should be zero, push it down.
+
+00:30:24.302 --> 00:30:30.916
+This is Recitation seven's exercise: the gradient of softmax plus cross-entropy is exactly p minus y.
+
+00:30:31.616 --> 00:30:33.219
+Let c be the true class.
+
+00:30:33.219 --> 00:30:42.500
+The loss is minus the log of p hat c; with a one-hot label y it is minus the sum of y j log p hat j, and only the true-class term survives.
+
+00:30:42.500 --> 00:30:47.241
+Write S for the sum of exponentials, so p hat i is e to the z i over S.
+
+00:30:47.241 --> 00:30:56.456
+We need the derivative of the loss with respect to each logit, in two steps: first the probabilities, then the chain rule through the log.
+
+00:30:57.156 --> 00:30:59.074
+Step one, the quotient rule.
+
+00:30:59.074 --> 00:31:08.459
+When i differs from j, the numerator e to the z i does not depend on z j, so its derivative is zero, while S has derivative e to the z j.
+
+00:31:08.459 --> 00:31:14.556
+We get minus e to the z i times e to the z j over S squared: minus p hat i times p hat j.
+
+00:31:15.256 --> 00:31:18.718
+When i equals j, the numerator also depends on z i.
+
+00:31:18.718 --> 00:31:27.544
+The quotient rule gives e to the z i times S minus e to the z i squared, over S squared, which is p hat i times one minus p hat i.
+
+00:31:28.244 --> 00:31:31.276
+Step two: the chain rule through the log.
+
+00:31:31.276 --> 00:31:38.300
+The derivative of minus ln p hat c is minus one over p hat c, times how p hat c depends on z j.
+
+00:31:39.000 --> 00:31:46.129
+For a wrong class, j different from c: minus one over p hat c, times minus p hat c p hat j.
+
+00:31:46.129 --> 00:31:48.792
+Everything cancels except p hat j.
+
+00:31:49.492 --> 00:31:58.948
+For the true class, j equal to c: minus one over p hat c, times p hat c times one minus p hat c, which is p hat c minus one.
+
+00:31:59.648 --> 00:32:04.926
+Put them together: p hat j everywhere, except p hat c minus one at the true class.
+
+00:32:04.926 --> 00:32:10.526
+That is the vector of probabilities minus the one-hot label y: prediction minus target.
+
+00:32:10.526 --> 00:32:17.864
+The messy softmax collapses into something simple, which is why softmax with cross-entropy is the standard choice.
+
+00:32:18.564 --> 00:32:21.973
+Our three-class example, with true class two.
+
+00:32:21.973 --> 00:32:32.580
+The probabilities are zero point six six five, zero point two four five, and zero point zero nine, and the one-hot label is zero, one, zero.
+
+00:32:33.280 --> 00:32:41.444
+The gradient p minus y is zero point six six five, minus zero point seven five five, and zero point zero nine.
+
+00:32:41.444 --> 00:32:46.936
+The components add up to zero, always, because p and y both add up to one.
+
+00:32:47.636 --> 00:32:50.595
+A step subtracts alpha times the gradient.
+
+00:32:50.595 --> 00:32:59.682
+The true class has a negative gradient, so its logit goes up; the wrong classes have positive gradients, so their logits go down.
+
+00:32:59.682 --> 00:33:05.036
+The loss, minus ln of zero point two four five, one point four one, shrinks.
+
+00:33:05.736 --> 00:33:11.221
+Recitation seven's second exercise: the gradient with respect to the weights.
+
+00:33:11.221 --> 00:33:21.336
+The logit z i is the sum over j of W i j times x j, so its derivative with respect to W i j is x j, and z i does not depend on the other rows.
+
+00:33:22.036 --> 00:33:29.500
+By the chain rule, the derivative of the loss with respect to W i j is p hat i minus y i, times x j.
+
+00:33:30.200 --> 00:33:37.976
+In matrix form: the column p minus y times the row x transposed, an outer product of size K by d plus one.
+
+00:33:37.976 --> 00:33:42.890
+For the bias column, where x zero is one, it is just p i minus y i.
+
+00:33:42.890 --> 00:33:44.504
+Let's fill in numbers.
+
+00:33:45.204 --> 00:33:52.908
+Same example: error vector zero point six six five, minus zero point seven five five, zero point zero nine.
+
+00:33:52.908 --> 00:33:58.092
+A patient with the constant one for the bias, then three, and minus two.
+
+00:33:58.792 --> 00:34:04.071
+Each entry is the error of that class times the value of that feature.
+
+00:34:04.071 --> 00:34:10.857
+Class one: zero point six six five, one point nine nine five, minus one point three three.
+
+00:34:10.857 --> 00:34:17.946
+Class two: minus zero point seven five five, minus two point two six five, one point five one.
+
+00:34:17.946 --> 00:34:24.280
+Class three: zero point zero nine, zero point two seven, minus zero point one eight.
+
+00:34:24.980 --> 00:34:33.164
+Check: every column adds up to zero, because each column is x j times the sum of p minus y, and that sum is zero.
+
+00:34:33.864 --> 00:34:36.559
+For two classes we get the same result.
+
+00:34:36.559 --> 00:34:46.991
+The derivative of the loss with respect to p is minus y over p plus one minus y over one minus p; the derivative of the sigmoid is p times one minus p.
+
+00:34:46.991 --> 00:34:49.824
+The denominators cancel: p minus y again.
+
+00:34:50.524 --> 00:34:58.396
+With score w x plus b: the gradient for w is p minus y times x, and for the bias just p minus y.
+
+00:34:59.096 --> 00:35:00.106
+A tiny step.
+
+00:35:00.106 --> 00:35:06.418
+A sick patient, x equals two, with w and b equal to zero, so p is one half.
+
+00:35:06.418 --> 00:35:11.888
+The gradient for w is minus one, and for b minus zero point five.
+
+00:35:12.588 --> 00:35:18.647
+With learning rate zero point five, w is zero point five and b is zero point two five.
+
+00:35:18.647 --> 00:35:31.188
+The score is one point two five, the probability of sick rises from zero point five to zero point seven eight, and the loss drops from zero point six nine to zero point two five.
+
+00:35:31.888 --> 00:35:32.992
+Pause and think.
+
+00:35:32.992 --> 00:35:37.200
+Same logits, two, one, zero, but now the true class is three.
+
+00:35:37.200 --> 00:35:41.339
+What is the gradient of the loss with respect to the logits?
+
+00:35:41.339 --> 00:35:43.960
+Pause the video if you need more time.
+
+00:35:48.960 --> 00:35:50.140
+The answer is B.
+
+00:35:50.140 --> 00:35:59.282
+The probabilities are zero point six six five, zero point two four five, zero point zero nine; the label is zero, zero, one.
+
+00:35:59.282 --> 00:36:06.582
+Subtracting gives zero point six six five, zero point two four five, and minus zero point nine one.
+
+00:36:06.582 --> 00:36:11.448
+The entries add up to zero, and the true class gets a big push up.
+
+00:36:12.148 --> 00:36:15.112
+A simpler alternative, from slide twenty-one.
+
+00:36:15.112 --> 00:36:18.339
+We own a good tool for numbers: ridge regression.
+
+00:36:18.339 --> 00:36:23.937
+Pretend the labels are numbers, minus one for healthy and plus one for sick, and fit.
+
+00:36:23.937 --> 00:36:29.667
+To classify a new patient, take the sign of the score: closer to minus one or plus one.
+
+00:36:29.667 --> 00:36:32.236
+We get a closed form and a convex loss.
+
+00:36:32.936 --> 00:36:36.182
+One feature, the temperature minus thirty-eight.
+
+00:36:36.182 --> 00:36:40.780
+Two healthy patients at minus two and minus one, labelled minus one.
+
+00:36:40.780 --> 00:36:44.432
+Two sick patients at one and three, labelled plus one.
+
+00:36:45.132 --> 00:36:48.588
+Ridge regression fits a line through the labels.
+
+00:36:48.588 --> 00:36:57.228
+With no regularization, w is the sum of x y, seven, over the sum of x squared, fifteen: about zero point four six seven.
+
+00:36:57.928 --> 00:37:00.304
+Classify by the sign of the score.
+
+00:37:00.304 --> 00:37:08.480
+A patient at two gets zero point nine three, so sick; a patient at minus three gets minus one point four, so healthy.
+
+00:37:08.480 --> 00:37:12.952
+The border is where the score is zero, the same hyperplane idea.
+
+00:37:13.652 --> 00:37:18.692
+It is the ridge loss of video ten, applied to labels minus one and plus one.
+
+00:37:19.392 --> 00:37:25.719
+The closed form is the inverse of X transposed X plus lambda I, times the average of y x.
+
+00:37:25.719 --> 00:37:28.066
+Predict the sign of w star dot x.
+
+00:37:28.066 --> 00:37:30.696
+Lambda is chosen on a validation set.
+
+00:37:31.396 --> 00:37:42.122
+With lambda one, and the lecture's convention that both quantities are averages over N, w is seven quarters over fifteen quarters plus one: zero point three seven.
+
+00:37:42.122 --> 00:37:45.412
+The weight shrinks, but every sign stays the same.
+
+00:37:46.112 --> 00:37:47.455
+How do they compare?
+
+00:37:47.455 --> 00:37:53.030
+Ridge classification: a regression loss on the labels, closed form, convex, simple.
+
+00:37:53.030 --> 00:38:00.284
+Logistic regression: the well-grounded linear classifier, with probabilities and a loss designed for labels.
+
+00:38:00.284 --> 00:38:02.904
+In practice the results are comparable.
+
+00:38:02.904 --> 00:38:14.792
+One remark beyond the slide: the squared loss also punishes a sick patient with a very large score, score five against label one costs sixteen, which the logistic loss does not.
+
+00:38:15.492 --> 00:38:17.813
+Now speeding up gradient descent.
+
+00:38:17.813 --> 00:38:22.666
+An opinion poll: ask everyone, exact but slow, full gradient descent.
+
+00:38:22.666 --> 00:38:27.448
+Ask one random person: cheap but noisy, stochastic gradient descent.
+
+00:38:27.448 --> 00:38:33.708
+Ask a random group of thirty-two: cheap and much less noisy, mini-batch gradient descent.
+
+00:38:34.408 --> 00:38:41.920
+Full gradient descent: the gradient of the risk is the average of N per-example gradients, so one step needs all N.
+
+00:38:42.620 --> 00:38:47.502
+With a million examples, one step costs a million gradient computations.
+
+00:38:47.502 --> 00:38:50.756
+Slide twenty-two says it plainly: too expensive.
+
+00:38:51.456 --> 00:39:00.977
+Stochastic gradient descent: sample ONE example at random, compute the gradient of its loss, and take one step, not minimize that loss to the end.
+
+00:39:00.977 --> 00:39:02.151
+Then sample again.
+
+00:39:02.151 --> 00:39:04.368
+Many more steps for the same cost.
+
+00:39:05.068 --> 00:39:16.107
+Three patients at thirty-seven, thirty-nine, and forty-one degrees, so u, the temperature minus thirty-eight, is minus one, one, and three.
+
+00:39:16.107 --> 00:39:18.330
+Labels: healthy, sick, sick.
+
+00:39:18.330 --> 00:39:24.604
+The model is the sigmoid of w u, with w zero, so every probability is one half.
+
+00:39:25.304 --> 00:39:34.544
+The per-example gradients are p minus y times u: minus zero point five, minus zero point five, and minus one point five.
+
+00:39:35.244 --> 00:39:39.882
+Full gradient descent averages them: minus zero point eight three.
+
+00:39:39.882 --> 00:39:45.012
+With learning rate zero point one, w becomes zero point zero eight three.
+
+00:39:45.712 --> 00:39:49.245
+SGD with patient three: w is zero point one five.
+
+00:39:49.245 --> 00:39:52.057
+With patient one: zero point zero five.
+
+00:39:52.057 --> 00:40:02.368
+Noisy, but all in the same direction, and on average the full-gradient step, since the three gradients average to minus zero point eight three.
+
+00:40:03.068 --> 00:40:12.804
+A mini-batch of two averages their gradients: patients one and two give w zero point zero five, patients two and three give zero point one.
+
+00:40:12.804 --> 00:40:15.956
+Closer to the full step than single examples.
+
+00:40:16.656 --> 00:40:18.038
+The same as a picture.
+
+00:40:18.038 --> 00:40:22.310
+The ellipses are contour lines of the loss, the plus is the minimum.
+
+00:40:22.310 --> 00:40:28.152
+Full-batch gradient descent walks a smooth, straight path, but every step reads all the data.
+
+00:40:28.852 --> 00:40:33.657
+SGD makes many cheap steps but zig-zags, because each step sees one example.
+
+00:40:33.657 --> 00:40:41.749
+One strange example can throw the weights off, but with small enough steps it recovers, and over many steps follows the average.
+
+00:40:41.749 --> 00:40:45.100
+The order of the examples matters, but it works well.
+
+00:40:45.800 --> 00:40:53.120
+Mini-batch is the compromise: a small random batch, less noisy than one example, much cheaper than all the data.
+
+00:40:53.820 --> 00:40:58.902
+The recitation's version: batch GD straight, SGD jagged, mini-batch wavering.
+
+00:40:58.902 --> 00:41:04.314
+It lists SGD's problems: noisy convergence, learning-rate tuning, more iterations.
+
+00:41:04.314 --> 00:41:09.132
+It should still work, since the examples come from the same distribution.
+
+00:41:09.132 --> 00:41:17.844
+Slide thirty-two adds that adaptive methods such as AdaGrad help with the learning rate, while SGD addresses the expensive gradient.
+
+00:41:18.544 --> 00:41:28.120
+With one thousand examples: full batch uses all examples per step, so one pass over the data, an epoch, is a single exact but expensive step.
+
+00:41:28.820 --> 00:41:34.748
+Mini-batch of ten: one epoch is one hundred steps, some noise, ten gradients per step.
+
+00:41:34.748 --> 00:41:41.228
+In practice batch sizes are thirty-two or sixty-four, computed in parallel on a graphics card.
+
+00:41:41.928 --> 00:41:46.262
+SGD, batch size one: a thousand cheap, noisy steps per epoch.
+
+00:41:46.262 --> 00:41:52.656
+Stopping is the same for all: when the change is small, or after a fixed number of epochs.
+
+00:41:53.356 --> 00:41:54.360
+Pause and think.
+
+00:41:54.360 --> 00:41:59.252
+You have one thousand training examples, and you use mini-batches of size ten.
+
+00:41:59.252 --> 00:42:02.012
+How many gradient steps does one epoch have?
+
+00:42:02.012 --> 00:42:04.396
+Pause the video if you need more time.
+
+00:42:09.396 --> 00:42:11.418
+The answer is C, one hundred.
+
+00:42:11.418 --> 00:42:18.809
+An epoch is one pass over all the data: one thousand divided by ten is one hundred batches, one step each.
+
+00:42:18.809 --> 00:42:24.108
+Full batch would be one step per epoch, and plain SGD would be one thousand.
+
+00:42:24.808 --> 00:42:25.781
+Exam workshop.
+
+00:42:25.781 --> 00:42:28.768
+The lecturer's Moed B, question seven, ten points.
+
+00:42:28.768 --> 00:42:35.506
+Part one, three points: which loss function trains logistic regression, and what does it measure?
+
+00:42:35.506 --> 00:42:42.661
+Part two, three points: a ten-class model, logits computed but the computer crashed before the softmax.
+
+00:42:42.661 --> 00:42:46.135
+Can he compute the accuracy from the logits alone?
+
+00:42:46.135 --> 00:42:56.833
+Part three, four points: a spam model with weights zero point five and one point two, bias minus three; a message with four links and two spelling errors.
+
+00:42:56.833 --> 00:42:59.056
+What is the probability of spam?
+
+00:42:59.756 --> 00:43:03.879
+Part one: cross-entropy, binary cross-entropy for two classes.
+
+00:43:03.879 --> 00:43:12.259
+Write the formula, and say what it measures: how far the predicted distribution is from the truth, how surprised the model is.
+
+00:43:12.259 --> 00:43:19.508
+It penalizes logarithmically: a confident wrong prediction costs a lot, a confident right one almost nothing.
+
+00:43:20.208 --> 00:43:21.152
+Part two: yes.
+
+00:43:21.152 --> 00:43:30.322
+Softmax is monotonically increasing, the classes share one denominator, so the class with the highest logit has the highest probability.
+
+00:43:30.322 --> 00:43:37.132
+Accuracy only asks whether the most probable class is correct, so the argmax of the logits is enough.
+
+00:43:37.132 --> 00:43:41.784
+Extra point: the loss or the confidence would need the probabilities.
+
+00:43:42.484 --> 00:43:43.431
+Part three.
+
+00:43:43.431 --> 00:43:54.628
+The score: w one times x one plus w two times x two plus b: zero point five times four, plus one point two times two, minus three.
+
+00:43:55.328 --> 00:44:01.136
+Two plus two point four minus three is one point four: positive, the spam side.
+
+00:44:01.836 --> 00:44:09.732
+The probability of spam is the sigmoid of the score, one over one plus e to the minus the score, as the exam reminds you.
+
+00:44:10.432 --> 00:44:18.785
+e to the minus one point four is about zero point two four seven; one over one point two four seven is zero point eight zero two.
+
+00:44:18.785 --> 00:44:23.512
+Spam with probability about eighty percent, matching the official answer.
+
+00:44:24.212 --> 00:44:37.699
+The official answer: cross-entropy with the logarithmic penalty; yes, accuracy from the logits because softmax is monotonic; and z equals one point four, probability zero point eight zero two.
+
+00:44:37.699 --> 00:44:39.596
+We matched all three parts.
+
+00:44:40.296 --> 00:44:42.191
+Question twelve, six points.
+
+00:44:42.191 --> 00:44:47.672
+Part a: state two advantages of mini-batch SGD over full-batch for deep networks.
+
+00:44:47.672 --> 00:44:54.575
+Part b: the training loss falls during the first epochs, then fluctuates wildly and fails to converge.
+
+00:44:54.575 --> 00:45:00.936
+What is the likely learning-rate problem, and how do you fix it, for example with a scheduler?
+
+00:45:01.636 --> 00:45:03.323
+Part a, any two of three.
+
+00:45:03.323 --> 00:45:09.533
+Memory: big data and deep networks do not fit in graphics memory at once, a mini-batch does.
+
+00:45:09.533 --> 00:45:15.473
+Speed: many small updates per epoch instead of one per full pass, so faster convergence.
+
+00:45:15.473 --> 00:45:23.236
+Noise: the partial gradient's noise helps escape bad local minima and saddle points and tends to generalize better.
+
+00:45:23.936 --> 00:45:24.554
+Part b.
+
+00:45:24.554 --> 00:45:31.435
+A simple loss, w squared, with the update w becomes one minus two eta times w.
+
+00:45:31.435 --> 00:45:33.464
+The minimum is at zero.
+
+00:45:34.164 --> 00:45:39.137
+Small learning rate, eta zero point one: factor zero point eight.
+
+00:45:39.137 --> 00:45:44.340
+From two: one point six, one point two eight, a slow smooth descent.
+
+00:45:45.040 --> 00:45:48.523
+Large learning rate, eta equal to one: factor minus one.
+
+00:45:48.523 --> 00:45:50.887
+From two to minus two to two, forever.
+
+00:45:50.887 --> 00:45:56.920
+At the bottom of the valley the step overshoots from wall to wall, so the loss jumps up and down.
+
+00:45:56.920 --> 00:46:01.336
+Big steps were fine at the start, so the loss fell in the first epochs.
+
+00:46:02.036 --> 00:46:04.205
+So the learning rate is too high.
+
+00:46:04.205 --> 00:46:15.644
+Fix: decrease it, usually with a learning-rate scheduler: big steps first, then reduce the rate as epochs pass, for example by ten every few epochs or when the loss plateaus.
+
+00:46:16.344 --> 00:46:30.336
+The official answer: memory efficiency, update speed and convergence, and noise that helps generalization; and the learning rate is too high, so decrease it with a scheduler, for example gradually over epochs or on a plateau.
+
+00:46:31.036 --> 00:46:34.056
+An older exam with the same sign reasoning.
+
+00:46:34.056 --> 00:46:38.130
+Weights minus five for the intercept, then two, one, zero.
+
+00:46:38.130 --> 00:46:43.469
+A point is classified plus when its probability exceeds an unknown cutoff c.
+
+00:46:43.469 --> 00:46:50.212
+The sample two, two, three was classified plus: its score is minus five plus four plus two, one.
+
+00:46:50.912 --> 00:46:58.952
+Point two, two, zero: the third weight is zero, so the score is also one, the same probability: plus.
+
+00:46:59.652 --> 00:47:08.388
+Point one, zero, zero: score minus three, a lower probability, but the cutoff is unknown: cannot say.
+
+00:47:09.088 --> 00:47:14.228
+Point four, four, six: score seven, higher than one, so plus.
+
+00:47:14.228 --> 00:47:14.987
+Answer b.
+
+00:47:14.987 --> 00:47:20.464
+It is the same monotonic idea as the lecturer's question seven part two.
+
+00:47:21.164 --> 00:47:22.387
+More older exams.
+
+00:47:22.387 --> 00:47:27.636
+2022 Moed A question six: does the order of the training examples matter?
+
+00:47:27.636 --> 00:47:35.547
+Not for convex logistic regression run to convergence, but yes for a network trained by SGD with a fixed seed.
+
+00:47:35.547 --> 00:47:45.327
+2022 Moed B question eleven: code doing gradient ascent on the log-likelihood of a probability is a logistic-regression-type classifier.
+
+00:47:45.327 --> 00:47:55.180
+2019 Moed B question six: train loss far below validation loss, add regularization: approximation error may rise, estimation error falls.
+
+00:47:55.180 --> 00:48:01.796
+2022 Moed B question five: regularizing logistic regression raises bias and lowers variance.
+
+00:48:02.496 --> 00:48:04.114
+Optimization questions.
+
+00:48:04.114 --> 00:48:15.231
+2024 Moed B question one: stuck near a local minimum with SGD, increasing the learning rate and restarting from another random initialization might both help.
+
+00:48:15.231 --> 00:48:30.146
+2022 Moed B question thirteen: f equal to x squared, fixed step zero point seven five, from minus two: one, minus zero point five, zero point two five; a fixed step can diverge or loop even for a convex function.
+
+00:48:30.146 --> 00:48:36.408
+2024 Moed B question eight: two hyperparameters are the learning rate and the batch size.
+
+00:48:37.108 --> 00:48:38.161
+Common mix-ups.
+
+00:48:38.161 --> 00:48:49.960
+One: the zero-one loss cannot be trained, cross-entropy can, and the score is neither a distance nor a probability: distance is the absolute score over the length of w.
+
+00:48:49.960 --> 00:48:58.879
+Two: labels are minus one and plus one for the zero-one loss, SVM and ridge classification, and zero and one for cross-entropy.
+
+00:48:58.879 --> 00:49:06.534
+Three: probability one half means score zero, and a larger w gives a steeper sigmoid, not a different border.
+
+00:49:06.534 --> 00:49:17.138
+Four: the gradient with respect to the logits is p minus y, and with respect to the weights it is p minus y times x transposed, so do not forget the x.
+
+00:49:17.138 --> 00:49:21.703
+Five: with two classes, softmax is the sigmoid of the difference.
+
+00:49:21.703 --> 00:49:25.636
+Six: an epoch is one pass over the data, N over B steps.
+
+00:49:26.336 --> 00:49:26.882
+Summary.
+
+00:49:26.882 --> 00:49:31.388
+The zero-one loss is a staircase, so gradient descent never moves.
+
+00:49:31.388 --> 00:49:39.102
+The score is w dot x plus b, and the signed distance is the score over the length of w: score five, distance one.
+
+00:49:39.102 --> 00:49:54.052
+The sigmoid turns a score into a probability, zero point two seven, zero point five, zero point seven three, zero point nine five in the fever example, and the loss is minus the log of the probability of the true class.
+
+00:49:54.052 --> 00:50:01.356
+Softmax extends this to many classes, and the gradient of the loss with respect to the logits is p minus y.
+
+00:50:01.356 --> 00:50:06.613
+Ridge classification takes the sign of a ridge fit to minus one and plus one.
+
+00:50:06.613 --> 00:50:14.463
+Full gradient descent needs N gradients per step, SGD uses one random example, and mini-batches are the compromise.
+
+00:50:14.463 --> 00:50:17.672
+In the exam: Moed B questions seven and twelve.
+
+00:50:18.372 --> 00:50:21.104
+Before video twelve, answer from memory.
+
+00:50:21.104 --> 00:50:25.270
+One: why can gradient descent not minimize the zero-one loss?
+
+00:50:25.270 --> 00:50:35.447
+For the line three x one plus four x two minus five and the patient at two, one, give the score, the length of w, the distance and the nearest point.
+
+00:50:35.447 --> 00:50:50.678
+Two: for the fever model, the probability of sick at thirty-nine degrees, the loss if he is healthy, and the cross-entropy formula; and the softmax of two, one, zero with the gradient p minus y when the true class is three.
+
+00:50:50.678 --> 00:51:01.332
+Three: explain SGD, mini-batch and epoch for a thousand examples and batch size ten, and why a too-high learning rate makes the loss fluctuate, and the fix.
+
+00:51:01.332 --> 00:51:03.996
+Next video: the support vector machine.
+

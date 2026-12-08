@@ -1,0 +1,1226 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.820
+Welcome back.
+
+00:00:00.820 --> 00:00:05.047
+This is lecture five, video fifteen: traffic engineering, part two.
+
+00:00:05.047 --> 00:00:11.356
+In video fourteen you learned how to compute the best possible way to spread traffic over a network.
+
+00:00:11.356 --> 00:00:14.385
+But a real router does not solve a flow problem.
+
+00:00:14.385 --> 00:00:16.845
+It runs shortest paths on link weights.
+
+00:00:16.845 --> 00:00:21.262
+So today's question is: how close can link weights get to the optimum?
+
+00:00:21.262 --> 00:00:24.984
+The answer is the most examined idea of this whole lecture.
+
+00:00:25.984 --> 00:00:26.780
+Where are we?
+
+00:00:26.780 --> 00:00:28.983
+Same layer, same part of the course.
+
+00:00:28.983 --> 00:00:36.754
+Video thirteen taught shortest-path routing, and video fourteen taught what the best possible flow looks like, with cut bounds.
+
+00:00:36.754 --> 00:00:45.934
+Now we connect the two: static link weights, an extension called equal-cost multipath, and finally how a router actually splits traffic using hashing.
+
+00:00:45.934 --> 00:00:56.704
+Our running story still applies: your laptop's packets cross the network of an organization, and these are the mechanisms that decide which links they share with everyone else.
+
+00:00:57.404 --> 00:01:02.362
+First a quick recap of video fourteen, because everything today builds on it.
+
+00:01:02.362 --> 00:01:05.710
+A commodity is a source, a destination and a demand.
+
+00:01:05.710 --> 00:01:11.504
+MAX-MCF maximizes the total traffic sent, with demands as a ceiling and capacities strict.
+
+00:01:11.504 --> 00:01:16.977
+Min congestion sends all demands and minimizes the largest ratio of load to capacity.
+
+00:01:16.977 --> 00:01:21.548
+Max concurrent flow maximizes the fraction m that every commodity gets.
+
+00:01:21.548 --> 00:01:26.634
+And the load on an undirected edge counts the flow in both directions together.
+
+00:01:26.634 --> 00:01:34.940
+The word optimum in this video always means the best flow for such an objective, where traffic may be split in any ratio we like.
+
+00:01:35.640 --> 00:01:37.084
+Second, shortest paths.
+
+00:01:37.084 --> 00:01:40.034
+Every link has a weight chosen by the operator.
+
+00:01:40.034 --> 00:01:42.984
+The length of a path is the sum of its weights.
+
+00:01:42.984 --> 00:01:47.881
+A router's next hop toward a destination is the first node on a shortest path.
+
+00:01:47.881 --> 00:01:52.526
+Sometimes two different paths have exactly the same length: that is a tie.
+
+00:01:52.526 --> 00:01:55.916
+Plain OSPF would break the tie and pick just one path.
+
+00:01:55.916 --> 00:01:59.682
+The idea of this video is to use all the tied paths at once.
+
+00:01:59.682 --> 00:02:02.130
+Notice that weights are not capacities.
+
+00:02:02.130 --> 00:02:09.600
+They are just numbers that steer the traffic, and the operator can set them as they like, as long as they are positive.
+
+00:02:10.300 --> 00:02:12.431
+Let's start where the lecture starts.
+
+00:02:12.431 --> 00:02:24.006
+Slide sixty-four is a reminder: routers compute shortest paths to the other routers based on link weights that the network operator configures, and from them they get the next hop to every destination.
+
+00:02:24.006 --> 00:02:28.383
+Picture a city that decides how attractive each street is by setting a toll.
+
+00:02:28.383 --> 00:02:33.508
+Drivers always take the cheapest route, so the toll numbers steer where the traffic goes.
+
+00:02:34.208 --> 00:02:37.834
+The slide now asks: why not set the weights dynamically?
+
+00:02:37.834 --> 00:02:42.756
+For example, instantaneously increase the weight of heavily congested edges.
+
+00:02:42.756 --> 00:02:46.577
+Or set weights inversely proportional to propagation delay.
+
+00:02:46.577 --> 00:02:49.232
+The next slide adds a hint: you know why.
+
+00:02:49.932 --> 00:02:52.142
+You do know why, from video thirteen.
+
+00:02:52.142 --> 00:02:56.919
+The original ARPAnet set the weight to the current queue length plus a constant.
+
+00:02:56.919 --> 00:03:03.787
+When a link got congested its weight went up, everyone moved to another path, that one became congested, and so on.
+
+00:03:03.787 --> 00:03:09.042
+Traffic oscillated, like drivers who all leave the same road after a radio announcement.
+
+00:03:09.042 --> 00:03:13.163
+The second idea, delay-based weights, ignores the traffic completely.
+
+00:03:13.163 --> 00:03:20.269
+The lecture's answer is: keep the weights static, and choose them carefully, once, with knowledge of the whole network.
+
+00:03:20.269 --> 00:03:23.076
+That is the optimization problem of this video.
+
+00:03:23.776 --> 00:03:26.880
+Now the main tool: equal-cost multipath, ECMP.
+
+00:03:26.880 --> 00:03:28.027
+It has two steps.
+
+00:03:28.027 --> 00:03:34.774
+Step one: each router i computes shortest paths to each other router j using the configured weights.
+
+00:03:34.774 --> 00:03:40.375
+It collects all of its next hops on shortest paths to j into a set, called nxt i j.
+
+00:03:40.375 --> 00:03:42.129
+Not just one: all of them.
+
+00:03:42.129 --> 00:03:48.134
+Step two: router i splits the traffic destined to j evenly between all nodes in that set.
+
+00:03:48.134 --> 00:03:55.152
+Evenly, and the slide says the splitting is done by hashing; we'll look at that at the end of the video.
+
+00:03:55.152 --> 00:04:00.280
+Important for the exam: ECMP means shortest paths only, and even split only.
+
+00:04:00.980 --> 00:04:02.777
+Here is the slide's example.
+
+00:04:02.777 --> 00:04:05.151
+Traffic enters at P and must reach X.
+
+00:04:05.151 --> 00:04:07.333
+The link weights are on the edges.
+
+00:04:07.333 --> 00:04:09.836
+Let's compute the lengths of the paths.
+
+00:04:10.536 --> 00:04:16.080
+Path P, U, S, X costs two plus one plus five, which is eight.
+
+00:04:16.780 --> 00:04:21.307
+Path P, U, V, X costs two plus three plus three, also eight.
+
+00:04:21.307 --> 00:04:26.212
+The weights on the bottom path were chosen so that this is a tie.
+
+00:04:26.912 --> 00:04:31.199
+And the path through Q costs nine, so it is not a shortest path.
+
+00:04:31.199 --> 00:04:35.954
+So at router U, the set of next hops toward X has two members: S and V.
+
+00:04:35.954 --> 00:04:39.169
+U splits the traffic evenly: half goes each way.
+
+00:04:39.169 --> 00:04:44.662
+Before this change, with the bottom link heavier, all traffic took the upper path.
+
+00:04:44.662 --> 00:04:47.408
+Now we use two paths and spread the load.
+
+00:04:48.108 --> 00:04:50.738
+Slide sixty-eight shows something subtle.
+
+00:04:50.738 --> 00:04:53.047
+One unit of flow enters on the left.
+
+00:04:53.047 --> 00:04:57.538
+The first router has two next hops, so it sends half up and half down.
+
+00:04:57.538 --> 00:05:03.503
+The upper router again has two next hops, so it splits its half into a quarter and a quarter.
+
+00:05:03.503 --> 00:05:08.058
+The lower router has just one next hop, so it passes on the whole half.
+
+00:05:08.058 --> 00:05:15.050
+Every router splits evenly, but the end-to-end split over the three paths is a quarter, a quarter and a half.
+
+00:05:15.050 --> 00:05:16.140
+That is not even.
+
+00:05:16.840 --> 00:05:18.358
+Let's watch it again.
+
+00:05:18.358 --> 00:05:23.056
+The first router splits one unit: point five up, point five down.
+
+00:05:23.756 --> 00:05:28.228
+The upper router splits its half: point two five and point two five.
+
+00:05:28.228 --> 00:05:32.108
+The lower router has one next hop and keeps the whole half.
+
+00:05:32.808 --> 00:05:38.051
+At the end, three paths carry point two five, point two five and point five.
+
+00:05:38.051 --> 00:05:51.022
+The lesson: ECMP splits evenly at every router, but the ratio between whole paths can be uneven: only powers like one half, one quarter, and so on can arise from a chain of two-way splits.
+
+00:05:51.022 --> 00:05:52.954
+Splits by three give thirds.
+
+00:05:52.954 --> 00:05:58.128
+You can build some ratios, but only by structuring the network and weights.
+
+00:05:58.828 --> 00:06:02.493
+Let's collect the rules, because the exam turns on them.
+
+00:06:02.493 --> 00:06:04.129
+One: only shortest paths.
+
+00:06:04.129 --> 00:06:07.793
+With positive weights, there are never forwarding loops.
+
+00:06:07.793 --> 00:06:11.000
+Two: only even splits among equal-cost next hops.
+
+00:06:11.000 --> 00:06:20.161
+Three: routing depends on the destination only, so two commodities heading to the same destination share the same next hops at every router.
+
+00:06:20.161 --> 00:06:23.106
+Four: there is one weight per link, set once.
+
+00:06:23.106 --> 00:06:26.182
+You cannot give each commodity different paths.
+
+00:06:26.182 --> 00:06:31.679
+Five, the consequence: a split such as two to one cannot be made at a single router.
+
+00:06:31.679 --> 00:06:37.372
+Important for the exam: whenever the optimum needs an uneven split, ECMP has a problem.
+
+00:06:38.072 --> 00:06:39.058
+Check yourself.
+
+00:06:39.058 --> 00:06:43.264
+A router has three next hops on shortest paths to destination D.
+
+00:06:43.264 --> 00:06:45.499
+Six units of traffic for D arrive.
+
+00:06:45.499 --> 00:06:50.822
+A second commodity also goes to D and brings three more units to the same router.
+
+00:06:50.822 --> 00:06:52.663
+What does each next hop get?
+
+00:06:52.663 --> 00:06:55.160
+Pause the video if you need more time.
+
+00:07:00.160 --> 00:07:02.349
+The answer is B, three units each.
+
+00:07:02.349 --> 00:07:04.088
+ECMP works per destination.
+
+00:07:04.088 --> 00:07:10.527
+All nine units for D are split evenly among the three next hops, whichever commodity they belong to.
+
+00:07:10.527 --> 00:07:18.448
+This detail matters: in exam questions with two commodities going to the same destination, they merge and share the splits.
+
+00:07:19.148 --> 00:07:22.107
+So how should the operator choose the weights?
+
+00:07:22.107 --> 00:07:24.422
+Slide sixty-nine suggests two ideas.
+
+00:07:24.422 --> 00:07:31.819
+First, weights inversely proportional to link capacity: fat links get small weights, so shortest paths prefer them.
+
+00:07:31.819 --> 00:07:34.520
+It's simple and common as a starting rule.
+
+00:07:34.520 --> 00:07:42.367
+Second, a network-wide optimization: choose all the weights together so that the resulting traffic is as good as possible.
+
+00:07:42.367 --> 00:07:46.676
+The first idea ignores the demands, so the second is the real goal.
+
+00:07:47.376 --> 00:07:49.537
+Slide seventy states the problem.
+
+00:07:49.537 --> 00:07:53.401
+Input: an undirected capacitated graph and a demand matrix.
+
+00:07:53.401 --> 00:08:04.994
+Output: link weights such that the ECMP flow is the optimal solution with respect to a specific objective function: for example, minimum congestion, or maximum total throughput.
+
+00:08:04.994 --> 00:08:07.744
+Notice the difference from video fourteen.
+
+00:08:07.744 --> 00:08:10.823
+There, we looked for the best flow of any kind.
+
+00:08:10.823 --> 00:08:16.848
+Here, the flow is not ours to choose: it is whatever ECMP produces from the weights we pick.
+
+00:08:17.548 --> 00:08:20.832
+Slide seventy-three restates this with a softer word.
+
+00:08:20.832 --> 00:08:27.587
+The output is the link weights such that the resulting ECMP flow is closest to the optimum for the objective.
+
+00:08:27.587 --> 00:08:28.330
+Why closest?
+
+00:08:28.330 --> 00:08:31.987
+Because, as we'll see, exactly optimal is often impossible.
+
+00:08:31.987 --> 00:08:37.006
+The slides ask: are there always link weights such that the ECMP flow is optimal?
+
+00:08:37.006 --> 00:08:40.972
+And are there always weights that are at least close to optimal?
+
+00:08:41.672 --> 00:08:45.113
+Let's find out with the smallest possible example.
+
+00:08:45.113 --> 00:08:47.866
+A source s must send fifteen units to t.
+
+00:08:47.866 --> 00:08:54.541
+There are two separate routes: one made of links with capacity ten, the other with capacity five.
+
+00:08:54.541 --> 00:08:58.188
+Total capacity fifteen, so a perfect solution exists.
+
+00:08:58.188 --> 00:08:59.358
+What can ECMP do?
+
+00:08:59.358 --> 00:09:03.762
+Option one: make the top route shorter, so all traffic takes it.
+
+00:09:03.762 --> 00:09:07.616
+Load fifteen on capacity ten: congestion one and a half.
+
+00:09:08.316 --> 00:09:14.229
+Option two: make the routes tie, so ECMP splits evenly: seven and a half on each.
+
+00:09:14.229 --> 00:09:20.142
+The top route is fine, but the bottom, with capacity five, gets seven and a half.
+
+00:09:20.142 --> 00:09:22.478
+Congestion one and a half again.
+
+00:09:22.478 --> 00:09:27.588
+Option three: all on the bottom route is even worse, congestion three.
+
+00:09:28.288 --> 00:09:31.672
+So no choice of weights does better than one and a half.
+
+00:09:32.372 --> 00:09:40.078
+The optimal flow splits ten and five, a ratio of two to one, and both routes are exactly full: congestion one.
+
+00:09:40.078 --> 00:09:45.053
+ECMP cannot make a two to one split, so it ends up fifty percent worse.
+
+00:09:45.053 --> 00:09:51.428
+This is the pattern to recognize: when the optimum needs an uneven split, ECMP falls short.
+
+00:09:52.128 --> 00:10:02.783
+Slide seventy-one asks the question formally, for the congestion objective: minimize the maximum of f e over c e, while satisfying all demands, possibly exceeding capacities.
+
+00:10:02.783 --> 00:10:06.458
+Are there always weights such that the ECMP flow is optimal?
+
+00:10:06.458 --> 00:10:09.581
+Are there always weights that are close to optimal?
+
+00:10:09.581 --> 00:10:12.459
+We just saw that the answer to the first is no.
+
+00:10:12.459 --> 00:10:17.664
+The next slide shows that the answer to the second is also no, and in a dramatic way.
+
+00:10:18.364 --> 00:10:20.497
+Here is the slide's construction.
+
+00:10:20.497 --> 00:10:21.855
+There are n vertices.
+
+00:10:21.855 --> 00:10:24.506
+A path starts at s and runs to the right.
+
+00:10:24.506 --> 00:10:27.609
+Every edge along the path has a big capacity, n.
+
+00:10:27.609 --> 00:10:35.884
+In addition, every vertex on the path has its own direct edge to one special vertex t, and each of those edges has capacity one.
+
+00:10:36.584 --> 00:10:39.084
+The demand is about n units from s to t.
+
+00:10:39.084 --> 00:10:45.770
+Highlight the capacity-one edges to t: there are about n of them, so together they can carry about n units.
+
+00:10:45.770 --> 00:10:50.144
+The big path edges are just the highways that bring flow to each exit.
+
+00:10:50.844 --> 00:10:54.667
+Optimal flow: send one unit down each capacity-one edge.
+
+00:10:54.667 --> 00:10:58.627
+The path edges carry the rest and never exceed capacity n.
+
+00:10:58.627 --> 00:11:01.494
+So the optimum has congestion at most one.
+
+00:11:01.494 --> 00:11:04.908
+That is the slide's note: OPT star is at most one.
+
+00:11:05.608 --> 00:11:06.221
+Now ECMP.
+
+00:11:06.221 --> 00:11:08.060
+Walk along the path from s.
+
+00:11:08.060 --> 00:11:14.327
+As long as a vertex does not have t as a next hop, it passes all the traffic along the path.
+
+00:11:14.327 --> 00:11:19.435
+So the first vertex that has t among its next hops still holds all n units.
+
+00:11:19.435 --> 00:11:27.268
+It splits evenly between its next hops, so t gets at least half, n over two units, through an edge of capacity one.
+
+00:11:27.268 --> 00:11:29.380
+Congestion at least n over two.
+
+00:11:29.380 --> 00:11:33.807
+That is the slide's second note: OPT ECMP is at least n over two.
+
+00:11:33.807 --> 00:11:39.256
+So whatever weights you choose, ECMP can be n over two times worse than optimal.
+
+00:11:39.956 --> 00:11:44.740
+Maybe the best weights are hard to find, but at least we can compute them?
+
+00:11:44.740 --> 00:11:50.753
+Slide seventy-four: link-weight optimization is NP-hard, even for simple objective functions.
+
+00:11:50.753 --> 00:12:02.585
+NP-hard means that no fast algorithm is known, and most researchers believe none exists: the time grows explosively as the network grows, like trying every combination of a huge lock.
+
+00:12:02.585 --> 00:12:13.382
+The theorem on the slide is stronger: approximating the min-congestion multicommodity flow within any constant factor is NP-hard, even for a single source-target pair.
+
+00:12:13.382 --> 00:12:19.460
+So not only is the exact optimum hard, even a guarantee like within twice the optimum is hard.
+
+00:12:20.160 --> 00:12:21.685
+So what do operators do?
+
+00:12:21.685 --> 00:12:27.721
+Slide seventy-five: heuristics, which means rules of thumb that search through weight settings.
+
+00:12:27.721 --> 00:12:32.232
+Clearly suboptimal, but shown effective in some real-life environments.
+
+00:12:32.232 --> 00:12:35.600
+Remember measure, model, control from the last video.
+
+00:12:35.600 --> 00:12:38.904
+The what-if model plays the role of the scorer here.
+
+00:12:39.604 --> 00:12:41.877
+Here's how such a search could work.
+
+00:12:41.877 --> 00:12:43.393
+Start with some weights.
+
+00:12:43.393 --> 00:12:50.150
+Use the what-if model to compute the ECMP paths and the link loads, and score the result by the congestion.
+
+00:12:50.150 --> 00:12:53.245
+Then change one weight a little, and score again.
+
+00:12:53.245 --> 00:12:55.897
+If it is better, keep it; if not, undo it.
+
+00:12:55.897 --> 00:12:57.034
+Repeat many times.
+
+00:12:57.034 --> 00:13:04.612
+This can get stuck in a local optimum, which is why it is only a heuristic, but it often finds good weights in practice.
+
+00:13:05.312 --> 00:13:06.558
+Now the exam skill.
+
+00:13:06.558 --> 00:13:18.361
+In seven or more exam questions, right after you solve an optimization problem, comes: does there exist a positive weight assignment for which OSPF with ECMP achieves this optimum?
+
+00:13:18.361 --> 00:13:20.788
+Show the weights, or explain why not.
+
+00:13:20.788 --> 00:13:22.034
+Here is the method.
+
+00:13:22.034 --> 00:13:24.984
+Step one: find out what the optimum requires.
+
+00:13:24.984 --> 00:13:30.296
+Usually a cut is saturated, which tells you the exact load every edge must carry.
+
+00:13:30.996 --> 00:13:33.484
+Step two: remember what ECMP can do.
+
+00:13:33.484 --> 00:13:37.977
+Shortest paths only, even splits only, destination-based routing.
+
+00:13:37.977 --> 00:13:39.360
+Step three: compare.
+
+00:13:39.360 --> 00:13:47.931
+If you can design weights, give them, list distances and next hops, compute the loads, and confirm they equal the optimum's.
+
+00:13:47.931 --> 00:13:54.636
+If you cannot, do a case analysis on how the critical router can split, and show each case fails.
+
+00:13:55.336 --> 00:14:00.069
+Example one is the question that follows the one from video fourteen.
+
+00:14:00.069 --> 00:14:04.529
+Same graph, commodities A to C, two units, and D to F, two units.
+
+00:14:04.529 --> 00:14:05.901
+The optimum is four.
+
+00:14:05.901 --> 00:14:11.320
+Is there a positive weight assignment under which OSPF with ECMP achieves four?
+
+00:14:12.020 --> 00:14:14.633
+First, what does the optimum require?
+
+00:14:14.633 --> 00:14:24.801
+Four means that all four edges of the cut A-E, A-F, D-B and D-C are full, and that A pushes out all of its two units and D all of its two units.
+
+00:14:24.801 --> 00:14:29.250
+Now case analysis on how A can split, using ECMP's even splits.
+
+00:14:29.250 --> 00:14:35.675
+If A uses only one next hop, it can send at most one unit, since the edge has capacity one.
+
+00:14:35.675 --> 00:14:36.452
+Impossible.
+
+00:14:37.152 --> 00:14:41.631
+If A's next hops include D, then some of A's traffic goes through D.
+
+00:14:41.631 --> 00:14:45.913
+Look at D's three edges, each of capacity one, so three in total.
+
+00:14:45.913 --> 00:14:48.153
+D must push out its own two units.
+
+00:14:48.153 --> 00:14:54.872
+And whatever arrives from A loads D's edge A-D when it comes in, and another edge of D when it leaves.
+
+00:14:54.872 --> 00:15:02.250
+If A sends one unit to D, that is one plus one plus two: four units of load on D's three edges, more than three.
+
+00:15:02.250 --> 00:15:10.682
+If A splits three ways, two thirds goes to D: two thirds plus two thirds plus two is three and one third, still more than three.
+
+00:15:10.682 --> 00:15:11.736
+Both impossible.
+
+00:15:12.436 --> 00:15:20.466
+So A's only possible next hops are E and F, one unit each, and by symmetry D's are B and C, one unit each.
+
+00:15:20.466 --> 00:15:21.754
+Now watch node C.
+
+00:15:21.754 --> 00:15:25.693
+D's unit arrives at C over the edge C-D, filling it.
+
+00:15:25.693 --> 00:15:30.087
+A's two units must enter C over C-E and C-F, filling both.
+
+00:15:30.087 --> 00:15:37.283
+But D's unit is sitting at C and needs to get to F, over C-E or C-F, and both are already full.
+
+00:15:37.283 --> 00:15:38.344
+Contradiction.
+
+00:15:38.344 --> 00:15:41.980
+So four cannot be reached, and the answer is no.
+
+00:15:42.680 --> 00:15:45.117
+Example two has the opposite answer.
+
+00:15:45.117 --> 00:15:55.408
+Same graph, but now the commodities are A to C and D to C, and the problem is max concurrent flow, whose optimum is three quarters, from video fourteen.
+
+00:15:55.408 --> 00:15:57.372
+Is there a weight assignment?
+
+00:15:57.372 --> 00:15:57.642
+Yes.
+
+00:15:57.642 --> 00:16:04.480
+The official solution gives weight three to the edges D-C, A-F and A-E, and weight one to the others.
+
+00:16:04.480 --> 00:16:05.158
+Why these?
+
+00:16:05.158 --> 00:16:08.272
+We want three even-looking splits to work out.
+
+00:16:08.272 --> 00:16:09.152
+Let's verify.
+
+00:16:09.852 --> 00:16:11.662
+Compute distances to C.
+
+00:16:11.662 --> 00:16:13.315
+E and F are one away.
+
+00:16:13.315 --> 00:16:14.417
+B is two away.
+
+00:16:14.417 --> 00:16:18.666
+D is three away: directly, or through B, one plus two.
+
+00:16:18.666 --> 00:16:21.657
+And A is four away, through D, E or F.
+
+00:16:21.657 --> 00:16:26.064
+So A has three tied next hops: it splits one third each.
+
+00:16:26.064 --> 00:16:32.990
+D has a tie between going directly to C and going through B, so it splits half and half.
+
+00:16:32.990 --> 00:16:35.508
+And B has a tie between E and F.
+
+00:16:36.208 --> 00:16:40.211
+Now the loads, with each commodity sending one and a half.
+
+00:16:40.211 --> 00:16:43.110
+A sends half a unit to each of D, E and F.
+
+00:16:43.110 --> 00:16:49.598
+D then holds its own one and a half plus A's half, two units, and sends one to C and one to B.
+
+00:16:49.598 --> 00:16:51.806
+B sends half to E and half to F.
+
+00:16:51.806 --> 00:16:58.570
+The three edges into C each carry exactly one, the cut is saturated, and no edge is over capacity.
+
+00:16:58.570 --> 00:17:02.021
+So ECMP reaches three quarters: the answer is yes.
+
+00:17:02.021 --> 00:17:08.440
+The lesson: ECMP can make unequal-looking end-to-end splits by combining several even splits.
+
+00:17:09.140 --> 00:17:12.627
+Example three, 2025 Moed A, part A, item four.
+
+00:17:12.627 --> 00:17:23.544
+The link B-E has failed and the optimum for MAX-MCF with commodities B to E and C to A, two and a half units each, is four, from video fourteen.
+
+00:17:23.544 --> 00:17:25.894
+Does a weight assignment exist?
+
+00:17:25.894 --> 00:17:34.916
+Yes: weight infinity for B-D, which removes it from routing, weight two for A-F and C-F, and weight one for the others.
+
+00:17:35.616 --> 00:17:37.482
+Check commodity B to E.
+
+00:17:37.482 --> 00:17:40.159
+B has only one usable link, to F.
+
+00:17:40.159 --> 00:17:47.378
+From F, the way to E via A costs two plus one, three, and via C also two plus one, three.
+
+00:17:47.378 --> 00:17:50.055
+A tie, so F splits half and half.
+
+00:17:50.055 --> 00:17:55.896
+B sends two units, the capacity of B-F: one through A and one through C.
+
+00:17:56.596 --> 00:18:00.378
+Commodity C to A: through D costs one plus one, two.
+
+00:18:00.378 --> 00:18:01.760
+Through E also two.
+
+00:18:01.760 --> 00:18:03.288
+Through F costs four.
+
+00:18:03.288 --> 00:18:08.016
+So C splits evenly between D and E and sends two units, one each.
+
+00:18:08.016 --> 00:18:14.707
+Now the loads: B-F two out of two, A-E two out of two, C-E two out of two, and the rest fit.
+
+00:18:14.707 --> 00:18:17.108
+Total four, equal to the optimum.
+
+00:18:17.108 --> 00:18:25.036
+Notice how the weights two on A-F and C-F were needed to make F's two choices tie, and to keep C away from F.
+
+00:18:25.736 --> 00:18:30.935
+Example four is the other kind, from the same exam: part A, item two.
+
+00:18:30.935 --> 00:18:39.300
+The optimization problem is minimum congestion, with commodities B to A, twelve units, and B to E, eight units.
+
+00:18:39.300 --> 00:18:41.636
+The optimum is congestion four.
+
+00:18:41.636 --> 00:18:42.992
+Can ECMP reach it?
+
+00:18:43.692 --> 00:18:48.897
+The optimum needs loads of exactly eight on B-D, eight on B-F and four on B-E.
+
+00:18:48.897 --> 00:18:57.171
+Because the cut around B has capacity five and twenty units must leave, every cut edge has to be exactly at congestion four.
+
+00:18:57.171 --> 00:19:05.179
+Now ECMP at B: the twelve units to A go evenly to a set of next hops, and the eight units to E go evenly to another set.
+
+00:19:05.179 --> 00:19:06.780
+Let's try all the cases.
+
+00:19:07.480 --> 00:19:11.308
+Case one: B sends all twelve units for A to one neighbor.
+
+00:19:11.308 --> 00:19:15.741
+Then one edge carries twelve, more than the eight or four allowed.
+
+00:19:15.741 --> 00:19:16.480
+Impossible.
+
+00:19:17.180 --> 00:19:21.545
+Case two: B splits the twelve between D and F, six each.
+
+00:19:21.545 --> 00:19:27.391
+Then the eight units for E must add two on B-D, two on B-F and four on B-E.
+
+00:19:27.391 --> 00:19:30.353
+That is a split of two to two to four.
+
+00:19:30.353 --> 00:19:33.315
+It is not even, and ECMP cannot do it.
+
+00:19:33.315 --> 00:19:34.172
+Impossible.
+
+00:19:34.872 --> 00:19:40.299
+Case three: E is one of the neighbors used for A, together with D or F.
+
+00:19:40.299 --> 00:19:43.127
+Then B-E carries six, more than four.
+
+00:19:43.127 --> 00:19:43.968
+Impossible.
+
+00:19:44.668 --> 00:19:47.842
+Case four: three-way split, four units each.
+
+00:19:47.842 --> 00:19:52.891
+Then E is a next hop for destination A, so B, E, A is a shortest path.
+
+00:19:52.891 --> 00:19:59.526
+The first part of a shortest path is itself a shortest path, so B-E is a shortest path to E.
+
+00:19:59.526 --> 00:20:05.946
+ECMP therefore also sends some of the E traffic over B-E, and the load is more than four.
+
+00:20:05.946 --> 00:20:06.739
+Impossible.
+
+00:20:06.739 --> 00:20:09.336
+All cases fail, so the answer is no.
+
+00:20:09.336 --> 00:20:11.860
+This matches the official solution.
+
+00:20:12.560 --> 00:20:14.870
+Example five is a favorite twist.
+
+00:20:14.870 --> 00:20:23.548
+2025 Moed A, part B: a complete bipartite graph, with a group L of senders and a group R of relay nodes, all capacities one.
+
+00:20:23.548 --> 00:20:30.897
+Each node u in L wants to send some amount, called d u v, to every other node v in L; the demands differ.
+
+00:20:30.897 --> 00:20:38.876
+Question: minimize congestion under ECMP with positive weights: is it necessarily possible to get an optimal flow?
+
+00:20:38.876 --> 00:20:40.976
+If not, give a counterexample.
+
+00:20:41.676 --> 00:20:43.325
+Set every weight to one.
+
+00:20:43.325 --> 00:20:53.150
+Two L nodes are not adjacent, so every path between them is u, r, v for some r in R, of length two, and there are exactly size of R such paths.
+
+00:20:53.150 --> 00:20:57.204
+ECMP therefore splits every commodity evenly over all of R.
+
+00:20:57.904 --> 00:21:02.147
+Let F u be the total traffic leaving u plus the total entering u.
+
+00:21:02.147 --> 00:21:05.933
+Every edge at u then carries F u divided by the size of R.
+
+00:21:05.933 --> 00:21:14.157
+The cut around u alone has capacity size of R, so any solution has congestion at least F u over size of R, for the heaviest u.
+
+00:21:14.157 --> 00:21:16.050
+ECMP hits exactly that bound.
+
+00:21:16.050 --> 00:21:18.008
+So yes: it is always possible.
+
+00:21:18.008 --> 00:21:24.079
+The official solution reaches the same conclusion, and it also builds the optimum explicitly.
+
+00:21:24.079 --> 00:21:27.343
+The lesson: do not assume the answer is always no.
+
+00:21:27.343 --> 00:21:28.648
+Check the structure.
+
+00:21:29.348 --> 00:21:31.820
+Two more facts that appear in the exams.
+
+00:21:31.820 --> 00:21:38.431
+First, the good news: with a single commodity and all capacities equal, ECMP can always reach the max-flow.
+
+00:21:38.431 --> 00:21:45.660
+The proof idea, hinted at in the exam: take a max-flow with no cycles that uses each edge either fully or not at all.
+
+00:21:45.660 --> 00:21:55.485
+Number the nodes in topological order and give each used edge the weight equal to the difference of the numbers at its ends, and everything else a huge weight.
+
+00:21:55.485 --> 00:22:00.428
+Then all flow-carrying paths have equal length, so every used out-edge is a tie.
+
+00:22:01.128 --> 00:22:10.006
+At every node except s and t, the number of used edges coming in equals the number going out, because every used edge carries the same amount.
+
+00:22:10.006 --> 00:22:14.007
+So the even split gives exactly full capacity on each used edge.
+
+00:22:14.007 --> 00:22:21.573
+This is a proof sketch written for this course, not an official solution; the exam itself only gives a hint about layers.
+
+00:22:21.573 --> 00:22:30.513
+The bad news: with arbitrary capacities this fails, by the examples we saw: the two routes with capacities ten and five, and slide seventy-two.
+
+00:22:30.513 --> 00:22:35.640
+And with several commodities you usually need a case analysis, as in the examples.
+
+00:22:36.340 --> 00:22:45.341
+One more variation that appears in the exams: the manager changes the protocol so that routers also send along paths one longer than the shortest.
+
+00:22:45.341 --> 00:22:50.951
+Each router splits among neighbors whose distance is the shortest or the shortest plus one.
+
+00:22:50.951 --> 00:22:53.108
+What fundamental problem can arise?
+
+00:22:53.108 --> 00:22:55.759
+Take a destination D, with weights all one.
+
+00:22:55.759 --> 00:22:57.424
+Router a is one hop from D.
+
+00:22:57.424 --> 00:23:01.924
+Routers u and v are both two hops from D and are neighbors of each other.
+
+00:23:02.624 --> 00:23:05.669
+Router u's best neighbor is a, at distance one.
+
+00:23:05.669 --> 00:23:12.536
+Router v has distance two, which is one plus one, so under the new rule, v is allowed as a next hop for u.
+
+00:23:13.236 --> 00:23:16.214
+By symmetry, u is allowed as a next hop for v.
+
+00:23:16.214 --> 00:23:21.457
+So a packet can go from u to v, back to u, and again, forever: a forwarding loop.
+
+00:23:21.457 --> 00:23:26.959
+The loop appears between any two neighbors at the same distance from the destination.
+
+00:23:26.959 --> 00:23:35.892
+With strictly shortest paths and positive weights this can never happen, which is one more reason why plain ECMP uses only shortest paths.
+
+00:23:36.592 --> 00:23:37.493
+One more check.
+
+00:23:37.493 --> 00:23:44.819
+An optimal flow needs some node to send eight units over one edge and four over another edge, all to the same destination.
+
+00:23:44.819 --> 00:23:47.822
+Can ECMP at that node produce this split directly?
+
+00:23:47.822 --> 00:23:50.104
+Pause the video if you need more time.
+
+00:23:55.104 --> 00:23:56.181
+The answer is B.
+
+00:23:56.181 --> 00:24:05.941
+At a single node, ECMP splits evenly among its next hops, so twelve units would become six and six, or four, four and four, never eight and four.
+
+00:24:05.941 --> 00:24:15.904
+Unequal ratios can only arise from several even splits combined along the way, as in the example where A split in thirds and D then split in halves.
+
+00:24:15.904 --> 00:24:20.952
+But when there is no such structure, the answer to the exam question is no.
+
+00:24:21.652 --> 00:24:23.187
+We left one question open.
+
+00:24:23.187 --> 00:24:27.617
+A router has two next hops: how does it actually split the traffic in half?
+
+00:24:27.617 --> 00:24:30.865
+Think of a post office sorting letters into two trucks.
+
+00:24:30.865 --> 00:24:41.200
+If the sorter alternated trucks letter by letter, then the pages of one long letter would travel on different trucks, arrive in the wrong order, and one truck might be slower.
+
+00:24:41.200 --> 00:24:44.212
+Sorting must keep the pages of one letter together.
+
+00:24:44.912 --> 00:24:50.693
+Slide seventy-eight asks: why not just round-robin the packets, one up, one down, one up?
+
+00:24:50.693 --> 00:24:54.656
+Because packets of one connection would take different paths.
+
+00:24:55.356 --> 00:24:57.414
+Two problems, as the slide says.
+
+00:24:57.414 --> 00:25:08.474
+Reordering: the paths have different delays, so packets arrive out of order, and the transport protocol at the receiver treats late packets as signs of loss and slows down.
+
+00:25:08.474 --> 00:25:13.812
+And different performance per path: the connection sees a mixture of fast and slow.
+
+00:25:13.812 --> 00:25:17.156
+The solution on the slide: hash at a per-flow level.
+
+00:25:17.156 --> 00:25:22.236
+A flow is the stream of packets of one connection, identified by header fields.
+
+00:25:22.936 --> 00:25:25.703
+Slide seventy-seven reminds us of hashing.
+
+00:25:25.703 --> 00:25:37.494
+A hash function maps a large piece of data into a small one, typically one number that picks a bucket, among k buckets, where k is much smaller than the number of possible inputs.
+
+00:25:37.494 --> 00:25:40.656
+It gives a time and space saving data structure.
+
+00:25:40.656 --> 00:25:51.328
+Its main goals: low cost, so it is fast; deterministic, so the same input always gives the same output; and uniform, so the inputs spread evenly over the buckets.
+
+00:25:52.028 --> 00:25:56.542
+The picture on the slide shows four keys, names, mapped to hash values.
+
+00:25:56.542 --> 00:26:00.801
+Two of them, in red, John Smith and Sandra Dee, land in bucket two.
+
+00:26:00.801 --> 00:26:05.506
+That is called a collision: two different inputs with the same hash value.
+
+00:26:05.506 --> 00:26:10.338
+Collisions are unavoidable when there are more possible inputs than buckets.
+
+00:26:10.338 --> 00:26:13.580
+Keep that word in mind; it comes back as a problem.
+
+00:26:14.280 --> 00:26:17.180
+Slide seventy-nine applies this to routing.
+
+00:26:17.180 --> 00:26:21.092
+The number of buckets equals the number of outgoing links.
+
+00:26:21.092 --> 00:26:30.265
+The router hashes network information from the packet header, such as the source and destination addresses, to select the outgoing link.
+
+00:26:30.265 --> 00:26:37.684
+In practice the exams give the five-tuple: protocol, source IP, source port, destination IP, destination port.
+
+00:26:37.684 --> 00:26:39.168
+These identify a flow.
+
+00:26:39.868 --> 00:26:45.239
+The hash value, taken modulo the number of links, picks link zero or link one.
+
+00:26:45.239 --> 00:26:51.988
+Flows one and four, in this made-up example, go to link zero, and flows two and three to link one.
+
+00:26:52.688 --> 00:26:58.168
+Because the hash is deterministic, every packet of the same flow takes the same link.
+
+00:26:58.168 --> 00:27:03.649
+The slide calls this preserving flow affinity: no reordering, and steady performance.
+
+00:27:03.649 --> 00:27:10.032
+And because the hash spreads different flows around, the overall load is balanced, in the long run.
+
+00:27:10.032 --> 00:27:14.610
+Important for the exam: explain how ECMP hashing works, in three exams.
+
+00:27:14.610 --> 00:27:20.864
+The three points: hash the flow's header fields, same flow same path, different flows spread out.
+
+00:27:21.564 --> 00:27:23.198
+Now what can go wrong.
+
+00:27:23.198 --> 00:27:25.798
+First: collisions and uneven loads.
+
+00:27:25.798 --> 00:27:28.324
+Hashing balances flows, not bytes.
+
+00:27:28.324 --> 00:27:33.078
+Here are six flows with rates three, one, two, one, two and one.
+
+00:27:33.078 --> 00:27:38.724
+The hash sends some to link zero and some to link one, legally and randomly.
+
+00:27:39.424 --> 00:27:42.261
+Link zero gets six and link one gets four.
+
+00:27:42.261 --> 00:27:44.896
+A perfect split would be five and five.
+
+00:27:44.896 --> 00:27:54.151
+With only a few flows, or a few huge flows, which are called elephants, the imbalance can be large, and a single flow can never be split.
+
+00:27:54.151 --> 00:27:59.286
+Why this matters for the exams: ECMP analysis assumes perfectly even splits.
+
+00:27:59.286 --> 00:28:13.743
+If an optimum needs, say, one unit on each of two links and the demand is two flows of rate one, hashing may put both on the same link, load two on capacity one, and your earlier answer no longer holds in practice.
+
+00:28:13.743 --> 00:28:18.472
+Important for the exam: explain the problem, and draw such an example.
+
+00:28:19.172 --> 00:28:20.893
+To summarize the problems.
+
+00:28:20.893 --> 00:28:25.527
+One: collisions, when few or very unequal flows land on the same link.
+
+00:28:25.527 --> 00:28:30.756
+Two: a bad choice of hash input fields; the next example shows an extreme case.
+
+00:28:30.756 --> 00:28:34.264
+Three, beyond the slides but a classic: polarization.
+
+00:28:34.264 --> 00:28:48.033
+If several routers in a row use the same hash function on the same fields, then flows that went to link zero at the first router also all go to link zero at the next, so the balance gets worse along the path.
+
+00:28:48.033 --> 00:28:55.844
+And four: this affects exam answers, because the even split of ECMP is only an approximation when there are few flows.
+
+00:28:56.544 --> 00:28:58.615
+Now the official exam example.
+
+00:28:58.615 --> 00:29:02.619
+A network has many users sending requests to a DNS server.
+
+00:29:02.619 --> 00:29:08.902
+The router sends all traffic toward the server over ECMP, with two neighbors, zero and one.
+
+00:29:08.902 --> 00:29:11.180
+The hash input is the five-tuple.
+
+00:29:11.180 --> 00:29:13.597
+The mechanism: next starts at zero.
+
+00:29:13.597 --> 00:29:20.086
+When a tuple arrives for the first time, return next, and then flip next between zero and one.
+
+00:29:20.086 --> 00:29:25.610
+Otherwise, return the value that was returned the first time this tuple arrived.
+
+00:29:25.610 --> 00:29:33.480
+In the table, new tuples alternate between link zero and link one, and repeated packets of a flow keep their link.
+
+00:29:34.180 --> 00:29:39.083
+Part a: a bug passes zero instead of the destination IP and destination port.
+
+00:29:39.083 --> 00:29:42.140
+How is the split between the two paths affected?
+
+00:29:42.140 --> 00:29:51.118
+The official answer: those two fields are identical in every request to the DNS server anyway, since they all go to the same server and port.
+
+00:29:51.118 --> 00:29:59.524
+So replacing them with other identical fields changes nothing: tuples still differ by source, and the traffic is still split evenly.
+
+00:30:00.224 --> 00:30:04.443
+Part b: the bug passes zero instead of source IP and source port.
+
+00:30:04.443 --> 00:30:08.273
+Now all requests that cross the router have the same tuple.
+
+00:30:08.273 --> 00:30:14.764
+The first one is new, gets link zero, and every later one is seen before, so it also gets link zero.
+
+00:30:14.764 --> 00:30:16.841
+All requests take the same path.
+
+00:30:16.841 --> 00:30:19.113
+The split is completely unbalanced.
+
+00:30:19.113 --> 00:30:23.202
+The lesson: the hash must use fields that differ between flows.
+
+00:30:23.202 --> 00:30:27.032
+Fields that are the same for everyone carry no information.
+
+00:30:27.732 --> 00:30:28.676
+Common mix-ups.
+
+00:30:28.676 --> 00:30:34.280
+ECMP uses only equal-cost shortest paths, never longer ones, and it cannot do two to one.
+
+00:30:34.280 --> 00:30:39.444
+It routes by destination, so commodities to the same destination share the splits.
+
+00:30:39.444 --> 00:30:43.725
+An even split at each router does not give an even split end to end.
+
+00:30:43.725 --> 00:30:47.881
+Weights are not capacities, and the best weights are hard to find.
+
+00:30:47.881 --> 00:30:56.193
+To show that no weights exist you need a case analysis; to show that weights exist you must give them and check distances and loads.
+
+00:30:56.193 --> 00:31:00.852
+And hashing is per flow, not per packet, and it balances flows, not bytes.
+
+00:31:01.552 --> 00:31:02.582
+Let's summarize.
+
+00:31:02.582 --> 00:31:07.799
+Traffic engineering tunes static link weights, because dynamic weights oscillate.
+
+00:31:07.799 --> 00:31:12.178
+ECMP uses only shortest paths and splits evenly among all next hops.
+
+00:31:12.178 --> 00:31:22.032
+Because it can only split evenly, it can be far from optimal: fifty percent in the ten and five example, and a factor of n over two on slide seventy-two.
+
+00:31:22.032 --> 00:31:27.957
+Finding the best weights is NP-hard, even to approximate, so operators use heuristic search.
+
+00:31:27.957 --> 00:31:35.170
+In the exam, a yes answer needs weights with checked distances and loads, and a no answer needs a case analysis.
+
+00:31:35.170 --> 00:31:43.864
+Finally, routers hash the flow's fields to split traffic: packets of a flow stay in order, but collisions and bad fields cause trouble.
+
+00:31:44.564 --> 00:31:49.549
+Before you move on, close your notes and answer these from memory, out loud.
+
+00:31:49.549 --> 00:31:54.994
+One: the two steps of ECMP, and an optimum that ECMP cannot reach, with the reason.
+
+00:31:54.994 --> 00:32:03.127
+Two: how you would answer an exam question that asks whether OSPF with ECMP can achieve the optimum, for a yes and for a no.
+
+00:32:03.127 --> 00:32:06.604
+Three: how ECMP hashing works, and what can go wrong.
+
+00:32:06.604 --> 00:32:09.096
+Then try the questions on the website.
+
+00:32:09.096 --> 00:32:11.982
+This finishes the traffic engineering topic.
+
+00:32:11.982 --> 00:32:21.494
+In the next lecture we move to the transport layer, and congestion control, which handles the fast reactions that traffic engineering leaves out.
+
+00:32:21.494 --> 00:32:22.412
+See you there.
+

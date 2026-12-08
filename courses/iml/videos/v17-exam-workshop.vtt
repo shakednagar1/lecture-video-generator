@@ -1,0 +1,476 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.843
+Welcome back.
+
+00:00:00.843 --> 00:00:03.634
+This is video seventeen, the exam workshop.
+
+00:00:03.634 --> 00:00:06.034
+You have now seen weeks one to seven.
+
+00:00:06.034 --> 00:00:19.855
+Here we learn how an exam in this course works: the rules, the I do not know rule, a time plan, the Hebrew command words, how answers are marked, and a map from every question of both 2026 exams to the video that solves it.
+
+00:00:19.855 --> 00:00:25.824
+Each question is solved step by step in its topic video, so here we do not solve them again.
+
+00:00:26.824 --> 00:00:27.655
+Where we are.
+
+00:00:27.655 --> 00:00:35.195
+Weeks one to seven are done, and every exam question you can already answer has a full walkthrough in its topic video.
+
+00:00:35.195 --> 00:00:44.589
+This video is the exam guide: the rules, the time plan, the Hebrew words, marking and typical mistakes, and then the maps from questions to videos.
+
+00:00:44.589 --> 00:00:48.232
+Next comes video eighteen, with new calculation problems.
+
+00:00:48.932 --> 00:00:52.511
+This is the first page of the exam, the instructions.
+
+00:00:52.511 --> 00:00:54.469
+Hebrew on top, English below.
+
+00:00:54.469 --> 00:01:00.343
+Important for the exam: read these rules now, because they change how you should write.
+
+00:01:00.343 --> 00:01:01.153
+Three hours.
+
+00:01:01.153 --> 00:01:03.651
+Twelve questions, one hundred points.
+
+00:01:03.651 --> 00:01:05.542
+No aids except a calculator.
+
+00:01:05.542 --> 00:01:10.268
+So there is no formula sheet, and you must know the formulas by heart.
+
+00:01:10.968 --> 00:01:12.258
+The rules in short.
+
+00:01:12.258 --> 00:01:15.858
+The points are printed at the start of each question.
+
+00:01:15.858 --> 00:01:16.945
+Calculator only.
+
+00:01:16.945 --> 00:01:21.970
+Answers must be clear and concise: a long, convoluted answer loses points.
+
+00:01:21.970 --> 00:01:27.064
+Moed B adds: justify each answer, so even a one-word answer needs a reason.
+
+00:01:27.064 --> 00:01:31.954
+You write in the exam notebook; nothing on the question sheet is graded.
+
+00:01:31.954 --> 00:01:39.696
+You may answer in English or Hebrew, in black or blue pen: the scan is black and white, so do not rely on colours.
+
+00:01:40.396 --> 00:01:42.547
+Now the rule that surprises people.
+
+00:01:42.547 --> 00:01:49.060
+In each section, one lettered part of a question, you may write the words I do not know, and nothing else.
+
+00:01:49.060 --> 00:01:51.948
+You get twenty percent of the section's points.
+
+00:01:51.948 --> 00:01:53.668
+Leaving it blank gives zero.
+
+00:01:54.368 --> 00:02:00.032
+For a six point section, that is one point two: a consolation prize, but free.
+
+00:02:00.732 --> 00:02:06.457
+A real attempt can earn anything from zero to six, with partial credit for each correct idea.
+
+00:02:06.457 --> 00:02:11.628
+So one honest, correct sentence is almost always better than the I do not know line.
+
+00:02:12.328 --> 00:02:17.361
+One warning: if you add any text next to I do not know, the rule no longer applies.
+
+00:02:17.361 --> 00:02:24.760
+And twelve questions answered only with I do not know would give twenty points, so never leave a section completely empty.
+
+00:02:25.460 --> 00:02:27.052
+Here is a first question.
+
+00:02:27.052 --> 00:02:29.535
+A three point section looks impossible.
+
+00:02:29.535 --> 00:02:30.936
+What is the best move?
+
+00:02:30.936 --> 00:02:33.356
+Pause the video if you need more time.
+
+00:02:38.356 --> 00:02:41.994
+The best move is B: write I do not know and nothing else.
+
+00:02:41.994 --> 00:02:46.589
+It gives twenty percent, which is point six of a point, instead of zero.
+
+00:02:46.589 --> 00:02:50.482
+Answer C breaks the rule, because you may write nothing else.
+
+00:02:50.482 --> 00:02:54.822
+Answer D wastes time, and concise answers are what the grader wants.
+
+00:02:54.822 --> 00:02:58.588
+If you can think of one correct sentence, write it instead.
+
+00:02:59.288 --> 00:03:02.529
+Now a time plan: my suggestion, not an official rule.
+
+00:03:02.529 --> 00:03:06.503
+Three hours is one hundred eighty minutes for one hundred points.
+
+00:03:06.503 --> 00:03:11.456
+At one and a half minutes per point, you spend one hundred fifty minutes solving.
+
+00:03:12.156 --> 00:03:19.788
+That leaves thirty minutes to read every answer again: check the arithmetic, that every part is answered, and that you justified.
+
+00:03:20.488 --> 00:03:26.883
+Points tell you how long to stay: nine minutes for a six point question, eighteen for a twelve point one.
+
+00:03:26.883 --> 00:03:31.816
+A part is worth two to six points, so it needs a decisive sentence, not an essay.
+
+00:03:32.516 --> 00:03:33.795
+Two rules of thumb.
+
+00:03:33.795 --> 00:03:35.275
+Stuck for two minutes?
+
+00:03:35.275 --> 00:03:37.832
+Write one honest sentence and move on.
+
+00:03:37.832 --> 00:03:45.706
+And collect the sure points first: in Moed B the calculations, K-means, the sigmoid, the CNN shapes, are the fastest.
+
+00:03:45.706 --> 00:03:49.340
+Cover all twelve questions before you perfect any one.
+
+00:03:50.040 --> 00:03:52.555
+What kinds of question does the lecturer ask?
+
+00:03:52.555 --> 00:03:58.974
+Mostly short conceptual questions: explain why, in two to four sentences that name the mechanism.
+
+00:03:58.974 --> 00:04:09.032
+Then calculations by hand with small numbers, comparisons of two models, and prove or derive questions, such as a VC dimension or the ridge closed form.
+
+00:04:09.032 --> 00:04:12.738
+And a few diagram questions, procedures and definitions.
+
+00:04:12.738 --> 00:04:17.304
+So know the mechanisms in words, and practise the small calculations.
+
+00:04:18.004 --> 00:04:19.769
+Now the Hebrew exam words.
+
+00:04:19.769 --> 00:04:30.023
+Every question is printed in Hebrew and then repeated in English, so you can always read the English copy, but it helps to recognise the command words.
+
+00:04:30.023 --> 00:04:38.850
+The table shows each word as printed, with its meaning: justify, explain, compute, prove or disprove, describe, state, and sketch.
+
+00:04:38.850 --> 00:04:44.215
+Justify is the word to expect in every Moed B answer, so always add the reason.
+
+00:04:44.215 --> 00:04:49.036
+The word for briefly also appears: it means a short answer is expected.
+
+00:04:49.736 --> 00:04:50.465
+More words.
+
+00:04:50.465 --> 00:04:56.690
+A section is a lettered part of a question: the unit of points, and of the I do not know rule.
+
+00:04:56.690 --> 00:05:14.241
+Then scoring; the I do not know line itself, written with a slash so it fits a man or a woman; Moed A and Moed B, the first and second sitting; auxiliary material, meaning aids, which are not allowed except a calculator; and the exam notebook, where all answers go.
+
+00:05:14.241 --> 00:05:22.784
+Notice the last row: technical terms like Dropout, Uniform and Self-Attention are written in English even inside the Hebrew text.
+
+00:05:23.484 --> 00:05:32.368
+This is how a question looks: the Hebrew copy first, with the English words Non-Linear RNN inside it, then the same text in English.
+
+00:05:32.368 --> 00:05:38.291
+Notice a typo: the English copy labels the parts b and c, while the Hebrew says a and b.
+
+00:05:38.291 --> 00:05:41.118
+They are parts a and b, three points each.
+
+00:05:41.118 --> 00:05:47.916
+If something looks inconsistent, answer the question as asked, and state your assumption in one line.
+
+00:05:48.616 --> 00:05:50.865
+Marking, from the official answers.
+
+00:05:50.865 --> 00:05:59.349
+Each part is worth two to six points, so write one decisive sentence plus the reason: the official answers are short numbered lists.
+
+00:05:59.349 --> 00:06:09.825
+Name the key line: the mean in K-means, the product of many factors for vanishing gradients, set the gradient to zero for ridge, the inclusion for VC monotonicity.
+
+00:06:09.825 --> 00:06:15.802
+In calculations show the rule and the numbers, so a slip costs one point, not the whole part.
+
+00:06:15.802 --> 00:06:22.422
+State your assumptions: Moed A question five accepted two conventions because both were clearly stated.
+
+00:06:22.422 --> 00:06:24.736
+And in Moed B, justify every answer.
+
+00:06:25.436 --> 00:06:26.553
+Typical mistakes.
+
+00:06:26.553 --> 00:06:33.189
+VC questions: writing only the number, or only one direction, or trying to disprove a true statement.
+
+00:06:33.189 --> 00:06:41.731
+Ridge: forgetting the identity matrix, or swapping the two lambdas on the plots: a big lambda gives a smooth curve with high bias.
+
+00:06:41.731 --> 00:06:50.601
+CNN: counting parameters for pooling, which has none, forgetting the bias, or forgetting that the channels equal the number of filters.
+
+00:06:50.601 --> 00:07:01.640
+Moed A question two: the same letter k means tree depth in one model, where bigger overfits more, and the number of neighbours in the other, where bigger overfits less.
+
+00:07:01.640 --> 00:07:04.006
+For imbalance, never quote accuracy.
+
+00:07:04.006 --> 00:07:07.028
+And never write I do not know plus extra text.
+
+00:07:07.728 --> 00:07:08.847
+Two more habits.
+
+00:07:08.847 --> 00:07:19.683
+When a question says with reference to the state update equation, write the equation, s t equals sigma of W C x t plus W D s t minus one, and point at W D.
+
+00:07:19.683 --> 00:07:27.792
+And do not confuse the eigenvalue lambda of the vanishing gradient question with the regularization lambda of ridge.
+
+00:07:28.492 --> 00:07:36.055
+Here is Moed B on one page: twelve questions, one hundred points, each with the video that solves it.
+
+00:07:36.055 --> 00:07:39.275
+Question one, one K-means step: video five.
+
+00:07:39.275 --> 00:07:45.939
+Question two, vanishing and exploding gradients in a recurrent network: video nineteen a.
+
+00:07:45.939 --> 00:07:49.159
+Question five, the VC dimension: video six.
+
+00:07:49.159 --> 00:07:52.304
+Question six, random forests: video eight.
+
+00:07:52.304 --> 00:07:59.043
+Questions seven and twelve, logistic regression, softmax and mini-batch SGD: video eleven.
+
+00:07:59.043 --> 00:08:04.734
+Question eight, CNN shapes, parameters and receptive field: video sixteen b.
+
+00:08:04.734 --> 00:08:10.125
+Question nine, self-attention and positional encoding: video nineteen b.
+
+00:08:10.125 --> 00:08:14.468
+Question ten, precision, recall and F one: video thirteen.
+
+00:08:14.468 --> 00:08:19.710
+Question eleven, the ridge closed form and SGD: videos ten and eleven.
+
+00:08:19.710 --> 00:08:24.652
+Questions three and four, seventeen points, are on later lectures.
+
+00:08:25.352 --> 00:08:29.514
+The key line of each Moed B question you can already answer.
+
+00:08:29.514 --> 00:08:34.023
+Question one: assign to the nearest centroid, update to the mean.
+
+00:08:34.023 --> 00:08:42.001
+Question two: the same matrix W D at every step, so a power of it; eigenvalues below one vanish, above one explode.
+
+00:08:42.001 --> 00:08:48.036
+Question five: all functions give infinity, and a bigger class keeps the shattered set.
+
+00:08:48.036 --> 00:08:54.210
+Question six: without feature subsets the trees are more correlated, and the error grows.
+
+00:08:54.210 --> 00:09:03.229
+Question seven: cross entropy, accuracy from the argmax of the logits, and sigmoid of one point four is zero point eight zero two.
+
+00:09:03.229 --> 00:09:14.952
+Question eight: thirty-two by thirty-two by sixteen, then sixteen by sixteen by sixteen, four hundred forty-eight parameters, pooling none, receptive field five by five.
+
+00:09:14.952 --> 00:09:19.461
+Question ten: recall, F one, and a lower threshold raises recall.
+
+00:09:19.461 --> 00:09:24.040
+Question eleven: gradient zero, and the closed form costs d cubed.
+
+00:09:24.040 --> 00:09:29.312
+Question twelve: memory, speed, noise, and a learning rate that is too high.
+
+00:09:30.012 --> 00:09:30.629
+And Moed A.
+
+00:09:30.629 --> 00:09:33.881
+Question one, the VC dimension of unit squares: video six.
+
+00:09:33.881 --> 00:09:38.479
+Question two, a decision tree against k nearest neighbours: videos four and seven.
+
+00:09:38.479 --> 00:09:42.347
+Question three, ridge with two lambdas, bias and variance: video ten.
+
+00:09:42.347 --> 00:09:45.712
+Question four, backpropagation on a graph: video fourteen b.
+
+00:09:45.712 --> 00:09:50.309
+Question five, one-dimensional convolution and a parameter count: video sixteen a.
+
+00:09:50.309 --> 00:09:54.627
+Questions six and nine, windowed and masked self-attention: video nineteen b.
+
+00:09:54.627 --> 00:10:00.122
+Question eight, logistic regression against a hard SVM, and imbalance: videos twelve and thirteen.
+
+00:10:00.122 --> 00:10:08.532
+Questions seven, ten, eleven and twelve, thirty-five points, come in later videos: normalization layers, PCA, text generation, and momentum with Adam.
+
+00:10:09.232 --> 00:10:11.199
+And the key lines of Moed A.
+
+00:10:11.199 --> 00:10:15.134
+Question one: the VC dimension of unit squares is three.
+
+00:10:15.134 --> 00:10:23.355
+Question two: kNN trains faster, the tree predicts faster, a deeper tree overfits more, and a larger k overfits less.
+
+00:10:23.355 --> 00:10:36.354
+Question three: the smooth plot is the large lambda, ten, with high bias; the wiggly one is lambda zero point zero zero zero five, with high variance; choose lambda on a validation set.
+
+00:10:36.354 --> 00:10:41.202
+Question four: backpropagation, where plus copies and multiply swaps.
+
+00:10:41.202 --> 00:10:48.439
+Question five: two, minus three, two, minus three, and six thousand four hundred and twenty parameters.
+
+00:10:48.439 --> 00:10:58.768
+Question eight: a far point deep inside its class leaves the hard SVM unchanged but moves logistic regression, and accuracy fails on rare diseases.
+
+00:10:58.768 --> 00:11:04.600
+Questions six and nine are attention, in video nineteen b, and the rest come later.
+
+00:11:05.300 --> 00:11:09.041
+Moed B question three, six points, is on a later lecture.
+
+00:11:09.041 --> 00:11:11.011
+Part a, three points: dropout.
+
+00:11:11.011 --> 00:11:17.246
+What does a dropout layer do to its input during training, and why does it prevent overfitting?
+
+00:11:17.246 --> 00:11:19.806
+Part b, three points: stochastic depth.
+
+00:11:19.806 --> 00:11:27.289
+Define it, explain how it helps to train very deep networks, and explain the difference between training and test.
+
+00:11:27.289 --> 00:11:32.015
+The one prerequisite you have is the skip connection from video fifteen.
+
+00:11:32.015 --> 00:11:34.772
+The full answer comes with those lectures.
+
+00:11:35.472 --> 00:11:39.387
+Question four is the biggest of Moed B: eleven points.
+
+00:11:39.387 --> 00:11:43.012
+A target q is uniform on the interval from a to b.
+
+00:11:43.012 --> 00:11:51.060
+We approximate it by a Gaussian with parameters mu and sigma squared, minimizing the KL divergence of q from p.
+
+00:11:51.060 --> 00:11:56.280
+Part a, five points: write the integral to minimize, dropping constants.
+
+00:11:56.280 --> 00:11:58.745
+Part b, three points: the best mu.
+
+00:11:58.745 --> 00:12:03.893
+Part c, three points: the best sigma squared, both in terms of a and b.
+
+00:12:03.893 --> 00:12:08.533
+It is a calculus question: derivatives set to zero, as in ridge.
+
+00:12:08.533 --> 00:12:13.536
+The KL divergence comes in a later lecture, with the full derivation.
+
+00:12:14.236 --> 00:12:15.792
+How to use these two exams.
+
+00:12:15.792 --> 00:12:22.303
+Sit the questions you have already watched without notes, with the time plan of one and a half minutes per point.
+
+00:12:22.303 --> 00:12:27.029
+Then compare with the official answer: did you name the key line, did you justify?
+
+00:12:27.029 --> 00:12:31.120
+The questions on later lectures get their walkthroughs in later videos.
+
+00:12:31.120 --> 00:12:36.364
+And video eighteen gives you fresh exam style calculation problems with the same structure.
+
+00:12:37.064 --> 00:12:38.112
+Let's summarize.
+
+00:12:38.112 --> 00:12:46.498
+The lecturer's exam: three hours, twelve questions, calculator only, clear and concise answers, justify each answer, English or Hebrew.
+
+00:12:46.498 --> 00:12:51.870
+The I do not know line alone gives twenty percent, so never leave a section blank.
+
+00:12:51.870 --> 00:12:56.521
+Plan one and a half minutes per point and keep thirty minutes to check.
+
+00:12:56.521 --> 00:12:58.552
+Learn the Hebrew command words.
+
+00:12:58.552 --> 00:13:04.186
+Marking rewards the key line, the numbers and the reason, and your stated assumptions.
+
+00:13:04.186 --> 00:13:13.423
+The typical mistakes: one direction of a VC proof, forgetting the identity in ridge, parameters for pooling, and accuracy on imbalanced data.
+
+00:13:13.423 --> 00:13:16.568
+And the maps tell you where each question lives.
+
+00:13:17.268 --> 00:13:21.745
+Before video eighteen, close your notes and answer three questions.
+
+00:13:21.745 --> 00:13:26.891
+One: what does the I do not know rule give, and what must you not do with it?
+
+00:13:26.891 --> 00:13:34.776
+Two: plan the three hours: the solving and checking minutes, and the time for a six point and a twelve point question.
+
+00:13:34.776 --> 00:13:43.864
+Three: name the video for Moed B questions one, five, eight and eleven, and Moed A questions one, four and five, and say what each asks.
+
+00:13:43.864 --> 00:13:50.280
+Then sit Moed B questions one, five and six alone, timed, and compare with the official answers.
+
+00:13:50.280 --> 00:13:53.220
+In the next video, new calculation problems.
+

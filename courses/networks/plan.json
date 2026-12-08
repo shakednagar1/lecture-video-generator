@@ -1,0 +1,158 @@
+{
+ "plan": [
+  {
+   "number": 1,
+   "lecture": 1,
+   "title": "Why networking is hard",
+   "source": "Lecture 1, slides 5-37",
+   "practice": null
+  },
+  {
+   "number": 2,
+   "lecture": 1,
+   "title": "Circuit switching vs packet switching",
+   "source": "Lecture 1, slides 38-94",
+   "practice": null
+  },
+  {
+   "number": 3,
+   "lecture": 2,
+   "title": "Layers and protocols",
+   "source": "Lecture 2, slides 2-33",
+   "practice": null
+  },
+  {
+   "number": 4,
+   "lecture": 2,
+   "title": "Probability toolkit for networks",
+   "source": "Lecture 2, slides 49-67",
+   "practice": "Unit A: Recitation week 1, slides 8-38"
+  },
+  {
+   "number": 5,
+   "lecture": 2,
+   "title": "Sharing one wire, part 1: TDMA, FDMA and ALOHA",
+   "source": "Lecture 2, slides 34-48, 68-75",
+   "practice": "Unit B: Recitations 2+3 (ALOHA)",
+   "label": "5a"
+  },
+  {
+   "number": 5.5,
+   "label": "5b",
+   "lecture": 2,
+   "title": "Sharing one wire, part 2: CSMA/CD, Ethernet and WiFi",
+   "source": "Lecture 2, slides 76-103",
+   "practice": "Unit C: Recitation 4, slides 1-32 (CSMA/CD)"
+  },
+  {
+   "number": 5.6,
+   "label": "5c",
+   "lecture": 2,
+   "title": "Error detection: parity, 2D parity, CRC and Luhn",
+   "source": "Recitation 4, slides 33-50",
+   "practice": "Recitation 4, slides 33-50"
+  },
+  {
+   "number": 5.7,
+   "label": "5d",
+   "lecture": 2,
+   "title": "Calculations practice: probability, ALOHA and CSMA/CD",
+   "source": "Recitations 2-4, Week 7 Recap, past exams",
+   "practice": "The remaining calculation questions in the exam folder"
+  },
+  {
+   "number": 5.8,
+   "label": "R7a",
+   "lecture": 2,
+   "title": "Week 7 Recap: Layer 2 problems (ALOHA, CSMA/CD, backoff, error detection)",
+   "source": "Week 7 Recap (both versions)",
+   "practice": "Week 7 Recap PDFs in the Recitations folder"
+  },
+  {
+   "number": 6,
+   "lecture": 3,
+   "title": "Switches and self-learning",
+   "source": "Lecture 3, slides 3-18",
+   "practice": "Unit E: Recitation 5"
+  },
+  {
+   "number": 7,
+   "lecture": 3,
+   "title": "Spanning Tree Protocol",
+   "source": "Lecture 3, slides 19-42",
+   "practice": "Unit E: Recitation 5 + Week 7 Recap switch/STP slides"
+  },
+  {
+   "number": 8,
+   "lecture": 4,
+   "title": "Joining a network: IP addresses, subnets, DHCP, ARP",
+   "source": "Lecture 4, slides 4-26, 69-73",
+   "practice": "Unit F: Recitation 6"
+  },
+  {
+   "number": 9,
+   "lecture": 4,
+   "title": "DNS: turning names into addresses",
+   "source": "Lecture 4, slides 27-44",
+   "practice": "Unit F: Recitation 6 + Week 7 Recap layer 3 slides"
+  },
+  {
+   "number": 10,
+   "lecture": 4,
+   "title": "Attacking DNS, and IPv6",
+   "source": "Lecture 4, slides 45-68, 74-78",
+   "practice": null
+  },
+  {
+   "number": 11,
+   "lecture": 4,
+   "title": "Exam workshop: solving Question 1 step by step",
+   "source": "Past exams, Question 1 (every year)",
+   "practice": "Question 1 of every past exam in the exam folder; Week 7 Recap"
+  },
+  {
+   "number": 11.5,
+   "label": "R7b",
+   "lecture": 4,
+   "title": "Week 7 Recap: Layer 3 problems (switching, STP, DHCP, ARP, DNS)",
+   "source": "Week 7 Recap (both versions)",
+   "practice": "Week 7 Recap PDFs in the Recitations folder"
+  },
+  {
+   "number": 12,
+   "lecture": 5,
+   "title": "Network shapes (topologies)",
+   "source": "Lecture 5, slides 3-16",
+   "practice": null
+  },
+  {
+   "number": 13,
+   "lecture": 5,
+   "title": "Routing algorithms: Dijkstra, Bellman-Ford, RIP and OSPF",
+   "source": "Lecture 5, slides 17-52",
+   "practice": null
+  },
+  {
+   "number": 14,
+   "lecture": 5,
+   "title": "Traffic engineering I: max-flow and multicommodity flow",
+   "source": "Lecture 5, slides 53-62",
+   "practice": null
+  },
+  {
+   "number": 15,
+   "lecture": 5,
+   "title": "Traffic engineering II: link weights, ECMP and hashing",
+   "source": "Lecture 5, slides 63-79",
+   "practice": null
+  }
+ ],
+ "extra_units": [],
+ "lectures": {
+  "1": "Introduction to networking",
+  "2": "Layers + broadcast",
+  "3": "LANs",
+  "4": "IP",
+  "5": "Topologies + intradomain routing"
+ }
+}

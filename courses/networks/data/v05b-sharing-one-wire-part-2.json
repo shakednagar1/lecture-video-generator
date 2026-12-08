@@ -1,0 +1,2712 @@
+{
+ "id": "v05b-sharing-one-wire-part-2",
+ "number": 5.5,
+ "label": "5b",
+ "lecture": 2,
+ "lecture_title": "Layers + broadcast",
+ "title": "Sharing one wire, part 2: CSMA/CD, Ethernet and WiFi",
+ "subtitle": "Part 2 of 2: listen before you talk (CSMA), detect collisions (CSMA/CD), Ethernet and its backoff, MAC addresses, WiFi (CSMA/CA, hidden terminal, RTS/CTS)",
+ "source": "Lecture 2, slides 76-103 + Recitation 4 slides 1-32",
+ "recitation": "Recitations/Recitation 4.pdf slides 1-32 (CSMA/CD); numbers also from Recitations/Week 7 Recap.pdf and exercises/ex1 (3).pdf Q4",
+ "duration": 2616.4,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Need first",
+   "start": 94.08
+  },
+  {
+   "title": "CSMA",
+   "start": 176.97
+  },
+  {
+   "title": "CSMA/CD",
+   "start": 445.48
+  },
+  {
+   "title": "Goodput",
+   "start": 961.66
+  },
+  {
+   "title": "Backoff",
+   "start": 1549.91
+  },
+  {
+   "title": "MAC and Ethernet",
+   "start": 1888.74
+  },
+  {
+   "title": "WiFi",
+   "start": 2049.08
+  },
+  {
+   "title": "Summary",
+   "start": 2385.71
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   8.64,
+   "This is video five B, also called part two of sharing one wire, from the course Introduction to Communication Networks."
+  ],
+  [
+   8.64,
+   12.56,
+   "In part one we met TDMA, FDMA and the ALOHA protocols."
+  ],
+  [
+   12.56,
+   17.43,
+   "Today we improve on ALOHA by letting nodes listen before they talk."
+  ],
+  [
+   17.43,
+   31.37,
+   "We will cover CSMA, then CSMA slash CD, the minimum frame size, goodput, Ethernet and its exponential backoff, MAC addresses, and finally WiFi with its hidden terminal problem and RTS and CTS."
+  ],
+  [
+   32.37,
+   34.61,
+   "Here is the question for this video."
+  ],
+  [
+   34.61,
+   36.66,
+   "ALOHA wastes most of the channel."
+  ],
+  [
+   36.66,
+   42.25,
+   "Slotted ALOHA wastes sixty-three percent at best, and pure ALOHA more than eighty percent."
+  ],
+  [
+   42.25,
+   48.59,
+   "People do much better in a conversation: we listen first, and if two people start together, both stop."
+  ],
+  [
+   48.59,
+   51.45,
+   "Ethernet cables follow exactly that etiquette."
+  ],
+  [
+   51.45,
+   53.99,
+   "WiFi cannot, so it uses a cleverer trick."
+  ],
+  [
+   53.99,
+   62.63,
+   "By the end you will be able to compute how big a frame must be for the etiquette to work at all, and how much of the channel it keeps busy."
+  ],
+  [
+   63.33,
+   64.22,
+   "Where are we?"
+  ],
+  [
+   64.22,
+   70.19,
+   "Still at layer two, the link layer, answering the question: who may transmit, and when?"
+  ],
+  [
+   70.19,
+   75.82,
+   "Video five A, the previous part, gave us TDMA, FDMA, slotted ALOHA and pure ALOHA."
+  ],
+  [
+   75.82,
+   79.32,
+   "In our running story, your laptop opens a web page."
+  ],
+  [
+   79.32,
+   83.23,
+   "If it is on WiFi, it shares the air with everyone nearby."
+  ],
+  [
+   83.23,
+   86.38,
+   "If it is on a cable, it is a node on Ethernet."
+  ],
+  [
+   86.38,
+   93.38,
+   "The next video is about switches, which are the reason modern wired networks rarely suffer collisions."
+  ],
+  [
+   94.08,
+   95.71,
+   "Let's recap what we need."
+  ],
+  [
+   95.71,
+   103.1,
+   "In slotted ALOHA, the chance that exactly one of N nodes sends is N times p times one minus p to the N minus one."
+  ],
+  [
+   103.1,
+   109.57,
+   "The best p is one over N, and for many nodes the goodput tends to one over e, thirty-seven percent."
+  ],
+  [
+   109.57,
+   115.58,
+   "Pure ALOHA has a window of two frame times and tops out at one over two e, eighteen percent."
+  ],
+  [
+   115.58,
+   121.2,
+   "The key weakness: in ALOHA nobody listens, so a collision wastes the whole frame time."
+  ],
+  [
+   121.9,
+   133.65,
+   "And from video four: if each try succeeds with probability P, the expected number of tries is one over P, so the expected number of failures before the success is one over P minus one."
+  ],
+  [
+   133.65,
+   135.12,
+   "We will use that today."
+  ],
+  [
+   135.82,
+   138.77,
+   "One more recap, and this one is crucial today."
+  ],
+  [
+   138.77,
+   140.69,
+   "There are two different times."
+  ],
+  [
+   140.69,
+   146.77,
+   "Transmission time is L over B: how long it takes to push all the bits of a frame onto the wire."
+  ],
+  [
+   146.77,
+   151.77,
+   "Propagation time is d over v: how long one bit takes to travel along the wire."
+  ],
+  [
+   151.77,
+   155.74,
+   "Example: a fifteen hundred byte frame is twelve thousand bits."
+  ],
+  [
+   155.74,
+   161.56,
+   "At a hundred megabits per second, the transmission time is one hundred twenty microseconds."
+  ],
+  [
+   161.56,
+   170.02,
+   "On a two hundred metre cable with signal speed two times ten to the eight metres per second, propagation takes just one microsecond."
+  ],
+  [
+   170.02,
+   171.49,
+   "Bandwidth is not speed."
+  ],
+  [
+   172.19,
+   176.27,
+   "Keep those two apart, and much of today's maths becomes easy."
+  ],
+  [
+   176.97,
+   179.72,
+   "ALOHA's problem was that nodes were deaf."
+  ],
+  [
+   179.72,
+   182.95,
+   "CSMA, carrier sense multiple access, fixes that."
+  ],
+  [
+   182.95,
+   188.79,
+   "Carrier sense simply means checking whether somebody else is already using the channel."
+  ],
+  [
+   188.79,
+   194.71,
+   "The rule on slide seventy-six: if the channel is sensed idle, transmit the entire frame."
+  ],
+  [
+   194.71,
+   196.59,
+   "If it is sensed busy, defer."
+  ],
+  [
+   196.59,
+   200.15,
+   "The human analogy is simple: do not interrupt others."
+  ],
+  [
+   200.15,
+   202.37,
+   "So can there still be collisions?"
+  ],
+  [
+   202.37,
+   206.46,
+   "Yes, and the reason is the most important idea in this video."
+  ],
+  [
+   207.16,
+   209.02,
+   "Slide seventy-seven shows it."
+  ],
+  [
+   209.02,
+   212.97,
+   "Nodes A, B, C and D sit along a cable, and time runs downward."
+  ],
+  [
+   212.97,
+   218.53,
+   "B starts to transmit, and its signal spreads in both directions, like a widening wedge."
+  ],
+  [
+   218.53,
+   223.38,
+   "Node D has not heard it yet, so D senses an idle channel and starts as well."
+  ],
+  [
+   223.38,
+   227.22,
+   "The two wedges overlap in the checkered region: a collision."
+  ],
+  [
+   227.22,
+   230.09,
+   "The whole packet transmission time is wasted."
+  ],
+  [
+   230.09,
+   239.35,
+   "Notice the role of distance and propagation delay: the further apart the nodes, the longer the window in which they cannot know about each other."
+  ],
+  [
+   240.05,
+   244.28,
+   "Let's put numbers on it, using a question from the week seven recap."
+  ],
+  [
+   244.28,
+   250.5,
+   "Two stations are at opposite ends of a link, with a one way propagation delay of eight microseconds."
+  ],
+  [
+   250.5,
+   252.86,
+   "Station A starts sending at time zero."
+  ],
+  [
+   252.86,
+   257.9,
+   "Its first bit travels along the cable and will arrive at B at eight microseconds."
+  ],
+  [
+   258.6,
+   261.28,
+   "At five microseconds, B wants to send."
+  ],
+  [
+   261.28,
+   262.97,
+   "It listens to the cable."
+  ],
+  [
+   262.97,
+   263.75,
+   "Is it idle?"
+  ],
+  [
+   263.75,
+   264.03,
+   "Yes."
+  ],
+  [
+   264.03,
+   268.04,
+   "A's first bit is still on its way, and has not reached B."
+  ],
+  [
+   268.04,
+   273.75,
+   "So B honestly senses an idle channel and starts its own twenty microsecond frame."
+  ],
+  [
+   274.45,
+   280.67,
+   "The two signals cross in the middle of the cable, at six and a half microseconds: a collision."
+  ],
+  [
+   280.67,
+   285.23,
+   "Both stations transmitted before the other's signal could reach them."
+  ],
+  [
+   285.23,
+   290.52,
+   "B's first bit reaches A only at thirteen microseconds, which is five plus eight."
+  ],
+  [
+   290.52,
+   295.68,
+   "So the answers are: B sees an idle channel because A's signal has not arrived."
+  ],
+  [
+   295.68,
+   298.46,
+   "Yes, they collide despite carrier sensing."
+  ],
+  [
+   298.46,
+   302.62,
+   "And the first evidence of B reaches A at thirteen microseconds."
+  ],
+  [
+   303.32,
+   308.51,
+   "The recitation defines Tprop as the longest propagation time, between any two nodes."
+  ],
+  [
+   308.51,
+   310.49,
+   "And here is the neat conclusion."
+  ],
+  [
+   310.49,
+   315.18,
+   "A node can collide only during the first Tprop after it starts transmitting."
+  ],
+  [
+   315.18,
+   321.35,
+   "After that, its signal has reached everybody, and everyone else will sense a busy channel and defer."
+  ],
+  [
+   321.35,
+   327.16,
+   "So the danger window is short when the cable is short, and the frame is long compared with it."
+  ],
+  [
+   327.86,
+   331.07,
+   "Now: what should a node do if the channel is busy?"
+  ],
+  [
+   331.07,
+   335.57,
+   "There are three standard approaches, and the recitation compares them."
+  ],
+  [
+   335.57,
+   341.16,
+   "One-persistent: keep listening, and the moment the channel goes idle, send immediately."
+  ],
+  [
+   341.16,
+   345.65,
+   "The analogy is a person waiting at a door who rushes in when it opens."
+  ],
+  [
+   345.65,
+   348.22,
+   "If two people wait, they always collide."
+  ],
+  [
+   348.22,
+   350.66,
+   "Non-persistent: do not keep listening."
+  ],
+  [
+   350.66,
+   353.49,
+   "Back off for a random time, then look again."
+  ],
+  [
+   353.49,
+   357.22,
+   "Fewer collisions, but time is wasted when the load is low."
+  ],
+  [
+   357.22,
+   364.03,
+   "P-persistent: when the channel becomes idle, send with probability p, otherwise wait a slot and try again."
+  ],
+  [
+   364.03,
+   364.86,
+   "A compromise."
+  ],
+  [
+   365.56,
+   368.76,
+   "The calculation pattern is one you already know."
+  ],
+  [
+   368.76,
+   374.88,
+   "Suppose N nodes were waiting while another node transmitted, and now the channel turns idle."
+  ],
+  [
+   374.88,
+   377.61,
+   "Under one-persistent, all N send at once."
+  ],
+  [
+   377.61,
+   382.46,
+   "With two or more nodes, success probability is zero: a certain collision."
+  ],
+  [
+   382.46,
+   389.45,
+   "Under p-persistent, success means exactly one node sends: N times p times one minus p to the N minus one."
+  ],
+  [
+   389.45,
+   392.24,
+   "That is exactly the slotted ALOHA formula."
+  ],
+  [
+   392.24,
+   396.17,
+   "With four nodes and p equal one half, it is point two five."
+  ],
+  [
+   396.17,
+   402.42,
+   "With p equal one quarter, the best choice, it is twenty-seven over sixty-four, point four two."
+  ],
+  [
+   402.42,
+   406.15,
+   "Non-persistent spreads the attempts out in time instead."
+  ],
+  [
+   406.85,
+   408.01,
+   "Pause and think."
+  ],
+  [
+   408.01,
+   412.39,
+   "Two nodes are waiting for a busy channel, and it turns idle."
+  ],
+  [
+   412.39,
+   416.32,
+   "Which persistence scheme guarantees that they collide?"
+  ],
+  [
+   416.32,
+   417.64,
+   "A: non-persistent."
+  ],
+  [
+   417.64,
+   420.41,
+   "B: p-persistent with p equal one half."
+  ],
+  [
+   420.41,
+   421.72,
+   "C: one-persistent."
+  ],
+  [
+   421.72,
+   423.76,
+   "D: none of them can collide."
+  ],
+  [
+   423.76,
+   426.53,
+   "Pause the video if you need more time."
+  ],
+  [
+   431.53,
+   433.59,
+   "The answer is C, one-persistent."
+  ],
+  [
+   433.59,
+   438.54,
+   "Both nodes send the instant the channel becomes idle, so they always collide."
+  ],
+  [
+   438.54,
+   444.78,
+   "Non-persistent and p-persistent use randomness, so there is a chance that only one of them sends."
+  ],
+  [
+   445.48,
+   447.98,
+   "CSMA slash CD adds collision detection."
+  ],
+  [
+   447.98,
+   450.81,
+   "The node keeps listening while it transmits."
+  ],
+  [
+   450.81,
+   457.18,
+   "As soon as it notices a collision, it aborts, so the wasted time is short instead of a whole frame."
+  ],
+  [
+   457.18,
+   463.55,
+   "The human analogy is the polite conversationalist: if two people start talking together, both stop."
+  ],
+  [
+   463.55,
+   465.42,
+   "On a wire, detection is easy."
+  ],
+  [
+   465.42,
+   472.88,
+   "The node compares the signal it sends with the signal it receives, and if they differ, someone else is also sending."
+  ],
+  [
+   472.88,
+   480.66,
+   "On wireless, detection is difficult, because the strength of your own transmission overwhelms anything you could receive."
+  ],
+  [
+   481.36,
+   489.06,
+   "Important for the exam: you are often asked to explain what CSMA slash CD is, and what it solves that ALOHA does not."
+  ],
+  [
+   489.06,
+   495.57,
+   "The answer: listen while sending, abort at once on a collision, and so waste far less channel time."
+  ],
+  [
+   496.27,
+   499.3,
+   "Compare slide seventy-nine with the CSMA picture."
+  ],
+  [
+   499.3,
+   508.94,
+   "It is the same space-time diagram, but now each node stops transmitting when it detects the collision, which is labelled the collision detect or abort time."
+  ],
+  [
+   508.94,
+   513.45,
+   "The overlapping region is much smaller, so far less channel time is lost."
+  ],
+  [
+   514.15,
+   517.38,
+   "Here is the protocol of slide eighty, in two steps."
+  ],
+  [
+   517.38,
+   522.08,
+   "Step one, carrier sense: check that the line is quiet before transmitting."
+  ],
+  [
+   522.08,
+   526.51,
+   "Step two, collision detection: detect a collision as soon as possible."
+  ],
+  [
+   526.51,
+   532.28,
+   "If a collision is detected, stop transmitting, wait a random time, and go back to step one."
+  ],
+  [
+   532.28,
+   542.42,
+   "Two details are still to come: the jam signal, which tells everyone about the collision, and the exponential backoff, which decides how long the random wait is."
+  ],
+  [
+   542.42,
+   547.18,
+   "First, one important question: how long does it take to detect a collision?"
+  ],
+  [
+   547.88,
+   550.08,
+   "Let's find out in the worst case."
+  ],
+  [
+   550.08,
+   557.44,
+   "Nodes A and B are at the two ends of the cable, so the one way propagation time between them is exactly Tprop."
+  ],
+  [
+   557.44,
+   559.78,
+   "A starts transmitting at time zero."
+  ],
+  [
+   559.78,
+   562.32,
+   "Its first bit reaches B at time Tprop."
+  ],
+  [
+   563.02,
+   564.53,
+   "Now the nastiest case."
+  ],
+  [
+   564.53,
+   568.37,
+   "B starts transmitting just before A's first bit arrives."
+  ],
+  [
+   568.37,
+   573.1,
+   "B has seen an idle line, so it starts, at Tprop minus a tiny epsilon."
+  ],
+  [
+   573.1,
+   579.06,
+   "The collision happens right next to B, and B detects it almost at once, at about Tprop."
+  ],
+  [
+   579.76,
+   580.9,
+   "But A is far away."
+  ],
+  [
+   580.9,
+   584.38,
+   "The garbled signal has to travel all the way back to A."
+  ],
+  [
+   584.38,
+   589.82,
+   "A will only notice the collision at about two times Tprop, again minus a tiny epsilon."
+  ],
+  [
+   589.82,
+   596.78,
+   "And here is the catch: A can only react, abort and know it failed, if it is still transmitting at that moment."
+  ],
+  [
+   596.78,
+   599.94,
+   "So A must still be transmitting at time two Tprop."
+  ],
+  [
+   599.94,
+   603.8,
+   "That means the frame must take longer than two Tprop to send."
+  ],
+  [
+   603.8,
+   605.89,
+   "A round trip, not a one-way trip."
+  ],
+  [
+   606.59,
+   608.39,
+   "What if the frame is shorter?"
+  ],
+  [
+   608.39,
+   612.43,
+   "Then A finishes sending before the news of the collision returns."
+  ],
+  [
+   612.43,
+   615.97,
+   "A believes the frame was delivered, but it was destroyed."
+  ],
+  [
+   615.97,
+   618.76,
+   "Nobody knows, and the frame is silently lost."
+  ],
+  [
+   618.76,
+   622.17,
+   "That is why CSMA slash CD needs a minimum frame length."
+  ],
+  [
+   622.17,
+   633.78,
+   "Slide eighty-two puts it in one sentence: to ensure that a packet is transmitted without a collision, a host must be able to detect a collision before it finishes transmitting the packet."
+  ],
+  [
+   634.48,
+   639.83,
+   "So the condition is: transmission time must be larger than two times propagation time."
+  ],
+  [
+   639.83,
+   646.6,
+   "Writing transmission time as L over B, the minimum frame length is two times Tprop times B, measured in bits."
+  ],
+  [
+   646.6,
+   648.41,
+   "Divide by eight to get bytes."
+  ],
+  [
+   648.41,
+   654.68,
+   "Tprop is computed from the distance between the two farthest nodes, divided by the propagation speed."
+  ],
+  [
+   654.68,
+   659.16,
+   "Note how it scales: double the bandwidth, and the minimum frame doubles."
+  ],
+  [
+   659.16,
+   661.89,
+   "Double the cable length, and it doubles too."
+  ],
+  [
+   662.59,
+   679.39,
+   "Important for the exam: this formula, L min equals two Tprop times B, was Question two, part A, item one of the 2017 Moed B exam: compute the minimum frame size so that a sender can always detect a collision before it finishes sending."
+  ],
+  [
+   680.09,
+   683.78,
+   "Worked example one comes straight from Recitation four."
+  ],
+  [
+   683.78,
+   691.82,
+   "A CSMA slash CD network runs at ten megabits per second, with signal speed two times ten to the eight metres per second."
+  ],
+  [
+   691.82,
+   694.96,
+   "We add a second network twenty kilometres away."
+  ],
+  [
+   694.96,
+   698.18,
+   "Question one: can we use sixty-four byte frames?"
+  ],
+  [
+   698.18,
+   705.41,
+   "Propagation over twenty kilometres takes one hundred microseconds, so two Tprop is two hundred microseconds."
+  ],
+  [
+   705.41,
+   711.84,
+   "Sixty-four bytes is five hundred twelve bits, which takes only fifty-one point two microseconds."
+  ],
+  [
+   711.84,
+   719.08,
+   "That is less than two hundred, so no: a station could finish sending before a worst case collision is heard."
+  ],
+  [
+   719.08,
+   721.16,
+   "Question two: the smallest fix."
+  ],
+  [
+   721.86,
+   729.66,
+   "Two Tprop times B is two hundred microseconds times ten megabits, which is two thousand bits, or two hundred fifty bytes."
+  ],
+  [
+   729.66,
+   738.75,
+   "Question three: at a hundred megabits per second, Ttrans is ten times smaller, so we need ten times larger frames: twenty-five hundred bytes."
+  ],
+  [
+   739.45,
+   743.05,
+   "Worked example two is Question four of the recitation."
+  ],
+  [
+   743.05,
+   747.58,
+   "Three stations, A, B and C, with five kilometres between neighbours."
+  ],
+  [
+   747.58,
+   754.64,
+   "The speed is six times ten to the seven metres per second, and the bandwidth is three megabits per second."
+  ],
+  [
+   754.64,
+   757.31,
+   "What is the smallest message A can send?"
+  ],
+  [
+   758.01,
+   761.35,
+   "The farthest pair is A and C, ten kilometres apart."
+  ],
+  [
+   761.35,
+   767.83,
+   "Propagation is ten kilometres over six times ten to the seven, which is one sixth of a millisecond."
+  ],
+  [
+   767.83,
+   770.44,
+   "Two Tprop is one third of a millisecond."
+  ],
+  [
+   770.44,
+   778.1,
+   "The message needs x over three million to be at least one third of a millisecond, so x is at least one thousand bits."
+  ],
+  [
+   778.1,
+   783.8,
+   "If we looked only at A and B, five kilometres apart, five hundred bits would be enough."
+  ],
+  [
+   783.8,
+   789.42,
+   "But the protocol must work for every pair, so the worst case rules: one thousand bits."
+  ],
+  [
+   790.12,
+   793.37,
+   "Worked example three is from the week seven recap."
+  ],
+  [
+   793.37,
+   802.01,
+   "Two Ethernet stations, one point eight kilometres apart, at one gigabit per second, with speed two point four times ten to the eight."
+  ],
+  [
+   802.01,
+   808.5,
+   "Tprop is eighteen hundred over two point four times ten to the eight: seven point five microseconds."
+  ],
+  [
+   808.5,
+   819.41,
+   "The minimum frame is two times seven point five microseconds times ten to the nine bits per second: fifteen thousand bits, which is eighteen hundred seventy-five bytes."
+  ],
+  [
+   819.41,
+   820.64,
+   "Now turn it around."
+  ],
+  [
+   820.64,
+   829.8,
+   "If frames are limited to five hundred twelve bytes, that is four thousand ninety-six bits, which takes four point zero nine six microseconds."
+  ],
+  [
+   830.5,
+   840.01,
+   "Tprop can be at most half of that, two point zero four eight microseconds, which allows a cable of four hundred ninety-one point five two metres."
+  ],
+  [
+   840.01,
+   844.01,
+   "Faster links need much longer frames, or much shorter cables."
+  ],
+  [
+   844.71,
+   845.94,
+   "Pause and think."
+  ],
+  [
+   845.94,
+   854.03,
+   "A CSMA slash CD cable has Tprop equal to ten microseconds, and bandwidth one hundred megabits per second."
+  ],
+  [
+   854.03,
+   856.42,
+   "What is the minimum frame size?"
+  ],
+  [
+   856.42,
+   858.51,
+   "A: two hundred fifty bytes."
+  ],
+  [
+   858.51,
+   861.05,
+   "B: one hundred twenty-five bytes."
+  ],
+  [
+   861.05,
+   862.74,
+   "C: two thousand bytes."
+  ],
+  [
+   862.74,
+   864.36,
+   "D: one thousand bits."
+  ],
+  [
+   864.36,
+   867.29,
+   "Pause the video if you need more time."
+  ],
+  [
+   872.29,
+   873.36,
+   "The answer is A."
+  ],
+  [
+   873.36,
+   882.67,
+   "Two times ten microseconds times one hundred megabits per second is two thousand bits, and dividing by eight gives two hundred fifty bytes."
+  ],
+  [
+   882.67,
+   885.95,
+   "Watch the units: two thousand is bits, not bytes."
+  ],
+  [
+   886.65,
+   893.92,
+   "Worked example four is from exercise sheet one, question four, part A, which is a full exam style problem."
+  ],
+  [
+   893.92,
+   902.35,
+   "Four units hang off a hub, with cables of one and a half, two and a half, half a kilometre and three and a half kilometres."
+  ],
+  [
+   902.35,
+   908.04,
+   "The speed is two times ten to the eight, and the bandwidth is one hundred megabits."
+  ],
+  [
+   908.04,
+   909.96,
+   "Item one: the minimum frame."
+  ],
+  [
+   909.96,
+   915.66,
+   "The farthest pair is D and B, three and a half plus two and a half, six kilometres."
+  ],
+  [
+   915.66,
+   922.72,
+   "Tprop is thirty microseconds, and two Tprop times B gives six thousand bits, seven hundred fifty bytes."
+  ],
+  [
+   923.42,
+   934.0,
+   "Item two: with thousand byte frames, the transmission time is eighty microseconds, so Tprop may be at most forty microseconds: eight kilometres between any pair."
+  ],
+  [
+   934.0,
+   944.59,
+   "A new unit E at distance x from the hub has D as its farthest partner, so three and a half plus x must be at most eight: x is at most four and a half kilometres."
+  ],
+  [
+   944.59,
+   952.94,
+   "Item four: at one gigabit per second with E at four and a half kilometres, a thousand byte frame takes only eight microseconds."
+  ],
+  [
+   952.94,
+   953.59,
+   "Not valid."
+  ],
+  [
+   953.59,
+   960.96,
+   "The new minimum is two times forty microseconds times ten to the nine: eighty thousand bits, ten thousand bytes."
+  ],
+  [
+   961.66,
+   967.52,
+   "Now the goodput of CSMA slash CD, slides eighty-three to eighty-eight, and Recitation four."
+  ],
+  [
+   967.52,
+   977.69,
+   "The model: time is slotted, all frames have the same length, and the slot length is two times PROP, which is exactly the time a collision needs to be noticed."
+  ],
+  [
+   977.69,
+   981.69,
+   "In any slot, each host decides to transmit with probability p."
+  ],
+  [
+   981.69,
+   984.58,
+   "That includes new frames and retransmissions."
+  ],
+  [
+   984.58,
+   990.25,
+   "This is the p-persistent scheme without exponential backoff, and nodes always have data."
+  ],
+  [
+   990.25,
+   995.34,
+   "The analogy: think of a meeting where everybody keeps raising a hand at random."
+  ],
+  [
+   995.34,
+   999.91,
+   "If exactly one hand is up, that person gets the room for a whole frame."
+  ],
+  [
+   1000.61,
+   1003.45,
+   "The channel is always in one of three states."
+  ],
+  [
+   1003.45,
+   1004.97,
+   "Idle: nobody is sending."
+  ],
+  [
+   1004.97,
+   1009.33,
+   "Transmitting: some node got through, and a frame carries useful data."
+  ],
+  [
+   1009.33,
+   1016.47,
+   "Contention: two or more nodes started within Tprop of each other, and they will find out after at most two Tprop."
+  ],
+  [
+   1016.47,
+   1025.12,
+   "The picture shows a frame, then a contention interval made of several short slots, then another frame, an idle period, and another frame."
+  ],
+  [
+   1025.12,
+   1031.5,
+   "The goodput is the useful frame time divided by all of the time, including contention and idle slots."
+  ],
+  [
+   1032.2,
+   1034.64,
+   "Step one is the same as slotted ALOHA."
+  ],
+  [
+   1034.64,
+   1042.29,
+   "The probability alpha of p that exactly one node transmits in a slot is N times p times one minus p to the N minus one."
+  ],
+  [
+   1042.29,
+   1053.6,
+   "Taking the derivative gives the maximum at p equal one over N, and the value is one minus one over N to the N minus one, which tends to one over e, about point three six eight."
+  ],
+  [
+   1053.6,
+   1060.16,
+   "A gentle warning: slide eighty-four writes both thirty-seven percent and forty percent as the maximum."
+  ],
+  [
+   1060.16,
+   1066.97,
+   "These are two roundings of the same idea, and the next slide happens to use point four for its arithmetic."
+  ],
+  [
+   1066.97,
+   1069.54,
+   "The exact limit is thirty-seven percent."
+  ],
+  [
+   1070.24,
+   1076.0,
+   "Step two: define A as the expected number of slots wasted before a frame goes through."
+  ],
+  [
+   1076.0,
+   1078.88,
+   "If the slot is a success, we waste nothing."
+  ],
+  [
+   1078.88,
+   1082.3,
+   "If it fails, we waste one slot and then start over."
+  ],
+  [
+   1082.3,
+   1089.27,
+   "That gives A equals one minus alpha times one plus A, which solves to A equals one over alpha minus one."
+  ],
+  [
+   1089.27,
+   1093.89,
+   "With the slide's value, alpha equals point four, A is one point five."
+  ],
+  [
+   1093.89,
+   1104.94,
+   "The coin picture says the same: a coin with a forty percent chance of heads needs two and a half tosses on average, which is one and a half failures and one success."
+  ],
+  [
+   1104.94,
+   1108.36,
+   "This is exactly the geometric fact from video four."
+  ],
+  [
+   1109.06,
+   1115.03,
+   "With the exact limit, one over e, A is e minus one, about one point seven two."
+  ],
+  [
+   1115.73,
+   1122.26,
+   "Step three: the goodput is the transmission time divided by the transmission time plus the wasted time."
+  ],
+  [
+   1122.26,
+   1125.42,
+   "The wasted time is A slots, each lasting two PROP."
+  ],
+  [
+   1125.42,
+   1132.2,
+   "Dividing top and bottom by TRANSP gives one over one plus two A times a, where a is PROP divided by TRANSP."
+  ],
+  [
+   1132.2,
+   1134.48,
+   "That is the one formula to remember."
+  ],
+  [
+   1134.48,
+   1140.12,
+   "Now, three different constants appear in the course, and they are just three values of A."
+  ],
+  [
+   1140.12,
+   1147.03,
+   "Slide eighty-eight uses A equal one and a half, from the point four coin, and gets one over one plus three a."
+  ],
+  [
+   1147.73,
+   1156.94,
+   "Recitation four uses the exact limit, A equal e minus one, about one point seven two, which gives one over one plus three point four four a."
+  ],
+  [
+   1156.94,
+   1166.1,
+   "And slides eighty-eight and ninety-eight also quote one over one plus five a, which they say comes from simulation and more precise models."
+  ],
+  [
+   1166.1,
+   1169.91,
+   "They give no derivation, so treat five as a quoted number."
+  ],
+  [
+   1169.91,
+   1173.86,
+   "In an exam, write the chain, and say which constant you use."
+  ],
+  [
+   1174.56,
+   1176.94,
+   "Here are the three formulas as curves."
+  ],
+  [
+   1176.94,
+   1184.18,
+   "They all start at one, when a is zero, meaning the cable is very short compared with the frame, and fall as a grows."
+  ],
+  [
+   1184.18,
+   1192.43,
+   "For a equal point one, the goodput is seventy-seven percent, seventy-four percent, or sixty-seven percent, depending on the formula."
+  ],
+  [
+   1192.43,
+   1196.24,
+   "Compare that with eighteen to thirty-seven percent for ALOHA."
+  ],
+  [
+   1196.24,
+   1201.43,
+   "That is why Ethernet was so successful: a short cable and long frames keep a small."
+  ],
+  [
+   1201.43,
+   1212.17,
+   "The goodput tends to one as propagation tends to zero, or as transmission time tends to infinity, because then the risky Tprop period is tiny compared with the useful part."
+  ],
+  [
+   1212.87,
+   1217.87,
+   "Worked example five, from the week seven recap, applies exactly this chain."
+  ],
+  [
+   1217.87,
+   1226.19,
+   "Six stations, p equal one sixth, a contention slot of eight microseconds, and a successful frame of one hundred microseconds."
+  ],
+  [
+   1226.19,
+   1237.38,
+   "One: the probability S that exactly one station sends is six times one sixth times five sixths to the fifth, which equals five sixths to the fifth, point four zero two."
+  ],
+  [
+   1237.38,
+   1243.57,
+   "Two: the expected number of wasted slots is one over S minus one, one point four eight eight."
+  ],
+  [
+   1243.57,
+   1253.1,
+   "Three: the useful fraction of time is one hundred over one hundred plus eight times one point four eight eight, which is point eight nine four."
+  ],
+  [
+   1253.8,
+   1260.18,
+   "The recap itself warns: a successful attempt probability is not a fraction of transmission time."
+  ],
+  [
+   1260.18,
+   1265.03,
+   "Point four oh two is per slot, point eight nine four is per unit of time."
+  ],
+  [
+   1265.73,
+   1269.37,
+   "Worked example six finishes the exercise sheet problem."
+  ],
+  [
+   1269.37,
+   1272.75,
+   "Use p equal to one over N, and a slot of two Tprop."
+  ],
+  [
+   1272.75,
+   1277.53,
+   "Goodput is Ttrans over Ttrans plus two Tprop times one over S minus one."
+  ],
+  [
+   1277.53,
+   1281.7,
+   "Before E there are four units and Tprop is thirty microseconds."
+  ],
+  [
+   1281.7,
+   1295.42,
+   "S is three quarters cubed, point four two two, so one over S minus one is one point three seven, wasted time is eighty-two microseconds, and the goodput is eighty over one hundred sixty-two, point four nine."
+  ],
+  [
+   1295.42,
+   1301.92,
+   "After E joins at four and a half kilometres, there are five units and Tprop is forty microseconds."
+  ],
+  [
+   1302.62,
+   1313.52,
+   "S is four fifths to the fourth, point four one, the wasted time is one hundred fifteen microseconds, and the goodput is eighty over one hundred ninety-five, point four one."
+  ],
+  [
+   1313.52,
+   1314.85,
+   "So the goodput falls."
+  ],
+  [
+   1314.85,
+   1322.13,
+   "Two things went wrong at once: more stations make success per slot less likely, and the contention slot got longer."
+  ],
+  [
+   1322.83,
+   1326.14,
+   "Now the 2017 Moed B exam, Question two, part A."
+  ],
+  [
+   1326.14,
+   1334.31,
+   "There is no official solution in the course folder, so everything here is our reading, built from the lecture model."
+  ],
+  [
+   1334.31,
+   1337.27,
+   "N hosts share a bus and run CSMA slash CD."
+  ],
+  [
+   1337.27,
+   1345.86,
+   "The packet size is the one from item one, so the transmission time is exactly two Tprop, and a slot lasts one packet time."
+  ],
+  [
+   1345.86,
+   1349.1,
+   "Item one: the minimum size, two Tprop times B."
+  ],
+  [
+   1349.1,
+   1357.06,
+   "Item two: the probability that a slot carries exactly one sender: N times p times one minus p to the N minus one."
+  ],
+  [
+   1357.76,
+   1367.21,
+   "Item three: the expected wasted time is the expected number of failed slots, one over P success minus one, times the slot length, two Tprop."
+  ],
+  [
+   1367.21,
+   1371.4,
+   "Item four: goodput is Ttrans over Ttrans plus the wasted time."
+  ],
+  [
+   1371.4,
+   1375.93,
+   "Since Ttrans equals two Tprop, this simplifies to P success itself."
+  ],
+  [
+   1375.93,
+   1377.14,
+   "One honest caveat."
+  ],
+  [
+   1377.14,
+   1380.18,
+   "The exam says the hosts are not synchronised."
+  ],
+  [
+   1380.18,
+   1387.61,
+   "If your teacher then uses a longer collision window in item two, keep the same steps for items three and four."
+  ],
+  [
+   1388.31,
+   1397.05,
+   "Worked example seven is from the 2023 Moed A exam, question two, parts f and g, and the official solution is in the folder."
+  ],
+  [
+   1397.05,
+   1398.61,
+   "Network C has n units."
+  ],
+  [
+   1398.61,
+   1401.81,
+   "In each slot a unit sends with probability q."
+  ],
+  [
+   1401.81,
+   1413.38,
+   "In this part the senders start only in every third slot, and a message is short, length T, with probability p, or long, length two T, with probability one minus p."
+  ],
+  [
+   1413.38,
+   1418.14,
+   "A short message fills one third of the time, a long one two thirds."
+  ],
+  [
+   1418.14,
+   1423.04,
+   "So the weight is p over three, plus two times one minus p over three."
+  ],
+  [
+   1423.74,
+   1431.93,
+   "Part f, the plain network: weight times n q times one minus q to the n minus one, since exactly one sender must go."
+  ],
+  [
+   1431.93,
+   1435.77,
+   "Part g adds CSMA slash CD, with propagation time zero."
+  ],
+  [
+   1435.77,
+   1441.54,
+   "Now the first unit to try always wins, because everyone else senses it instantly."
+  ],
+  [
+   1441.54,
+   1447.37,
+   "Success happens whenever at least one unit tries: one minus, one minus q to the n."
+  ],
+  [
+   1447.37,
+   1455.28,
+   "With n equal three, q point two, p one half: part f gives point one nine two, part g gives point two four four."
+  ],
+  [
+   1455.98,
+   1460.06,
+   "A conceptual question from Recitation four, question five."
+  ],
+  [
+   1460.06,
+   1468.22,
+   "Does adding CSMA or CSMA slash CD improve the goodput of ALOHA, when the transmission time is larger than two Tprop?"
+  ],
+  [
+   1468.22,
+   1469.77,
+   "For slotted ALOHA, no."
+  ],
+  [
+   1469.77,
+   1477.16,
+   "Nodes only start at slot boundaries, and when they sense at the start of a slot they always find it free."
+  ],
+  [
+   1477.16,
+   1482.79,
+   "And even if CSMA slash CD detects a collision early, the slot is already wasted."
+  ],
+  [
+   1482.79,
+   1484.19,
+   "For pure ALOHA, yes."
+  ],
+  [
+   1484.19,
+   1490.24,
+   "A node that starts at any moment can see a transmission already in progress and defer."
+  ],
+  [
+   1490.24,
+   1495.24,
+   "And CSMA slash CD stops the colliding frames early, freeing the medium."
+  ],
+  [
+   1495.94,
+   1502.47,
+   "This links directly to the 2019 Moed A conceptual question about slotted versus pure ALOHA."
+  ],
+  [
+   1503.17,
+   1504.38,
+   "Pause and think."
+  ],
+  [
+   1504.38,
+   1510.92,
+   "CSMA slash CD goodput is one over one plus three a, where a is PROP divided by TRANSP."
+  ],
+  [
+   1510.92,
+   1518.45,
+   "If the frames are made three times longer on the same cable, what happens to a, and to the goodput?"
+  ],
+  [
+   1518.45,
+   1521.65,
+   "A: a is three times larger, goodput rises."
+  ],
+  [
+   1521.65,
+   1524.92,
+   "B: a is three times smaller, goodput rises."
+  ],
+  [
+   1524.92,
+   1526.36,
+   "C: nothing changes."
+  ],
+  [
+   1526.36,
+   1529.63,
+   "D: a is three times smaller, goodput falls."
+  ],
+  [
+   1529.63,
+   1532.52,
+   "Pause the video if you need more time."
+  ],
+  [
+   1537.52,
+   1538.63,
+   "The answer is B."
+  ],
+  [
+   1538.63,
+   1543.4,
+   "Longer frames mean a larger TRANSP, so a becomes three times smaller."
+  ],
+  [
+   1543.4,
+   1547.96,
+   "A smaller a makes one over one plus three a bigger, closer to one."
+  ],
+  [
+   1547.96,
+   1549.21,
+   "The goodput rises."
+  ],
+  [
+   1549.91,
+   1554.9,
+   "Slide eighty-nine summarises the families of MAC protocols."
+  ],
+  [
+   1554.9,
+   1561.0,
+   "Channel partitioning, by time, frequency or code: that is TDMA and FDMA."
+  ],
+  [
+   1561.0,
+   1569.8,
+   "Taking turns: polling from a central site, or token passing, used in Bluetooth, FDDI and IBM Token Ring."
+  ],
+  [
+   1569.8,
+   1575.22,
+   "And random access: ALOHA, slotted ALOHA, CSMA and CSMA slash CD."
+  ],
+  [
+   1575.22,
+   1579.96,
+   "Carrier sensing is easy on a wire, and hard on wireless."
+  ],
+  [
+   1579.96,
+   1586.14,
+   "CSMA slash CD is what Ethernet uses, and CSMA slash CA is what WiFi uses."
+  ],
+  [
+   1586.14,
+   1588.43,
+   "Let's finish with Ethernet."
+  ],
+  [
+   1589.13,
+   1593.27,
+   "Slide ninety gives the full Ethernet algorithm, in five steps."
+  ],
+  [
+   1593.27,
+   1598.22,
+   "One: the NIC receives a datagram from the network layer and makes a frame."
+  ],
+  [
+   1598.22,
+   1602.17,
+   "Two: if it senses the channel idle, it starts transmitting."
+  ],
+  [
+   1602.17,
+   1605.44,
+   "If busy, it waits until idle, and then transmits."
+  ],
+  [
+   1605.44,
+   1611.53,
+   "Three: if it transmits the entire frame without detecting another transmission, it is done."
+  ],
+  [
+   1611.53,
+   1617.82,
+   "Four: if it detects another transmission while transmitting, it aborts and sends a jam signal."
+  ],
+  [
+   1617.82,
+   1621.29,
+   "Five: after aborting, it enters exponential backoff."
+  ],
+  [
+   1621.29,
+   1631.99,
+   "After the m-th collision, the NIC chooses K at random from zero to two to the m minus one, waits K times five hundred twelve bit times, and returns to step two."
+  ],
+  [
+   1632.69,
+   1633.44,
+   "Two details."
+  ],
+  [
+   1633.44,
+   1639.63,
+   "The jam signal, forty-eight bits long, makes sure all other transmitters are aware of the collision."
+  ],
+  [
+   1639.63,
+   1643.66,
+   "Without it, other nodes would hear garbled data but not know why."
+  ],
+  [
+   1643.66,
+   1647.5,
+   "After the jam, everybody knows to discard the corrupted frame."
+  ],
+  [
+   1647.5,
+   1653.07,
+   "The bit time is the time to send one bit: point one microsecond on a ten megabit Ethernet."
+  ],
+  [
+   1653.07,
+   1659.2,
+   "So five hundred twelve bit times is fifty-one point two microseconds, and that is one backoff step."
+  ],
+  [
+   1659.2,
+   1669.49,
+   "For the largest choice, K equal one thousand twenty-three, the wait is one thousand twenty-three times fifty-one point two microseconds, about fifty-two milliseconds."
+  ],
+  [
+   1669.49,
+   1671.28,
+   "The slide rounds it to fifty."
+  ],
+  [
+   1671.98,
+   1675.09,
+   "Why wait a random time, and why a growing range?"
+  ],
+  [
+   1675.09,
+   1679.29,
+   "The goal is to adapt retransmission attempts to the current load."
+  ],
+  [
+   1679.29,
+   1682.71,
+   "After the first collision, choose K from zero or one."
+  ],
+  [
+   1682.71,
+   1687.11,
+   "If two stations collided, they pick the same value half of the time."
+  ],
+  [
+   1687.11,
+   1690.6,
+   "Analogy: two people bump into each other in a doorway."
+  ],
+  [
+   1690.6,
+   1693.44,
+   "Each flips a coin to decide who steps first."
+  ],
+  [
+   1694.14,
+   1696.75,
+   "If they collide again, the range doubles."
+  ],
+  [
+   1696.75,
+   1700.18,
+   "After the second collision, choose from zero to three."
+  ],
+  [
+   1700.18,
+   1704.64,
+   "After the third, zero to seven, and after the fourth, zero to fifteen."
+  ],
+  [
+   1704.64,
+   1711.0,
+   "Each time the range doubles, so the chance that two particular stations pick the same number halves."
+  ],
+  [
+   1711.0,
+   1720.35,
+   "Heavy load means many collisions, and many collisions mean longer random waits: the protocol slows itself down exactly when the channel is crowded."
+  ],
+  [
+   1721.05,
+   1726.91,
+   "After ten collisions, the range is zero to one thousand twenty-three, the longest wait we computed."
+  ],
+  [
+   1726.91,
+   1736.39,
+   "One more rule from Recitation four: after a successful transmission, that node's attempt counter resets to zero, and the other nodes' counters are not affected."
+  ],
+  [
+   1736.39,
+   1740.9,
+   "In the recap, after three collisions two stations choose from zero to seven."
+  ],
+  [
+   1740.9,
+   1746.7,
+   "The chance that they choose the same index is eight times one eighth squared, which is one eighth."
+  ],
+  [
+   1746.7,
+   1753.16,
+   "If they choose different indices, the earlier one transmits first, and the later one should hear it and wait."
+  ],
+  [
+   1753.86,
+   1758.6,
+   "Worked example eight is from exercise sheet one, question four, part B."
+  ],
+  [
+   1758.6,
+   1760.53,
+   "Two units have just collided."
+  ],
+  [
+   1760.53,
+   1764.13,
+   "Each picks a number of slots j to wait, independently."
+  ],
+  [
+   1764.13,
+   1768.73,
+   "If the numbers are different, the smaller one transmits and succeeds."
+  ],
+  [
+   1768.73,
+   1770.67,
+   "If equal, they collide again."
+  ],
+  [
+   1770.67,
+   1775.94,
+   "X is the number of collisions until the first success, including the first one."
+  ],
+  [
+   1775.94,
+   1779.01,
+   "Item one: j is always chosen from zero or one."
+  ],
+  [
+   1779.01,
+   1783.07,
+   "Each round they pick equal numbers with probability one half."
+  ],
+  [
+   1783.07,
+   1789.41,
+   "After the first collision, the number of extra collisions is geometric, so on average one more."
+  ],
+  [
+   1789.41,
+   1790.34,
+   "E of X is two."
+  ],
+  [
+   1790.34,
+   1792.81,
+   "Item two: binary exponential backoff."
+  ],
+  [
+   1793.51,
+   1801.3,
+   "After the k-th collision, they pick from two to the k choices, so they collide again with probability one over two to the k."
+  ],
+  [
+   1801.3,
+   1809.21,
+   "The chance that X exceeds k is the product one half times one quarter and so on: two to the minus k times k plus one over two."
+  ],
+  [
+   1809.21,
+   1818.7,
+   "The expected value is the sum of these tail probabilities: one plus one half plus one eighth plus one sixty-fourth and so on, about one point six four."
+  ],
+  [
+   1818.7,
+   1821.84,
+   "Exponential backoff is better than a fixed window."
+  ],
+  [
+   1821.84,
+   1826.3,
+   "We derived this ourselves, there is no official solution in the folder."
+  ],
+  [
+   1827.0,
+   1831.65,
+   "If your sheet does not count the first collision, subtract one from both answers."
+  ],
+  [
+   1832.35,
+   1836.38,
+   "Now a real exam question, 2025 Moed B, question four, item two."
+  ],
+  [
+   1836.38,
+   1837.78,
+   "Ethernet with N units."
+  ],
+  [
+   1837.78,
+   1848.71,
+   "The network manager proposes that each unit always draws its waiting time from a fixed range, zero up to two to the power n minus one, with n a constant chosen in advance."
+  ],
+  [
+   1848.71,
+   1851.84,
+   "Why might that be worse than exponential backoff?"
+  ],
+  [
+   1851.84,
+   1853.25,
+   "No calculation needed."
+  ],
+  [
+   1853.25,
+   1855.48,
+   "The official answer has two halves."
+  ],
+  [
+   1855.48,
+   1861.42,
+   "When there are few collisions, a large fixed range makes stations wait longer than necessary."
+  ],
+  [
+   1861.42,
+   1870.56,
+   "And when there are many collisions, we want the range to become larger, to reduce the chance of colliding again, but a fixed range cannot grow."
+  ],
+  [
+   1871.26,
+   1877.92,
+   "The deeper idea: the best range depends on how many stations are colliding, which changes over time."
+  ],
+  [
+   1877.92,
+   1881.31,
+   "Exponential backoff adapts, a fixed range does not."
+  ],
+  [
+   1881.31,
+   1888.04,
+   "Important for the exam: this idea, adapting to the load, is also the stated goal on slide ninety-one."
+  ],
+  [
+   1888.74,
+   1895.28,
+   "Remember from part one that frames carry source and destination addresses, because the channel is shared."
+  ],
+  [
+   1895.28,
+   1899.82,
+   "These are MAC addresses, also called LAN, physical or Ethernet addresses."
+  ],
+  [
+   1899.82,
+   1906.99,
+   "Their function is to get a frame from one interface to another physically connected interface, on the same network."
+  ],
+  [
+   1906.99,
+   1917.33,
+   "For most LANs a MAC address is forty-eight bits, written as six pairs of hexadecimal digits, burned into the ROM of the network card, and sometimes software settable."
+  ],
+  [
+   1917.33,
+   1919.64,
+   "A MAC address works only on one link."
+  ],
+  [
+   1919.64,
+   1923.56,
+   "The IP address, which we meet later, is the end to end address."
+  ],
+  [
+   1924.26,
+   1929.31,
+   "Slide ninety-four shows a LAN, wired or wireless, with four computers."
+  ],
+  [
+   1929.31,
+   1935.52,
+   "Each adapter has its own unique address, like one A F, B B, seven six, zero nine, A D."
+  ],
+  [
+   1935.52,
+   1943.32,
+   "Every adapter on the LAN must have a different one, so that a frame can be addressed to exactly one of them."
+  ],
+  [
+   1944.02,
+   1946.54,
+   "Who makes sure the addresses are unique?"
+  ],
+  [
+   1946.54,
+   1948.81,
+   "The IEEE administers the allocation."
+  ],
+  [
+   1948.81,
+   1955.18,
+   "A manufacturer buys a portion of the address space, and so guarantees uniqueness among its own cards."
+  ],
+  [
+   1955.18,
+   1961.04,
+   "The analogy on the slide is a national identity number: it belongs to you, wherever you live."
+  ],
+  [
+   1961.04,
+   1965.78,
+   "The MAC address is flat: it has no structure telling you where the card is."
+  ],
+  [
+   1965.78,
+   1967.23,
+   "That makes it portable."
+  ],
+  [
+   1967.23,
+   1971.83,
+   "You can move a network card from one LAN to another and keep its address."
+  ],
+  [
+   1971.83,
+   1976.56,
+   "The IP addresses we see later are hierarchical, and therefore not portable."
+  ],
+  [
+   1977.26,
+   1980.99,
+   "Slides ninety-six and ninety-seven put Ethernet in context."
+  ],
+  [
+   1980.99,
+   1989.54,
+   "The bus topology, where all nodes share one coaxial cable and can collide with each other, was popular until the mid nineteen-nineties."
+  ],
+  [
+   1989.54,
+   1999.41,
+   "Today the star topology prevails: an active switch sits in the center, and each connection runs its own separate Ethernet protocol, so nodes do not collide."
+  ],
+  [
+   1999.41,
+   2001.69,
+   "We study switches in the next video."
+  ],
+  [
+   2001.69,
+   2004.6,
+   "Ethernet is the dominant wired LAN technology."
+  ],
+  [
+   2005.3,
+   2020.17,
+   "It is cheap, about twenty dollars for a network card, it was the first widely used LAN technology, simpler and cheaper than token LANs and ATM, and it kept up with the speed race, from ten megabits to one hundred gigabits per second."
+  ],
+  [
+   2020.17,
+   2029.75,
+   "That explains why CSMA slash CD, the minimum frame size and the backoff are still famous, even though the cable itself is mostly point to point today."
+  ],
+  [
+   2030.45,
+   2040.65,
+   "And here is Metcalfe's original Ethernet sketch: a long yellow cable, the ether, with a terminator at the end, and stations connected by taps and an interface cable."
+  ],
+  [
+   2040.65,
+   2048.38,
+   "Everything we derived, the minimum frame, the jam signal and the exponential backoff, was designed for this one shared cable."
+  ],
+  [
+   2049.08,
+   2051.82,
+   "Now WiFi, IEEE eight oh two point eleven."
+  ],
+  [
+   2051.82,
+   2057.37,
+   "The goal is to avoid collisions, where two or more nodes transmit at the same time."
+  ],
+  [
+   2057.37,
+   2060.18,
+   "WiFi uses CSMA: sense before transmitting."
+  ],
+  [
+   2060.18,
+   2062.59,
+   "But there is no collision detection."
+  ],
+  [
+   2062.59,
+   2066.8,
+   "The analogy: try to listen to a whisper while you are shouting."
+  ],
+  [
+   2066.8,
+   2075.63,
+   "First, it is difficult to receive while transmitting, because the received signals are weak, due to fading, next to your own signal."
+  ],
+  [
+   2075.63,
+   2082.98,
+   "Second, even if it were possible, a node cannot sense all collisions: the hidden terminal and fading problems."
+  ],
+  [
+   2082.98,
+   2089.74,
+   "So WiFi tries to avoid collisions, and the protocol is called CSMA slash CA, for collision avoidance."
+  ],
+  [
+   2090.44,
+   2092.79,
+   "Here is the hidden terminal problem."
+  ],
+  [
+   2092.79,
+   2094.22,
+   "B is the access point."
+  ],
+  [
+   2094.22,
+   2101.86,
+   "A and C can both reach B, but A and C are too far apart, or a mountain is in the way, so they cannot hear each other."
+  ],
+  [
+   2101.86,
+   2103.95,
+   "They are hidden from each other."
+  ],
+  [
+   2104.65,
+   2105.8,
+   "Now A sends to B."
+  ],
+  [
+   2105.8,
+   2111.09,
+   "C listens first, as CSMA says, hears nothing, and decides the channel is idle."
+  ],
+  [
+   2111.09,
+   2112.44,
+   "So C sends to B too."
+  ],
+  [
+   2112.44,
+   2120.1,
+   "The two signals collide at B, and neither A nor C can detect that, because the clash happens at B, far from both."
+  ],
+  [
+   2120.1,
+   2124.03,
+   "That is why waiting for silence is not enough in wireless."
+  ],
+  [
+   2124.03,
+   2129.93,
+   "Collision detection would not help either, since the senders do not hear the collision."
+  ],
+  [
+   2129.93,
+   2131.62,
+   "We need a different tool."
+  ],
+  [
+   2132.32,
+   2134.47,
+   "Here is the 802.11 MAC protocol."
+  ],
+  [
+   2134.47,
+   2142.72,
+   "Sender: if the channel is sensed idle for a short time called DIFS, transmit the entire frame, with no collision detection."
+  ],
+  [
+   2142.72,
+   2146.21,
+   "If the channel is busy, start a random backoff time."
+  ],
+  [
+   2146.21,
+   2150.3,
+   "The backoff timer counts down only while the channel is idle."
+  ],
+  [
+   2150.3,
+   2152.04,
+   "When it expires, transmit."
+  ],
+  [
+   2152.04,
+   2158.75,
+   "If no acknowledgement arrives, assume a collision, increase the random backoff interval, and repeat."
+  ],
+  [
+   2158.75,
+   2165.46,
+   "Receiver: if the frame is received correctly, return an ACK after an even shorter wait, called SIFS."
+  ],
+  [
+   2165.46,
+   2171.56,
+   "The acknowledgement is how the sender learns about collisions, since it cannot detect them."
+  ],
+  [
+   2172.26,
+   2178.65,
+   "And SIFS is shorter than DIFS, so the ACK gets the channel before anyone new can start."
+  ],
+  [
+   2179.35,
+   2181.79,
+   "A small illustration of that backoff."
+  ],
+  [
+   2181.79,
+   2183.11,
+   "The channel is busy."
+  ],
+  [
+   2183.11,
+   2187.27,
+   "Station A picks a backoff of five slots, station B picks three."
+  ],
+  [
+   2187.27,
+   2190.37,
+   "Both count down only while the channel is idle."
+  ],
+  [
+   2190.37,
+   2193.87,
+   "After three idle slots, B reaches zero and transmits."
+  ],
+  [
+   2193.87,
+   2197.76,
+   "A has two slots left and freezes its counter while B sends."
+  ],
+  [
+   2197.76,
+   2206.61,
+   "When B's frame and acknowledgement are over and the channel is idle again, A resumes counting and sends after its remaining two slots."
+  ],
+  [
+   2206.61,
+   2213.01,
+   "If both had picked the same number, both would transmit, collide, and receive no acknowledgement."
+  ],
+  [
+   2213.01,
+   2215.52,
+   "Then each increases its backoff range."
+  ],
+  [
+   2216.22,
+   2223.82,
+   "It is the same idea as Ethernet's exponential backoff, but WiFi learns about the collision only from the missing acknowledgement."
+  ],
+  [
+   2224.52,
+   2230.27,
+   "To cure the hidden terminal problem, WiFi can use reservations, slide one hundred one."
+  ],
+  [
+   2230.27,
+   2237.61,
+   "The analogy: before speaking at length in a classroom, you raise your hand and wait for the teacher to say go."
+  ],
+  [
+   2237.61,
+   2244.35,
+   "The sender first sends a small request to send packet, RTS, to the access point, using ordinary CSMA."
+  ],
+  [
+   2244.35,
+   2249.23,
+   "Two RTS packets may still collide, but they are short, so little is lost."
+  ],
+  [
+   2249.23,
+   2254.5,
+   "The access point answers with a clear to send packet, CTS, which it broadcasts."
+  ],
+  [
+   2254.5,
+   2260.38,
+   "Everybody in range of the access point hears it, including nodes hidden from the sender."
+  ],
+  [
+   2260.38,
+   2264.12,
+   "The sender transmits its data, and everyone else defers."
+  ],
+  [
+   2264.12,
+   2266.45,
+   "Long data frames no longer collide."
+  ],
+  [
+   2267.15,
+   2269.52,
+   "Let's follow slide one hundred two."
+  ],
+  [
+   2269.52,
+   2275.01,
+   "Stations A and B both send their RTS to the access point at nearly the same time."
+  ],
+  [
+   2275.01,
+   2279.76,
+   "The two requests collide at the access point: a reservation collision."
+  ],
+  [
+   2279.76,
+   2283.28,
+   "But RTS frames are tiny, so almost nothing was lost."
+  ],
+  [
+   2283.98,
+   2287.96,
+   "A tries again, and this time its RTS gets through alone."
+  ],
+  [
+   2287.96,
+   2294.2,
+   "The access point replies with a CTS addressed to A, and the CTS spreads to both A and B."
+  ],
+  [
+   2294.9,
+   2298.39,
+   "Now A sends its big data frame with nobody interfering."
+  ],
+  [
+   2298.39,
+   2300.49,
+   "The access point acknowledges it."
+  ],
+  [
+   2300.49,
+   2306.64,
+   "Meanwhile B heard the CTS, so B defers for the whole period, from the CTS to the acknowledgement."
+  ],
+  [
+   2306.64,
+   2312.47,
+   "That is how B, which could not hear A, still knows to stay quiet: it heard the access point."
+  ],
+  [
+   2313.17,
+   2315.62,
+   "Let's turn this into exam answers."
+  ],
+  [
+   2315.62,
+   2323.99,
+   "In the 2018 Moed A exam, question four, item one, you describe the CSMA slash CA protocol that an access point uses."
+  ],
+  [
+   2323.99,
+   2327.96,
+   "The answer: sense the channel idle for DIFS, then send."
+  ],
+  [
+   2327.96,
+   2333.73,
+   "Otherwise choose a random backoff, counting down only while the channel is idle."
+  ],
+  [
+   2333.73,
+   2342.24,
+   "The receiver sends an acknowledgement after SIFS, and no acknowledgement means collision, so double the backoff range."
+  ],
+  [
+   2342.24,
+   2348.44,
+   "Optionally, use RTS and CTS, where the access point's CTS makes hidden stations defer."
+  ],
+  [
+   2348.44,
+   2356.59,
+   "In the 2020 Moed B exam, question four, item two, you explain why CSMA slash CD is not used in wireless networks."
+  ],
+  [
+   2357.29,
+   2368.05,
+   "Your own transmission is much stronger than what you receive, so you cannot detect a collision while sending, and hidden terminals mean the clash happens at the receiver."
+  ],
+  [
+   2368.05,
+   2371.34,
+   "And why is CSMA slash CA not used on wired networks?"
+  ],
+  [
+   2371.34,
+   2378.55,
+   "Collision detection works on a wire, aborts early and is cheaper, with no acknowledgement or reservation overhead."
+  ],
+  [
+   2378.55,
+   2385.01,
+   "Important for the exam: these two short explanation questions appeared in two of the five early exams."
+  ],
+  [
+   2385.71,
+   2390.18,
+   "Slide one hundred three sums up MAC protocols in practice."
+  ],
+  [
+   2390.18,
+   2392.33,
+   "There are two broad classes."
+  ],
+  [
+   2392.33,
+   2402.12,
+   "Centralized coordination, which includes channel partitioning, and random access: ALOHA, slotted ALOHA, CSMA and CSMA slash CD."
+  ],
+  [
+   2402.12,
+   2406.36,
+   "Carrier sensing is easy on a wire and hard in wireless."
+  ],
+  [
+   2406.36,
+   2408.98,
+   "CSMA slash CD is used in Ethernet."
+  ],
+  [
+   2408.98,
+   2411.44,
+   "CSMA slash CA is used in 802.11."
+  ],
+  [
+   2411.44,
+   2417.45,
+   "In the table: ALOHA does not listen and gets thirty-seven or eighteen percent."
+  ],
+  [
+   2417.45,
+   2421.84,
+   "CSMA listens, but propagation delay still causes clashes."
+  ],
+  [
+   2421.84,
+   2434.4,
+   "CSMA slash CD listens and aborts at once, needs frames longer than two Tprop, and reaches a goodput of about one over one plus three a to one over one plus five a."
+  ],
+  [
+   2435.1,
+   2442.86,
+   "CSMA slash CA avoids collisions with random backoff, acknowledgements and optionally RTS and CTS."
+  ],
+  [
+   2443.56,
+   2444.64,
+   "Common mix-ups."
+  ],
+  [
+   2444.64,
+   2454.54,
+   "One: the minimum frame is two Tprop times B, a round trip, not one Tprop, and the answer comes out in bits, so divide by eight for bytes."
+  ],
+  [
+   2454.54,
+   2461.12,
+   "Two: for Tprop use the farthest pair of nodes, and do not confuse bandwidth B with speed v."
+  ],
+  [
+   2461.12,
+   2469.22,
+   "Three: CSMA does not remove collisions, because propagation delay hides a transmission that has already started."
+  ],
+  [
+   2469.22,
+   2480.42,
+   "Four: the point four oh two is per slot, and point eight nine four is per unit of time; and the expected failures are one over S minus one, not one over S."
+  ],
+  [
+   2480.42,
+   2485.77,
+   "Five: CSMA slash CD detects, CSMA slash CA avoids, and WiFi cannot detect."
+  ],
+  [
+   2486.47,
+   2491.15,
+   "Six: backoff ranges double, and reset after a success."
+  ],
+  [
+   2491.15,
+   2498.78,
+   "And seven: neither CSMA nor CSMA slash CD helps slotted ALOHA, but both help pure ALOHA."
+  ],
+  [
+   2499.48,
+   2500.54,
+   "Let's summarize."
+  ],
+  [
+   2500.54,
+   2509.41,
+   "CSMA means listen first, but collisions remain because of propagation delay, so the danger window is the first Tprop of a transmission."
+  ],
+  [
+   2509.41,
+   2513.03,
+   "There are three persistence schemes for a busy channel."
+  ],
+  [
+   2513.03,
+   2519.21,
+   "CSMA slash CD listens while sending, aborts, sends a forty-eight bit jam signal and backs off."
+  ],
+  [
+   2519.21,
+   2525.39,
+   "It needs the transmission time to exceed two Tprop, so the minimum frame is two Tprop times B."
+  ],
+  [
+   2525.39,
+   2537.09,
+   "The goodput uses a slot of two Tprop, success probability S, one over S minus one wasted slots per frame, and gives roughly one over one plus three a to one over one plus five a."
+  ],
+  [
+   2537.79,
+   2545.88,
+   "Ethernet's exponential backoff doubles the range after each collision, in units of five hundred twelve bit times."
+  ],
+  [
+   2545.88,
+   2551.04,
+   "A MAC address is forty-eight bits, flat, unique, and stored in the card."
+  ],
+  [
+   2551.04,
+   2559.55,
+   "WiFi cannot detect collisions, so it uses CSMA slash CA with random backoff, acknowledgements and optional RTS and CTS."
+  ],
+  [
+   2559.55,
+   2562.7,
+   "Next comes video five C, on error detection."
+  ],
+  [
+   2563.4,
+   2568.54,
+   "Before you continue, close your notes and answer three questions from memory."
+  ],
+  [
+   2568.54,
+   2573.81,
+   "First: why must a CSMA slash CD frame take longer than two times Tprop to send?"
+  ],
+  [
+   2573.81,
+   2583.69,
+   "Derive the minimum frame length, and compute it for a six kilometre cable at one hundred megabits per second, with speed two times ten to the eight."
+  ],
+  [
+   2583.69,
+   2586.83,
+   "The answer should be seven hundred fifty bytes."
+  ],
+  [
+   2586.83,
+   2591.36,
+   "Second: explain exponential backoff, and why a fixed range is worse."
+  ],
+  [
+   2591.36,
+   2599.37,
+   "Third: why can WiFi not use collision detection, and how do CSMA slash CA and RTS and CTS cope with the hidden terminal?"
+  ],
+  [
+   2599.37,
+   2604.44,
+   "Then try the understanding questions under this video on the course website."
+  ],
+  [
+   2605.14,
+   2612.43,
+   "Next, video five C covers error detection, and video five D is a calculations practice session."
+  ],
+  [
+   2612.43,
+   2614.65,
+   "Switches follow in video six."
+  ],
+  [
+   2614.65,
+   2615.73,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v05b-sharing-one-wire-part-2.mp4",
+ "captions": "videos/v05b-sharing-one-wire-part-2.vtt",
+ "questions": [
+  {
+   "q": "Why can collisions still happen in CSMA even though every node listens before sending?",
+   "options": [
+    "Nodes ignore the carrier",
+    "Propagation delay: a signal that has already started may not have reached the node yet",
+    "The channel is too fast",
+    "Frames are too short to be sensed"
+   ],
+   "answer": 1,
+   "explain": "Two nodes can both sense an idle channel if each one's first bit has not yet reached the other. The danger window is the first Tprop after a transmission starts."
+  },
+  {
+   "q": "Two stations are waiting for a busy channel, which turns idle. Which scheme makes a collision certain?",
+   "options": [
+    "Non-persistent",
+    "p-persistent with p = 1/2",
+    "1-persistent",
+    "CSMA/CD"
+   ],
+   "answer": 2,
+   "explain": "1-persistent nodes both send the instant the channel is idle. The other two schemes use randomness. (Recitation 4, slide 8.)"
+  },
+  {
+   "q": "A CSMA/CD network has Tprop = 25 microseconds and B = 10 Mbps. What is the minimum frame size?",
+   "options": [
+    "62.5 bytes",
+    "250 bits",
+    "125 bytes",
+    "500 bytes"
+   ],
+   "answer": 0,
+   "explain": "Lmin = 2 x 25 us x 10 Mbps = 500 bits = 62.5 bytes. (Like 2017 Moed B Q2 Part A item 1: Lmin = 2 Tprop B.)",
+   "exam": true
+  },
+  {
+   "q": "Stations 1.8 km apart, 1 Gbit/s, v = 2.4 x 10^8 m/s. What is the minimum CSMA/CD frame size?",
+   "options": [
+    "937.5 bytes",
+    "1875 bytes",
+    "3750 bytes",
+    "15 bytes"
+   ],
+   "answer": 1,
+   "explain": "Tprop = 7.5 us, Lmin = 2 x 7.5 us x 10^9 = 15,000 bits = 1875 B. (Week 7 Recap.)",
+   "exam": true
+  },
+  {
+   "q": "Why must a CSMA/CD frame take longer than 2 x Tprop to send?",
+   "options": [
+    "So the receiver has time to answer",
+    "So that the sender is still transmitting when news of a worst-case collision gets back to it",
+    "To keep the cable warm",
+    "To save bandwidth"
+   ],
+   "answer": 1,
+   "explain": "Worst case: B starts just before A's first bit arrives. A hears the clash after a round trip of about 2 Tprop. If A has already finished, it thinks the frame was delivered.",
+   "exam": true
+  },
+  {
+   "q": "In a p-persistent CSMA/CD model with success probability per slot S, how many slots are wasted on average before a successful frame?",
+   "options": [
+    "S",
+    "1/S",
+    "1/S - 1",
+    "1 - S"
+   ],
+   "answer": 2,
+   "explain": "The number of slots until the first success is geometric with mean 1/S, so 1/S - 1 are wasted. Each wasted slot costs 2 Tprop. (Recitation 4, slide 21; 2017 Moed B A3.)",
+   "exam": true
+  },
+  {
+   "q": "6 stations, p = 1/6, contention slot 8 microseconds, successful frame 100 microseconds. What fraction of time carries useful frames?",
+   "options": [
+    "0.402",
+    "0.894",
+    "0.598",
+    "0.5"
+   ],
+   "answer": 1,
+   "explain": "S = (5/6)^5 = 0.402; wasted slots 1/S - 1 = 1.488; eta = 100/(100 + 8 x 1.488) = 0.894. 0.402 is a per-slot probability, not a fraction of time. (Week 7 Recap.)",
+   "exam": true
+  },
+  {
+   "q": "With CSMA/CD and propagation time 0, units that send with probability q each (n units). The goodput is proportional to which probability?",
+   "options": [
+    "n q (1-q)^(n-1)",
+    "1 - (1-q)^n",
+    "q (1-q)^(2(n-1))",
+    "(1 - 1/n)^(n-1)"
+   ],
+   "answer": 1,
+   "explain": "With Tprop = 0 the first sender always wins and the others defer, so a slot succeeds whenever at least one unit tries. (Like 2023 Moed A, Q2 part g.)",
+   "exam": true
+  },
+  {
+   "q": "Ethernet backoff: after the 3rd collision, two stations each pick K at random from {0, ..., 7}. What is the probability they pick the same K?",
+   "options": [
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/16"
+   ],
+   "answer": 2,
+   "explain": "8 x (1/8)^2 = 1/8. (Week 7 Recap.) Each collision doubles the range, halving this chance.",
+   "exam": true
+  },
+  {
+   "q": "Why is a FIXED backoff range worse than exponential backoff?",
+   "options": [
+    "It cannot adapt: too long for few collisions, too short for many",
+    "It needs more bandwidth",
+    "It forbids retransmission",
+    "It makes frames longer"
+   ],
+   "answer": 0,
+   "explain": "The best range depends on how many stations are colliding. (2025 Moed B, Q4 item 2, official solution.)",
+   "exam": true
+  },
+  {
+   "q": "Why does 802.11 not use collision detection? Choose the best explanation.",
+   "options": [
+    "Radio is too slow",
+    "A node's own transmission drowns out what it receives, and hidden terminals collide out of its earshot",
+    "Wireless nodes do not have addresses",
+    "Collisions never happen in WiFi"
+   ],
+   "answer": 1,
+   "explain": "That is why WiFi avoids collisions (CSMA/CA) and uses ACKs. (Like 2020 Moed B Q4 item 2a and 2018 Moed A Q4 item 1.)",
+   "exam": true
+  },
+  {
+   "q": "Explain the hidden terminal problem and how RTS/CTS solves it. Why do the RTS frames not ruin this?",
+   "open": true,
+   "explain": "A and C both reach the access point B but cannot hear each other, so C finds the channel idle while A transmits, and both frames collide at B. With RTS/CTS the sender first sends a short RTS to the AP (using CSMA); RTS frames can still collide, but they are short so little is lost. The AP broadcasts a CTS, heard by every node including those hidden from the sender; the sender transmits its data and all others defer until the ACK. (Like 2018 Moed A Q4.1, 2020 Moed B Q4.2.)"
+  },
+  {
+   "q": "Exercise-sheet style: hub with cable lengths A 1.5 km, B 2.5 km, C 0.5 km, D 3.5 km, v = 2 x 10^8 m/s, 100 Mbps. (a) Minimum frame size? (b) With 1000-byte frames, what is the maximum cable length x for a new unit E? (c) Is a 1000-byte frame still valid at 1 Gbps?",
+   "open": true,
+   "explain": "(Exercise sheet 1, Q4 part A.) (a) Farthest pair D and B: 6 km, Tprop = 30 us, Lmin = 2 x 30 us x 100 Mbps = 6000 bits = 750 B. (b) 1000 B = 80 us, so Tprop <= 40 us, 8 km; 3.5 + x <= 8, so x <= 4.5 km. (c) At 1 Gbps with E at 4.5 km, Tprop = 40 us, 1000 B takes 8 us: not valid. New minimum 2 x 40 us x 10^9 = 80,000 bits = 10,000 B."
+  }
+ ],
+ "cheatsheet": [
+  "CSMA: listen first; collisions remain because of Tprop (danger window = first Tprop after a start). Tprop = d / v of the FARTHEST pair; Ttrans = L / B.",
+  "Persistence: 1-persistent (send at once when idle), non-persistent (back off randomly), p-persistent (send with probability p; N nodes: N p (1-p)^(N-1)).",
+  "CSMA/CD: sense, send, listen while sending, abort on collision, 48-bit jam, exponential backoff. Detection takes up to 2 Tprop.",
+  "Minimum frame: Ttrans > 2 Tprop, so Lmin = 2 x Tprop x B bits (/8 for bytes). Example: 6 km, 100 Mbps, 2e8 m/s: 750 B. 1.8 km, 1 Gbps, 2.4e8: 1875 B.",
+  "Goodput (slot = 2 Tprop): S = (1-1/N)^(N-1); wasted slots = 1/S - 1; eta = Ttrans / (Ttrans + 2 Tprop (1/S - 1)); N large: 1/(1 + 2(e-1) a); slide 88: 1/(1+3a), simulation 1/(1+5a), a = PROP/TRANSP.",
+  "Tprop = 0 with CSMA/CD: success iff at least one sends = 1 - (1-q)^n.",
+  "Ethernet backoff: after the m-th collision K in {0..2^m - 1}, wait K x 512 bit times (51.2 us at 10 Mbps; K = 1023: 52 ms). P(two pick the same) = 1/2^m. E[X] for two units: fixed {0,1}: 2; BEB: 1.64.",
+  "MAC address: 48 bits, hex pairs, unique, flat (portable), in the NIC; works on one link only. IP is hierarchical, end to end.",
+  "WiFi: no collision detection (own signal drowns out; hidden terminal). CSMA/CA: idle for DIFS then send, else random backoff counting down only when idle, ACK after SIFS, no ACK: bigger backoff. RTS/CTS: AP broadcasts CTS, everyone else defers.",
+  "Adding CSMA or CSMA/CD does NOT help slotted ALOHA (Ttrans > 2 Tprop), but DOES help pure ALOHA."
+ ],
+ "exam_focus": [
+  "Minimum CSMA/CD frame: Ttrans > 2 Tprop, Lmin = 2 x Tprop x B (use the farthest pair, answer in bits then bytes).",
+  "CSMA/CD goodput chain: S = N p (1-p)^(N-1), wasted slots 1/S - 1, each costs 2 Tprop, goodput = Ttrans / (Ttrans + 2 Tprop (1/S - 1)); approximate formula 1/(1+3a) (slide 88) or 1/(1+5a).",
+  "With Tprop = 0 CSMA/CD gives success whenever at least one unit tries (2023 Moed A f-g).",
+  "Ethernet exponential backoff: K in {0..2^m - 1}, 512 bit times, P(same) = 1/2^m; why it adapts to load, and expected collisions for two stations.",
+  "WiFi: why no collision detection, CSMA/CA steps (DIFS, random backoff, ACK after SIFS), hidden terminal, RTS/CTS."
+ ],
+ "exam_practice": [
+  "2017 Moed B, Question 2 Part A items 1-4: CSMA/CD with N hosts, minimum frame size, P_success, E_wasted, goodput (exam/67594_2017_1_2_1.pdf). No official solution in the folder; item 1 is Lmin = 2 Tprop B.",
+  "2023 Moed A, Question 2 parts f-g: CSMA/CD with propagation time zero (exam/67594_2023_1_1_1.pdf); official solution: exam/exam - solved/Exam_2023A_-_solution.pdf (p. 7).",
+  "2023 Moed A, Question 4 item 1a: explain CSMA/CD in two lines (same exam and solution).",
+  "2025 Moed B, Question 4 item 2: fixed versus exponential backoff range (exam/67594_2025_1_2_1.pdf); official solution: exam/exam - solved/moed-b-sol.pdf (p. 9).",
+  "2018 Moed A, Question 4 item 1: describe the CSMA/CA protocol of an access point (exam/67594_2018_1_1_1.pdf).",
+  "2020 Moed B, Question 4 item 2: why CSMA/CD is not used in wireless, and CSMA/CA not in wired (exam/67594_2020_1_2_1.pdf).",
+  "2019 Moed A, Question 4 item 6: slotted versus pure ALOHA, and what CSMA/CD solves (exam/67594_2019_1_1_1.pdf).",
+  "2024 Moed A, Question 4 item 2: pure ALOHA with CSMA (no CD) and Ttrans > 5 Tprop, an attacker trying to maximise collisions; read the question text and reason from the danger window of Tprop (exam/67594_2024_2_1_1.pdf; no official solution in the folder).",
+  "Exercise sheet 1 (exercises/ex1 (3).pdf), Question 4 parts A and B: hub cable lengths, minimum frame, goodput with a fifth unit, expected collisions with fixed and binary exponential backoff.",
+  "Week 7 Recap (Recitations/Week 7 Recap.pdf): the 8-microsecond CSMA example, 1875 B and 491.52 m, the six-station p-persistent example, and backoff after three collisions."
+ ]
+}

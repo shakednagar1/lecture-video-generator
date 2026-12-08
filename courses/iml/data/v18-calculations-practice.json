@@ -1,0 +1,2679 @@
+{
+ "id": "v18-calculations-practice",
+ "number": 18,
+ "lecture": "1-7",
+ "lecture_title": "Weeks 1-7: calculation practice",
+ "title": "Calculations practice: new exam-style problems",
+ "subtitle": "Fourteen problems: ERM and bias, PAC sample size, VC dimension of a new class, kNN, anomaly score, one K-means step, entropy of a split, ensemble vote error, gradient descent, ridge closed form, sigmoid and BCE, precision and recall, a small backprop graph, convolution shapes and parameters",
+ "source": "Weeks 1-7, recitations, past exams (new problems written for this course)",
+ "recitation": "Recitations 1-7 (calculation problems)",
+ "duration": 2528.7,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Problems 1-3: learning theory",
+   "start": 59.3
+  },
+  {
+   "title": "Problems 4-6: kNN, anomaly, K-means",
+   "start": 479.82
+  },
+  {
+   "title": "Problem 7: entropy of a split",
+   "start": 949.65
+  },
+  {
+   "title": "Problems 8-10: ensembles, GD, ridge",
+   "start": 1124.52
+  },
+  {
+   "title": "Problems 11-12: probabilities, metrics",
+   "start": 1715.36
+  },
+  {
+   "title": "Problems 13-14: backprop, conv",
+   "start": 2046.22
+  },
+  {
+   "title": "Summary",
+   "start": 2427.12
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.83,
+   "Welcome back."
+  ],
+  [
+   0.83,
+   3.71,
+   "This is video eighteen: calculation practice."
+  ],
+  [
+   3.71,
+   12.62,
+   "A calculator is allowed in the lecturer's exams, and the numbers are small, so a lot of marks come from calculating cleanly and writing the steps."
+  ],
+  [
+   12.62,
+   21.84,
+   "Here are fourteen new problems in the style of the lecturer's exams and the older ones, in two sittings: problems one to seven, then eight to fourteen."
+  ],
+  [
+   22.84,
+   24.25,
+   "How to use this video."
+  ],
+  [
+   24.25,
+   27.39,
+   "For each problem, I show the statement and pause."
+  ],
+  [
+   27.39,
+   31.68,
+   "Please try it on paper: exams are won by practice, not by watching."
+  ],
+  [
+   31.68,
+   34.89,
+   "Then I show the full solution, one line at a time."
+  ],
+  [
+   34.89,
+   37.84,
+   "Every number was computed twice by a computer."
+  ],
+  [
+   37.84,
+   46.04,
+   "Habits that earn marks: write the formula first, then plug in the numbers, then the result, so a small slip costs only a little."
+  ],
+  [
+   46.04,
+   52.7,
+   "State your assumptions, for example that the logarithm is natural, or that you round the sample size up."
+  ],
+  [
+   52.7,
+   54.11,
+   "Round only at the end."
+  ],
+  [
+   54.11,
+   57.83,
+   "And finish with one sentence saying what the number means."
+  ],
+  [
+   57.83,
+   58.6,
+   "Let's begin."
+  ],
+  [
+   59.3,
+   62.07,
+   "Problem one, risk, ERM, bias and estimation error."
+  ],
+  [
+   62.07,
+   67.96,
+   "Three prophets with true risks zero point one two, zero point two five and zero point four, unknown to us."
+  ],
+  [
+   67.96,
+   71.34,
+   "On ten training games they made three, two and five mistakes."
+  ],
+  [
+   71.34,
+   73.01,
+   "Which prophet does ERM choose?"
+  ],
+  [
+   73.01,
+   77.94,
+   "What are the bias, the estimation error and the generalization gap of the chosen prophet?"
+  ],
+  [
+   77.94,
+   81.55,
+   "Does ERM fail for epsilon zero point one, or zero point one five?"
+  ],
+  [
+   81.55,
+   83.66,
+   "What would more training games change?"
+  ],
+  [
+   91.66,
+   92.17,
+   "Part a."
+  ],
+  [
+   92.17,
+   98.9,
+   "The empirical risk is mistakes over n: zero point three, zero point two and zero point five."
+  ],
+  [
+   98.9,
+   102.2,
+   "ERM chooses the smallest, the second prophet."
+  ],
+  [
+   102.2,
+   109.8,
+   "Notice that it is not the truly best prophet, which is the first one, with true risk zero point one two."
+  ],
+  [
+   110.5,
+   111.0,
+   "Part b."
+  ],
+  [
+   111.0,
+   119.31,
+   "The bias, also called the approximation error, is the true risk of the best prophet in the class: zero point one two."
+  ],
+  [
+   119.31,
+   122.58,
+   "It depends only on the class, not on the data."
+  ],
+  [
+   123.28,
+   133.49,
+   "The estimation error is how much worse the chosen prophet is than the best one: zero point two five minus zero point one two, which is zero point one three."
+  ],
+  [
+   133.49,
+   136.17,
+   "It comes from choosing with limited data."
+  ],
+  [
+   136.17,
+   140.82,
+   "Total true risk equals bias plus estimation error: zero point two five."
+  ],
+  [
+   141.52,
+   151.83,
+   "The generalization gap is the true risk minus the empirical risk of the chosen prophet: zero point two five minus zero point two, which is zero point zero five."
+  ],
+  [
+   151.83,
+   155.24,
+   "We look better on the training games than in reality."
+  ],
+  [
+   155.24,
+   157.05,
+   "That is what overfitting is."
+  ],
+  [
+   157.75,
+   158.22,
+   "Part c."
+  ],
+  [
+   158.22,
+   162.1,
+   "ERM fails if the estimation error is larger than epsilon."
+  ],
+  [
+   162.1,
+   167.41,
+   "For epsilon zero point one, zero point one three is larger, so this run fails."
+  ],
+  [
+   167.41,
+   170.4,
+   "For epsilon zero point one five it succeeds."
+  ],
+  [
+   170.4,
+   181.22,
+   "Part d: with many more games, the empirical risks would be close to the true risks, so ERM would pick the first prophet and the estimation error would be zero."
+  ],
+  [
+   181.22,
+   186.05,
+   "More data means less overfitting; more prophets means more overfitting."
+  ],
+  [
+   186.05,
+   198.91,
+   "Important for the exam: The lecturer's Moed A question three is the same idea, with a regularization strength instead of prophets: too much freedom gives high variance, too little gives high bias."
+  ],
+  [
+   199.61,
+   201.84,
+   "Problem two, a PAC sample size."
+  ],
+  [
+   201.84,
+   204.95,
+   "A finite class has five hundred hypotheses."
+  ],
+  [
+   204.95,
+   217.28,
+   "How many examples does the bound two times the natural log of two m over delta, over epsilon squared, need, for epsilon zero point zero five and delta zero point zero one?"
+  ],
+  [
+   217.28,
+   220.6,
+   "What if epsilon is halved, or m grows tenfold?"
+  ],
+  [
+   220.6,
+   226.08,
+   "And what does the realizable bound, log of m over delta, over epsilon, give?"
+  ],
+  [
+   234.08,
+   240.63,
+   "The bound is n at least two times the natural log of two m over delta, all over epsilon squared."
+  ],
+  [
+   240.63,
+   243.15,
+   "This is the formula from lecture one."
+  ],
+  [
+   243.15,
+   244.45,
+   "The log is natural."
+  ],
+  [
+   245.15,
+   247.13,
+   "First the part inside the log."
+  ],
+  [
+   247.13,
+   252.8,
+   "Two m is one thousand, and dividing by zero point zero one gives one hundred thousand."
+  ],
+  [
+   253.5,
+   260.97,
+   "The natural log of one hundred thousand is five times the natural log of ten, which is eleven point five one three."
+  ],
+  [
+   261.67,
+   265.01,
+   "Epsilon squared is zero point zero zero two five."
+  ],
+  [
+   265.01,
+   274.92,
+   "So n is at least twenty three point oh two six, divided by zero point zero zero two five, which is nine thousand two hundred and ten point three."
+  ],
+  [
+   275.62,
+   283.39,
+   "Examples come in whole numbers, and the bound is a minimum, so we round up: nine thousand two hundred and eleven examples."
+  ],
+  [
+   284.09,
+   284.53,
+   "Part b."
+  ],
+  [
+   284.53,
+   290.18,
+   "The bound has epsilon squared in the denominator, so halving epsilon multiplies n by four."
+  ],
+  [
+   290.18,
+   300.41,
+   "Nine thousand two hundred and ten times four is about thirty six thousand eight hundred and forty one, so thirty six thousand eight hundred and forty two examples."
+  ],
+  [
+   301.11,
+   303.14,
+   "Now ten times more hypotheses."
+  ],
+  [
+   303.14,
+   312.89,
+   "The log term grows from eleven point five to thirteen point eight, so n grows from nine thousand two hundred to eleven thousand and fifty three."
+  ],
+  [
+   312.89,
+   318.51,
+   "Only a little: m sits inside a logarithm, so a huge class costs few extra examples."
+  ],
+  [
+   319.21,
+   321.07,
+   "Part c, the realizable case."
+  ],
+  [
+   321.07,
+   333.28,
+   "M over delta is fifty thousand, its natural log is ten point eight two, divided by zero point zero five gives two hundred and sixteen point four, so two hundred and seventeen examples."
+  ],
+  [
+   333.28,
+   339.85,
+   "Compare with nine thousand: knowing that a perfect hypothesis exists saves a factor of about forty."
+  ],
+  [
+   339.85,
+   346.55,
+   "Important for the exam: the dependence is log m, one over epsilon squared, and log of one over delta."
+  ],
+  [
+   346.55,
+   350.0,
+   "Write that sentence if a question asks how n scales."
+  ],
+  [
+   350.7,
+   353.07,
+   "Problem three, a new VC dimension."
+  ],
+  [
+   353.07,
+   355.02,
+   "The domain is the real line."
+  ],
+  [
+   355.02,
+   363.72,
+   "For every t at least zero, the hypothesis h t says plus one if the absolute value of x is at most t, and minus one otherwise."
+  ],
+  [
+   363.72,
+   366.44,
+   "What is the VC dimension of this class?"
+  ],
+  [
+   366.44,
+   371.66,
+   "Explain both directions: a set that is shattered, and why no larger set is."
+  ],
+  [
+   372.36,
+   373.45,
+   "First a picture."
+  ],
+  [
+   373.45,
+   379.52,
+   "The class is a symmetric interval around zero, with one free parameter, the half width t."
+  ],
+  [
+   379.52,
+   381.5,
+   "Take one point, x equals one."
+  ],
+  [
+   381.5,
+   384.64,
+   "We want to know if we can produce both labels."
+  ],
+  [
+   385.34,
+   389.85,
+   "If t is at least one, the point is inside the interval and gets plus one."
+  ],
+  [
+   389.85,
+   393.06,
+   "If t is below one, it is outside and gets minus one."
+  ],
+  [
+   393.06,
+   398.93,
+   "Both labels work, so the set with one point is shattered, and the VC dimension is at least one."
+  ],
+  [
+   399.63,
+   400.84,
+   "Now any two points."
+  ],
+  [
+   400.84,
+   407.39,
+   "Say their absolute values satisfy the absolute value of x one is less than the absolute value of x two."
+  ],
+  [
+   407.39,
+   415.02,
+   "If the points have the same absolute value, they always get the same label, so two such points are not even a candidate."
+  ],
+  [
+   415.02,
+   423.6,
+   "With different absolute values, the pattern near point plus one, far point minus one is fine: choose t between the two absolute values."
+  ],
+  [
+   424.3,
+   428.91,
+   "But the pattern near point minus one, far point plus one is impossible."
+  ],
+  [
+   428.91,
+   434.76,
+   "If the far point is inside the interval from minus t to t, the nearer point is inside too."
+  ],
+  [
+   434.76,
+   437.03,
+   "So that labeling is never produced."
+  ],
+  [
+   437.03,
+   441.83,
+   "This works for every pair of points, so no set of two points is shattered."
+  ],
+  [
+   441.83,
+   443.91,
+   "The VC dimension is exactly one."
+  ],
+  [
+   444.61,
+   445.62,
+   "How to write it."
+  ],
+  [
+   445.62,
+   446.76,
+   "The answer is one."
+  ],
+  [
+   446.76,
+   452.83,
+   "Lower bound: one point, with t equal two giving plus one, and t equal one half giving minus one."
+  ],
+  [
+   452.83,
+   460.16,
+   "Upper bound: for any two points, label the one with the larger absolute value plus one and the nearer one minus one."
+  ],
+  [
+   460.16,
+   466.29,
+   "This is impossible, because the larger absolute value being inside forces the smaller one inside."
+  ],
+  [
+   466.29,
+   474.51,
+   "Compare with a free interval a to b, which has VC dimension two: pinning the interval to the origin removes one degree of freedom."
+  ],
+  [
+   474.51,
+   479.12,
+   "This is the style of the lecturer's unit squares question, with a shorter proof."
+  ],
+  [
+   479.82,
+   483.57,
+   "Problem four, k nearest neighbours with a small table."
+  ],
+  [
+   483.57,
+   493.58,
+   "Six training points: A at one one plus, B at two four minus, C at four one plus, D at five six minus, E at three six minus, F at seven one plus."
+  ],
+  [
+   493.58,
+   495.52,
+   "The query is at three three."
+  ],
+  [
+   495.52,
+   501.08,
+   "Find the distance to every point, and the class for k equal one, three and five."
+  ],
+  [
+   501.08,
+   502.67,
+   "How would you choose k?"
+  ],
+  [
+   502.67,
+   507.33,
+   "And what if the second feature is in millimetres instead of metres?"
+  ],
+  [
+   516.33,
+   517.68,
+   "Here is the picture."
+  ],
+  [
+   517.68,
+   524.58,
+   "Cyan plus signs are class plus, pink minus signs are class minus, and the orange diamond is the query."
+  ],
+  [
+   525.28,
+   525.75,
+   "Part a."
+  ],
+  [
+   525.75,
+   534.06,
+   "We use squared distances, because the order of the distances does not change when we square them, and we avoid square roots."
+  ],
+  [
+   534.06,
+   537.07,
+   "For A: two squared plus two squared is eight."
+  ],
+  [
+   537.07,
+   539.95,
+   "For B: one squared plus one squared is two."
+  ],
+  [
+   540.65,
+   544.16,
+   "For C: one squared plus two squared is five."
+  ],
+  [
+   544.16,
+   547.27,
+   "For E: zero plus three squared is nine."
+  ],
+  [
+   547.97,
+   551.05,
+   "For D: four plus nine is thirteen."
+  ],
+  [
+   551.05,
+   554.21,
+   "For F: sixteen plus four is twenty."
+  ],
+  [
+   554.91,
+   562.17,
+   "Sorted from nearest: B with two, C with five, A with eight, E with nine, D with thirteen, F with twenty."
+  ],
+  [
+   562.17,
+   566.91,
+   "The real distances are the square roots, but we only need the order."
+  ],
+  [
+   567.61,
+   572.19,
+   "Part b, k equal one: the nearest point is B, which is minus."
+  ],
+  [
+   572.19,
+   574.93,
+   "So one nearest neighbour says minus."
+  ],
+  [
+   575.63,
+   580.5,
+   "k equal three: the three nearest are B minus, C plus and A plus."
+  ],
+  [
+   580.5,
+   584.3,
+   "Two plus against one minus, so the vote says plus."
+  ],
+  [
+   585.0,
+   587.93,
+   "k equal five: add E minus and D minus."
+  ],
+  [
+   587.93,
+   592.65,
+   "Now we have two plus and three minus, so the vote says minus."
+  ],
+  [
+   593.35,
+   599.71,
+   "So k equal one gives minus, k equal three gives plus, and k equal five gives minus."
+  ],
+  [
+   599.71,
+   601.85,
+   "The prediction flips with k."
+  ],
+  [
+   601.85,
+   605.06,
+   "This is exactly why k is a hyperparameter."
+  ],
+  [
+   605.76,
+   606.23,
+   "Part c."
+  ],
+  [
+   606.23,
+   615.77,
+   "Treat k as a hyperparameter: try several values on a validation set, keep the one with the lowest validation error, and touch the test set once."
+  ],
+  [
+   615.77,
+   621.61,
+   "Small k is sensitive to noise and overfits: with k equal one the training error is zero."
+  ],
+  [
+   621.61,
+   626.51,
+   "Large k is smoother, and k equal to N always predicts the global majority."
+  ],
+  [
+   626.51,
+   626.98,
+   "Part d."
+  ],
+  [
+   626.98,
+   635.26,
+   "Millimetres multiply that feature by one thousand, so it dominates the distance and the other feature is practically ignored."
+  ],
+  [
+   635.26,
+   637.98,
+   "The fix is to rescale the features first."
+  ],
+  [
+   637.98,
+   648.12,
+   "Important for the exam: The lecturer's Moed A question two asks how the overfitting risk moves with k, and the answer is the opposite direction from tree depth."
+  ],
+  [
+   648.82,
+   652.73,
+   "Problem five, anomaly detection by nearest neighbours."
+  ],
+  [
+   652.73,
+   656.92,
+   "Clean data on a line: two, three, five, nine, ten, eleven."
+  ],
+  [
+   656.92,
+   664.22,
+   "The score of a query is its average distance to the two nearest points, and it is flagged above four."
+  ],
+  [
+   664.22,
+   667.33,
+   "Score the queries six, fourteen and twenty."
+  ],
+  [
+   667.33,
+   672.9,
+   "Then: what changes with K equal one, and why must the training data be clean?"
+  ],
+  [
+   680.9,
+   681.68,
+   "Query six."
+  ],
+  [
+   681.68,
+   687.12,
+   "Its distances to the data are four, three, one, three, four and five."
+  ],
+  [
+   687.12,
+   694.6,
+   "The two smallest are one, to the point five, and three, tied between the points three and nine."
+  ],
+  [
+   694.6,
+   697.43,
+   "The average of one and three is two."
+  ],
+  [
+   697.43,
+   701.06,
+   "The score is two, below the threshold: normal."
+  ],
+  [
+   701.76,
+   702.92,
+   "Query fourteen."
+  ],
+  [
+   702.92,
+   707.66,
+   "The distances are twelve, eleven, nine, five, four and three."
+  ],
+  [
+   707.66,
+   712.01,
+   "The two smallest are three, to eleven, and four, to ten."
+  ],
+  [
+   712.01,
+   714.49,
+   "The average is three and a half."
+  ],
+  [
+   714.49,
+   719.23,
+   "That is below four: still normal, but close to the threshold."
+  ],
+  [
+   719.93,
+   720.89,
+   "Query twenty."
+  ],
+  [
+   720.89,
+   725.2,
+   "The nearest are eleven and ten, at distances nine and ten."
+  ],
+  [
+   725.2,
+   727.5,
+   "The average is nine and a half."
+  ],
+  [
+   727.5,
+   730.1,
+   "That is far above four: an anomaly."
+  ],
+  [
+   730.8,
+   732.81,
+   "So only query twenty is flagged."
+  ],
+  [
+   732.81,
+   735.19,
+   "Notice that the threshold is a choice."
+  ],
+  [
+   735.19,
+   745.32,
+   "In practice you take the scores of normal data, and put the threshold at a high percentile, for example the ninety ninth, to allow about one percent false alarms."
+  ],
+  [
+   746.02,
+   746.72,
+   "Follow-ups."
+  ],
+  [
+   746.72,
+   754.39,
+   "With K equal one, we use only the nearest distance: the scores are one, three and nine, and the decision is the same here."
+  ],
+  [
+   754.39,
+   763.08,
+   "The training data must be clean: if an anomaly sits inside it, points near it look normal, because their nearest neighbour is the anomaly."
+  ],
+  [
+   763.08,
+   768.62,
+   "The method depends heavily on the representation, meaning the features and the distance."
+  ],
+  [
+   768.62,
+   774.34,
+   "And when you score a point that already belongs to the data, exclude its own zero distance."
+  ],
+  [
+   775.04,
+   778.98,
+   "Problem six, one K-means iteration in two dimensions."
+  ],
+  [
+   778.98,
+   784.25,
+   "Six points: one one, two one, four three, five four, one two, six five."
+  ],
+  [
+   784.25,
+   788.62,
+   "K equals two, with initial centroids one one and five four."
+  ],
+  [
+   788.62,
+   798.49,
+   "Assign each point, compute the new centroids, compute the objective before and after, and decide whether the algorithm has converged."
+  ],
+  [
+   807.49,
+   811.91,
+   "Here are the points, in grey, and the two initial centroids as diamonds."
+  ],
+  [
+   812.61,
+   813.17,
+   "Part a."
+  ],
+  [
+   813.17,
+   817.59,
+   "For every point, the squared distance to each centroid."
+  ],
+  [
+   817.59,
+   821.76,
+   "Point one one: zero and twenty five, so cluster one."
+  ],
+  [
+   821.76,
+   824.89,
+   "Two one: one and eighteen, cluster one."
+  ],
+  [
+   824.89,
+   828.26,
+   "Four three: thirteen and two, cluster two."
+  ],
+  [
+   828.26,
+   831.88,
+   "Five four: twenty five and zero, cluster two."
+  ],
+  [
+   831.88,
+   834.85,
+   "One two: one and twenty, cluster one."
+  ],
+  [
+   834.85,
+   838.14,
+   "Six five: forty one and two, cluster two."
+  ],
+  [
+   838.14,
+   846.33,
+   "So cluster one is one one, two one and one two, and cluster two is four three, five four and six five."
+  ],
+  [
+   847.03,
+   848.53,
+   "Part b, in the picture."
+  ],
+  [
+   848.53,
+   850.81,
+   "The two clusters are cyan and pink."
+  ],
+  [
+   850.81,
+   861.26,
+   "The update moves each centroid to the mean of its points: the cyan centroid moves from one one to four thirds, four thirds, and the pink one stays at five four."
+  ],
+  [
+   861.96,
+   862.46,
+   "Part b."
+  ],
+  [
+   862.46,
+   866.78,
+   "The update step sets each centroid to the mean of its points."
+  ],
+  [
+   866.78,
+   876.36,
+   "Cluster one: the x coordinates are one, two and one, which sum to four; the y coordinates are one, one and two, which also sum to four."
+  ],
+  [
+   876.36,
+   881.4,
+   "Divide by three: four thirds, four thirds, about one point three three."
+  ],
+  [
+   882.1,
+   888.03,
+   "Cluster two: the x coordinates sum to fifteen and the y coordinates sum to twelve."
+  ],
+  [
+   888.03,
+   891.5,
+   "Divided by three, the new centroid is five four."
+  ],
+  [
+   891.5,
+   892.66,
+   "It did not move."
+  ],
+  [
+   893.36,
+   893.88,
+   "Part c."
+  ],
+  [
+   893.88,
+   900.49,
+   "The objective before the update is the sum of the squared distances to the old centroids."
+  ],
+  [
+   900.49,
+   903.62,
+   "Cluster one contributes zero, one and one."
+  ],
+  [
+   903.62,
+   906.74,
+   "Cluster two contributes two, zero and two."
+  ],
+  [
+   906.74,
+   908.0,
+   "The total is six."
+  ],
+  [
+   908.7,
+   918.24,
+   "After the update, the cluster one distances to four thirds, four thirds are two ninths, five ninths and five ninths, which sum to four thirds."
+  ],
+  [
+   918.24,
+   921.53,
+   "Add four for cluster two: five point three three."
+  ],
+  [
+   921.53,
+   924.42,
+   "The objective went down, as it always does."
+  ],
+  [
+   925.12,
+   925.56,
+   "Part d."
+  ],
+  [
+   925.56,
+   930.91,
+   "If we repeat the assignment with the new centroids, every point stays in its cluster."
+  ],
+  [
+   930.91,
+   936.63,
+   "Then the means would not change either, so the algorithm has converged after this one step."
+  ],
+  [
+   936.63,
+   943.54,
+   "Remember: K-means never increases the objective, but it can stop at a local minimum that depends on the start."
+  ],
+  [
+   943.54,
+   948.95,
+   "Important for the exam: The lecturer's Moed B question one is exactly this, in one dimension."
+  ],
+  [
+   949.65,
+   952.26,
+   "Problem seven, the entropy of a split."
+  ],
+  [
+   952.26,
+   955.77,
+   "A node has six positive and four negative examples."
+  ],
+  [
+   955.77,
+   960.58,
+   "Split A: left four plus and one minus, right two plus and three minus."
+  ],
+  [
+   960.58,
+   964.57,
+   "Split B: left three plus, right three plus and four minus."
+  ],
+  [
+   964.57,
+   973.37,
+   "Compute the entropy of the node, the weighted entropy and information gain of each split, and the accuracy with majority leaves."
+  ],
+  [
+   973.37,
+   976.05,
+   "Which split does each criterion prefer?"
+  ],
+  [
+   985.05,
+   992.06,
+   "Entropy is minus the sum, over classes, of the fraction of the class times the log base two of that fraction."
+  ],
+  [
+   992.06,
+   997.92,
+   "It measures average surprise in bits: zero for a pure node, one bit for a fifty fifty node."
+  ],
+  [
+   998.62,
+   1003.2,
+   "The node has six out of ten positive and four out of ten negative."
+  ],
+  [
+   1003.2,
+   1006.39,
+   "We plug in zero point six and zero point four."
+  ],
+  [
+   1007.09,
+   1016.19,
+   "The log base two of zero point six is minus zero point seven three seven, and for zero point four it is minus one point three two two."
+  ],
+  [
+   1016.19,
+   1023.93,
+   "So the entropy is zero point four four two plus zero point five two nine, which is zero point nine seven one bits."
+  ],
+  [
+   1023.93,
+   1025.84,
+   "Close to the maximum of one."
+  ],
+  [
+   1026.54,
+   1027.04,
+   "Part b."
+  ],
+  [
+   1027.04,
+   1028.78,
+   "Here are the two splits."
+  ],
+  [
+   1028.78,
+   1031.46,
+   "We compute the entropy of each child."
+  ],
+  [
+   1032.16,
+   1038.23,
+   "Split A: the left child has four plus out of five, entropy zero point seven two two."
+  ],
+  [
+   1038.23,
+   1043.36,
+   "The right child has two out of five, entropy zero point nine seven one."
+  ],
+  [
+   1043.36,
+   1046.68,
+   "Split B: the left child is pure, entropy zero."
+  ],
+  [
+   1046.68,
+   1052.6,
+   "The right child has three plus and four minus, entropy zero point nine eight five."
+  ],
+  [
+   1053.3,
+   1056.92,
+   "Now weight each child by its share of the examples."
+  ],
+  [
+   1056.92,
+   1065.86,
+   "Split A: a half times zero point seven two two, plus a half times zero point nine seven one, equals zero point eight four six."
+  ],
+  [
+   1065.86,
+   1074.23,
+   "Split B: three tenths times zero, plus seven tenths times zero point nine eight five, equals zero point six nine zero."
+  ],
+  [
+   1074.93,
+   1079.97,
+   "The information gain is the node entropy minus the weighted entropy."
+  ],
+  [
+   1079.97,
+   1082.79,
+   "Split A: zero point one two five bits."
+  ],
+  [
+   1082.79,
+   1085.68,
+   "Split B: zero point two eight one bits."
+  ],
+  [
+   1085.68,
+   1091.76,
+   "Part c, accuracy: split A gets four plus three, which is seven correct out of ten."
+  ],
+  [
+   1091.76,
+   1095.61,
+   "Split B gets three plus four, also seven out of ten."
+  ],
+  [
+   1095.61,
+   1097.47,
+   "The accuracies are equal."
+  ],
+  [
+   1098.17,
+   1106.12,
+   "So accuracy cannot tell the splits apart, but entropy can: it rewards the pure left child of split B, and the tree picks split B."
+  ],
+  [
+   1106.12,
+   1112.29,
+   "Important for the exam: the criterion is the lowest weighted entropy, equivalently the highest gain."
+  ],
+  [
+   1112.29,
+   1123.82,
+   "A common slip is to average the child entropies without weighting by size: that would give B a wrong score of zero point four nine, and make the pure child look more important than it is."
+  ],
+  [
+   1124.52,
+   1126.58,
+   "Problem eight, a majority vote."
+  ],
+  [
+   1126.58,
+   1134.79,
+   "Five binary classifiers are each wrong with probability zero point three on any example, and their mistakes are independent."
+  ],
+  [
+   1134.79,
+   1139.03,
+   "Part a: what is the probability that the majority vote is wrong?"
+  ],
+  [
+   1139.03,
+   1146.38,
+   "Part b: compare with three and seven classifiers, and with five classifiers that always make the same mistakes."
+  ],
+  [
+   1146.38,
+   1151.02,
+   "Part c: what happens if each is wrong with probability zero point six?"
+  ],
+  [
+   1159.02,
+   1164.32,
+   "The vote is wrong exactly when at least three of the five classifiers are wrong."
+  ],
+  [
+   1164.32,
+   1169.96,
+   "So we add the probabilities of exactly three, exactly four and exactly five mistakes."
+  ],
+  [
+   1169.96,
+   1173.28,
+   "With independence, this is a binomial calculation."
+  ],
+  [
+   1173.98,
+   1181.85,
+   "Exactly three wrong: ten ways to choose which three, times zero point three cubed, times zero point seven squared."
+  ],
+  [
+   1181.85,
+   1189.58,
+   "That is ten times zero point zero two seven times zero point four nine, which is zero point one three two three."
+  ],
+  [
+   1190.28,
+   1200.34,
+   "Exactly four wrong: five ways, times zero point three to the fourth, times zero point seven, which is zero point zero two eight three five."
+  ],
+  [
+   1200.34,
+   1207.0,
+   "All five wrong: zero point three to the fifth, which is zero point zero zero two four three."
+  ],
+  [
+   1207.7,
+   1215.25,
+   "Adding them gives zero point one six three one, about sixteen percent, compared with thirty percent for one classifier."
+  ],
+  [
+   1215.25,
+   1216.9,
+   "The vote halves the error."
+  ],
+  [
+   1217.6,
+   1218.12,
+   "Part b."
+  ],
+  [
+   1218.12,
+   1221.71,
+   "Do the same sum for three and seven classifiers."
+  ],
+  [
+   1221.71,
+   1229.85,
+   "Three give zero point two one six, five give zero point one six three, and seven give zero point one two six."
+  ],
+  [
+   1229.85,
+   1232.62,
+   "More independent voters, lower error."
+  ],
+  [
+   1233.32,
+   1237.68,
+   "But if all five always make the same mistakes, the votes are copies."
+  ],
+  [
+   1237.68,
+   1243.12,
+   "Then the vote is wrong whenever one is wrong: error zero point three, no gain at all."
+  ],
+  [
+   1243.12,
+   1248.43,
+   "This is the lecture's point: an ensemble helps only if the errors are uncorrelated."
+  ],
+  [
+   1248.43,
+   1255.54,
+   "That is why random forests use bootstrap samples and random feature subsets, as in the lecturer's Moed B question six."
+  ],
+  [
+   1256.24,
+   1256.69,
+   "Part c."
+  ],
+  [
+   1256.69,
+   1266.84,
+   "With error zero point six, the same sum gives zero point six eight three: the vote is worse than a single voter, because voting amplifies the majority tendency."
+  ],
+  [
+   1266.84,
+   1273.57,
+   "So an ensemble helps only if each voter is better than chance and the errors are not perfectly correlated."
+  ],
+  [
+   1273.57,
+   1284.3,
+   "The lecture lists three cases where an ensemble does not help: a perfect prophet already exists, the prophets have no predictive power, or they are perfectly correlated."
+  ],
+  [
+   1285.0,
+   1288.01,
+   "Problem nine, two steps of gradient descent."
+  ],
+  [
+   1288.01,
+   1293.68,
+   "The function is w one minus three, squared, plus two times w two plus one, squared."
+  ],
+  [
+   1293.68,
+   1297.3,
+   "Start at zero zero with learning rate zero point one."
+  ],
+  [
+   1297.3,
+   1301.67,
+   "Compute the gradient, do two steps, and give the loss each time."
+  ],
+  [
+   1301.67,
+   1303.11,
+   "Where is the minimum?"
+  ],
+  [
+   1303.11,
+   1306.94,
+   "For which learning rates does gradient descent converge?"
+  ],
+  [
+   1314.94,
+   1318.28,
+   "Here is the loss as a set of ellipses around the minimum."
+  ],
+  [
+   1318.28,
+   1323.67,
+   "We start at the origin, where the loss is three squared plus two times one, which is eleven."
+  ],
+  [
+   1324.37,
+   1325.72,
+   "First the gradient."
+  ],
+  [
+   1325.72,
+   1330.53,
+   "The derivative with respect to w one is two times w one minus three."
+  ],
+  [
+   1330.53,
+   1337.26,
+   "For w two the square has a factor two in front, so the derivative is four times w two plus one."
+  ],
+  [
+   1337.96,
+   1341.33,
+   "At the origin the gradient is minus six, four."
+  ],
+  [
+   1341.33,
+   1354.52,
+   "The update is w minus alpha times the gradient: zero minus zero point one times minus six is plus zero point six, and zero minus zero point one times four is minus zero point four."
+  ],
+  [
+   1354.52,
+   1358.55,
+   "The new point is zero point six, minus zero point four."
+  ],
+  [
+   1359.25,
+   1366.77,
+   "The loss at the new point is two point four squared plus two times zero point six squared, which is six point four eight."
+  ],
+  [
+   1366.77,
+   1368.32,
+   "It went down from eleven."
+  ],
+  [
+   1369.02,
+   1369.63,
+   "Step two."
+  ],
+  [
+   1369.63,
+   1374.5,
+   "The gradient at the new point is minus four point eight, two point four."
+  ],
+  [
+   1374.5,
+   1386.47,
+   "The update gives zero point six plus zero point four eight, which is one point oh eight, and minus zero point four minus zero point two four, which is minus zero point six four."
+  ],
+  [
+   1387.17,
+   1395.95,
+   "The loss is now one point nine two squared plus two times zero point three six squared, which is three point nine four five six."
+  ],
+  [
+   1395.95,
+   1404.52,
+   "The loss goes eleven, six point four eight, three point nine four five six: decreasing, as it should for a small enough step."
+  ],
+  [
+   1405.22,
+   1405.74,
+   "Part b."
+  ],
+  [
+   1405.74,
+   1411.08,
+   "The gradient is zero when w one equals three and w two equals minus one."
+  ],
+  [
+   1411.08,
+   1415.38,
+   "Both squares are zero there, so the minimum value is zero."
+  ],
+  [
+   1415.38,
+   1419.38,
+   "The function is convex, so this is the global minimum."
+  ],
+  [
+   1420.08,
+   1420.55,
+   "Part c."
+  ],
+  [
+   1420.55,
+   1423.16,
+   "Look at the update for each coordinate."
+  ],
+  [
+   1423.16,
+   1432.91,
+   "The distance of w one to three is multiplied by one minus two alpha at every step, and the distance of w two to minus one by one minus four alpha."
+  ],
+  [
+   1432.91,
+   1445.93,
+   "Check with alpha equal zero point one: the factors are zero point eight and zero point six, and indeed w one minus three went from minus three to minus two point four to minus one point nine two."
+  ],
+  [
+   1446.63,
+   1452.31,
+   "Gradient descent converges when both factors are smaller than one in absolute value."
+  ],
+  [
+   1452.31,
+   1461.42,
+   "The steeper direction is the stricter one: one minus four alpha between minus one and one means alpha between zero and zero point five."
+  ],
+  [
+   1461.42,
+   1467.71,
+   "With alpha equal zero point six, the factor is minus one point four and the iterates blow up."
+  ],
+  [
+   1467.71,
+   1473.18,
+   "Alpha equal zero point five makes the w two factor minus one: it bounces forever."
+  ],
+  [
+   1473.88,
+   1478.48,
+   "Problem ten, ridge regression with the closed form on tiny data."
+  ],
+  [
+   1478.48,
+   1484.03,
+   "X has rows one zero, zero one and one one, and the labels are one, two, four."
+  ],
+  [
+   1484.03,
+   1490.51,
+   "The objective is the squared norm of X w minus y, plus lambda times the squared norm of w."
+  ],
+  [
+   1490.51,
+   1492.96,
+   "Compute w for lambda zero and one."
+  ],
+  [
+   1492.96,
+   1495.04,
+   "What happens as lambda grows?"
+  ],
+  [
+   1495.04,
+   1500.73,
+   "Why can X transpose X plus lambda I be inverted even when X transpose X cannot?"
+  ],
+  [
+   1509.73,
+   1511.09,
+   "Here are X and y."
+  ],
+  [
+   1511.09,
+   1516.6,
+   "The closed form needs two products: X transpose X, and X transpose y."
+  ],
+  [
+   1517.3,
+   1521.48,
+   "X transpose X multiplies each column of X by each column."
+  ],
+  [
+   1521.48,
+   1525.74,
+   "The first column is one zero one, with squared length two."
+  ],
+  [
+   1525.74,
+   1528.82,
+   "The dot product of the two columns is one."
+  ],
+  [
+   1528.82,
+   1531.53,
+   "So X transpose X is two one, one two."
+  ],
+  [
+   1531.53,
+   1538.8,
+   "X transpose y is one plus zero plus four, which is five, and zero plus two plus four, which is six."
+  ],
+  [
+   1539.5,
+   1542.94,
+   "Lambda equal zero is ordinary least squares."
+  ],
+  [
+   1542.94,
+   1551.93,
+   "The inverse of a two by two matrix with entries a b, c d is one over the determinant, times d, minus b, minus c, a."
+  ],
+  [
+   1551.93,
+   1555.13,
+   "The determinant is four minus one, three."
+  ],
+  [
+   1555.13,
+   1563.26,
+   "So w is one third times two times five minus six, and minus five plus twelve: four thirds, seven thirds."
+  ],
+  [
+   1563.96,
+   1568.97,
+   "Lambda equal one: add one to the diagonal, giving three one, one three."
+  ],
+  [
+   1568.97,
+   1572.5,
+   "The determinant is nine minus one, which is eight."
+  ],
+  [
+   1572.5,
+   1581.68,
+   "So w is one eighth times three times five minus six, and minus five plus three times six, which is nine eighths, thirteen eighths."
+  ],
+  [
+   1581.68,
+   1584.29,
+   "Both weights are smaller than before."
+  ],
+  [
+   1584.99,
+   1587.35,
+   "Where does the closed form come from?"
+  ],
+  [
+   1587.35,
+   1591.87,
+   "In the lecturer's Moed B question eleven, this derivation is worth six points."
+  ],
+  [
+   1591.87,
+   1594.42,
+   "Write the squared norms as dot products."
+  ],
+  [
+   1595.12,
+   1596.51,
+   "Take the gradient."
+  ],
+  [
+   1596.51,
+   1604.74,
+   "The derivative of the first term is two X transpose times X w minus y, and of the second term two lambda w."
+  ],
+  [
+   1604.74,
+   1605.9,
+   "Set it to zero."
+  ],
+  [
+   1606.6,
+   1610.38,
+   "Divide by two and move X transpose y to the right."
+  ],
+  [
+   1610.38,
+   1611.67,
+   "Now factor w out."
+  ],
+  [
+   1611.67,
+   1619.78,
+   "Do not forget the identity matrix I: lambda w is lambda I times w, and you cannot add a number to a matrix."
+  ],
+  [
+   1619.78,
+   1622.58,
+   "A missing I is the typical lost mark."
+  ],
+  [
+   1623.28,
+   1627.39,
+   "Multiply both sides by the inverse of the matrix in brackets."
+  ],
+  [
+   1627.39,
+   1629.01,
+   "This is the closed form."
+  ],
+  [
+   1629.01,
+   1644.38,
+   "Part c: X transpose X is positive semidefinite, so adding lambda I with lambda above zero makes every eigenvalue at least lambda, hence positive, so the matrix is always invertible, even if there are more features than examples."
+  ],
+  [
+   1645.08,
+   1645.54,
+   "Part b."
+  ],
+  [
+   1645.54,
+   1648.83,
+   "Here are the results for several values of lambda."
+  ],
+  [
+   1648.83,
+   1656.52,
+   "At lambda equal zero, the weights are four thirds and seven thirds, and the training error is zero point three three."
+  ],
+  [
+   1657.22,
+   1666.3,
+   "At lambda equal one, the weights shrink to one point one two five and one point six two five, and the training error rises to one point seven two."
+  ],
+  [
+   1667.0,
+   1676.46,
+   "At lambda equal five, the weights are about zero point six and zero point seven seven, and the training error is eight point five six."
+  ],
+  [
+   1676.46,
+   1679.5,
+   "As lambda goes to infinity, w goes to zero."
+  ],
+  [
+   1680.2,
+   1687.75,
+   "So more regularization means smaller weights and a larger training error, never exactly zero weights with L two."
+  ],
+  [
+   1687.75,
+   1697.2,
+   "This is Moed A question three: a large lambda gives a smooth, simple function with high bias, a tiny lambda a wiggly one with high variance."
+  ],
+  [
+   1697.2,
+   1699.49,
+   "Choose lambda on a validation set."
+  ],
+  [
+   1699.49,
+   1714.66,
+   "Important for the exam: Moed B also asks why the closed form is a problem with millions of features: inverting a d by d matrix costs d cubed time and d squared memory, so SGD with cost d per step is the practical alternative."
+  ],
+  [
+   1715.36,
+   1719.01,
+   "Problem eleven, a probability and a loss from a score."
+  ],
+  [
+   1719.01,
+   1727.79,
+   "Logistic regression with weights zero point eight and minus one point five, bias zero point five; a patient with x equal two, one."
+  ],
+  [
+   1727.79,
+   1735.14,
+   "Compute the score and the probability of class one, with sigma of z equal one over one plus e to the minus z."
+  ],
+  [
+   1735.14,
+   1739.8,
+   "Give the binary cross-entropy if the label is one, and if it is zero."
+  ],
+  [
+   1739.8,
+   1747.9,
+   "Then three logits, two, zero point five and minus one: the softmax probabilities, and the loss if the true class is two."
+  ],
+  [
+   1747.9,
+   1751.08,
+   "Can accuracy be computed from the logits alone?"
+  ],
+  [
+   1760.08,
+   1760.61,
+   "Part a."
+  ],
+  [
+   1760.61,
+   1772.41,
+   "The score is the dot product plus the bias: zero point eight times two is one point six, minus one point five, plus zero point five, equals zero point six."
+  ],
+  [
+   1773.11,
+   1777.77,
+   "The probability is one over one plus e to the minus zero point six."
+  ],
+  [
+   1777.77,
+   1788.21,
+   "E to the minus zero point six is zero point five four eight eight, so p is one over one point five four eight eight, which is zero point six four six."
+  ],
+  [
+   1788.21,
+   1789.95,
+   "About sixty five percent."
+  ],
+  [
+   1789.95,
+   1793.63,
+   "As the score is positive, the predicted class is one."
+  ],
+  [
+   1794.33,
+   1794.81,
+   "Part b."
+  ],
+  [
+   1794.81,
+   1800.56,
+   "The binary cross entropy is minus the log of the probability given to the true class."
+  ],
+  [
+   1800.56,
+   1808.2,
+   "If the true label is one, that is minus the log of zero point six four six, which is zero point four three seven."
+  ],
+  [
+   1808.9,
+   1820.7,
+   "If the true label is zero, the probability given to the true class is one minus p, which is zero point three five four, and the loss is minus its log, one point oh three seven."
+  ],
+  [
+   1820.7,
+   1823.91,
+   "The same prediction costs more when it is wrong."
+  ],
+  [
+   1823.91,
+   1829.47,
+   "Check against the formula minus y log p minus one minus y times log of one minus p."
+  ],
+  [
+   1830.17,
+   1836.95,
+   "In the picture: the score zero point six sits to the right of zero, so the probability is above one half."
+  ],
+  [
+   1836.95,
+   1840.64,
+   "The loss table on the right shows the two possible costs."
+  ],
+  [
+   1841.34,
+   1841.92,
+   "Part c."
+  ],
+  [
+   1841.92,
+   1846.05,
+   "Softmax turns the three logits into probabilities."
+  ],
+  [
+   1846.05,
+   1850.19,
+   "First the logits: two, zero point five, minus one."
+  ],
+  [
+   1850.89,
+   1861.74,
+   "Exponentiate each: e squared is seven point three eight nine, e to the half is one point six four nine, and e to the minus one is zero point three six eight."
+  ],
+  [
+   1861.74,
+   1864.09,
+   "The sum is nine point four oh six."
+  ],
+  [
+   1864.79,
+   1872.0,
+   "Divide by the sum: zero point seven eight six, zero point one seven five and zero point zero three nine."
+  ],
+  [
+   1872.0,
+   1873.32,
+   "They add up to one."
+  ],
+  [
+   1873.32,
+   1881.36,
+   "If the true class is two, the loss is minus the log of zero point one seven five, which is one point seven four one."
+  ],
+  [
+   1881.36,
+   1884.55,
+   "Can we compute accuracy from the logits alone?"
+  ],
+  [
+   1884.55,
+   1892.45,
+   "Yes: softmax is monotonic, so the largest logit gives the largest probability, and accuracy only needs the argmax."
+  ],
+  [
+   1892.45,
+   1895.78,
+   "This is the lecturer's Moed B question seven, part two."
+  ],
+  [
+   1896.48,
+   1899.61,
+   "Problem twelve, precision, recall and F one."
+  ],
+  [
+   1899.61,
+   1902.03,
+   "One thousand patients, sixty sick."
+  ],
+  [
+   1902.03,
+   1905.88,
+   "The classifier flags fifty, forty of them really sick."
+  ],
+  [
+   1905.88,
+   1911.37,
+   "Fill the confusion matrix, and compute accuracy, precision, recall and F one."
+  ],
+  [
+   1911.37,
+   1915.64,
+   "Then lower the threshold: ninety flagged, fifty really sick."
+  ],
+  [
+   1915.64,
+   1919.21,
+   "Recompute, and say how precision and recall moved."
+  ],
+  [
+   1919.21,
+   1924.05,
+   "And a model that says healthy for everyone: its accuracy and recall?"
+  ],
+  [
+   1933.05,
+   1933.6,
+   "Part a."
+  ],
+  [
+   1933.6,
+   1935.25,
+   "Forty true positives."
+  ],
+  [
+   1935.25,
+   1938.24,
+   "Flagged fifty, so ten false positives."
+  ],
+  [
+   1938.24,
+   1941.86,
+   "Sixty sick, so twenty missed: false negatives."
+  ],
+  [
+   1941.86,
+   1946.11,
+   "The rest, nine hundred and thirty, are true negatives."
+  ],
+  [
+   1946.81,
+   1952.89,
+   "Precision is true positives over everything flagged: forty over fifty, zero point eight."
+  ],
+  [
+   1952.89,
+   1956.96,
+   "Of the patients we flagged, eighty percent are really sick."
+  ],
+  [
+   1957.66,
+   1964.07,
+   "Recall is true positives over everything sick: forty over sixty, zero point six six seven."
+  ],
+  [
+   1964.07,
+   1967.0,
+   "We found two thirds of the sick patients."
+  ],
+  [
+   1967.7,
+   1976.71,
+   "F one is the harmonic mean: two times zero point eight times zero point six six seven, over the sum, which is zero point seven two seven."
+  ],
+  [
+   1976.71,
+   1979.6,
+   "It is pulled towards the smaller of the two."
+  ],
+  [
+   1980.3,
+   1988.6,
+   "Accuracy is true positives plus true negatives over everything: nine hundred and seventy over one thousand, ninety seven percent."
+  ],
+  [
+   1988.6,
+   1992.01,
+   "It looks great, but twenty sick patients were missed."
+  ],
+  [
+   1992.71,
+   1993.22,
+   "Part b."
+  ],
+  [
+   1993.22,
+   2001.93,
+   "With the lower threshold: fifty true positives, forty false positives, ten false negatives, nine hundred true negatives."
+  ],
+  [
+   2001.93,
+   2006.5,
+   "Precision drops to fifty over ninety, zero point five five six."
+  ],
+  [
+   2006.5,
+   2011.08,
+   "Recall rises to fifty over sixty, zero point eight three three."
+  ],
+  [
+   2011.08,
+   2016.66,
+   "F one is zero point six six seven, and accuracy drops to ninety five percent."
+  ],
+  [
+   2017.36,
+   2023.23,
+   "So a lower threshold moves recall up and precision down, as in the lecturer's Moed B question ten."
+  ],
+  [
+   2023.23,
+   2035.08,
+   "Part c: the model that always says healthy has nine hundred and forty correct out of one thousand, ninety four percent accuracy, but zero true positives, so recall zero and F one zero."
+  ],
+  [
+   2035.08,
+   2045.52,
+   "Important for the exam: this is why accuracy fails with a rare disease, and why for a fatal and contagious disease we maximize recall at the expense of precision."
+  ],
+  [
+   2046.22,
+   2049.98,
+   "Problem thirteen, a small backpropagation graph."
+  ],
+  [
+   2049.98,
+   2061.51,
+   "Inputs x one equals two, x two equals minus one; weights w one equals one, w two equals two; bias b equals one; v equals three; label y equals one."
+  ],
+  [
+   2061.51,
+   2072.01,
+   "The score z is w one x one plus w two x two plus b, h is ReLU of z, o is v times h, and the loss is one half times o minus y, squared."
+  ],
+  [
+   2072.01,
+   2078.52,
+   "Do the forward pass and all the gradients, and say what happens if z were negative."
+  ],
+  [
+   2088.52,
+   2090.21,
+   "Forward pass, in green."
+  ],
+  [
+   2090.21,
+   2096.96,
+   "The products are w one times x one, which is two, and w two times x two, which is minus two."
+  ],
+  [
+   2096.96,
+   2098.28,
+   "Their sum is zero."
+  ],
+  [
+   2098.28,
+   2100.78,
+   "Adding the bias gives z equal one."
+  ],
+  [
+   2100.78,
+   2102.83,
+   "ReLU keeps it: h equals one."
+  ],
+  [
+   2102.83,
+   2111.13,
+   "Then o is three times one, which is three, and the loss is one half times three minus one, squared, which is two."
+  ],
+  [
+   2111.83,
+   2114.99,
+   "Backward pass, starting from the loss, in red."
+  ],
+  [
+   2114.99,
+   2121.58,
+   "The derivative of one half times o minus y squared with respect to o is o minus y, which is two."
+  ],
+  [
+   2121.58,
+   2129.75,
+   "Then o equals v times h, a multiply gate: the gradient for v is the upstream two times the other input h, which is two."
+  ],
+  [
+   2129.75,
+   2136.0,
+   "The gradient for h is the upstream two times the other input v, which is three, giving six."
+  ],
+  [
+   2136.7,
+   2138.18,
+   "Now through the ReLU."
+  ],
+  [
+   2138.18,
+   2144.59,
+   "Its local derivative is one when z is positive, so the six passes through: dL by dz is six."
+  ],
+  [
+   2144.59,
+   2148.61,
+   "The plus nodes copy the upstream gradient to both inputs."
+  ],
+  [
+   2148.61,
+   2153.83,
+   "So the gradient for the bias b is six, and the gradient of the sum is six."
+  ],
+  [
+   2154.53,
+   2158.54,
+   "The sum node copies again: six goes to each of the two products."
+  ],
+  [
+   2158.54,
+   2164.73,
+   "Here a plus gate sends the same gradient to both of its inputs, as in the lecturer's Moed A question four."
+  ],
+  [
+   2165.43,
+   2168.99,
+   "Finally the multiply gates, which swap the inputs."
+  ],
+  [
+   2168.99,
+   2178.46,
+   "For w one times x one: the gradient for w one is six times x one, which is twelve, and for x one it is six times w one, which is six."
+  ],
+  [
+   2178.46,
+   2188.5,
+   "For w two times x two: the gradient for w two is six times minus one, which is minus six, and for x two it is six times two, which is twelve."
+  ],
+  [
+   2188.5,
+   2193.48,
+   "A numeric check with a tiny nudge of each input gives the same values."
+  ],
+  [
+   2193.48,
+   2201.67,
+   "Important for the exam: plus gates copy, multiply gates swap inputs, and the ReLU passes the gradient or blocks it."
+  ],
+  [
+   2202.37,
+   2202.88,
+   "Part c."
+  ],
+  [
+   2202.88,
+   2216.6,
+   "If z were negative, the ReLU outputs zero and its derivative is zero, so the gradient is blocked: dL by dz is zero, and w one, w two, b, x one and x two all get zero gradient on this example."
+  ],
+  [
+   2216.6,
+   2220.12,
+   "Even the gradient for v is zero, since h is zero."
+  ],
+  [
+   2220.12,
+   2241.18,
+   "The rules: a plus gate copies the upstream gradient to every input, a multiply gate gives each input the upstream gradient times the other input, a ReLU passes the gradient when its input is positive and blocks it otherwise, and a one over x gate has local derivative minus one over x squared."
+  ],
+  [
+   2241.88,
+   2245.64,
+   "Problem fourteen, convolution shapes and parameters."
+  ],
+  [
+   2245.64,
+   2250.05,
+   "The input is an RGB image, sixty four by sixty four by three."
+  ],
+  [
+   2250.05,
+   2257.06,
+   "Layer one: thirty two filters, kernel five by five, padding two, stride one, one bias per filter."
+  ],
+  [
+   2257.06,
+   2260.45,
+   "Layer two: max pooling, two by two, stride two."
+  ],
+  [
+   2260.45,
+   2267.82,
+   "Layer three: sixty four filters, kernel three by three, padding zero, stride two, one bias per filter."
+  ],
+  [
+   2267.82,
+   2280.62,
+   "Give the output shape after each layer, the learned parameters, and the receptive field of two stacked stride one convolutions with kernels five and three, ignoring the pooling."
+  ],
+  [
+   2290.62,
+   2291.11,
+   "Part a."
+  ],
+  [
+   2291.11,
+   2297.3,
+   "The output size of a convolution is the floor of n plus two P minus K, over S, plus one."
+  ],
+  [
+   2297.3,
+   2302.3,
+   "N is the input size, P the padding, K the kernel size and S the stride."
+  ],
+  [
+   2302.3,
+   2306.02,
+   "The number of channels becomes the number of filters."
+  ],
+  [
+   2306.72,
+   2312.48,
+   "Layer one: sixty four plus four minus five is sixty three, plus one is sixty four."
+  ],
+  [
+   2312.48,
+   2322.08,
+   "Padding two with kernel five keeps the size, and the thirty two filters give thirty two channels: sixty four by sixty four by thirty two."
+  ],
+  [
+   2322.78,
+   2328.14,
+   "Layer two, the pooling: sixty four minus two, over two, plus one is thirty two."
+  ],
+  [
+   2328.14,
+   2334.23,
+   "Height and width are halved and the channels stay: thirty two by thirty two by thirty two."
+  ],
+  [
+   2334.93,
+   2344.7,
+   "Layer three: thirty two minus three is twenty nine, divided by two is fourteen point five, rounded down to fourteen, plus one is fifteen."
+  ],
+  [
+   2344.7,
+   2347.98,
+   "The shape is fifteen by fifteen by sixty four."
+  ],
+  [
+   2347.98,
+   2352.33,
+   "Notice the floor: the last column of the input is never used."
+  ],
+  [
+   2353.03,
+   2355.53,
+   "Here is the whole pipeline with its shapes."
+  ],
+  [
+   2356.23,
+   2356.71,
+   "Part b."
+  ],
+  [
+   2356.71,
+   2359.52,
+   "Each filter spans all the input channels."
+  ],
+  [
+   2359.52,
+   2367.62,
+   "So one filter of layer one has five times five times three weights, which is seventy five, plus one bias, seventy six."
+  ],
+  [
+   2367.62,
+   2372.21,
+   "Times thirty two filters: two thousand four hundred and thirty two."
+  ],
+  [
+   2372.91,
+   2375.73,
+   "Max pooling has no learned parameters."
+  ],
+  [
+   2375.73,
+   2377.51,
+   "It is a fixed operation."
+  ],
+  [
+   2377.51,
+   2380.33,
+   "Say so explicitly; it is worth a mark."
+  ],
+  [
+   2381.03,
+   2393.37,
+   "Layer three: now the input has thirty two channels, so one filter has three times three times thirty two weights, which is two hundred and eighty eight, plus one bias, two hundred and eighty nine."
+  ],
+  [
+   2393.37,
+   2397.9,
+   "Times sixty four filters: eighteen thousand four hundred and ninety six."
+  ],
+  [
+   2398.6,
+   2402.08,
+   "The total is twenty thousand nine hundred and twenty eight."
+  ],
+  [
+   2402.08,
+   2407.38,
+   "It does not depend on the image size, because the same filters slide over the whole image."
+  ],
+  [
+   2408.08,
+   2408.54,
+   "Part c."
+  ],
+  [
+   2408.54,
+   2415.2,
+   "For stacked stride one convolutions, each layer adds its kernel size minus one to the receptive field."
+  ],
+  [
+   2415.2,
+   2421.59,
+   "One plus four plus two is seven: one neuron at the output sees seven by seven pixels of the input."
+  ],
+  [
+   2421.59,
+   2426.42,
+   "The lecturer's Moed B asks this with two kernels of size three, which gives five."
+  ],
+  [
+   2427.12,
+   2428.25,
+   "What to remember."
+  ],
+  [
+   2428.25,
+   2441.84,
+   "Learning theory: ERM picks the lowest empirical risk; the PAC bounds with epsilon squared and epsilon, always round up; the VC dimension needs one shattered set and a failing labeling for every bigger set."
+  ],
+  [
+   2441.84,
+   2455.56,
+   "Distance methods: kNN with squared distances, the anomaly score as the mean of the K smallest distances, K-means assigns to the nearest and updates by the mean, and a split is scored by the weighted entropy."
+  ],
+  [
+   2455.56,
+   2462.72,
+   "Then the vote error as a binomial sum, gradient descent, and the ridge closed form with its identity matrix."
+  ],
+  [
+   2462.72,
+   2473.79,
+   "The probability is the sigmoid of the score, BCE is minus the log of the probability of the true class, and softmax keeps the argmax; then precision, recall and F one."
+  ],
+  [
+   2473.79,
+   2478.3,
+   "In backprop, plus copies, multiply swaps, the ReLU passes or blocks."
+  ],
+  [
+   2478.3,
+   2482.08,
+   "And the convolution size formula and the parameter count."
+  ],
+  [
+   2482.78,
+   2486.58,
+   "Before you move on, close your notes and answer from memory."
+  ],
+  [
+   2486.58,
+   2497.97,
+   "One: write the two PAC bounds and say what happens to n when epsilon is halved; then state the VC dimension of the class absolute value of x at most t, and the impossible labeling."
+  ],
+  [
+   2497.97,
+   2507.46,
+   "Two: write the ridge closed form and derive it in four lines; and in the K-means update, say what you compute and why the objective does not increase."
+  ],
+  [
+   2507.46,
+   2521.26,
+   "Three: invent a convolution layer and compute its output size and parameter count; then make up a two by two confusion matrix, compute precision, recall and F one, lower the threshold, and predict which way each moves."
+  ],
+  [
+   2521.26,
+   2527.34,
+   "After that, try the real exam questions listed with this video, starting with the lecturer's two exams."
+  ],
+  [
+   2527.34,
+   2527.97,
+   "Good luck."
+  ]
+ ],
+ "file": "videos/v18-calculations-practice.mp4",
+ "captions": "videos/v18-calculations-practice.vtt",
+ "questions": [
+  {
+   "q": "True risks of three prophets: 0.12, 0.25, 0.40. On 10 games they made 3, 2, 5 mistakes. ERM picks the second prophet. Its estimation error is",
+   "options": [
+    "0.05",
+    "0.13",
+    "0.25",
+    "0.12"
+   ],
+   "answer": 1,
+   "explain": "Estimation error = true risk of the chosen prophet minus the best true risk = 0.25 - 0.12 = 0.13. Bias = 0.12, generalization gap = 0.25 - 0.20 = 0.05.",
+   "exam": true
+  },
+  {
+   "q": "A finite class has m = 500 hypotheses. With epsilon = 0.05 and delta = 0.01, the agnostic bound n >= 2 ln(2m/delta)/epsilon^2 gives about:",
+   "options": [
+    "216",
+    "9,211",
+    "36,842",
+    "92,104"
+   ],
+   "answer": 1,
+   "explain": "2m/delta = 100000, ln = 11.513, 2 x 11.513 / 0.0025 = 9210.3, rounded up: 9211.",
+   "exam": true
+  },
+  {
+   "q": "X = R, h_t(x) = +1 if |x| <= t else -1, t >= 0. What is the VC dimension?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "answer": 1,
+   "explain": "One point is shattered (t big or small). For two points with |x1| <= |x2|, the labeling (-1, +1) is impossible. (Like 2026 Moed A Q1, shorter.)",
+   "exam": true
+  },
+  {
+   "q": "In the K-means update step, the new centroid of a cluster is:",
+   "options": [
+    "the median of its points",
+    "the mean of its points",
+    "the point nearest to the old centroid",
+    "the farthest point"
+   ],
+   "answer": 1,
+   "explain": "With squared Euclidean distance the mean minimizes the sum of squared distances. (2026 Moed B Q1: c1 = 2.5, c2 = 10.)",
+   "exam": true
+  },
+  {
+   "q": "Two splits have the same accuracy. Which criterion can still separate them?",
+   "options": [
+    "Training time",
+    "Weighted entropy",
+    "Number of features",
+    "The k of kNN"
+   ],
+   "answer": 1,
+   "explain": "The split with the lower weighted entropy (higher gain) is preferred, even if accuracy ties.",
+   "exam": true
+  },
+  {
+   "q": "L(w) = (w1 - 3)^2 + 2 (w2 + 1)^2, w0 = (0,0), alpha = 0.1. After one GD step w1 equals",
+   "options": [
+    "(0.6, -0.4)",
+    "(-0.6, 0.4)",
+    "(0.6, 0.4)",
+    "(3, -1)"
+   ],
+   "answer": 0,
+   "explain": "Gradient (-6, 4); w1 = (0, 0) - 0.1 (-6, 4) = (0.6, -0.4); L = 6.48.",
+   "exam": true
+  },
+  {
+   "q": "X = [[1,0],[0,1],[1,1]], y = (1,2,4), lambda = 1. The ridge solution w = (X^T X + I)^(-1) X^T y is",
+   "options": [
+    "(4/3, 7/3)",
+    "(9/8, 13/8)",
+    "(1, 2)",
+    "(0.6, 0.77)"
+   ],
+   "answer": 1,
+   "explain": "X^T X + I = [[3,1],[1,3]], det 8; X^T y = (5,6); w = (1/8)(15-6, -5+18) = (9/8, 13/8). (lambda = 0 gives (4/3, 7/3).)",
+   "exam": true
+  },
+  {
+   "q": "w = (0.8, -1.5), b = 0.5, x = (2, 1). The probability of class 1 under logistic regression is about",
+   "options": [
+    "0.35",
+    "0.50",
+    "0.65",
+    "0.85"
+   ],
+   "answer": 2,
+   "explain": "z = 1.6 - 1.5 + 0.5 = 0.6, sigma(0.6) = 0.646. (Like 2026 Moed B, Q7.3.)",
+   "exam": true
+  },
+  {
+   "q": "TP = 40, FP = 10, FN = 20, TN = 930. Recall is",
+   "options": [
+    "0.80",
+    "0.67",
+    "0.97",
+    "0.73"
+   ],
+   "answer": 1,
+   "explain": "Recall = 40/(40+20) = 0.667. Precision is 0.8, F1 0.727, accuracy 0.97. (Like 2026 Moed B, Q10.)",
+   "exam": true
+  },
+  {
+   "q": "In the graph z = w1 x1 + w2 x2 + b, h = ReLU(z), o = v h, L = (o - y)^2 / 2 with x1=2, x2=-1, w1=1, w2=2, b=1, v=3, y=1, dL/dw1 equals",
+   "options": [
+    "6",
+    "12",
+    "-6",
+    "2"
+   ],
+   "answer": 1,
+   "explain": "o = 3, dL/do = 2, dL/dh = 6, ReLU passes (z = 1), dL/dz = 6, dL/dw1 = 6 x x1 = 12. (Like 2026 Moed A, Q4.)",
+   "exam": true
+  },
+  {
+   "q": "Input 64x64x3, conv with 32 filters, K = 5, P = 2, S = 1, one bias per filter. How many learned parameters does this layer have?",
+   "options": [
+    "800",
+    "2400",
+    "2432",
+    "2560"
+   ],
+   "answer": 2,
+   "explain": "(5 x 5 x 3 + 1) x 32 = 76 x 32 = 2432. (Like 2026 Moed A Q5b and Moed B Q8b.)",
+   "exam": true
+  },
+  {
+   "q": "Derive the ridge closed form from L(w) = ||Xw - y||^2 + lambda ||w||^2.",
+   "open": true,
+   "explain": "(Like 2026 Moed B, Q11a, 6 points.) grad L = 2 X^T (Xw - y) + 2 lambda w = 0, so X^T X w + lambda w = X^T y, so (X^T X + lambda I) w = X^T y, so w = (X^T X + lambda I)^(-1) X^T y. The matrix is invertible for lambda > 0 because its eigenvalues are at least lambda."
+  },
+  {
+   "q": "A conv layer maps 64 x 64 x 3 to 15 x 15 x 64 through the chain conv(K=5,P=2,S=1), max-pool(2,2), conv(K=3,P=0,S=2). Write the size formula and apply it to the last layer.",
+   "open": true,
+   "explain": "out = floor((n + 2P - K)/S) + 1. Last layer: n = 32, so floor((32 - 3)/2) + 1 = floor(14.5) + 1 = 15. Round down."
+  },
+  {
+   "q": "Compute the K-means objective before and after the update in problem 6 (points (1,1),(2,1),(4,3),(5,4),(1,2),(6,5); c1=(1,1), c2=(5,4)).",
+   "open": true,
+   "explain": "Clusters {(1,1),(2,1),(1,2)} and {(4,3),(5,4),(6,5)}. Before: (0+1+1)+(2+0+2) = 6. New centroids (4/3,4/3) and (5,4): (2/9+5/9+5/9)+4 = 5.33. The next assignment is unchanged: converged."
+  }
+ ],
+ "cheatsheet": [
+  "PAC (finite class, m hypotheses): n >= 2 ln(2m/δ)/ε² ; realizable: n >= ln(m/δ)/ε ; round UP.",
+  "Halve ε: n x 4 (agnostic). m x 10: only + 2 ln 10 / ε² (it sits in a log).",
+  "VC dimension: exists a shattered set of size d, and for every set of d+1 some labeling fails.",
+  "|x| <= t on R: VCdim 1 (pattern near -1, far +1 is impossible).",
+  "kNN: squared distances, sort, majority vote; k = 1, 3, 5 can disagree; rescale features; pick k on validation.",
+  "Anomaly score = mean distance to K nearest clean points; flag if above threshold (e.g. 99th percentile of normal scores).",
+  "K-means: assign to nearest centroid, update = mean; objective never increases.",
+  "Entropy H = -Σ p log2 p ; weighted entropy = Σ (n_child/n) H(child); gain = H(parent) - weighted.",
+  "Majority vote of p independent voters with error e: P(wrong) = Σ_{k>p/2} C(p,k) e^k (1-e)^(p-k). p=5, e=0.3: 0.163.",
+  "GD: w ← w − α ∇L(w). For a quadratic, each coordinate shrinks by (1 − α·curvature); converges iff |1 − α·curvature| < 1.",
+  "Ridge: w = (XᵀX + λI)⁻¹ Xᵀy (from ∇ = 2Xᵀ(Xw−y) + 2λw = 0). Larger λ: smaller w, larger training error.",
+  "Sigmoid σ(z) = 1/(1+e^−z); BCE = −[y ln p + (1−y) ln(1−p)]; softmax e^{z_k}/Σ e^{z_j}; argmax logits = argmax probabilities.",
+  "Precision = TP/(TP+FP); recall = TP/(TP+FN); F1 = 2PR/(P+R); lower threshold: recall ↑, precision usually ↓.",
+  "Backprop: + copies the gradient; × gives each input upstream × the other input; ReLU passes if z>0 else 0; 1/x: −1/x².",
+  "Conv output: floor((n + 2P − K)/S) + 1; parameters (K·K·C_in + 1)·M; pooling: 0 parameters; receptive field of stacked stride-1 convs: 1 + Σ(K−1)."
+ ],
+ "exam_focus": [
+  "PAC sample size: n >= 2 ln(2m/delta)/epsilon^2 (agnostic) and ln(m/delta)/epsilon (realizable): plug in, round up, say how n scales.",
+  "VC dimension of a new simple class: one shattered set, then show every bigger set has an impossible labeling (The lecturer asks this in Moed A and B).",
+  "kNN, anomaly score, K-means: small tables computed by hand; 2026 Moed B Q1 is a one-dimensional K-means step.",
+  "Splitting by weighted entropy when accuracy ties.",
+  "Hand calculations with small numbers: vote error, two GD steps, ridge closed form on a 3 x 2 matrix, sigmoid and BCE, precision/recall/F1, a small backprop graph, conv output size and parameters.",
+  "Derivations the lecturer asked: ridge closed form (Moed B Q11a, 6 points) and the single-example SGD gradient (Q11c).",
+  "Backprop rules: plus copies, multiply swaps, ReLU passes or blocks; conv: floor((n+2P-K)/S)+1, parameters (K*K*C_in+1)*M, pooling has none.",
+  "Accuracy fails under imbalance; lower threshold raises recall and lowers precision; softmax keeps the argmax."
+ ],
+ "exam_practice": [
+  "2026 Moed B, Question 1: K-means step, 1D (exams/IML_2026_Moed_B.pdf); official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed A, Question 1: VC dimension of unit squares (exams/IML_2026_Moed_A.pdf); official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "2026 Moed A, Question 2: decision tree versus kNN, and k as a hyperparameter (exams/IML_2026_Moed_A.pdf)",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2024 Moed B, Question 4: kNN (exams/67577_2024_2_2_1.pdf)",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2019 Moed A, Question 1: VC dimension of arcs on the unit circle (exams/67577_2019_2_1_1.pdf)",
+  "2026 Moed A, Question 4: backprop on a graph (exams/IML_2026_Moed_A.pdf); official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "2026 Moed A, Question 5: 1D convolution and parameter count (exams/IML_2026_Moed_A.pdf); official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "2026 Moed B, Question 7 (loss, argmax of logits, sigmoid), Question 8 (CNN shapes and parameters), Question 10 (precision, recall, F1) and Question 11 (ridge closed form) (exams/IML_2026_Moed_B.pdf); official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2022 Moed B, Question 13: gradient descent steps and true/false (exams/67577_2022_2_2_1.pdf)",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2019 Moed A, Question 2: ROC arithmetic with counted mistakes (exams/67577_2019_2_1_1.pdf)"
+ ],
+ "recitation_practice": [
+  "Recitation 4, slides 18-26: VC dimension of stumps, intervals and rectangles, both directions.",
+  "Recitations 4-5 (see the course notes): the K-means objective and update step, and the VC examples.",
+  "Lecture 3 (week 3), slides 48-52: the entropy worked examples, redo them without looking.",
+  "Lecture 1 (week 1): the worked PAC example with m = 10, epsilon = 0.1, delta = 0.05 (n = 1199); redo it, then change epsilon.",
+  "Recitation 1 (math toolkit): gradients and the chain rule, redo the small examples before the backprop problem.",
+  "Lecture 4 (week 4), the worked gradient-descent examples: two steps of GD in 2D, and the weight decay example.",
+  "Lecture 5 (week 5): score to probability worked example (fever example), and the three-score softmax example.",
+  "Lecture 7 (week 7): conv layer shape and parameter-count examples; invent your own and check."
+ ],
+ "flashcards": [
+  {
+   "front": "Agnostic PAC bound for a finite class with m hypotheses?",
+   "back": "n >= 2 ln(2m/δ)/ε². With m=500, ε=0.05, δ=0.01: 9211.",
+   "exam": true
+  },
+  {
+   "front": "Bias, estimation error, generalization gap of the ERM prophet?",
+   "back": "Bias = best true risk in the class; estimation error = chosen true risk - best true risk; gap = chosen true risk - chosen empirical risk.",
+   "exam": true
+  },
+  {
+   "front": "Realizable PAC bound?",
+   "back": "n >= ln(m/δ)/ε: only 1/ε, not 1/ε². Same example: 217.",
+   "exam": false
+  },
+  {
+   "front": "What happens to n when ε is halved? When m grows tenfold?",
+   "back": "ε halved: n x 4. m x 10: only a small increase (m is inside the log).",
+   "exam": false
+  },
+  {
+   "front": "VC dimension of h_t(x) = +1 iff |x| <= t on R?",
+   "back": "1. Any two points with |x1| <= |x2|: (-1, +1) is impossible.",
+   "exam": true
+  },
+  {
+   "front": "How do you prove VCdim = d?",
+   "back": "Exhibit one shattered set of size d; show that every set of size d+1 has a labeling no hypothesis produces.",
+   "exam": true
+  },
+  {
+   "front": "Why can the kNN prediction change with k?",
+   "back": "Different neighbours enter the vote: k=1 uses the nearest only, bigger k smooths. Choose k on a validation set.",
+   "exam": true
+  },
+  {
+   "front": "Why rescale features for kNN?",
+   "back": "A feature with huge numbers (e.g. mm) dominates the distance and the others are ignored.",
+   "exam": false
+  },
+  {
+   "front": "Anomaly score by kNN?",
+   "back": "Mean distance to the K nearest clean data points; anomaly if above a threshold (e.g. 99th percentile of normal scores).",
+   "exam": false
+  },
+  {
+   "front": "K-means update and objective?",
+   "back": "New centroid = mean of the cluster. Objective = sum of squared distances to the assigned centroid; it never increases.",
+   "exam": true
+  },
+  {
+   "front": "Entropy of a 6 plus / 4 minus node?",
+   "back": "0.971 bits.",
+   "exam": false
+  },
+  {
+   "front": "Weighted entropy of a split?",
+   "back": "Σ (n_child/n) H(child). Choose the split with the lowest value (highest gain). It can differ from accuracy.",
+   "exam": true
+  },
+  {
+   "front": "Majority vote of 5 independent classifiers, each wrong w.p. 0.3: error?",
+   "back": "P(at least 3 wrong) = 0.1323 + 0.02835 + 0.00243 = 0.163. Identical voters: stay at 0.3.",
+   "exam": false
+  },
+  {
+   "front": "When does an ensemble NOT help?",
+   "back": "A perfect prophet exists, voters have no predictive power (or are worse than chance), or they are perfectly correlated.",
+   "exam": true
+  },
+  {
+   "front": "GD step on L = (w1-3)^2 + 2(w2+1)^2 from (0,0), alpha = 0.1?",
+   "back": "Gradient (-6, 4); w1 = (0.6, -0.4); L: 11 -> 6.48 -> 3.946. Converges iff 0 < alpha < 0.5.",
+   "exam": false
+  },
+  {
+   "front": "Derive the ridge closed form (2026 Moed B Q11a).",
+   "back": "grad = 2X^T(Xw-y) + 2 lambda w = 0 -> (X^T X + lambda I) w = X^T y -> w = (X^T X + lambda I)^-1 X^T y. Do not forget I.",
+   "exam": true
+  },
+  {
+   "front": "Why is X^T X + lambda I always invertible (lambda > 0)?",
+   "back": "X^T X is positive semidefinite; adding lambda I makes every eigenvalue >= lambda > 0.",
+   "exam": true
+  },
+  {
+   "front": "Why is the ridge closed form a problem with millions of features, and what is the alternative?",
+   "back": "Inverting a d x d matrix costs O(d^3) time and O(d^2) memory. SGD costs O(d) per step.",
+   "exam": true
+  },
+  {
+   "front": "w = (0.8, -1.5), b = 0.5, x = (2, 1): probability and BCE?",
+   "back": "z = 0.6, p = 0.646; loss 0.437 if y = 1, 1.037 if y = 0.",
+   "exam": false
+  },
+  {
+   "front": "Can you compute accuracy from the logits without the softmax?",
+   "back": "Yes: softmax is monotonic, so the largest logit is the largest probability. (2026 Moed B Q7.2.)",
+   "exam": true
+  },
+  {
+   "front": "TP=40, FP=10, FN=20, TN=930: precision, recall, F1, accuracy?",
+   "back": "0.8, 0.667, 0.727, 0.97. Always-healthy: accuracy 0.94, recall 0.",
+   "exam": true
+  },
+  {
+   "front": "Effect of lowering the classification threshold?",
+   "back": "More positives: recall up (or equal), precision generally down. (2026 Moed B Q10c.)",
+   "exam": true
+  },
+  {
+   "front": "Backprop gate rules?",
+   "back": "Plus copies the upstream gradient to both inputs; multiply gives each input upstream x the other input; ReLU passes if z>0 else blocks; 1/x gives -1/x^2.",
+   "exam": true
+  },
+  {
+   "front": "Conv output size and parameter count?",
+   "back": "out = floor((n+2P-K)/S)+1; params = (K*K*C_in + 1) * M; pooling has 0 parameters; receptive field of stride-1 stack = 1 + sum(K-1).",
+   "exam": true
+  }
+ ]
+}

@@ -1,0 +1,2535 @@
+{
+ "id": "v16a-conv-1d-2d",
+ "number": 16,
+ "label": "16a",
+ "lecture": 7,
+ "lecture_title": "Deep networks and CNNs",
+ "title": "Convolutional networks, part a: tokens, convolutions and images",
+ "subtitle": "Why fully connected layers do not scale, tokens, local context, the 1D convolution, padding, stride, output-size and parameter formulas, the lecturer's Moed A question 5, then 2D images, filters, activation maps and stacked layers",
+ "source": "Week 7, slides 20-54",
+ "recitation": "none (Recitation 8 is in part b)",
+ "duration": 2082.6,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 70.46
+  },
+  {
+   "title": "Why FC fails",
+   "start": 124.78
+  },
+  {
+   "title": "Tokens and context",
+   "start": 262.88
+  },
+  {
+   "title": "The convolution layer",
+   "start": 532.66
+  },
+  {
+   "title": "Exam workshop: Moed A Q5",
+   "start": 1031.44
+  },
+  {
+   "title": "From lines to images",
+   "start": 1226.41
+  },
+  {
+   "title": "Filters and activation maps",
+   "start": 1399.11
+  },
+  {
+   "title": "Summary",
+   "start": 1952.12
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   3.32,
+   "Welcome back to Introduction to Machine Learning."
+  ],
+  [
+   3.32,
+   8.01,
+   "This is lecture seven, video sixteen, part a: convolutional networks."
+  ],
+  [
+   8.01,
+   17.84,
+   "We see why fully connected layers break on large inputs, how tokens and a shared matrix fix it, the one-dimensional convolution, and then images."
+  ],
+  [
+   17.84,
+   21.37,
+   "Along the way we solve the lecturer's Moed A question five."
+  ],
+  [
+   21.37,
+   25.85,
+   "Part b covers pooling, receptive fields, VGG and trained networks."
+  ],
+  [
+   26.85,
+   28.38,
+   "Here is today's question."
+  ],
+  [
+   28.38,
+   31.63,
+   "A neural network from week six takes an input vector."
+  ],
+  [
+   31.63,
+   36.53,
+   "What if the input has a million numbers, like a long recording or a big picture?"
+  ],
+  [
+   36.53,
+   40.45,
+   "A fully connected layer needs a million times a million weights."
+  ],
+  [
+   40.45,
+   47.68,
+   "The answer: cut the input into tokens, look only at a token and its neighbours, and reuse the same weights everywhere."
+  ],
+  [
+   47.68,
+   49.02,
+   "That is a convolution."
+  ],
+  [
+   49.72,
+   50.58,
+   "Where are we?"
+  ],
+  [
+   50.58,
+   52.68,
+   "Still deep learning, week seven."
+  ],
+  [
+   52.68,
+   58.99,
+   "Video fifteen showed why very deep networks are hard to train and how residual connections help."
+  ],
+  [
+   58.99,
+   65.89,
+   "This video is about huge inputs: handling them with few weights, first in one dimension, then for images."
+  ],
+  [
+   65.89,
+   69.76,
+   "Our patient gets a break: we use price series and pictures."
+  ],
+  [
+   70.46,
+   72.13,
+   "What you need first."
+  ],
+  [
+   72.13,
+   80.88,
+   "A fully connected layer maps a vector x with n numbers to a vector z with m numbers: z equals W x plus b."
+  ],
+  [
+   80.88,
+   86.64,
+   "W has m rows and n columns, so m times n weights, and b has m biases."
+  ],
+  [
+   86.64,
+   90.97,
+   "Each output is a dot product of one row of W with x."
+  ],
+  [
+   90.97,
+   100.22,
+   "For example, the row one, zero, minus one, on x equals four, seven, two, gives four, plus zero, minus two: two."
+  ],
+  [
+   100.92,
+   106.91,
+   "Second, counting parameters: the numbers the network learns, all weights and biases."
+  ],
+  [
+   106.91,
+   110.97,
+   "A layer from n to m numbers has m times n plus m of them."
+  ],
+  [
+   110.97,
+   114.32,
+   "From three numbers to two: six plus two, eight."
+  ],
+  [
+   114.32,
+   119.1,
+   "After the linear step we apply the ReLU, the maximum of zero and z."
+  ],
+  [
+   119.1,
+   124.08,
+   "The lecturer's exams ask you to count parameters by hand, so keep this habit."
+  ],
+  [
+   124.78,
+   127.19,
+   "Let's try the straightforward approach."
+  ],
+  [
+   127.19,
+   132.48,
+   "Take a time series, say a stock price every second: ten to the six numbers, a million."
+  ],
+  [
+   132.48,
+   136.67,
+   "We want a network that maps it to another series of the same length."
+  ],
+  [
+   136.67,
+   141.79,
+   "Think of a library with a million books where every reader must talk to every book."
+  ],
+  [
+   141.79,
+   147.39,
+   "Option one: keep the dimension, so every layer maps a million numbers to a million numbers."
+  ],
+  [
+   148.09,
+   151.91,
+   "The weight matrix W has a million rows and a million columns."
+  ],
+  [
+   151.91,
+   155.22,
+   "That is ten to the twelve weights, a million million."
+  ],
+  [
+   155.92,
+   158.67,
+   "Each weight is a number stored in four bytes."
+  ],
+  [
+   158.67,
+   163.5,
+   "So one layer takes four times ten to the twelve bytes, which is four terabytes."
+  ],
+  [
+   164.2,
+   169.74,
+   "Four terabytes for a single layer, when a good laptop has sixteen gigabytes."
+  ],
+  [
+   169.74,
+   171.93,
+   "Very slow, and extreme memory."
+  ],
+  [
+   172.63,
+   179.87,
+   "On top of that, so many weights need an enormous number of training examples, otherwise the network overfits."
+  ],
+  [
+   179.87,
+   181.07,
+   "Option one is out."
+  ],
+  [
+   181.07,
+   182.66,
+   "What about the opposite?"
+  ],
+  [
+   183.36,
+   186.94,
+   "Option two: make the output much smaller than the input."
+  ],
+  [
+   186.94,
+   193.71,
+   "For example, the first layer compresses by a factor of one thousand, from a million numbers to a thousand."
+  ],
+  [
+   194.41,
+   198.73,
+   "That needs a million times a thousand, ten to the nine weights."
+  ],
+  [
+   198.73,
+   200.1,
+   "Large, but feasible."
+  ],
+  [
+   200.8,
+   204.96,
+   "But a linear layer with so much compression loses too much information."
+  ],
+  [
+   204.96,
+   212.46,
+   "A thousand numbers cannot describe a million, so many different inputs get the same output and the network cannot separate them."
+  ],
+  [
+   212.46,
+   215.92,
+   "That is underfitting: the network is not expressive enough."
+  ],
+  [
+   216.62,
+   220.59,
+   "Option one has too many weights, option two loses information."
+  ],
+  [
+   220.59,
+   222.26,
+   "We need something smarter."
+  ],
+  [
+   222.96,
+   223.98,
+   "Pause and think."
+  ],
+  [
+   223.98,
+   229.85,
+   "A fully connected layer maps ten to the four inputs to ten to the four outputs, with biases."
+  ],
+  [
+   229.85,
+   231.13,
+   "How many parameters?"
+  ],
+  [
+   231.13,
+   237.83,
+   "Two times ten to the four; ten to the eight; ten to the eight plus ten to the four; or ten to the twelve?"
+  ],
+  [
+   237.83,
+   240.26,
+   "Pause the video if you need more time."
+  ],
+  [
+   245.26,
+   246.27,
+   "The answer is C."
+  ],
+  [
+   246.27,
+   254.1,
+   "The weight matrix has ten to the four times ten to the four, which is ten to the eight weights, plus ten to the four biases."
+  ],
+  [
+   254.1,
+   259.53,
+   "Notice how fast it grows: ten thousand numbers already give a hundred million weights."
+  ],
+  [
+   259.53,
+   262.18,
+   "A million numbers gives ten to the twelve."
+  ],
+  [
+   262.88,
+   268.5,
+   "The fix starts with a simple observation: do not treat the whole input as one vector."
+  ],
+  [
+   268.5,
+   271.55,
+   "You read a book word by word, not all at once."
+  ],
+  [
+   271.55,
+   274.59,
+   "Here is our time series, say prices over time."
+  ],
+  [
+   275.29,
+   277.91,
+   "Split it into pieces, called tokens."
+  ],
+  [
+   277.91,
+   280.76,
+   "For example, one token for each minute."
+  ],
+  [
+   280.76,
+   283.52,
+   "A token is a small piece of the input."
+  ],
+  [
+   284.22,
+   289.45,
+   "The features of a token are, for example, the list of prices in that minute."
+  ],
+  [
+   289.45,
+   292.48,
+   "We call this vector x one, x two, and so on."
+  ],
+  [
+   293.18,
+   299.38,
+   "In our example, ten to the six values are one thousand tokens, with one thousand values per token."
+  ],
+  [
+   299.38,
+   301.53,
+   "The size of a token is our choice."
+  ],
+  [
+   302.23,
+   311.63,
+   "Now, instead of one gigantic layer, apply the same small fully connected layer to every token separately: z i equals W times x i."
+  ],
+  [
+   311.63,
+   314.62,
+   "The matrix W is the same for every token."
+  ],
+  [
+   315.32,
+   320.04,
+   "W maps one thousand numbers to one thousand numbers: ten to the six weights."
+  ],
+  [
+   320.04,
+   325.13,
+   "And we do it for one thousand tokens, which means ten to the nine multiplications."
+  ],
+  [
+   325.13,
+   328.36,
+   "Ten to the six weights instead of ten to the twelve."
+  ],
+  [
+   328.36,
+   332.84,
+   "That is a huge saving, and fewer parameters also means less overfitting."
+  ],
+  [
+   333.54,
+   335.0,
+   "But there is a problem."
+  ],
+  [
+   335.0,
+   337.92,
+   "Each output z i depends only on its own token."
+  ],
+  [
+   337.92,
+   345.17,
+   "The minute before and after may matter, like a trend in the prices, or a sound that continues across the boundary."
+  ],
+  [
+   345.17,
+   350.2,
+   "With independent tokens, the network cannot model relations between neighbours."
+  ],
+  [
+   350.2,
+   359.03,
+   "This idea does not fit every problem: for a house, with rooms, area and so on, there is no order, so you look at all the features together."
+  ],
+  [
+   359.03,
+   364.18,
+   "For audio or images, we can process parts, if we also look at their surroundings."
+  ],
+  [
+   364.88,
+   366.12,
+   "So we add context."
+  ],
+  [
+   366.12,
+   368.59,
+   "For each token i, we do four things."
+  ],
+  [
+   368.59,
+   372.99,
+   "One: retrieve the other tokens relevant to token i, its context."
+  ],
+  [
+   372.99,
+   375.67,
+   "Two: aggregate the context information."
+  ],
+  [
+   375.67,
+   379.04,
+   "Three: add the information of the original token."
+  ],
+  [
+   379.04,
+   383.02,
+   "Four: run a fully connected network on this joint feature."
+  ],
+  [
+   383.02,
+   390.93,
+   "In this lecture, the context is the neighbours, combined by concatenation: writing the vectors one after the other."
+  ],
+  [
+   390.93,
+   393.47,
+   "Other choices come in later lectures."
+  ],
+  [
+   394.17,
+   395.43,
+   "Here is the picture."
+  ],
+  [
+   395.43,
+   396.25,
+   "Seven tokens."
+  ],
+  [
+   396.25,
+   397.19,
+   "Why neighbours?"
+  ],
+  [
+   397.19,
+   403.94,
+   "The nearest tokens are the most relevant, like the sentences just before and after the one you are reading."
+  ],
+  [
+   404.64,
+   409.62,
+   "To process token four, we take it together with g tokens on each side."
+  ],
+  [
+   409.62,
+   414.45,
+   "With g equal to one, that is token three, token four and token five."
+  ],
+  [
+   414.45,
+   418.58,
+   "The window has M equals two g plus one tokens: here three."
+  ],
+  [
+   419.28,
+   424.29,
+   "We concatenate the three vectors into one longer vector, and apply the matrix W."
+  ],
+  [
+   424.29,
+   432.82,
+   "If each token has one thousand numbers, the concatenation has three thousand numbers, and W maps three thousand numbers to one thousand."
+  ],
+  [
+   433.52,
+   442.17,
+   "In general, the hat on x i is the concatenation of x i minus g up to x i plus g, and z i equals W times x hat i."
+  ],
+  [
+   442.17,
+   444.56,
+   "The same W is used for every i."
+  ],
+  [
+   444.56,
+   447.34,
+   "This is already a convolution layer."
+  ],
+  [
+   448.04,
+   451.44,
+   "Let's compute a tiny example from the lecture."
+  ],
+  [
+   451.44,
+   456.99,
+   "Six tokens, each just one number: x equals one, two, zero, three, one, two."
+  ],
+  [
+   456.99,
+   464.53,
+   "The shared weights are W equals one, zero, minus one: three weights, one for each token in the window."
+  ],
+  [
+   464.53,
+   469.71,
+   "We slide the window along, and at each position compute a dot product."
+  ],
+  [
+   470.41,
+   475.16,
+   "Window one is centred on token two: it holds one, two, zero."
+  ],
+  [
+   475.16,
+   481.02,
+   "One times one, plus zero times two, plus minus one times zero, equals one."
+  ],
+  [
+   481.02,
+   482.29,
+   "So z two is one."
+  ],
+  [
+   482.99,
+   484.63,
+   "Slide by one token."
+  ],
+  [
+   484.63,
+   487.57,
+   "The window holds two, zero, three."
+  ],
+  [
+   487.57,
+   492.5,
+   "Two times one, plus zero, plus minus three, is minus one."
+  ],
+  [
+   493.2,
+   495.52,
+   "Next: zero, three, one."
+  ],
+  [
+   495.52,
+   499.36,
+   "Zero plus zero minus one is minus one."
+  ],
+  [
+   500.06,
+   502.62,
+   "And the last window: three, one, two."
+  ],
+  [
+   502.62,
+   505.05,
+   "Three times one, minus two, is one."
+  ],
+  [
+   505.05,
+   508.16,
+   "The output is one, minus one, minus one, one."
+  ],
+  [
+   508.16,
+   512.79,
+   "Tokens one and six miss a neighbour, so they get no output for now."
+  ],
+  [
+   512.79,
+   520.34,
+   "The weights one, zero, minus one compute the left neighbour minus the right neighbour: a difference detector."
+  ],
+  [
+   520.34,
+   528.92,
+   "Strictly, this operation is cross-correlation, because the filter is not flipped; deep learning calls it convolution anyway."
+  ],
+  [
+   528.92,
+   531.96,
+   "We follow the lecture and the exam: no flip."
+  ],
+  [
+   532.66,
+   534.62,
+   "Now the fully general version."
+  ],
+  [
+   534.62,
+   538.08,
+   "A token usually has several numbers, called channels."
+  ],
+  [
+   538.08,
+   543.95,
+   "In the lecture, each token has five channels, for example five measurements at one moment."
+  ],
+  [
+   543.95,
+   549.43,
+   "We arrange the input as a matrix: a row for every token, a column for every channel."
+  ],
+  [
+   549.43,
+   554.45,
+   "The first five numbers are token one, the next five are token two, and so on."
+  ],
+  [
+   555.15,
+   558.7,
+   "Here is the matrix, with six tokens and five channels."
+  ],
+  [
+   558.7,
+   562.13,
+   "Remember: channels are the numbers inside one token."
+  ],
+  [
+   562.13,
+   566.34,
+   "The window will contain several tokens, with all their channels."
+  ],
+  [
+   567.04,
+   569.17,
+   "Window one is tokens one to three."
+  ],
+  [
+   569.17,
+   572.82,
+   "That is three tokens times five channels, fifteen numbers."
+  ],
+  [
+   572.82,
+   577.29,
+   "A filter is a vector of fifteen weights, one for each of these numbers."
+  ],
+  [
+   577.29,
+   583.14,
+   "The dot product of the filter with the window gives one number, the first cell of the output."
+  ],
+  [
+   583.84,
+   587.16,
+   "Move the window by one token: tokens two to four."
+  ],
+  [
+   587.16,
+   590.82,
+   "The filter is the same, with the same fifteen weights."
+  ],
+  [
+   590.82,
+   593.13,
+   "It gives the second output number."
+  ],
+  [
+   593.83,
+   598.06,
+   "Do this for all windows: one number per window, here four numbers."
+  ],
+  [
+   598.06,
+   600.5,
+   "Together they form one output channel."
+  ],
+  [
+   601.2,
+   605.84,
+   "A second filter, with its own fifteen weights, gives a second output channel."
+  ],
+  [
+   605.84,
+   608.42,
+   "Each filter can detect a different pattern."
+  ],
+  [
+   609.12,
+   617.87,
+   "With K filters, we get K output channels, and stacking the K filters as rows gives a matrix W with K rows and fifteen columns."
+  ],
+  [
+   617.87,
+   624.74,
+   "This is exactly a fully connected layer from fifteen numbers to K numbers, applied on every window."
+  ],
+  [
+   624.74,
+   630.44,
+   "The same W on every window means fifteen K weights, whatever the number of tokens."
+  ],
+  [
+   631.14,
+   633.56,
+   "How many output positions are there?"
+  ],
+  [
+   633.56,
+   634.63,
+   "Let's derive it."
+  ],
+  [
+   634.63,
+   639.68,
+   "We have N tokens, and a window of M tokens, with no padding and stride one."
+  ],
+  [
+   640.38,
+   643.02,
+   "The first window starts at token one."
+  ],
+  [
+   643.02,
+   649.73,
+   "The last window must still fit inside the input: it covers tokens N minus M plus one, up to N."
+  ],
+  [
+   649.73,
+   654.16,
+   "So the start positions are one, two, up to N minus M plus one."
+  ],
+  [
+   654.86,
+   659.95,
+   "There are N minus M plus one start positions, so N minus M plus one outputs."
+  ],
+  [
+   659.95,
+   665.18,
+   "Check with the example: six minus three plus one is four outputs, as we found."
+  ],
+  [
+   665.18,
+   668.13,
+   "With a window of three, that is N minus two."
+  ],
+  [
+   668.83,
+   670.57,
+   "Here it is as a picture."
+  ],
+  [
+   670.57,
+   672.6,
+   "Six tokens, window of three."
+  ],
+  [
+   672.6,
+   675.36,
+   "Window one covers tokens one to three."
+  ],
+  [
+   676.06,
+   678.86,
+   "Window two: tokens two to four."
+  ],
+  [
+   679.56,
+   682.52,
+   "Window three: tokens three to five."
+  ],
+  [
+   683.22,
+   686.14,
+   "Window four: tokens four to six."
+  ],
+  [
+   686.84,
+   691.04,
+   "A fifth window would need token seven, which does not exist."
+  ],
+  [
+   691.04,
+   693.55,
+   "So four outputs: N minus M plus one."
+  ],
+  [
+   693.55,
+   698.38,
+   "Notice that we lost two tokens: the output is shorter than the input."
+  ],
+  [
+   698.38,
+   699.64,
+   "Can we avoid that?"
+  ],
+  [
+   700.34,
+   701.78,
+   "Yes, with padding."
+  ],
+  [
+   701.78,
+   707.69,
+   "Without it, the first and last tokens never sit in the middle of a window."
+  ],
+  [
+   707.69,
+   712.41,
+   "Our example input is again one, two, zero, three, one, two."
+  ],
+  [
+   713.11,
+   716.19,
+   "Padding means adding a zero token on each side."
+  ],
+  [
+   716.19,
+   718.42,
+   "Think of a frame around a picture."
+  ],
+  [
+   718.42,
+   724.92,
+   "On the lecture slide, the five zeros you see for five channels are one zero token, not five tokens."
+  ],
+  [
+   725.62,
+   733.47,
+   "Now the input has N plus two tokens, and the output has N plus two minus M plus one, which for M equals three is N."
+  ],
+  [
+   733.47,
+   735.86,
+   "The output is as long as the input."
+  ],
+  [
+   736.56,
+   741.18,
+   "Another setting is the stride: how many tokens the window moves each time."
+  ],
+  [
+   741.18,
+   742.49,
+   "Until now it was one."
+  ],
+  [
+   742.49,
+   747.23,
+   "Think of walking in steps: a stride of two means taking two tiles at a time."
+  ],
+  [
+   747.23,
+   748.97,
+   "Here is the lecture's slide."
+  ],
+  [
+   749.67,
+   753.37,
+   "With stride two, the first window starts at token one."
+  ],
+  [
+   754.07,
+   757.98,
+   "The next starts at token three, because we moved two tokens."
+  ],
+  [
+   758.68,
+   765.77,
+   "Then token five, but a window starting there needs tokens five, six and seven, and there is no seventh token."
+  ],
+  [
+   765.77,
+   769.61,
+   "So only two outputs, about half as many as with stride one."
+  ],
+  [
+   769.61,
+   771.95,
+   "Stride is used to shrink the output."
+  ],
+  [
+   772.65,
+   777.71,
+   "Now let's put padding and stride together, and derive the general formula."
+  ],
+  [
+   777.71,
+   783.45,
+   "We pad with P zero tokens on each side, so the padded input has N plus two P tokens."
+  ],
+  [
+   784.15,
+   791.76,
+   "The windows can start at token one, up to the last place where the window still fits: N plus two P minus M plus one."
+  ],
+  [
+   792.46,
+   803.67,
+   "With stride S, we do not use every start, only one, one plus S, one plus two S, and so on, one plus k S for k equals zero, one, two."
+  ],
+  [
+   804.37,
+   809.23,
+   "We need one plus k S to be at most N plus two P minus M plus one."
+  ],
+  [
+   809.23,
+   816.19,
+   "Subtract one from both sides, divide by S, and we get k at most N plus two P minus M, over S."
+  ],
+  [
+   816.19,
+   823.52,
+   "Since k is a whole number, the largest allowed k is the integer part, the floor, of that fraction."
+  ],
+  [
+   824.22,
+   830.28,
+   "The values of k run from zero up to that floor, so there are floor plus one windows."
+  ],
+  [
+   830.28,
+   832.81,
+   "This is the formula from the slide."
+  ],
+  [
+   832.81,
+   843.78,
+   "Important for the exam: The lecturer uses this formula in Moed A and in Moed B, in the form n plus two P minus K, over S, plus one, where K is the kernel size."
+  ],
+  [
+   844.48,
+   850.16,
+   "Check the formula on the lecture's examples, with N equal six and M equal three."
+  ],
+  [
+   850.16,
+   856.06,
+   "No padding, stride one: floor of three over one is three, plus one is four outputs."
+  ],
+  [
+   856.06,
+   856.98,
+   "That matches."
+  ],
+  [
+   857.68,
+   864.3,
+   "One zero on each side: six plus two minus three is five, plus one is six outputs."
+  ],
+  [
+   864.3,
+   873.44,
+   "The first window is zero, one, two: one times zero, plus zero times one, plus minus one times two, is minus two."
+  ],
+  [
+   873.44,
+   878.59,
+   "The outputs are minus two, one, minus one, minus one, one, one."
+  ],
+  [
+   879.29,
+   886.75,
+   "Stride two, no padding: three over two is one and a half, rounded down to one, plus one is two outputs."
+  ],
+  [
+   886.75,
+   892.1,
+   "They are the windows starting at tokens one and three: one, and minus one."
+  ],
+  [
+   892.8,
+   897.48,
+   "Here is the lecture's own slide with exactly these three variants of the example."
+  ],
+  [
+   897.48,
+   899.38,
+   "Compare it with what we computed."
+  ],
+  [
+   900.08,
+   901.83,
+   "Now the parameter count."
+  ],
+  [
+   901.83,
+   905.25,
+   "A filter covers M tokens, each with C channels."
+  ],
+  [
+   905.25,
+   907.87,
+   "So one filter has M times C weights."
+  ],
+  [
+   907.87,
+   913.26,
+   "In the lecture example, three tokens times five channels, fifteen weights."
+  ],
+  [
+   913.96,
+   923.71,
+   "Add one bias for each filter, because the output of a window is W x hat plus b, followed by a ReLU like in any fully connected layer."
+  ],
+  [
+   923.71,
+   925.69,
+   "So M C plus one per filter."
+  ],
+  [
+   926.39,
+   929.9,
+   "With K filters, the total is K times M C plus one."
+  ],
+  [
+   929.9,
+   932.77,
+   "In the lecture example, fifteen K plus K."
+  ],
+  [
+   932.77,
+   936.06,
+   "Notice what is missing: the number of tokens N."
+  ],
+  [
+   936.06,
+   941.81,
+   "We reuse the same weights on every window, so the layer works on any input length."
+  ],
+  [
+   941.81,
+   943.91,
+   "This is called weight sharing."
+  ],
+  [
+   944.61,
+   950.18,
+   "For the lecture's series: window of three tokens, one thousand channels, one thousand filters."
+  ],
+  [
+   950.18,
+   955.81,
+   "Three times one thousand times one thousand is three million weights, plus one thousand biases."
+  ],
+  [
+   955.81,
+   959.42,
+   "Compare with ten to the twelve for the fully connected layer."
+  ],
+  [
+   960.12,
+   961.86,
+   "Compare with our huge series."
+  ],
+  [
+   961.86,
+   971.27,
+   "A filter has three tokens times one thousand channels, three thousand weights, and one thousand filters give three million weights, plus one thousand biases."
+  ],
+  [
+   971.27,
+   979.61,
+   "Instead of ten to the twelve weights, four terabytes, that is about twelve megabytes, and it does not depend on how many tokens we feed in."
+  ],
+  [
+   980.31,
+   985.67,
+   "That is three hundred thousand times fewer weights, and every output still sees its neighbours."
+  ],
+  [
+   985.67,
+   990.36,
+   "Any linear layer in a network can be replaced by a convolution layer like this one."
+  ],
+  [
+   991.06,
+   992.22,
+   "Pause and think."
+  ],
+  [
+   992.22,
+   1001.37,
+   "A convolution layer has C equals five input channels, a window of M equals three tokens, and K equals ten filters, with biases."
+  ],
+  [
+   1001.37,
+   1002.81,
+   "How many parameters?"
+  ],
+  [
+   1002.81,
+   1008.36,
+   "A hundred and fifty; a hundred and sixty; fifty; or a hundred and sixty-five?"
+  ],
+  [
+   1008.36,
+   1011.1,
+   "Pause the video if you need more time."
+  ],
+  [
+   1016.1,
+   1017.23,
+   "The answer is B."
+  ],
+  [
+   1017.23,
+   1022.44,
+   "Each filter has three times five, fifteen weights, plus one bias, sixteen."
+  ],
+  [
+   1022.44,
+   1025.04,
+   "Ten filters give a hundred and sixty."
+  ],
+  [
+   1025.04,
+   1026.94,
+   "Choice A forgot the biases."
+  ],
+  [
+   1026.94,
+   1030.74,
+   "And the number of tokens in the input does not matter."
+  ],
+  [
+   1031.44,
+   1038.19,
+   "Time for the exam workshop: The lecturer's twenty twenty-six Moed A, question five, six points."
+  ],
+  [
+   1038.19,
+   1042.71,
+   "Important for the exam: it is exactly what we just learned."
+  ],
+  [
+   1042.71,
+   1047.15,
+   "Part a: the input is x equals two, zero, three, one, four."
+  ],
+  [
+   1047.15,
+   1054.05,
+   "The filter is w equals one, minus one: kernel size two, stride one, padding zero, no bias."
+  ],
+  [
+   1054.05,
+   1058.27,
+   "Compute the output, showing the steps for each element."
+  ],
+  [
+   1058.27,
+   1070.07,
+   "Part b: a one-dimensional layer with D equals sixty-four input channels, M equals twenty filters, kernel size K equals five, and a single bias per filter."
+  ],
+  [
+   1070.07,
+   1072.29,
+   "How many parameters in total?"
+  ],
+  [
+   1072.99,
+   1074.11,
+   "First, the plan."
+  ],
+  [
+   1074.11,
+   1086.35,
+   "Careful with the letters: in the lecture, M is the window and K the number of filters, but in this exam K is the kernel size, M the number of filters, and D the input channels."
+  ],
+  [
+   1086.35,
+   1088.23,
+   "Always read the definition."
+  ],
+  [
+   1088.23,
+   1096.86,
+   "For part a, find the output length first: five plus zero minus two, over one, plus one, equals four, then four dot products."
+  ],
+  [
+   1096.86,
+   1104.45,
+   "For part b, a filter has kernel size times input channels weights plus one bias, times the number of filters."
+  ],
+  [
+   1104.45,
+   1110.36,
+   "State your assumptions: the official answer accepts other clearly stated conventions."
+  ],
+  [
+   1111.06,
+   1115.37,
+   "Part a, window one: the input entries two and zero."
+  ],
+  [
+   1115.37,
+   1119.86,
+   "Two times one, plus zero times minus one, equals two."
+  ],
+  [
+   1119.86,
+   1121.21,
+   "So y one is two."
+  ],
+  [
+   1121.91,
+   1124.22,
+   "Window two: zero and three."
+  ],
+  [
+   1124.22,
+   1129.59,
+   "Zero times one, plus three times minus one, equals minus three."
+  ],
+  [
+   1130.29,
+   1132.81,
+   "Window three: three and one."
+  ],
+  [
+   1132.81,
+   1135.24,
+   "Three minus one equals two."
+  ],
+  [
+   1135.94,
+   1137.93,
+   "Window four: one and four."
+  ],
+  [
+   1137.93,
+   1140.53,
+   "One minus four equals minus three."
+  ],
+  [
+   1140.53,
+   1144.97,
+   "The answer is y equals two, minus three, two, minus three."
+  ],
+  [
+   1144.97,
+   1158.45,
+   "The official solution also accepts the padded version: with zero padding on both sides the length is six, and the output is minus two, two, minus three, two, minus three, four."
+  ],
+  [
+   1158.45,
+   1167.64,
+   "Check: the first window is zero, two, so zero times one minus two is minus two, and the last is four, zero, giving four."
+  ],
+  [
+   1168.34,
+   1168.79,
+   "Part b."
+  ],
+  [
+   1168.79,
+   1174.69,
+   "Each filter looks at all the input channels, and learns a separate kernel for each channel."
+  ],
+  [
+   1174.69,
+   1181.49,
+   "So one filter has kernel size five, times sixty-four channels, equal to three hundred and twenty weights."
+  ],
+  [
+   1182.19,
+   1187.3,
+   "Add the single bias of the filter: three hundred and twenty-one parameters per filter."
+  ],
+  [
+   1188.0,
+   1195.03,
+   "Multiply by the twenty filters: three hundred and twenty-one times twenty is six thousand four hundred and twenty."
+  ],
+  [
+   1195.03,
+   1196.75,
+   "That is the official answer."
+  ],
+  [
+   1196.75,
+   1206.48,
+   "Check it another way: five times sixty-four times twenty is six thousand four hundred weights, plus twenty biases, gives six thousand four hundred and twenty."
+  ],
+  [
+   1207.18,
+   1219.67,
+   "The official answer also accepts a bias for every input channel inside each filter: three hundred and twenty plus sixty-four is three hundred and eighty-four, times twenty is seven thousand six hundred and eighty."
+  ],
+  [
+   1219.67,
+   1224.36,
+   "Either way, the number of parameters does not depend on the length of the input."
+  ],
+  [
+   1224.36,
+   1225.71,
+   "That is weight sharing."
+  ],
+  [
+   1226.41,
+   1228.27,
+   "Here is the lecture's slide."
+  ],
+  [
+   1228.27,
+   1232.45,
+   "Images are two-dimensional, but the idea is the same as before."
+  ],
+  [
+   1232.45,
+   1235.64,
+   "We tokenize the image: we split it into patches."
+  ],
+  [
+   1235.64,
+   1240.55,
+   "On the slide, an apple picture is cut into a four by four grid of patches."
+  ],
+  [
+   1240.55,
+   1247.39,
+   "The smallest possible patch is a single pixel, and a pixel has three colours, which are three channels."
+  ],
+  [
+   1248.09,
+   1251.11,
+   "Think of a picture as a mosaic of small tiles."
+  ],
+  [
+   1251.11,
+   1254.85,
+   "Here an image is cut into a four by four grid of patches."
+  ],
+  [
+   1254.85,
+   1260.16,
+   "Earlier, our tokens sat in a row, so each token had a left and a right neighbour."
+  ],
+  [
+   1260.86,
+   1265.28,
+   "Each patch is one token, and its features are the colours of its pixels."
+  ],
+  [
+   1265.28,
+   1273.56,
+   "For example, if you cut a four hundred by four hundred image into patches of one hundred by one hundred pixels, you get sixteen tokens."
+  ],
+  [
+   1274.26,
+   1276.89,
+   "The smallest patch is a single pixel."
+  ],
+  [
+   1276.89,
+   1280.51,
+   "It has three numbers: how much red, green and blue."
+  ],
+  [
+   1280.51,
+   1283.5,
+   "So a pixel is a token with three channels."
+  ],
+  [
+   1283.5,
+   1287.62,
+   "Convolutional networks usually work with pixels as tokens."
+  ],
+  [
+   1288.32,
+   1291.88,
+   "Same as before, a token is a vector of channels."
+  ],
+  [
+   1291.88,
+   1298.78,
+   "What is new: in an image, a token has neighbours on four sides, left, right, above and below."
+  ],
+  [
+   1298.78,
+   1301.67,
+   "So the context becomes two-dimensional."
+  ],
+  [
+   1302.37,
+   1304.53,
+   "So what is the context of a token?"
+  ],
+  [
+   1304.53,
+   1307.91,
+   "The nearest tokens: its neighbours in all directions."
+  ],
+  [
+   1307.91,
+   1313.45,
+   "With a window size M equal to three, we take the three by three block around the token."
+  ],
+  [
+   1313.45,
+   1316.5,
+   "That is nine tokens, including the token itself."
+  ],
+  [
+   1317.2,
+   1322.65,
+   "Just like in one dimension, we concatenate them, writing the vectors one after the other."
+  ],
+  [
+   1322.65,
+   1326.87,
+   "The lecture uses the order of the numbers one to nine in the picture."
+  ],
+  [
+   1326.87,
+   1332.0,
+   "Here f is the C channels of one token, and t of i, j is the long vector of all nine."
+  ],
+  [
+   1332.0,
+   1338.18,
+   "Note the lecture's index i runs horizontally and j vertically, the opposite of the matrix convention."
+  ],
+  [
+   1338.88,
+   1348.36,
+   "Then, for each token, we run a fully connected layer on this long vector: the new token is the maximum of zero and W times t plus b."
+  ],
+  [
+   1348.36,
+   1353.1,
+   "W has K rows and nine C columns, and the new token has K channels."
+  ],
+  [
+   1353.1,
+   1355.76,
+   "The same W is used at every position."
+  ],
+  [
+   1355.76,
+   1358.92,
+   "This is a two-dimensional convolution layer."
+  ],
+  [
+   1359.62,
+   1360.73,
+   "Plug in numbers."
+  ],
+  [
+   1360.73,
+   1365.04,
+   "For a colour image, C is three, so t has twenty-seven numbers."
+  ],
+  [
+   1365.04,
+   1374.36,
+   "With K equal to sixteen new channels, W is sixteen by twenty-seven, which is four hundred and thirty-two weights, plus sixteen biases."
+  ],
+  [
+   1374.36,
+   1378.53,
+   "Remember the number twenty-seven: it comes back in the exam."
+  ],
+  [
+   1379.23,
+   1382.27,
+   "Here is the lecture's slide: the same formula."
+  ],
+  [
+   1382.27,
+   1387.37,
+   "Concatenate the nine neighbours, multiply by W, add the bias, apply the ReLU."
+  ],
+  [
+   1387.37,
+   1395.76,
+   "Splitting the image into separate, non-overlapping patches is a special case: a convolution whose stride equals the patch size."
+  ],
+  [
+   1395.76,
+   1398.41,
+   "The stride can be one, or anything else."
+  ],
+  [
+   1399.11,
+   1404.83,
+   "Now the same layer from a second point of view: a filter sliding over the image."
+  ],
+  [
+   1404.83,
+   1408.34,
+   "This slide comes from the Stanford course CS231n."
+  ],
+  [
+   1408.34,
+   1413.63,
+   "A colour image is thirty-two pixels high, thirty-two wide, and three deep."
+  ],
+  [
+   1413.63,
+   1418.78,
+   "CS231n says depth; we say channels: the three colour numbers of a pixel."
+  ],
+  [
+   1418.78,
+   1421.79,
+   "Each pixel is a token with three channels."
+  ],
+  [
+   1422.49,
+   1424.36,
+   "Here is the image as a block."
+  ],
+  [
+   1424.36,
+   1427.53,
+   "Height thirty-two, width thirty-two, depth three."
+  ],
+  [
+   1427.53,
+   1432.9,
+   "Imagine a stack of three coloured sheets, one for red, one for green, one for blue."
+  ],
+  [
+   1433.6,
+   1435.18,
+   "Now take a small filter."
+  ],
+  [
+   1435.18,
+   1439.59,
+   "It is five pixels high, five wide, and as deep as the image: three."
+  ],
+  [
+   1439.59,
+   1442.88,
+   "Filters always extend the full depth of the input."
+  ],
+  [
+   1442.88,
+   1448.08,
+   "Same as in one dimension, where the window took all the channels of its tokens."
+  ],
+  [
+   1448.78,
+   1451.34,
+   "How many weights does this filter have?"
+  ],
+  [
+   1451.34,
+   1457.71,
+   "It covers five by five, twenty-five pixels, and each pixel has three channels with a weight each."
+  ],
+  [
+   1457.71,
+   1462.97,
+   "So five times five times three is seventy-five weights: one row of the matrix W."
+  ],
+  [
+   1462.97,
+   1468.36,
+   "In one dimension, a window of three tokens with five channels had fifteen weights."
+  ],
+  [
+   1468.36,
+   1470.14,
+   "Now the window is a square."
+  ],
+  [
+   1470.84,
+   1475.54,
+   "Put the filter on a chunk of the image of size five by five by three."
+  ],
+  [
+   1475.54,
+   1481.82,
+   "Multiply entry by entry, and add everything: that is a seventy-five dimensional dot product."
+  ],
+  [
+   1481.82,
+   1482.84,
+   "Add the bias b."
+  ],
+  [
+   1482.84,
+   1486.52,
+   "The result is one single number, w transpose x plus b."
+  ],
+  [
+   1486.52,
+   1491.91,
+   "Then slide the filter to the next position, with the same seventy-five weights."
+  ],
+  [
+   1492.61,
+   1494.7,
+   "Let's do this with small numbers."
+  ],
+  [
+   1494.7,
+   1498.95,
+   "This example is not on the slide: I added it to show the mechanics."
+  ],
+  [
+   1498.95,
+   1505.92,
+   "A four by four image with one channel, and a three by three filter with ones, zeros and minus ones in columns."
+  ],
+  [
+   1505.92,
+   1511.81,
+   "It compares the left column of a window with the right column, so it detects a vertical edge."
+  ],
+  [
+   1511.81,
+   1513.27,
+   "No padding, stride one."
+  ],
+  [
+   1513.97,
+   1517.41,
+   "Window one is the top-left three by three block."
+  ],
+  [
+   1517.41,
+   1521.12,
+   "Multiply each pixel by the weight above it, and add."
+  ],
+  [
+   1521.12,
+   1525.13,
+   "The left column is one, three, zero, which adds to four."
+  ],
+  [
+   1525.13,
+   1530.5,
+   "The right column is zero, two, one, which adds to three, with a minus sign."
+  ],
+  [
+   1530.5,
+   1532.21,
+   "Four minus three is one."
+  ],
+  [
+   1532.91,
+   1535.33,
+   "Slide one step to the right."
+  ],
+  [
+   1535.33,
+   1541.21,
+   "The block now holds two, zero, one; one, two, zero; two, one, three."
+  ],
+  [
+   1541.21,
+   1545.97,
+   "The left column adds to five, the right column to four."
+  ],
+  [
+   1545.97,
+   1547.96,
+   "Five minus four is one."
+  ],
+  [
+   1548.66,
+   1551.86,
+   "Now go down one row and back to the left."
+  ],
+  [
+   1551.86,
+   1554.99,
+   "Left column three, zero, one gives four."
+  ],
+  [
+   1554.99,
+   1557.96,
+   "Right column two, one, two gives five."
+  ],
+  [
+   1557.96,
+   1560.23,
+   "Four minus five is minus one."
+  ],
+  [
+   1560.93,
+   1564.59,
+   "And the last window, one step to the right again."
+  ],
+  [
+   1564.59,
+   1567.5,
+   "Left column one, two, zero gives three."
+  ],
+  [
+   1567.5,
+   1570.57,
+   "Right column zero, three, one gives four."
+  ],
+  [
+   1570.57,
+   1572.81,
+   "Three minus four is minus one."
+  ],
+  [
+   1572.81,
+   1577.74,
+   "The output is a two by two matrix: one, one, minus one, minus one."
+  ],
+  [
+   1577.74,
+   1582.3,
+   "Four minus three plus one is two positions in each direction."
+  ],
+  [
+   1582.3,
+   1585.22,
+   "Same filter at every position, no flip."
+  ],
+  [
+   1585.92,
+   1587.73,
+   "Now back to the colour image."
+  ],
+  [
+   1587.73,
+   1594.36,
+   "We slide the five by five by three filter over all spatial locations, and compute one dot product at each."
+  ],
+  [
+   1594.36,
+   1600.68,
+   "The result, on the slide, is a twenty-eight by twenty-eight map of numbers, called an activation map."
+  ],
+  [
+   1600.68,
+   1603.18,
+   "An activation map is one output channel."
+  ],
+  [
+   1603.18,
+   1605.31,
+   "Where does twenty-eight come from?"
+  ],
+  [
+   1606.01,
+   1609.57,
+   "Look along one row of the image: thirty-two pixels."
+  ],
+  [
+   1609.57,
+   1612.51,
+   "A filter five pixels wide slides along it."
+  ],
+  [
+   1613.21,
+   1616.5,
+   "The first position covers pixels one to five."
+  ],
+  [
+   1617.2,
+   1621.8,
+   "The last position that still fits covers pixels twenty-eight to thirty-two."
+  ],
+  [
+   1621.8,
+   1625.48,
+   "So the filter starts at pixels one, two, up to twenty-eight."
+  ],
+  [
+   1626.18,
+   1630.43,
+   "That is thirty-two minus five plus one, twenty-eight positions per row."
+  ],
+  [
+   1630.43,
+   1634.93,
+   "The same holds for the columns, so the map is twenty-eight by twenty-eight."
+  ],
+  [
+   1634.93,
+   1640.56,
+   "This is exactly the one-dimensional formula from before, applied to each direction separately."
+  ],
+  [
+   1641.26,
+   1644.0,
+   "Let's write the output size for images."
+  ],
+  [
+   1644.0,
+   1647.8,
+   "The rows behave exactly like the one-dimensional case."
+  ],
+  [
+   1647.8,
+   1659.06,
+   "With H pixels of height, a kernel of size K, P zeros on each side, and stride S, the number of positions is the floor of H plus two P minus K, over S, plus one."
+  ],
+  [
+   1659.06,
+   1665.33,
+   "Note the letters: in this video I use the letters of the lecturer's exam, K for the kernel size."
+  ],
+  [
+   1666.03,
+   1671.35,
+   "The columns follow the same rule, independently: the same formula with the width W."
+  ],
+  [
+   1671.35,
+   1675.65,
+   "With a square image and a square kernel, the two numbers are equal."
+  ],
+  [
+   1676.35,
+   1677.94,
+   "Check with the lecture."
+  ],
+  [
+   1677.94,
+   1683.58,
+   "Thirty-two plus zero minus five is twenty-seven, over one, plus one: twenty-eight."
+  ],
+  [
+   1683.58,
+   1686.34,
+   "The map is twenty-eight by twenty-eight."
+  ],
+  [
+   1687.04,
+   1695.15,
+   "And if we pad with two zeros on each side: thirty-two plus four minus five is thirty-one, plus one is thirty-two."
+  ],
+  [
+   1695.15,
+   1696.37,
+   "The size is kept."
+  ],
+  [
+   1696.37,
+   1707.29,
+   "In general, for an odd kernel size K and stride one, padding K minus one over two keeps the size: one for a three by three kernel, two for five by five."
+  ],
+  [
+   1707.99,
+   1713.22,
+   "A second filter, drawn in green on the slide, has its own seventy-five weights."
+  ],
+  [
+   1713.22,
+   1717.32,
+   "It gives a second twenty-eight by twenty-eight activation map."
+  ],
+  [
+   1717.32,
+   1720.75,
+   "Using a second filter means using a second row of W."
+  ],
+  [
+   1720.75,
+   1726.38,
+   "Each filter can detect a different pattern: one an edge, another a colour, and so on."
+  ],
+  [
+   1727.08,
+   1731.52,
+   "Here are our two filters and their two maps, stacked one behind the other."
+  ],
+  [
+   1732.22,
+   1735.32,
+   "With six filters, we get six activation maps."
+  ],
+  [
+   1735.32,
+   1740.98,
+   "Stack them, and we obtain a new image of size twenty-eight by twenty-eight by six."
+  ],
+  [
+   1740.98,
+   1741.88,
+   "Six channels."
+  ],
+  [
+   1741.88,
+   1745.06,
+   "This new image is the input to the next layer."
+  ],
+  [
+   1745.76,
+   1747.57,
+   "Here is the lecture's slide."
+  ],
+  [
+   1747.57,
+   1756.0,
+   "Six filters of size five by five give six activation maps, which we stack into a new image of twenty-eight by twenty-eight by six."
+  ],
+  [
+   1756.7,
+   1760.8,
+   "Now the parameter count, which the lecturer asks in both exams."
+  ],
+  [
+   1760.8,
+   1765.04,
+   "One filter covers K by K pixels, and all C input channels."
+  ],
+  [
+   1765.04,
+   1767.67,
+   "So it has K times K times C weights."
+  ],
+  [
+   1767.67,
+   1772.78,
+   "For the lecture's filter: five times five times three is seventy-five."
+  ],
+  [
+   1773.48,
+   1777.29,
+   "Each filter also has one bias, added to its dot product."
+  ],
+  [
+   1777.29,
+   1782.24,
+   "So K squared C plus one per filter: seventy-six for the lecture's filter."
+  ],
+  [
+   1782.94,
+   1786.79,
+   "With M filters, the total is M times K squared C plus one."
+  ],
+  [
+   1786.79,
+   1790.9,
+   "Notice that the image height and width are not in the formula."
+  ],
+  [
+   1790.9,
+   1796.26,
+   "The same filters are used at every position: weight sharing, as in one dimension."
+  ],
+  [
+   1796.96,
+   1801.51,
+   "For the lecture: six filters, kernel five, three input channels."
+  ],
+  [
+   1801.51,
+   1811.72,
+   "Six times seventy-five plus one, is six times seventy-six, four hundred and fifty-six parameters: four hundred and fifty weights and six biases."
+  ],
+  [
+   1812.42,
+   1813.47,
+   "Pause and think."
+  ],
+  [
+   1813.47,
+   1823.43,
+   "A convolution layer on a thirty-two by thirty-two by three image has ten filters of size three by three, no padding, stride one, and one bias per filter."
+  ],
+  [
+   1823.43,
+   1826.94,
+   "What are the output size and the number of parameters?"
+  ],
+  [
+   1826.94,
+   1829.42,
+   "Pause the video if you need more time."
+  ],
+  [
+   1834.42,
+   1835.53,
+   "The answer is A."
+  ],
+  [
+   1835.53,
+   1839.84,
+   "Height and width: thirty-two minus three, plus one, is thirty."
+  ],
+  [
+   1839.84,
+   1842.63,
+   "The depth is the number of filters, ten."
+  ],
+  [
+   1842.63,
+   1850.21,
+   "Parameters: each filter has three times three times three, twenty-seven weights, plus one bias, twenty-eight."
+  ],
+  [
+   1850.21,
+   1852.72,
+   "Times ten is two hundred and eighty."
+  ],
+  [
+   1852.72,
+   1858.56,
+   "Answer B forgot the biases, and answer C ignored the missing border without padding."
+  ],
+  [
+   1859.26,
+   1864.53,
+   "A convolutional network, a ConvNet, is a sequence of convolution layers interspersed with activation functions."
+  ],
+  [
+   1864.53,
+   1869.33,
+   "After each convolution, we apply the ReLU, the maximum of zero and the number, to every output entry."
+  ],
+  [
+   1869.33,
+   1877.06,
+   "On the slide, a thirty-two by thirty-two by three image goes through six five by five by three filters and a ReLU, and becomes twenty-eight by twenty-eight by six."
+  ],
+  [
+   1877.06,
+   1881.1,
+   "A fully connected network needs a non-linearity between layers, and so does this one."
+  ],
+  [
+   1881.8,
+   1883.6,
+   "Let's stack a second layer."
+  ],
+  [
+   1883.6,
+   1885.21,
+   "We start from our image."
+  ],
+  [
+   1885.91,
+   1893.95,
+   "Layer one: six filters of size five by five by three, then ReLU, gives twenty-eight by twenty-eight by six."
+  ],
+  [
+   1894.65,
+   1900.5,
+   "Its parameters, as we counted: six times seventy-six, four hundred and fifty-six."
+  ],
+  [
+   1901.2,
+   1908.63,
+   "Layer two takes this new image, which has six channels, and applies, say, ten filters of size five by five."
+  ],
+  [
+   1908.63,
+   1914.87,
+   "Careful: its filters must extend the full depth of the input, which is now six, not three."
+  ],
+  [
+   1914.87,
+   1919.8,
+   "So a filter has five times five times six, a hundred and fifty weights."
+  ],
+  [
+   1919.8,
+   1925.83,
+   "No padding, so the size shrinks again: twenty-eight minus five plus one is twenty-four."
+  ],
+  [
+   1925.83,
+   1929.16,
+   "The output is twenty-four by twenty-four by ten."
+  ],
+  [
+   1929.86,
+   1939.25,
+   "Parameters of layer two: ten filters, each with a hundred and fifty weights and one bias, so ten times a hundred and fifty-one, fifteen hundred and ten."
+  ],
+  [
+   1939.25,
+   1943.51,
+   "The total for both layers is one thousand nine hundred and sixty-six."
+  ],
+  [
+   1943.51,
+   1951.42,
+   "The number of input channels of each layer is the number of output channels of the previous one: that rule makes the shapes fit."
+  ],
+  [
+   1952.12,
+   1953.2,
+   "Common mix-ups."
+  ],
+  [
+   1953.2,
+   1956.1,
+   "One: the letters change between sources."
+  ],
+  [
+   1956.1,
+   1960.44,
+   "In the lecture, M is the window and K the number of filters."
+  ],
+  [
+   1960.44,
+   1967.25,
+   "In the lecturer's exam, K is the kernel size, M the number of filters, and D or C the input channels."
+  ],
+  [
+   1967.25,
+   1968.55,
+   "Read the question."
+  ],
+  [
+   1968.55,
+   1973.47,
+   "Two: parameters do not depend on the input length or the image size."
+  ],
+  [
+   1973.47,
+   1978.03,
+   "Three: a filter spans all the input channels, and has one bias."
+  ],
+  [
+   1978.03,
+   1981.0,
+   "Four: without padding the output shrinks."
+  ],
+  [
+   1981.0,
+   1983.32,
+   "Five: no flipping of the filter."
+  ],
+  [
+   1984.02,
+   1985.12,
+   "Let's summarize."
+  ],
+  [
+   1985.12,
+   1990.23,
+   "A fully connected layer on a million inputs has ten to the twelve weights."
+  ],
+  [
+   1990.23,
+   1996.44,
+   "So we split the input into tokens and use the same matrix W on every window of neighbours."
+  ],
+  [
+   1996.44,
+   2008.85,
+   "A filter has window times channels weights, the output length is the floor of N plus two P minus M, over S, plus one, and the parameters are K times M C plus one, independent of N."
+  ],
+  [
+   2008.85,
+   2017.2,
+   "In the lecturer's Moed A question five: two, minus three, two, minus three, and six thousand four hundred and twenty parameters."
+  ],
+  [
+   2017.2,
+   2030.31,
+   "For images, a pixel is a token with C channels, a K by K by C filter gives one activation map, and the parameters are M times K squared C plus one: four hundred and fifty-six in the lecture."
+  ],
+  [
+   2031.01,
+   2035.81,
+   "Before video sixteen b, close your notes and answer these from memory."
+  ],
+  [
+   2035.81,
+   2043.7,
+   "One: why does a fully connected layer on a million inputs not work, and what do tokens and the shared matrix W fix?"
+  ],
+  [
+   2043.7,
+   2061.94,
+   "Two: the output length for N equal ten, M equal three, P equal one, S equal two, which is five; and the parameters of a one-dimensional layer with sixteen input channels, a window of five, and thirty-two filters with biases: two thousand five hundred and ninety-two."
+  ],
+  [
+   2061.94,
+   2066.94,
+   "Three: why does a five by five by three filter have seventy-five weights?"
+  ],
+  [
+   2066.94,
+   2076.82,
+   "And a sixty-four by sixty-four by three image through eight filters, three by three, padding one, stride one, with biases: shape and parameters?"
+  ],
+  [
+   2076.82,
+   2081.89,
+   "Sixty-four, sixty-four, eight, and two hundred and twenty-four parameters."
+  ]
+ ],
+ "file": "videos/v16a-conv-1d-2d.mp4",
+ "captions": "videos/v16a-conv-1d-2d.vtt",
+ "questions": [
+  {
+   "q": "A fully connected layer maps 10^6 numbers to 10^6 numbers. Roughly how many weights, and how much memory at 4 bytes each?",
+   "options": [
+    "10^6 weights, 4 MB",
+    "10^9 weights, 4 GB",
+    "10^12 weights, 4 TB",
+    "10^18 weights, 4 EB"
+   ],
+   "answer": 2,
+   "explain": "W is 10^6 x 10^6 = 10^12 weights; times 4 bytes = 4 x 10^12 bytes = 4 TB."
+  },
+  {
+   "q": "Why does compressing 10^6 inputs to 10^3 in the first layer not solve the problem?",
+   "options": [
+    "It needs more weights than before",
+    "A linear layer with that much compression loses too much information (different inputs map to the same output)",
+    "ReLU cannot be applied",
+    "The loss becomes convex"
+   ],
+   "answer": 1,
+   "explain": "10^6 x 10^3 = 10^9 weights is feasible, but 1000 numbers cannot describe 10^6 numbers, so information is lost (underfitting)."
+  },
+  {
+   "q": "We run the same W on every token independently (no context). What is the main limitation?",
+   "options": [
+    "Too many weights",
+    "It cannot model relations between neighbouring tokens",
+    "W must be different for every token",
+    "It cannot use ReLU"
+   ],
+   "answer": 1,
+   "explain": "Each output depends only on its own token, so correlations across tokens are invisible. Fix: add local context (neighbours)."
+  },
+  {
+   "q": "x = (1, 2, 0, 3, 1, 2), filter (1, 0, -1), no padding, stride 1. What is the output?",
+   "options": [
+    "(1, -1, -1, 1)",
+    "(-2, 1, -1, -1, 1, 1)",
+    "(1, -1)",
+    "(3, 3, 4, 6)"
+   ],
+   "answer": 0,
+   "explain": "Windows (1,2,0), (2,0,3), (0,3,1), (3,1,2): 1-0=1, 2-3=-1, 0-1=-1, 3-2=1. Output length 6-3+1 = 4."
+  },
+  {
+   "q": "Input length N = 10, window M = 3, padding P = 1 on each side, stride S = 2. How many outputs?",
+   "options": [
+    "4",
+    "5",
+    "6",
+    "10"
+   ],
+   "answer": 1,
+   "explain": "floor((10 + 2 - 3)/2) + 1 = floor(4.5) + 1 = 4 + 1 = 5.",
+   "exam": true
+  },
+  {
+   "q": "A conv layer: C = 5 input channels, window of 3 tokens, K = 10 filters, with biases. How many parameters?",
+   "options": [
+    "150",
+    "160",
+    "50",
+    "1500"
+   ],
+   "answer": 1,
+   "explain": "Per filter 3 x 5 = 15 weights + 1 bias = 16; times 10 filters = 160. (Like 2026 Moed A, Q5(b).)",
+   "exam": true
+  },
+  {
+   "q": "The number of tokens in the input is doubled. What happens to the number of parameters of a conv layer?",
+   "options": [
+    "It doubles",
+    "It stays the same",
+    "It is halved",
+    "It squares"
+   ],
+   "answer": 1,
+   "explain": "Weight sharing: the same filters are used on every window, so parameters depend on window, channels and filters only. The number of outputs doubles."
+  },
+  {
+   "q": "2026 Moed A Q5(a): x = [2, 0, 3, 1, 4], w = [1, -1], stride 1, no padding, no bias. What is y?",
+   "options": [
+    "[2, -3, 2, -3]",
+    "[2, 3, 4, 5]",
+    "[-2, 3, -2, 3]",
+    "[2, -3, 2]"
+   ],
+   "answer": 0,
+   "explain": "Output length (5-2)/1+1 = 4: 2*1+0*(-1)=2, 0-3=-3, 3-1=2, 1-4=-3. (Like 2026 Moed A, Q5(a).)",
+   "exam": true
+  },
+  {
+   "q": "Derive the output length of a 1D convolution with N tokens, window M, padding P on each side and stride S. Check it on N = 6, M = 3, P = 0, S = 2.",
+   "open": true,
+   "explain": "The padded input has N + 2P tokens; the last window starts at N + 2P - M + 1. Starts are 1, 1+S, ..., 1+kS and need 1 + kS <= N + 2P - M + 1, i.e. k <= (N + 2P - M)/S, so k = 0..floor(...) and the count is floor((N + 2P - M)/S) + 1. Check: floor(3/2) + 1 = 2 (windows starting at tokens 1 and 3).",
+   "exam": true
+  },
+  {
+   "q": "A 1D conv layer has D = 64 input channels, M = 20 filters, kernel size K = 5, one bias per filter. Count the parameters and explain each step. What changes if the input is twice as long?",
+   "open": true,
+   "explain": "Each filter has a separate kernel for each input channel: K x D = 5 x 64 = 320 weights, plus 1 bias = 321. Times 20 filters = 6420 parameters (accepted alternative: a bias per input channel inside each filter, (320 + 64) x 20 = 7680). Nothing changes if the input is twice as long: weight sharing. (2026 Moed A, Q5(b).)",
+   "exam": true
+  },
+  {
+   "q": "In a 2D conv layer on an RGB image, how many weights does one 5 x 5 filter have (without the bias)?",
+   "options": [
+    "25",
+    "75",
+    "15",
+    "125"
+   ],
+   "answer": 1,
+   "explain": "A filter always extends the full depth of its input: 5 x 5 x 3 = 75. It is one row of the matrix W."
+  },
+  {
+   "q": "A 32 x 32 x 3 image, one filter 5 x 5 x 3, no padding, stride 1. What is the size of the activation map?",
+   "options": [
+    "32 x 32",
+    "28 x 28",
+    "27 x 27",
+    "30 x 30"
+   ],
+   "answer": 1,
+   "explain": "(32 + 0 - 5)/1 + 1 = 28 in each direction: a 28 x 28 x 1 activation map."
+  },
+  {
+   "q": "The lecture layer: 6 filters of size 5 x 5 on a 32 x 32 x 3 image, with biases. How many parameters?",
+   "options": [
+    "450",
+    "456",
+    "76",
+    "6 x 28 x 28 x 76"
+   ],
+   "answer": 1,
+   "explain": "6 x (5 x 5 x 3 + 1) = 6 x 76 = 456 (450 weights + 6 biases). The image size does not matter.",
+   "exam": true
+  },
+  {
+   "q": "A second conv layer takes the 28 x 28 x 6 output and applies 10 filters of size 5 x 5. How many weights does ONE filter have, and what is the output size (no padding)?",
+   "options": [
+    "75 weights, 24 x 24 x 10",
+    "150 weights, 24 x 24 x 10",
+    "150 weights, 28 x 28 x 10",
+    "25 weights, 24 x 24 x 6"
+   ],
+   "answer": 1,
+   "explain": "The filter spans all 6 input channels: 5 x 5 x 6 = 150. Output: 28 - 5 + 1 = 24 per direction, with 10 channels (one per filter). Layer-2 parameters 10 x 151 = 1510."
+  }
+ ],
+ "cheatsheet": [
+  "Fully connected layer n -> m: m x n weights + m biases. On 10^6 inputs: 10^12 weights (4 TB). Compressing to 10^3 loses information.",
+  "Tokens: split the input into tokens (10^6 = 1000 tokens x 1000). Same W on every token: 10^6 weights, 10^9 multiplications, but no context.",
+  "Local context: window of M = 2g + 1 tokens, x_hat_i = [x_(i-g), ..., x_(i+g)] concatenated, z_i = W x_hat_i.",
+  "Convolution layer: a filter has M x C weights (all channels), slides over the windows; K filters = K output channels; W is K x (M C); output = ReLU(W x_hat + b).",
+  "Output length = floor((N + 2P - M)/S) + 1. No padding, stride 1: N - M + 1. P zeros per side, S = stride.",
+  "Parameters = K (M C + 1), independent of N (weight sharing). Lecture series: 3 x 1000 x 1000 = 3 x 10^6 (+1000) vs 10^12.",
+  "Example x = (1,2,0,3,1,2), w = (1,0,-1): no pad (1,-1,-1,1); pad 1 (-2,1,-1,-1,1,1); stride 2 (1,-1). It is cross-correlation: no flip.",
+  "2026 Moed A Q5: x = [2,0,3,1,4], w = [1,-1] -> y = [2,-3,2,-3]; D = 64, M = 20, K = 5 -> (5 x 64 + 1) x 20 = 6420.",
+  "Image tokens: a pixel = a token with C channels (RGB: C = 3). 2D context = K x K neighbours concatenated; f' = ReLU(W t + b), W is (filters) x (K K C).",
+  "A filter is K x K x C (it spans ALL input channels): lecture 5 x 5 x 3 = 75 weights. One filter = one activation map; M filters = M output channels.",
+  "Output size per direction = floor((n + 2P - K)/S) + 1. 32 with K = 5: 28. K = 3, P = 1, S = 1 keeps the size.",
+  "Parameters = M (K x K x C + 1), independent of the image size. Lecture: 6 (75 + 1) = 456; layer 2 with 10 filters 5x5x6: 10 (150 + 1) = 1510.",
+  "ConvNet = conv + ReLU, conv + ReLU, ...: 32x32x3 -> 28x28x6 -> 24x24x10 (no padding). Each filter spans the previous layer's channels."
+ ],
+ "exam_focus": [
+  "Compute a 1D convolution by hand: slide the filter, multiply entrywise, add. No flip. Output length = floor((N + 2P - M)/S) + 1 (state your padding assumption).",
+  "Count the parameters: filters x (kernel size x input channels + 1 bias). They do not depend on the input length (weight sharing). Watch the letters in the question (K, M, D).",
+  "Explain why a fully connected layer does not scale (10^6 x 10^6 = 10^12 weights) and how tokens plus the shared W plus local context fix it.",
+  "2D output shapes: floor((n + 2P - K)/S) + 1 per direction; channels after a conv = number of filters; pooling 2x2 stride 2 halves height and width and keeps the channels.",
+  "Why a filter spans all input channels (layer 2 of the lecture: 5 x 5 x 6 = 150 weights) and why parameters do not depend on the image size."
+ ],
+ "exam_practice": [
+  "2026 Moed A, Question 5 (exams/IML_2026_Moed_A.pdf): 1D convolution of x = [2, 0, 3, 1, 4] with w = [1, -1], and the parameter count for D = 64, M = 20, K = 5 (answer 6420); official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "2026 Moed B, Question 8 (exams/IML_2026_Moed_B.pdf) uses the same output-size and parameter formulas in 2D: solved in video 16b; official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed A, Question 5 (exams/IML_2026_Moed_A.pdf), the parameter count in part b, in its 2D version: redo it with a K x K kernel ; official answer: exams/IML_2026_Moed_A_Answer.pdf"
+ ],
+ "recitation_practice": [
+  "Lecture 7, slide 43: redo the three variants (no padding, padding 1, stride 2) with the filter (1, 0, -1) on x = (3, 1, 4, 1, 5, 9) and check the output lengths with the formula.",
+  "Lecture 7, slide 42: count the parameters of a conv layer with window 3, 8 input channels, 16 filters, with biases (answer: 16 x (24 + 1) = 400).",
+  "Self-check: design a conv layer for a signal with 1000 time steps and 4 channels with output length 500: choose M, P, S (for example M = 3, P = 1, S = 2) and verify with the formula.",
+  "Lecture 7, slide 52: recompute the 6-filter layer: 6 x (5 x 5 x 3 + 1) = 456, and say what changes if the input is 64 x 64 x 3 (nothing).",
+  "Lecture 7, slide 54: recompute layer 2 (10 filters 5 x 5 x 6): weights per filter 150, parameters 1510, output 24 x 24 x 10."
+ ],
+ "flashcards": [
+  {
+   "front": "Why does a fully connected layer not scale to inputs of 10^6 numbers?",
+   "back": "10^6 x 10^6 = 10^12 weights = 4 TB (4 bytes each): slow, huge memory, overfitting. Compressing to 10^3 loses information.",
+   "exam": false
+  },
+  {
+   "front": "What is a token?",
+   "back": "A small piece of the input (e.g. one minute of a time series, one patch of an image) described by a vector of channels. 10^6 numbers = 1000 tokens x 1000.",
+   "exam": false
+  },
+  {
+   "front": "Why run the SAME W on every token?",
+   "back": "Few parameters (10^6 instead of 10^12), less overfitting. Drawback alone: no context across tokens.",
+   "exam": false
+  },
+  {
+   "front": "What is local context?",
+   "back": "Use token i with g neighbours on each side (M = 2g + 1): x_hat_i = [x_(i-g), ..., x_(i+g)], z_i = W x_hat_i.",
+   "exam": false
+  },
+  {
+   "front": "Describe a filter in a conv layer.",
+   "back": "A vector of M x C weights (window of M tokens times all C channels). Its dot product with a window gives one number. K filters = K output channels = the K rows of W.",
+   "exam": false
+  },
+  {
+   "front": "Output length of a 1D conv?",
+   "back": "floor((N + 2P - M)/S) + 1. No padding, stride 1: N - M + 1. With P = 1 and M = 3: N.",
+   "exam": true
+  },
+  {
+   "front": "Parameter count of a conv layer?",
+   "back": "K (M C + 1): K filters, each M x C weights plus 1 bias. Independent of the number of tokens (weight sharing).",
+   "exam": true
+  },
+  {
+   "front": "What are padding and stride?",
+   "back": "Padding: zero tokens added on each side so the output keeps the length. Stride: how many tokens the window moves; stride 2 halves the output.",
+   "exam": false
+  },
+  {
+   "front": "x = (1,2,0,3,1,2), filter (1,0,-1): outputs with no padding, padding 1, stride 2?",
+   "back": "(1,-1,-1,1); (-2,1,-1,-1,1,1); (1,-1).",
+   "exam": false
+  },
+  {
+   "front": "2026 Moed A Q5(a): x = [2,0,3,1,4], w = [1,-1]?",
+   "back": "y = [2, -3, 2, -3] (length (5-2)/1+1 = 4). Accepted with padding both sides: [-2,2,-3,2,-3,4].",
+   "exam": true
+  },
+  {
+   "front": "2026 Moed A Q5(b): D = 64, M = 20 filters, K = 5, one bias per filter?",
+   "back": "(5 x 64 + 1) x 20 = 6420. Accepted alternative with a bias per input channel: (320 + 64) x 20 = 7680.",
+   "exam": true
+  },
+  {
+   "front": "Does a deep-learning convolution flip the filter?",
+   "back": "No: it is cross-correlation (plain sliding dot product), as in the lecture and the lecturer's exam answer.",
+   "exam": false
+  },
+  {
+   "front": "How do we make 2D context for a pixel token?",
+   "back": "Concatenate its K x K neighbours (K = 3: 9 tokens, centre included), multiply by W, add b, apply ReLU. W is (new channels) x (9 C).",
+   "exam": false
+  },
+  {
+   "front": "How many weights does a 5 x 5 filter on an RGB image have?",
+   "back": "5 x 5 x 3 = 75 (it spans all channels). One row of W. Plus 1 bias.",
+   "exam": true
+  },
+  {
+   "front": "What is an activation map?",
+   "back": "The map of dot products of one filter at all positions = one output channel. 32 x 32 image, 5 x 5 filter: 28 x 28 x 1. K filters give a 28 x 28 x K \"image\".",
+   "exam": false
+  },
+  {
+   "front": "Output size of a conv, per direction?",
+   "back": "floor((n + 2P - K)/S) + 1. Example: n = 32, K = 5, P = 0, S = 1: 28. K = 3, P = 1, S = 1: 32.",
+   "exam": true
+  },
+  {
+   "front": "Parameter count of a 2D conv layer?",
+   "back": "M (K x K x C_in + 1): filters x (kernel area x input channels + bias). Independent of the image size.",
+   "exam": true
+  },
+  {
+   "front": "Lecture: 6 filters 5 x 5 on a 32 x 32 x 3 image: parameters?",
+   "back": "6 (75 + 1) = 456. Output 28 x 28 x 6.",
+   "exam": false
+  },
+  {
+   "front": "Second layer: 10 filters 5 x 5 on 28 x 28 x 6, no padding?",
+   "back": "Each filter 5 x 5 x 6 = 150 weights; 10 x 151 = 1510 parameters; output 24 x 24 x 10.",
+   "exam": false
+  },
+  {
+   "front": "Why a ReLU after every conv layer?",
+   "back": "Conv is linear; without a non-linearity, stacked layers collapse into one linear map.",
+   "exam": false
+  }
+ ]
+}

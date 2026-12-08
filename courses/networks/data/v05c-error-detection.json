@@ -1,0 +1,2046 @@
+{
+ "id": "v05c-error-detection",
+ "number": 5.6,
+ "label": "5c",
+ "lecture": 2,
+ "lecture_title": "Layers + broadcast",
+ "title": "Error detection: parity, 2D parity, CRC and Luhn",
+ "subtitle": "Why bits get damaged, detection versus correction, the repetition code, parity, 2D parity, CRC division and the Israeli ID check digit",
+ "source": "Recitation 4, slides 33-50",
+ "recitation": "Recitation 4",
+ "duration": 1571.8,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 48.19
+  },
+  {
+   "title": "Luhn: the Israeli ID",
+   "start": 165.45
+  },
+  {
+   "title": "Repetition code and 1D parity",
+   "start": 386.2
+  },
+  {
+   "title": "2D parity",
+   "start": 628.87
+  },
+  {
+   "title": "The three codes compared",
+   "start": 908.15
+  },
+  {
+   "title": "CRC",
+   "start": 951.46
+  },
+  {
+   "title": "Exam practice",
+   "start": 1284.33
+  },
+  {
+   "title": "Summary",
+   "start": 1486.52
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   3.67,
+   "This is video five C, the last part of recitation four."
+  ],
+  [
+   3.67,
+   7.54,
+   "In the first half you learned how machines share one wire."
+  ],
+  [
+   7.54,
+   11.68,
+   "This half is about what happens when the data arrives damaged."
+  ],
+  [
+   11.68,
+   19.56,
+   "It is all about error detection: parity, two dimensional parity, C R C, and the check digit of the Israeli I D number."
+  ],
+  [
+   20.56,
+   24.47,
+   "Remember our running story: your laptop opens a web page."
+  ],
+  [
+   24.47,
+   27.27,
+   "The data crosses WiFi, a cable, a switch."
+  ],
+  [
+   27.27,
+   31.11,
+   "Radio is noisy, so now and then a one turns into a zero."
+  ],
+  [
+   31.11,
+   32.41,
+   "Does anyone notice?"
+  ],
+  [
+   32.41,
+   34.13,
+   "That is today's question."
+  ],
+  [
+   34.13,
+   36.25,
+   "We are still at the link layer."
+  ],
+  [
+   36.25,
+   39.54,
+   "In video five B we saw how nodes share a medium."
+  ],
+  [
+   39.54,
+   44.4,
+   "Here we see how the receiver checks that what arrived is what was sent."
+  ],
+  [
+   44.4,
+   47.49,
+   "Video five D will then practise calculations."
+  ],
+  [
+   48.19,
+   50.01,
+   "First, three simple ideas."
+  ],
+  [
+   50.01,
+   56.45,
+   "A bit is a zero or a one, and every packet, photo or web page is just a long string of bits."
+  ],
+  [
+   56.45,
+   63.18,
+   "The sender transmits them over a channel, which could be a copper cable, a fibre or radio waves."
+  ],
+  [
+   63.18,
+   67.03,
+   "And we assume the receiver gets bits out the other end."
+  ],
+  [
+   67.73,
+   69.49,
+   "But channels are imperfect."
+  ],
+  [
+   69.49,
+   74.27,
+   "Noise, interference from other devices, weak signals: all can flip a bit."
+  ],
+  [
+   74.27,
+   77.4,
+   "A one arrives as a zero, or the other way round."
+  ],
+  [
+   77.4,
+   80.02,
+   "We call that a bit error, or a bit flip."
+  ],
+  [
+   80.02,
+   85.9,
+   "In this video we assume a simple model: bits can be flipped, but nothing is added or lost."
+  ],
+  [
+   85.9,
+   92.38,
+   "The receiver sees a packet that is just a string of bits, with no mark saying which ones are wrong."
+  ],
+  [
+   93.08,
+   96.5,
+   "The lecture sets two tasks for any packet we receive."
+  ],
+  [
+   96.5,
+   99.29,
+   "The first: detect that corruption occurred."
+  ],
+  [
+   99.29,
+   104.66,
+   "The second: recover from it, which is called error correction, if that is possible."
+  ],
+  [
+   104.66,
+   106.47,
+   "Let us see how these differ."
+  ],
+  [
+   107.17,
+   110.44,
+   "Detection only tells you that the packet is damaged."
+  ],
+  [
+   110.44,
+   118.12,
+   "Then the usual reaction is to throw it away and ask for it again; that is retransmission, which a later lecture builds on."
+  ],
+  [
+   118.12,
+   124.42,
+   "Correction goes further: it works out which bits are wrong and repairs them, with no retransmission."
+  ],
+  [
+   124.42,
+   131.47,
+   "The trick behind both is redundancy: we add extra bits that carry no new information, but let us notice changes."
+  ],
+  [
+   131.47,
+   136.26,
+   "Plain data cannot do this, because any string of bits is a possible message."
+  ],
+  [
+   136.96,
+   141.09,
+   "Redundancy costs space, so the slide asks: what would be the cost?"
+  ],
+  [
+   141.09,
+   143.09,
+   "We measure it with the overhead."
+  ],
+  [
+   143.09,
+   148.6,
+   "Overhead is the actual length minus the original length, divided by the original length."
+  ],
+  [
+   148.6,
+   153.61,
+   "That equals the number of redundant bits divided by the number of original bits."
+  ],
+  [
+   153.61,
+   158.8,
+   "For example, a hundred data bits plus twenty extra bits is overhead zero point two."
+  ],
+  [
+   158.8,
+   159.93,
+   "Keep this formula."
+  ],
+  [
+   159.93,
+   164.75,
+   "Every code we meet has its own overhead, and we will compare them at the end."
+  ],
+  [
+   165.45,
+   173.29,
+   "Before the packet codes, the recitation shows a code you meet in daily life: the Israeli identity number, the Teudat Zehut."
+  ],
+  [
+   173.29,
+   174.5,
+   "It has nine digits."
+  ],
+  [
+   174.5,
+   177.05,
+   "The first eight are chosen by the state."
+  ],
+  [
+   177.05,
+   179.47,
+   "The ninth, the last, is a check digit."
+  ],
+  [
+   179.47,
+   187.89,
+   "It is computed from the other eight, so it is redundant, and that is exactly what lets a website or a clerk notice a typing mistake."
+  ],
+  [
+   188.59,
+   191.82,
+   "This slide shows the algorithm as Python code."
+  ],
+  [
+   191.82,
+   194.22,
+   "This is called the Luhn algorithm."
+  ],
+  [
+   194.22,
+   195.76,
+   "Read it in five steps."
+  ],
+  [
+   195.76,
+   201.32,
+   "One: write the number with eight digits, adding leading zeros if it is shorter."
+  ],
+  [
+   201.32,
+   206.53,
+   "Two: multiply the digits alternately by one and by two, starting with one."
+  ],
+  [
+   206.53,
+   210.75,
+   "Three: if a product has two digits, add its digits together."
+  ],
+  [
+   210.75,
+   212.43,
+   "Four: add up everything."
+  ],
+  [
+   212.43,
+   219.26,
+   "Five: the check digit is ten minus the last digit of the total, and if that gives ten, take zero."
+  ],
+  [
+   219.26,
+   222.7,
+   "In symbols: ten minus total mod ten, all mod ten."
+  ],
+  [
+   222.7,
+   224.25,
+   "Let us run it by hand."
+  ],
+  [
+   224.95,
+   229.79,
+   "Take the first eight digits one two three four five six seven eight."
+  ],
+  [
+   229.79,
+   231.29,
+   "These are our digits."
+  ],
+  [
+   231.99,
+   235.07,
+   "The weights alternate one, two, one, two."
+  ],
+  [
+   235.07,
+   240.1,
+   "The first digit is multiplied by one, the second by two, and so on."
+  ],
+  [
+   240.8,
+   247.7,
+   "The products are: one, four, three, eight, five, twelve, seven, sixteen."
+  ],
+  [
+   247.7,
+   252.39,
+   "Two of them, twelve and sixteen, have two digits."
+  ],
+  [
+   253.09,
+   261.13,
+   "Replace each two digit product by the sum of its digits: twelve becomes one plus two, which is three."
+  ],
+  [
+   261.13,
+   264.71,
+   "Sixteen becomes one plus six, which is seven."
+  ],
+  [
+   264.71,
+   269.96,
+   "The row is now one, four, three, eight, five, three, seven, seven."
+  ],
+  [
+   270.66,
+   278.48,
+   "Add them up: one plus four plus three plus eight plus five plus three plus seven plus seven equals thirty eight."
+  ],
+  [
+   278.48,
+   281.06,
+   "The last digit of the total is eight."
+  ],
+  [
+   281.76,
+   285.22,
+   "The check digit is ten minus eight, which is two."
+  ],
+  [
+   285.22,
+   289.67,
+   "So the full I D is one two three four five six seven eight two."
+  ],
+  [
+   289.67,
+   297.38,
+   "The extra mod ten matters when the total ends in zero: ten minus zero is ten, and mod ten turns it into zero."
+  ],
+  [
+   298.08,
+   299.56,
+   "Now the receiver side."
+  ],
+  [
+   299.56,
+   305.34,
+   "It repeats the calculation over all nine digits, with the check digit weighted by one."
+  ],
+  [
+   305.34,
+   308.64,
+   "The total is forty, and a multiple of ten passes."
+  ],
+  [
+   309.34,
+   315.76,
+   "If someone mistypes one digit, the total changes, and it no longer ends in zero, so the ID is rejected."
+  ],
+  [
+   315.76,
+   324.79,
+   "Because the multiplication by one or two followed by the digit sum maps different digits to different values, every single wrong digit is caught."
+  ],
+  [
+   324.79,
+   332.45,
+   "This goes beyond the slide: most swaps of two neighbouring digits are also caught, with the one exception of zero and nine."
+  ],
+  [
+   332.45,
+   334.88,
+   "Credit card numbers use the same trick."
+  ],
+  [
+   334.88,
+   338.99,
+   "Notice what Luhn can do: detect, but not say which digit is wrong."
+  ],
+  [
+   338.99,
+   343.85,
+   "And it has only ten possible check values, so some bigger errors slip through."
+  ],
+  [
+   344.55,
+   345.29,
+   "Your turn."
+  ],
+  [
+   345.29,
+   350.69,
+   "Compute the check digit for the number two four six eight one three five."
+  ],
+  [
+   350.69,
+   356.91,
+   "It has seven digits, so pad a zero in front: zero two four six eight one three five."
+  ],
+  [
+   356.91,
+   359.64,
+   "Weights one, two, one, two and so on."
+  ],
+  [
+   359.64,
+   362.46,
+   "Pause the video if you need more time."
+  ],
+  [
+   367.46,
+   368.93,
+   "The answer is five."
+  ],
+  [
+   368.93,
+   374.27,
+   "The products are zero, four, four, twelve, eight, two, three and ten."
+  ],
+  [
+   374.27,
+   377.45,
+   "Twelve becomes three and ten becomes one."
+  ],
+  [
+   377.45,
+   385.5,
+   "The total is twenty five, whose last digit is five, so the check digit is ten minus five, which is five."
+  ],
+  [
+   386.2,
+   387.31,
+   "Now to packets."
+  ],
+  [
+   387.31,
+   391.59,
+   "Before smart ideas, the simplest one: the repetition code."
+  ],
+  [
+   391.59,
+   393.58,
+   "Send every bit three times."
+  ],
+  [
+   393.58,
+   397.49,
+   "Zero becomes zero zero zero, one becomes one one one."
+  ],
+  [
+   397.49,
+   403.02,
+   "The only valid words, called codewords, are zero zero zero and one one one."
+  ],
+  [
+   403.02,
+   406.41,
+   "The other six three bit words are not allowed."
+  ],
+  [
+   407.11,
+   412.26,
+   "Suppose the channel flips one bit, and zero zero zero arrives as zero one zero."
+  ],
+  [
+   412.26,
+   416.1,
+   "This is not a valid codeword, so we know there is an error."
+  ],
+  [
+   416.1,
+   423.4,
+   "And it is only one step from zero zero zero but two steps from one one one, so the most likely original is zero."
+  ],
+  [
+   423.4,
+   426.52,
+   "Take a majority vote: two zeros against one one."
+  ],
+  [
+   426.52,
+   428.09,
+   "That corrects the error."
+  ],
+  [
+   428.79,
+   430.27,
+   "What if two bits flip?"
+  ],
+  [
+   430.27,
+   432.9,
+   "Zero zero zero arrives as zero one one."
+  ],
+  [
+   432.9,
+   435.93,
+   "Again it is not valid, so we detect an error."
+  ],
+  [
+   435.93,
+   439.37,
+   "But the majority vote now says one, which is wrong."
+  ],
+  [
+   439.37,
+   444.62,
+   "So the code can correct one error, or detect two errors, but not both at once."
+  ],
+  [
+   444.62,
+   448.06,
+   "If you decide to correct, a double error fools you."
+  ],
+  [
+   448.06,
+   450.48,
+   "If you only detect, you notice both."
+  ],
+  [
+   451.18,
+   454.61,
+   "With three flips, zero zero zero becomes one one one."
+  ],
+  [
+   454.61,
+   459.59,
+   "That is a valid codeword, so the receiver is fooled: it sees no error at all."
+  ],
+  [
+   459.59,
+   465.73,
+   "That is the summary on the slide: the three repetition code corrects one error and detects two."
+  ],
+  [
+   466.43,
+   467.3,
+   "And the cost?"
+  ],
+  [
+   467.3,
+   471.53,
+   "Tripling a packet changes its size from N bits to three N bits."
+  ],
+  [
+   471.53,
+   475.29,
+   "The overhead is three N over N, minus one, which is two."
+  ],
+  [
+   475.29,
+   478.65,
+   "So two thirds of everything we send is repetition."
+  ],
+  [
+   478.65,
+   479.73,
+   "Quite expensive!"
+  ],
+  [
+   479.73,
+   487.05,
+   "The slide asks: can we reduce those two N extra bits, if we are guaranteed that at most one bit is corrupted?"
+  ],
+  [
+   487.05,
+   489.8,
+   "The answer: bit arithmetic to the rescue."
+  ],
+  [
+   490.5,
+   494.28,
+   "Here is the idea of one dimensional parity, or bit parity."
+  ],
+  [
+   494.28,
+   498.91,
+   "Add one single bit that says whether the number of ones is odd or even."
+  ],
+  [
+   498.91,
+   504.58,
+   "On the slide, one zero zero one has two ones, which is even, so the parity bit is zero."
+  ],
+  [
+   504.58,
+   510.05,
+   "Zero zero zero one has one one, so the parity bit is one and the total becomes even."
+  ],
+  [
+   510.05,
+   511.94,
+   "The receiver counts the ones."
+  ],
+  [
+   511.94,
+   515.2,
+   "If the count is no longer even, something changed."
+  ],
+  [
+   515.9,
+   520.61,
+   "In our own picture we put the parity bit at the end, as the exam does."
+  ],
+  [
+   520.61,
+   527.07,
+   "The rule, called even parity, is: choose the extra bit so that the total number of ones is even."
+  ],
+  [
+   527.07,
+   532.19,
+   "For one zero zero one, the number of ones is two, so the parity bit is zero."
+  ],
+  [
+   532.19,
+   534.81,
+   "The codeword is one zero zero one zero."
+  ],
+  [
+   535.51,
+   537.29,
+   "Now a bit flips on the way."
+  ],
+  [
+   537.29,
+   540.64,
+   "The word one zero one one zero has three ones: odd."
+  ],
+  [
+   540.64,
+   543.21,
+   "The receiver knows the packet is wrong."
+  ],
+  [
+   543.21,
+   544.13,
+   "But which bit?"
+  ],
+  [
+   544.13,
+   548.54,
+   "Any of the five could be the culprit, so there is no way to fix it."
+  ],
+  [
+   548.54,
+   551.57,
+   "Parity detects one error and corrects nothing."
+  ],
+  [
+   552.27,
+   558.57,
+   "And the weakness: if two bits flip, the number of ones is again even, and the receiver is happy."
+  ],
+  [
+   558.57,
+   561.27,
+   "Parity misses every even number of flips."
+  ],
+  [
+   561.27,
+   567.7,
+   "The slide puts it this way: the assumption that only one bit can change does not hold in practice."
+  ],
+  [
+   567.7,
+   569.94,
+   "What happens when two bits change?"
+  ],
+  [
+   569.94,
+   570.99,
+   "Detection fails."
+  ],
+  [
+   571.69,
+   577.18,
+   "The cost is a single bit per packet, so the overhead is one over N, very cheap."
+  ],
+  [
+   577.18,
+   583.5,
+   "It detects one error, and really any odd number, corrects zero, and misses any even number."
+  ],
+  [
+   583.5,
+   587.53,
+   "To overcome this, the lecture uses two dimensional parity."
+  ],
+  [
+   588.23,
+   589.11,
+   "Quick check."
+  ],
+  [
+   589.11,
+   593.75,
+   "Even parity is used and the receiver gets one one one one zero."
+  ],
+  [
+   593.75,
+   596.03,
+   "The last bit is the parity bit."
+  ],
+  [
+   596.03,
+   597.57,
+   "What can it conclude?"
+  ],
+  [
+   597.57,
+   599.12,
+   "A, no error happened."
+  ],
+  [
+   599.12,
+   601.55,
+   "B, an odd number of bits flipped."
+  ],
+  [
+   601.55,
+   604.93,
+   "C, either no error or an even number of flips."
+  ],
+  [
+   604.93,
+   607.66,
+   "D, exactly one error in the last bit."
+  ],
+  [
+   607.66,
+   610.45,
+   "Pause the video if you need more time."
+  ],
+  [
+   615.45,
+   616.56,
+   "The answer is C."
+  ],
+  [
+   616.56,
+   620.46,
+   "There are four ones, which is even, so the check passes."
+  ],
+  [
+   620.46,
+   625.04,
+   "That is consistent with no error, but also with two or four flips."
+  ],
+  [
+   625.04,
+   628.17,
+   "Parity can never prove that the data is fine."
+  ],
+  [
+   628.87,
+   634.01,
+   "Two dimensional parity arranges the data in a rectangle with i rows and j columns."
+  ],
+  [
+   634.01,
+   637.83,
+   "Then it adds a parity bit for every row and for every column."
+  ],
+  [
+   637.83,
+   644.85,
+   "In the drawing the purple bits are the parity bits: three data rows and three data columns, plus one corner bit."
+  ],
+  [
+   644.85,
+   648.48,
+   "Every row and every column now has an even number of ones."
+  ],
+  [
+   649.18,
+   651.13,
+   "This is the slide's version."
+  ],
+  [
+   651.13,
+   656.83,
+   "The data d one one up to d i j, is extended by one extra column and one extra row."
+  ],
+  [
+   656.83,
+   660.73,
+   "So the packet has i times j plus i plus j plus one bits."
+  ],
+  [
+   660.73,
+   667.06,
+   "For our three by three data, that is nine plus three plus three plus one, which is sixteen."
+  ],
+  [
+   667.76,
+   673.53,
+   "The receiver arranges what it got into the same rectangle and checks all rows and all columns."
+  ],
+  [
+   673.53,
+   676.23,
+   "If everything is even, no error is reported."
+  ],
+  [
+   676.93,
+   678.97,
+   "Now one bit flips, shown in red."
+  ],
+  [
+   678.97,
+   682.67,
+   "Row two now has an odd number of ones, and column two too."
+  ],
+  [
+   682.67,
+   685.6,
+   "The only bit that lies in both is the red one."
+  ],
+  [
+   685.6,
+   689.17,
+   "So we do not just detect the error, we know where it is."
+  ],
+  [
+   689.87,
+   691.73,
+   "To correct, flip that bit back."
+  ],
+  [
+   691.73,
+   694.95,
+   "That is the key advantage over one dimensional parity."
+  ],
+  [
+   694.95,
+   703.98,
+   "This works even when the flipped bit is one of the parity bits, the corner included: it too sits where an odd row meets an odd column of the full grid."
+  ],
+  [
+   704.68,
+   707.92,
+   "This slide shows the encoder and a received block."
+  ],
+  [
+   707.92,
+   711.28,
+   "In the top example one bit flips, here a parity bit."
+  ],
+  [
+   711.28,
+   715.88,
+   "Its row and its column both turn odd, and the receiver can pinpoint it."
+  ],
+  [
+   715.88,
+   718.4,
+   "In the bottom example, three bits flip."
+  ],
+  [
+   718.4,
+   725.78,
+   "The receiver still sees odd rows and columns, so the damage is detected, but they no longer point at a single bit."
+  ],
+  [
+   726.48,
+   729.29,
+   "The slide asks: can we recover lost data?"
+  ],
+  [
+   729.29,
+   729.57,
+   "Yes."
+  ],
+  [
+   729.57,
+   730.19,
+   "How much?"
+  ],
+  [
+   730.19,
+   731.08,
+   "A single bit."
+  ],
+  [
+   731.08,
+   736.43,
+   "The red dashed lines show the odd row and odd column meeting at the wrong bit."
+  ],
+  [
+   736.43,
+   742.54,
+   "The slide says we can recover dimension divided by two bits, and in our case that is one."
+  ],
+  [
+   742.54,
+   747.96,
+   "In plain words: with two dimensions, rows and columns, you can correct one bit."
+  ],
+  [
+   747.96,
+   750.91,
+   "Remember: one flipped bit can be corrected."
+  ],
+  [
+   751.61,
+   753.74,
+   "How many errors can be detected?"
+  ],
+  [
+   753.74,
+   756.52,
+   "All one bit, two bit and three bit errors."
+  ],
+  [
+   756.52,
+   762.63,
+   "Some four bit errors go undetected, like the one on this slide, a rectangle of flipped bits."
+  ],
+  [
+   763.33,
+   763.61,
+   "Why?"
+  ],
+  [
+   763.61,
+   766.44,
+   "One error breaks its row and its column."
+  ],
+  [
+   766.44,
+   774.28,
+   "Two errors in the same row break two columns; in the same column, two rows; otherwise two rows and two columns."
+  ],
+  [
+   774.28,
+   786.08,
+   "Three errors cannot be spread over rows so that every row gets an even number: three splits as three, two plus one, or one plus one plus one, and each has an odd part."
+  ],
+  [
+   786.08,
+   787.43,
+   "So some row breaks."
+  ],
+  [
+   787.43,
+   790.18,
+   "Four errors can cancel, as we see next."
+  ],
+  [
+   790.88,
+   794.14,
+   "Here are four flips at the corners of a rectangle."
+  ],
+  [
+   794.14,
+   798.97,
+   "Each of the two rows has two flips, each of the two columns has two flips."
+  ],
+  [
+   798.97,
+   803.47,
+   "Two flips keep parity even, so every row and column still looks fine."
+  ],
+  [
+   803.47,
+   804.19,
+   "Undetected!"
+  ],
+  [
+   804.19,
+   807.25,
+   "This is exactly what the exam asks you to show."
+  ],
+  [
+   807.95,
+   809.91,
+   "Two errors cannot be corrected."
+  ],
+  [
+   809.91,
+   813.51,
+   "Suppose they are in different rows and different columns."
+  ],
+  [
+   813.51,
+   817.37,
+   "Two rows and two columns are odd, which gives four crossings."
+  ],
+  [
+   817.37,
+   821.66,
+   "We cannot tell if the errors are the main diagonal or the other one."
+  ],
+  [
+   821.66,
+   823.43,
+   "So: detected, not corrected."
+  ],
+  [
+   824.13,
+   828.69,
+   "If both errors are in one row, two columns are odd but no row is odd."
+  ],
+  [
+   828.69,
+   832.13,
+   "We know two columns are wrong, but not in which row."
+  ],
+  [
+   832.13,
+   834.51,
+   "Again, detected but not correctable."
+  ],
+  [
+   834.51,
+   843.16,
+   "A warning: with three or more errors the receiver might wrongly 'correct' a good bit, because correction assumes at most one error."
+  ],
+  [
+   843.86,
+   849.37,
+   "Now the slide's question: what is the overhead for a hundred bit packet, ten by ten?"
+  ],
+  [
+   849.37,
+   855.93,
+   "The packet becomes ten times ten plus ten plus ten plus one, which is a hundred and twenty one bits."
+  ],
+  [
+   855.93,
+   861.77,
+   "Overhead is a hundred and twenty one minus a hundred, over a hundred: zero point two one."
+  ],
+  [
+   861.77,
+   867.48,
+   "In general it is i plus j plus one over i times j, which gets small for big rectangles."
+  ],
+  [
+   868.18,
+   869.21,
+   "Another check."
+  ],
+  [
+   869.21,
+   879.6,
+   "In a three by three data block with row, column and corner parity, row three and column two are odd, and all other rows and columns are even."
+  ],
+  [
+   879.6,
+   880.85,
+   "What is going on?"
+  ],
+  [
+   880.85,
+   885.71,
+   "A, the bit at row three, column two flipped, and can be corrected."
+  ],
+  [
+   885.71,
+   887.18,
+   "B, two bits flipped."
+  ],
+  [
+   887.18,
+   889.17,
+   "C, the corner bit is wrong."
+  ],
+  [
+   889.17,
+   890.05,
+   "D, no error."
+  ],
+  [
+   890.05,
+   892.85,
+   "Pause the video if you need more time."
+  ],
+  [
+   897.85,
+   898.91,
+   "The answer is A."
+  ],
+  [
+   898.91,
+   905.2,
+   "One odd row and one odd column cross in exactly one place, and the single flipped bit is there."
+  ],
+  [
+   905.2,
+   907.45,
+   "Flip it back to repair the packet."
+  ],
+  [
+   908.15,
+   910.45,
+   "Here is the slide's summary table."
+  ],
+  [
+   910.45,
+   914.59,
+   "The repetition code: overhead two, corrects one, detects two."
+  ],
+  [
+   914.59,
+   919.46,
+   "One dimensional parity: overhead one over N, corrects none, detects one."
+  ],
+  [
+   919.46,
+   925.35,
+   "Two dimensional parity: overhead i plus j plus one over N, corrects one, detects three."
+  ],
+  [
+   925.35,
+   929.69,
+   "The trade-off is clear: more extra bits buy stronger protection."
+  ],
+  [
+   929.69,
+   939.64,
+   "Important for the exam: you must be able to say, for each of these codes, how many errors it detects and corrects, and show examples that break it."
+  ],
+  [
+   940.34,
+   942.04,
+   "This is the original slide."
+  ],
+  [
+   942.04,
+   950.76,
+   "Be careful with the words: detects and corrects are worst case guarantees, for the largest number of flipped bits the code always handles."
+  ],
+  [
+   951.46,
+   953.91,
+   "The codes so far are simple but weak."
+  ],
+  [
+   953.91,
+   957.43,
+   "Real networks use the cyclic redundancy check, C R C."
+  ],
+  [
+   957.43,
+   963.2,
+   "Ethernet uses C R C thirty two: a thirty two bit check value at the end of every frame."
+  ],
+  [
+   963.2,
+   972.03,
+   "A C R C with r check bits adds r bits of overhead, and fails to notice an error with probability only about two to the power minus r."
+  ],
+  [
+   972.03,
+   978.99,
+   "The idea: treat the packet bits as one huge binary number and divide it by a fixed number, the generator."
+  ],
+  [
+   978.99,
+   980.79,
+   "The remainder is the C R C."
+  ],
+  [
+   980.79,
+   985.9,
+   "The sender appends it; the receiver divides again and expects remainder zero."
+  ],
+  [
+   986.6,
+   995.37,
+   "The slide writes the generator as a polynomial: G of x equals x cubed plus x plus one, which is the bit string one zero one one."
+  ],
+  [
+   995.37,
+   1001.88,
+   "The arithmetic is called G F two, which is simply binary with no carries: one plus one is zero."
+  ],
+  [
+   1001.88,
+   1004.83,
+   "So addition and subtraction are both X O R."
+  ],
+  [
+   1004.83,
+   1009.42,
+   "The degree of G is three, so we will add r equals three check bits."
+  ],
+  [
+   1009.42,
+   1013.33,
+   "Multiplying the data by x cubed just appends three zeros."
+  ],
+  [
+   1014.03,
+   1016.07,
+   "Here is the slide's example."
+  ],
+  [
+   1016.07,
+   1017.67,
+   "G is one zero one one."
+  ],
+  [
+   1017.67,
+   1019.79,
+   "The data is one one zero one."
+  ],
+  [
+   1019.79,
+   1023.58,
+   "Append three zeros: one one zero one zero zero zero."
+  ],
+  [
+   1023.58,
+   1026.78,
+   "Divide by G; the remainder is zero zero one."
+  ],
+  [
+   1026.78,
+   1030.57,
+   "The sender transmits one one zero one zero zero one."
+  ],
+  [
+   1030.57,
+   1034.43,
+   "The receiver divides it by G and gets zero zero zero."
+  ],
+  [
+   1034.43,
+   1038.29,
+   "And a flipped last bit gives remainder zero zero one."
+  ],
+  [
+   1038.29,
+   1040.77,
+   "Let us do each division in detail."
+  ],
+  [
+   1041.47,
+   1045.45,
+   "Binary long division uses X O R instead of subtraction."
+  ],
+  [
+   1045.45,
+   1049.22,
+   "Write the dividend: one one zero one zero zero zero."
+  ],
+  [
+   1049.22,
+   1051.4,
+   "Line G up under its first bit."
+  ],
+  [
+   1051.4,
+   1058.43,
+   "Both start with one, so we X O R: one one zero one with one zero one one gives zero one one zero."
+  ],
+  [
+   1058.43,
+   1063.72,
+   "The rest of the bits stay as they were: zero one one zero zero zero zero."
+  ],
+  [
+   1064.42,
+   1070.74,
+   "The leading bit is now zero, so we slide along to the first one, which is in position two."
+  ],
+  [
+   1070.74,
+   1076.22,
+   "Line G up there: one one zero zero X O R one zero one one is zero one one one."
+  ],
+  [
+   1076.22,
+   1079.8,
+   "The string becomes zero zero one one one zero zero."
+  ],
+  [
+   1080.5,
+   1084.22,
+   "Again slide to the first one, now in position three."
+  ],
+  [
+   1084.22,
+   1087.15,
+   "The four bits there are one one one zero."
+  ],
+  [
+   1087.15,
+   1090.51,
+   "X O R one zero one one gives zero one zero one."
+  ],
+  [
+   1090.51,
+   1093.87,
+   "The string is zero zero zero one zero one zero."
+  ],
+  [
+   1094.57,
+   1096.84,
+   "The first one is now in position four."
+  ],
+  [
+   1096.84,
+   1102.22,
+   "The last four bits are one zero one zero, X O R one zero one one gives zero zero zero one."
+  ],
+  [
+   1102.22,
+   1105.09,
+   "The string is zero zero zero zero zero zero one."
+  ],
+  [
+   1105.09,
+   1106.94,
+   "No more room for G, so we stop."
+  ],
+  [
+   1106.94,
+   1110.05,
+   "The remainder is the last three bits: zero zero one."
+  ],
+  [
+   1110.75,
+   1113.33,
+   "The remainder is R equals zero zero one."
+  ],
+  [
+   1113.33,
+   1119.39,
+   "The sender replaces the three zeros by R: the coded message is one one zero one zero zero one."
+  ],
+  [
+   1119.39,
+   1127.33,
+   "Subtracting the remainder makes the number exactly divisible by G, and that is why the receiver should find remainder zero."
+  ],
+  [
+   1128.03,
+   1129.06,
+   "Receiver side."
+  ],
+  [
+   1129.06,
+   1132.93,
+   "The received bits are one one zero one zero zero one."
+  ],
+  [
+   1132.93,
+   1140.46,
+   "First X O R with G on the leading four bits: zero one one zero, string zero one one zero zero zero one."
+  ],
+  [
+   1141.16,
+   1147.53,
+   "Slide to position two: one one zero zero X O R one zero one one is zero one one one."
+  ],
+  [
+   1147.53,
+   1150.4,
+   "String zero zero one one one zero one."
+  ],
+  [
+   1151.1,
+   1157.22,
+   "Position three: one one one zero X O R one zero one one is zero one zero one."
+  ],
+  [
+   1157.22,
+   1160.32,
+   "String zero zero zero one zero one one."
+  ],
+  [
+   1161.02,
+   1167.36,
+   "Position four: one zero one one X O R one zero one one is zero zero zero zero."
+  ],
+  [
+   1167.36,
+   1169.8,
+   "The final string is all zeros."
+  ],
+  [
+   1169.8,
+   1173.38,
+   "Remainder zero zero zero: no error detected."
+  ],
+  [
+   1174.08,
+   1175.65,
+   "Now corrupt the message."
+  ],
+  [
+   1175.65,
+   1183.62,
+   "If the last bit flips, we get one one zero one zero zero zero, whose remainder is zero zero one: not zero, error detected."
+  ],
+  [
+   1183.62,
+   1184.67,
+   "Try other flips."
+  ],
+  [
+   1184.67,
+   1191.53,
+   "Every single bit flip gives a nonzero remainder here, and so does a burst of three flipped bits in a row."
+  ],
+  [
+   1191.53,
+   1198.2,
+   "The last row shows the only thing a C R C cannot see: an error pattern that is itself a multiple of G."
+  ],
+  [
+   1198.2,
+   1202.9,
+   "Adding one zero one one shifted to the data keeps the remainder at zero."
+  ],
+  [
+   1202.9,
+   1207.15,
+   "Such patterns are rare, hence the probability two to the minus r."
+  ],
+  [
+   1207.85,
+   1211.35,
+   "With three check bits we miss about one error in eight."
+  ],
+  [
+   1211.35,
+   1213.96,
+   "With sixteen, one in sixty five thousand."
+  ],
+  [
+   1213.96,
+   1218.48,
+   "With thirty two, as in Ethernet, about one in four point three billion."
+  ],
+  [
+   1218.48,
+   1222.81,
+   "That is why a frame check of just four bytes protects a whole frame."
+  ],
+  [
+   1222.81,
+   1229.81,
+   "Remember from video five B that a minimum Ethernet frame is sixty four bytes, and four of them are this C R C."
+  ],
+  [
+   1229.81,
+   1235.61,
+   "Compared with parity: the overhead is small and fixed, while the protection is far greater."
+  ],
+  [
+   1235.61,
+   1239.36,
+   "It only detects, though; Ethernet simply drops a bad frame."
+  ],
+  [
+   1240.06,
+   1241.17,
+   "A check on CRC."
+  ],
+  [
+   1241.17,
+   1248.84,
+   "In our example with G equal to one zero one one, the receiver divides and gets remainder zero zero zero."
+  ],
+  [
+   1248.84,
+   1250.02,
+   "What can we say?"
+  ],
+  [
+   1250.02,
+   1252.45,
+   "A, the data is certainly correct."
+  ],
+  [
+   1252.45,
+   1257.98,
+   "B, no error was detected, though a very rare pattern could still be hiding."
+  ],
+  [
+   1257.98,
+   1260.05,
+   "C, the C R C bits are wrong."
+  ],
+  [
+   1260.05,
+   1261.6,
+   "D, G must be changed."
+  ],
+  [
+   1261.6,
+   1264.4,
+   "Pause the video if you need more time."
+  ],
+  [
+   1269.4,
+   1270.47,
+   "The answer is B."
+  ],
+  [
+   1270.47,
+   1273.81,
+   "A zero remainder only means no error was detected."
+  ],
+  [
+   1273.81,
+   1278.75,
+   "A rare error pattern that happens to be an exact multiple of G would pass."
+  ],
+  [
+   1278.75,
+   1283.63,
+   "With r check bits that happens with probability about two to the minus r."
+  ],
+  [
+   1284.33,
+   1286.32,
+   "Let us do real exam questions."
+  ],
+  [
+   1286.32,
+   1293.3,
+   "This one is from 2023 Moed B, Question four, the last part, six points in three parts of two points each."
+  ],
+  [
+   1293.3,
+   1296.28,
+   "You are told that there is at most one error."
+  ],
+  [
+   1296.28,
+   1302.72,
+   "For each code, say whether the received word contains an error, and if so whether you can fix it."
+  ],
+  [
+   1302.72,
+   1312.22,
+   "The three words are: the three repetition code one zero one, the parity bit code one zero one zero one, and a three by three two D parity grid."
+  ],
+  [
+   1312.92,
+   1313.51,
+   "Part one."
+  ],
+  [
+   1313.51,
+   1317.0,
+   "One zero one is not a codeword, so there is an error."
+  ],
+  [
+   1317.0,
+   1323.58,
+   "With at most one error it is one flip away from one one one, and two flips away from zero zero zero."
+  ],
+  [
+   1323.58,
+   1327.86,
+   "So the middle bit flipped, and the corrected word is one one one."
+  ],
+  [
+   1327.86,
+   1329.77,
+   "Majority vote gives the same."
+  ],
+  [
+   1330.47,
+   1331.09,
+   "Part two."
+  ],
+  [
+   1331.09,
+   1334.64,
+   "The code is one zero one zero, with parity bit one."
+  ],
+  [
+   1334.64,
+   1340.69,
+   "The total number of ones is three, which is odd, so with even parity there is an error."
+  ],
+  [
+   1340.69,
+   1346.12,
+   "Parity can only detect, so we cannot fix it: it could be any of the five bits."
+  ],
+  [
+   1346.82,
+   1347.66,
+   "Part three."
+  ],
+  [
+   1347.66,
+   1351.28,
+   "The grey bits are the last row and last column."
+  ],
+  [
+   1351.28,
+   1354.83,
+   "Check the rows: row one is zero zero one, odd."
+  ],
+  [
+   1354.83,
+   1358.99,
+   "Check the columns: column one is zero, zero, one, odd."
+  ],
+  [
+   1358.99,
+   1362.76,
+   "The error is at their crossing, the top left bit."
+  ],
+  [
+   1362.76,
+   1364.69,
+   "Flip it from zero to one."
+  ],
+  [
+   1364.69,
+   1369.54,
+   "The corrected grid is one zero one, zero one one, one one zero."
+  ],
+  [
+   1370.24,
+   1373.4,
+   "This is the official solution, page fourteen."
+  ],
+  [
+   1373.4,
+   1377.61,
+   "For one: error in the middle bit, the repair is one one one."
+  ],
+  [
+   1377.61,
+   1380.9,
+   "For two: there is an error, it cannot be fixed."
+  ],
+  [
+   1380.9,
+   1387.15,
+   "For three: the error is in the top left bit, and the fixed grid is exactly what we found."
+  ],
+  [
+   1387.15,
+   1388.27,
+   "All three match."
+  ],
+  [
+   1388.97,
+   1393.48,
+   "A second question, from 2020 Moed B, Question four, item four."
+  ],
+  [
+   1393.48,
+   1397.71,
+   "It is a short question about two D parity, in three parts."
+  ],
+  [
+   1397.71,
+   1399.6,
+   "Try to answer before I do."
+  ],
+  [
+   1400.3,
+   1402.85,
+   "Part a, one point: explain how it works."
+  ],
+  [
+   1402.85,
+   1410.55,
+   "Arrange the bits in a rectangle, add an even parity bit to each row and each column, and the receiver checks all of them."
+  ],
+  [
+   1411.25,
+   1416.9,
+   "Part b, two points: the maximum number of errors it is guaranteed to detect is three."
+  ],
+  [
+   1416.9,
+   1424.28,
+   "More than three cannot be guaranteed: four flips at the corners of a rectangle leave every row and column even."
+  ],
+  [
+   1424.98,
+   1429.88,
+   "Part c, two points: the maximum number it is guaranteed to correct is one."
+  ],
+  [
+   1429.88,
+   1437.17,
+   "With two errors, the odd rows and columns give four candidate crossings, so we cannot tell which bits to flip."
+  ],
+  [
+   1437.87,
+   1442.67,
+   "Finally, an example of how the error codes hide inside another question."
+  ],
+  [
+   1442.67,
+   1447.61,
+   "In 2024 Moed A, Question two, a Stop and Wait sender may add two D parity."
+  ],
+  [
+   1447.61,
+   1455.75,
+   "The damage model: probability one minus p of no damage, two p over three of one bad bit, and p over three of two bad bits."
+  ],
+  [
+   1455.75,
+   1459.61,
+   "The extra parity bytes themselves always arrive undamaged."
+  ],
+  [
+   1459.61,
+   1465.88,
+   "Also, the receiver never sends a negative acknowledgement: a damaged packet is simply dropped."
+  ],
+  [
+   1465.88,
+   1471.22,
+   "With two D parity, one bit errors are corrected and two bit errors are detected."
+  ],
+  [
+   1471.22,
+   1478.22,
+   "So a packet succeeds with probability one minus p plus two p over three, which is one minus p over three."
+  ],
+  [
+   1478.22,
+   1480.76,
+   "Without parity it is only one minus p."
+  ],
+  [
+   1480.76,
+   1485.82,
+   "Everything else in that question is Stop and Wait timing, from later videos."
+  ],
+  [
+   1486.52,
+   1488.42,
+   "Here are the common mix-ups."
+  ],
+  [
+   1488.42,
+   1490.32,
+   "Detecting is not correcting."
+  ],
+  [
+   1490.32,
+   1493.03,
+   "Parity can miss an even number of flips."
+  ],
+  [
+   1493.03,
+   1497.84,
+   "The repetition code corrects one or detects two, but not both together."
+  ],
+  [
+   1497.84,
+   1501.63,
+   "Two D parity detects three errors but corrects only one."
+  ],
+  [
+   1501.63,
+   1505.42,
+   "Overhead is divided by the original bits, not the total."
+  ],
+  [
+   1505.42,
+   1509.83,
+   "And a zero remainder in a C R C only means no error was detected."
+  ],
+  [
+   1510.53,
+   1511.69,
+   "Let us summarize."
+  ],
+  [
+   1511.69,
+   1518.5,
+   "Noise flips bits, so we add redundancy to detect or correct errors, and overhead measures the price."
+  ],
+  [
+   1518.5,
+   1521.63,
+   "The Luhn check digit protects the Israeli I D."
+  ],
+  [
+   1521.63,
+   1526.4,
+   "The three repetition code has overhead two, corrects one, detects two."
+  ],
+  [
+   1526.4,
+   1530.15,
+   "One D parity costs one bit, detects one, corrects none."
+  ],
+  [
+   1530.15,
+   1533.14,
+   "Two D parity corrects one and detects three."
+  ],
+  [
+   1533.14,
+   1541.25,
+   "And a C R C divides by a generator and appends the remainder, missing errors with probability about two to the minus r."
+  ],
+  [
+   1541.95,
+   1546.31,
+   "Before video five D, close your notes and answer these from memory."
+  ],
+  [
+   1546.31,
+   1553.4,
+   "One: what does an odd row and an odd column tell you in two D parity, and what changes if two bits are wrong?"
+  ],
+  [
+   1553.4,
+   1559.91,
+   "Two: for each of the three codes, state the overhead and how many errors are corrected and detected."
+  ],
+  [
+   1559.91,
+   1562.45,
+   "Three: redo the C R C division by hand."
+  ],
+  [
+   1562.45,
+   1564.92,
+   "Then try the questions on the website."
+  ],
+  [
+   1564.92,
+   1570.2,
+   "In video five D, we practise calculations on everything from the last few videos."
+  ],
+  [
+   1570.2,
+   1571.11,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v05c-error-detection.mp4",
+ "captions": "videos/v05c-error-detection.vtt",
+ "questions": [
+  {
+   "q": "Which statement best describes the difference between error detection and error correction?",
+   "options": [
+    "Detection repairs bits, correction only notices them",
+    "Detection notices that something is wrong; correction also works out which bits to repair",
+    "They are the same",
+    "Correction needs no extra bits"
+   ],
+   "answer": 1,
+   "explain": "Detection only says the packet is damaged (then retransmit). Correction identifies and fixes the bad bits, usually at a higher overhead."
+  },
+  {
+   "q": "What is the overhead of the 3-repetition code?",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "1/N"
+   ],
+   "answer": 1,
+   "explain": "Actual = 3N, original = N: 3N/N - 1 = 2. (Slide 38.)"
+  },
+  {
+   "q": "An even-parity word 1 0 0 1 1 arrives (last bit is parity). What can the receiver say?",
+   "options": [
+    "No error",
+    "An odd number of bits flipped",
+    "Exactly 2 bits flipped",
+    "Cannot say anything"
+   ],
+   "answer": 1,
+   "explain": "Three ones: odd. With even parity, that means an odd number of bits flipped (at least one). It cannot say where."
+  },
+  {
+   "q": "How many bit errors is 1D parity guaranteed to detect?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "answer": 1,
+   "explain": "One. In fact any odd number is detected, but 2 flips can cancel, so only 1 is guaranteed."
+  },
+  {
+   "q": "The 3-repetition code receives 0 1 1. Using majority vote, the decoded bit is:",
+   "options": [
+    "0",
+    "1",
+    "Undetermined",
+    "Error cannot be seen"
+   ],
+   "answer": 1,
+   "explain": "Majority is 1. But if 0 0 0 was sent (two flips), this is wrong: the code corrects 1 error OR detects 2, not both."
+  },
+  {
+   "q": "In 2D parity, row 2 and column 3 are odd and nothing else is. What is the most likely cause?",
+   "options": [
+    "The bit at row 2, column 3 flipped",
+    "Two bits flipped in row 2",
+    "Four bits flipped",
+    "A bug in the receiver"
+   ],
+   "answer": 0,
+   "explain": "One odd row and one odd column cross at one bit. Flip it back. (Like 2023 Moed B Q4, part 3.)",
+   "exam": true
+  },
+  {
+   "q": "Which error pattern can 2D parity NOT detect?",
+   "options": [
+    "Any single bit",
+    "Two bits in the same row",
+    "Four bits at the corners of a rectangle",
+    "Three bits anywhere"
+   ],
+   "answer": 2,
+   "explain": "Each affected row and column gets two flips, so all parities stay even. (Like 2020 Moed B Q4.4.)",
+   "exam": true
+  },
+  {
+   "q": "What is the overhead of 2D parity for a 10 x 10 data block?",
+   "options": [
+    "0.01",
+    "0.2",
+    "0.21",
+    "2.1"
+   ],
+   "answer": 2,
+   "explain": "Actual = 100 + 10 + 10 + 1 = 121; overhead = 21/100 = 0.21. (Slide 47.)"
+  },
+  {
+   "q": "A CRC uses r = 32 check bits. About how often does it miss a random error?",
+   "options": [
+    "1 in 32",
+    "1 in 2^32",
+    "1 in 32 squared",
+    "Never"
+   ],
+   "answer": 1,
+   "explain": "About 2^-r = 2^-32, roughly one in 4.3 billion. Ethernet uses CRC-32."
+  },
+  {
+   "q": "The Teudat Zehut digits 1 2 3 4 5 6 7 8 give a total of 38 in the Luhn algorithm. The check digit is:",
+   "options": [
+    "8",
+    "2",
+    "38",
+    "0"
+   ],
+   "answer": 1,
+   "explain": "Check = (10 - 38 mod 10) mod 10 = (10 - 8) mod 10 = 2. Full ID 123456782."
+  },
+  {
+   "q": "Divide 1101000 by G = 1011 with XOR long division. What is the remainder, and what is sent?",
+   "open": true,
+   "explain": "Remainder 001. Sent codeword: 1101 001 = 1101001. The receiver divides 1101001 by 1011 and should get 000."
+  },
+  {
+   "q": "2023 Moed B style: assuming at most one error, decide whether each word has an error and whether it can be fixed. (a) 3-repetition code 1 1 0  (b) parity bit code 0 1 1 1 0 (last = parity, even parity) (c) explain how 2D parity locates the error.",
+   "open": true,
+   "explain": "(a) Error, fixable: majority gives 1 1 1. (b) Three ones, odd: error, NOT fixable. (c) Check every row and column; the odd row and odd column cross at the flipped bit; flip it back. (Like 2023 Moed B Q4, last part.)",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Redundant bits let us detect (and sometimes correct) flipped bits. Overhead = (actual - original)/original = redundant/original.",
+  "3-repetition: send each bit 3 times. Overhead 2. Corrects 1 (majority) or detects 2. 3 flips = fooled.",
+  "1D (even) parity: one extra bit makes the number of 1s even. Overhead 1/N. Detects 1 (any odd number), corrects 0. Misses even numbers of flips.",
+  "2D parity: i x j data + i + j + 1 bits. Overhead (i+j+1)/(i*j). Odd row + odd column cross = the bad bit. Corrects 1, detects all 1/2/3-bit errors.",
+  "2D parity miss: 4 flips at the corners of a rectangle. 2 errors: detected, not correctable (4 crossings, or no row odd).",
+  "10x10 2D parity: 121 bits, overhead 0.21.",
+  "CRC: append r zeros, XOR-divide by G (degree r), remainder R is appended. Receiver divides: 0 = no error detected. Miss chance about 2^-r. Ethernet: CRC-32.",
+  "CRC-3 example: G=1011, D=1101: 1101000 / 1011 = remainder 001; send 1101001.",
+  "Luhn (Israeli ID): 8 digits, weights 1,2,1,2..., digits of products summed, check = (10 - total mod 10) mod 10. 12345678 -> 2.",
+  "2023B Q4 last part: 101 -> 111 (majority); 10101 parity: error, not fixable; 2D grid: top-left bit flipped."
+ ],
+ "exam_focus": [
+  "2D parity: how it works, detects ALL 1, 2 and 3-bit errors, a 4-bit undetected example (rectangle corners), corrects 1 bit, and why 2 errors cannot be corrected.",
+  "3-repetition code and parity bit: given one error, say if it is detected and whether you can fix it (majority vote; parity cannot locate).",
+  "Overhead = redundant bits / original bits for each code, and the success probability when 2D parity corrects 1-bit errors and detects 2-bit errors."
+ ],
+ "exam_practice": [
+  "2023 Moed B, Question 4, last part (3 x 2 points: 3-repetition, parity bit, 2D parity) (exam/67594_2023_1_2_1.pdf, page 8); official solution: exam/exam - solved/Exam 2023B - solution (1).pdf, page 14.",
+  "2020 Moed B, Question 4, item 4: 2D parity, 5 points (exam/67594_2020_1_2_1.pdf, page 8). No official solution in the folder.",
+  "2024 Moed A, Question 2 part A: Stop-and-Wait with optional 2D parity (exam/67594_2024_2_1_1.pdf, page 4). No official solution in the folder."
+ ]
+}

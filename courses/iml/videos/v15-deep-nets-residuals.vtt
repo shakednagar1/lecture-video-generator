@@ -1,0 +1,872 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.847
+Welcome back.
+
+00:00:00.847 --> 00:00:07.627
+This is lecture seven, video fifteen: very deep networks, vanishing gradients, and residual connections.
+
+00:00:07.627 --> 00:00:12.906
+In video fourteen we built neural networks and trained them with backpropagation.
+
+00:00:12.906 --> 00:00:21.967
+Now we ask what happens when we stack many, many layers: one of the most famous problems of deep learning, and its surprisingly simple fix.
+
+00:00:21.967 --> 00:00:27.312
+It also prepares you for an exam question about vanishing and exploding gradients.
+
+00:00:28.312 --> 00:00:29.389
+Today's question.
+
+00:00:29.389 --> 00:00:35.726
+More layers give a more expressive network, and backpropagation costs only a little extra per layer.
+
+00:00:35.726 --> 00:00:39.085
+So why not make every network a thousand layers deep?
+
+00:00:39.085 --> 00:00:43.331
+Surprise: a deeper network can do worse, even on the training data.
+
+00:00:43.331 --> 00:00:49.288
+We find out why, and meet the skip connection, one extra plus sign that rescued deep learning.
+
+00:00:49.988 --> 00:00:50.836
+Where are we?
+
+00:00:50.836 --> 00:00:52.597
+In the deep learning stage.
+
+00:00:52.597 --> 00:00:58.076
+In week six we built layers of weights and ReLU and trained them by backpropagation.
+
+00:00:58.776 --> 00:01:05.736
+This video asks what goes wrong when the network becomes very deep, and shows the one line of code that fixes it.
+
+00:01:06.436 --> 00:01:12.796
+Next video: huge inputs, like long signals and images, with tokens and convolutions.
+
+00:01:13.496 --> 00:01:16.306
+Let's recall the network from week six.
+
+00:01:16.306 --> 00:01:17.747
+The input is x zero.
+
+00:01:17.747 --> 00:01:24.880
+Layer j first computes z j, which is W j times the previous output, plus a bias b j: a linear step.
+
+00:01:24.880 --> 00:01:33.093
+Then the ReLU turns it into x j, the maximum of zero and z j: positive numbers stay, negative numbers become zero.
+
+00:01:33.093 --> 00:01:37.200
+The last layer has no ReLU, and its output o is just z L.
+
+00:01:37.200 --> 00:01:41.163
+Wider and deeper networks can represent more functions.
+
+00:01:41.163 --> 00:01:48.944
+A naming note: we count layers without the input, so a network with one hidden layer is a two-layer network.
+
+00:01:49.644 --> 00:01:50.748
+Second, training.
+
+00:01:50.748 --> 00:01:58.998
+The loss measures how wrong the output o is compared with the label y; for the squared loss, one half times o minus y, squared.
+
+00:01:58.998 --> 00:02:11.079
+We train by gradient descent on every weight and bias, with gradients from backpropagation: the chain rule from video three, organised so that one backward sweep gives all the gradients.
+
+00:02:11.079 --> 00:02:14.652
+Its cost grows only linearly with the number of layers.
+
+00:02:15.352 --> 00:02:18.824
+Third, the backprop recipe, for one neuron per layer.
+
+00:02:18.824 --> 00:02:27.208
+The error signal delta j is the derivative of the loss with respect to z j: how much the loss changes when z j changes a little.
+
+00:02:27.908 --> 00:02:33.500
+At the last layer, with squared loss, delta L is simply the error, o minus y.
+
+00:02:34.200 --> 00:02:41.422
+One layer back: delta j equals delta j plus one, times the weight w j plus one, times an indicator.
+
+00:02:41.422 --> 00:02:49.081
+The indicator is one when the ReLU of layer j was on, meaning z j was positive, and zero when it was off.
+
+00:02:49.081 --> 00:02:52.218
+An off ReLU blocks the gradient completely.
+
+00:02:52.218 --> 00:02:56.376
+Remember: every step backward is one more multiplication.
+
+00:02:57.076 --> 00:03:04.182
+Finally, the gradient of the weight w j is delta j times x j minus one, the input that weight multiplied.
+
+00:03:04.182 --> 00:03:07.972
+We will follow the error signal back to the first layer.
+
+00:03:08.672 --> 00:03:11.502
+Can we solve everything just by going deeper?
+
+00:03:11.502 --> 00:03:15.528
+For image networks deeper did help, up to about nineteen layers.
+
+00:03:15.528 --> 00:03:17.603
+Beyond that, weird things happen.
+
+00:03:17.603 --> 00:03:28.736
+The evidence is a famous experiment by He and colleagues in twenty fifteen on CIFAR ten, small images from ten classes: a twenty layer network against a fifty-six layer network.
+
+00:03:29.436 --> 00:03:36.296
+The two plots from the lecture: training error on the left, test error on the right, over the training iterations.
+
+00:03:36.296 --> 00:03:40.448
+In both, the fifty-six layer curve sits above the twenty layer curve.
+
+00:03:40.448 --> 00:03:45.202
+Look at the left plot: the deeper network is worse on the training data itself.
+
+00:03:45.202 --> 00:03:51.941
+The sudden drops around iteration three point two times ten to the fourth are the learning rate being decreased.
+
+00:03:51.941 --> 00:03:54.348
+The numbers on the plot are approximate.
+
+00:03:55.048 --> 00:04:00.520
+Important: this is not overfitting, which means low training error but high test error.
+
+00:04:00.520 --> 00:04:03.036
+Here the training error itself is worse.
+
+00:04:03.036 --> 00:04:13.352
+That is strange, because the fifty-six layer family contains the twenty layer network: just let the extra thirty-six layers copy their input, the identity function.
+
+00:04:13.352 --> 00:04:16.811
+So its best possible training error is at least as low.
+
+00:04:16.811 --> 00:04:19.264
+Our optimizer simply failed to find it.
+
+00:04:19.964 --> 00:04:28.530
+The conclusion: the more expressive network did not lower the empirical risk, so the optimizer is not finding the empirical risk minimizer.
+
+00:04:28.530 --> 00:04:31.365
+Optimization is broken for very deep networks.
+
+00:04:31.365 --> 00:04:37.220
+To see a classic cause, let's follow the gradient backwards from the output to the first layer.
+
+00:04:37.920 --> 00:04:38.951
+Pause and think.
+
+00:04:38.951 --> 00:04:44.109
+A fifty-six layer network has higher training error than a twenty layer network.
+
+00:04:44.109 --> 00:04:45.914
+What is the right diagnosis?
+
+00:04:45.914 --> 00:04:52.102
+Overfitting; too little expressivity; an optimization problem; or a test set that was too small?
+
+00:04:52.102 --> 00:04:54.552
+Pause the video if you need more time.
+
+00:04:59.552 --> 00:05:00.559
+The answer is C.
+
+00:05:00.559 --> 00:05:08.742
+The deeper class contains the shallower one, because extra layers can be the identity, so its best training error cannot be worse.
+
+00:05:08.742 --> 00:05:12.770
+When the achieved training error is worse, the optimizer failed.
+
+00:05:12.770 --> 00:05:19.064
+It is not overfitting, which would show as a gap between training and test, with low training error.
+
+00:05:19.764 --> 00:05:24.754
+Now the lecture's worked example: three layers, one neuron each.
+
+00:05:24.754 --> 00:05:28.965
+The input x zero is multiplied by w one to give z one.
+
+00:05:28.965 --> 00:05:30.446
+A ReLU gives x one.
+
+00:05:30.446 --> 00:05:36.060
+Then w two, another ReLU, then w three, and the output o equals z three.
+
+00:05:36.760 --> 00:05:38.354
+Now the backward pass.
+
+00:05:38.354 --> 00:05:44.440
+At the output the error signal is delta three, equal to o minus y, the error itself.
+
+00:05:45.140 --> 00:05:51.817
+One layer back, we multiply by w three, times the indicator that the ReLU of layer two was on.
+
+00:05:51.817 --> 00:05:55.724
+Assume every ReLU is on, so the indicators are all one.
+
+00:05:56.424 --> 00:06:01.492
+Another layer back, we multiply by w two, times the indicator for layer one.
+
+00:06:01.492 --> 00:06:04.560
+Every step back multiplies by one more weight.
+
+00:06:05.260 --> 00:06:09.803
+Finally, the gradient of w one is delta one times the input x zero.
+
+00:06:09.803 --> 00:06:17.126
+Read it as four parts: the error, the factor back to layer two, the factor back to layer one, and the input.
+
+00:06:17.126 --> 00:06:19.771
+Every extra layer adds one more factor.
+
+00:06:19.771 --> 00:06:23.500
+With fifty layers we would multiply forty-nine weights.
+
+00:06:24.200 --> 00:06:38.648
+With L layers and every ReLU on, the gradient of the first weight is the error, times w L, times w L minus one, and so on down to w two, times the input x zero: L minus one weights multiplied.
+
+00:06:39.348 --> 00:06:42.384
+Suppose all the weights have the same value w.
+
+00:06:42.384 --> 00:06:45.816
+The product collapses to w to the power L minus one.
+
+00:06:45.816 --> 00:06:48.060
+What does that do when L is large?
+
+00:06:48.760 --> 00:06:55.506
+Take w equal to zero point nine, and w equal to one point one: only ten percent away from one.
+
+00:06:55.506 --> 00:07:01.749
+With three layers the factor is w squared: zero point eight one, and one point two one.
+
+00:07:01.749 --> 00:07:03.256
+Perfectly reasonable.
+
+00:07:03.956 --> 00:07:10.079
+With ten layers, w to the ninth: zero point three nine, and two point three six.
+
+00:07:10.079 --> 00:07:11.380
+Still reasonable.
+
+00:07:11.380 --> 00:07:13.676
+Three and ten layers are fine.
+
+00:07:14.376 --> 00:07:17.215
+With fifty layers the exponent is forty-nine.
+
+00:07:17.215 --> 00:07:25.919
+Zero point nine to the forty-ninth is about zero point zero zero six, and one point one to the forty-ninth is about one hundred and seven.
+
+00:07:25.919 --> 00:07:34.056
+Note: the exponent is L minus one, forty-nine, not fifty; one point one to the fiftieth would be about one hundred and seventeen.
+
+00:07:34.056 --> 00:07:38.913
+The gradient of the first layer is almost nothing or a hundred times too big.
+
+00:07:38.913 --> 00:07:43.392
+A ten percent deviation per layer already breaks a fifty layer network.
+
+00:07:44.092 --> 00:07:45.234
+The whole curve.
+
+00:07:45.234 --> 00:07:55.799
+The horizontal axis is the number of layers, the vertical axis the factor on a logarithmic scale: each gridline is a factor of one hundred thousand.
+
+00:07:55.799 --> 00:07:59.939
+The red line, w equal one point one, climbs without limit.
+
+00:07:59.939 --> 00:08:03.508
+The cyan line, zero point nine, sinks toward zero.
+
+00:08:04.208 --> 00:08:09.008
+The green line is w exactly one: the factor stays at one forever.
+
+00:08:09.008 --> 00:08:12.848
+Only exactly one preserves the size of the gradient.
+
+00:08:13.548 --> 00:08:16.146
+Even weights extremely close to one fail.
+
+00:08:16.146 --> 00:08:24.068
+The lecture remarked that w equal to one point zero one or zero point nine nine will, after enough layers, explode or vanish.
+
+00:08:24.068 --> 00:08:35.221
+At two hundred layers one point zero one gives about seven; at a thousand layers about twenty thousand, while zero point nine nine gives about four times ten to the minus five.
+
+00:08:35.221 --> 00:08:38.580
+Everything is very sensitive to the starting weights.
+
+00:08:39.280 --> 00:08:40.386
+Let's name these.
+
+00:08:40.386 --> 00:08:48.645
+Exploding gradient: large weights make the gradient huge, so one giant update throws the network far off, even to not-a-number.
+
+00:08:48.645 --> 00:08:54.563
+Vanishing gradient: small weights make the gradient tiny, so the first layers barely learn.
+
+00:08:54.563 --> 00:08:58.726
+Same cause: the gradient is a product with one factor per layer.
+
+00:08:58.726 --> 00:09:05.359
+Important for the exam: The lecturer's Moed B asks exactly for these two definitions, in a recurrent network.
+
+00:09:05.359 --> 00:09:10.432
+A third cause: a ReLU that is off gives gradient zero to everything before it.
+
+00:09:11.132 --> 00:09:13.926
+Now the real case, many neurons per layer.
+
+00:09:13.926 --> 00:09:16.919
+Same idea, but the number w becomes a matrix.
+
+00:09:16.919 --> 00:09:30.289
+Going backward through a layer multiplies by the transpose of its weight matrix, and the indicator becomes a diagonal matrix of zeros and ones, the ReLU mask, which keeps the entries whose ReLU was on.
+
+00:09:30.289 --> 00:09:39.668
+The gradient of W j has one mask and one transposed matrix for every later layer, then the error vector o minus y, then the input transposed.
+
+00:09:40.368 --> 00:09:47.655
+To understand what a power of a matrix does, take the same matrix W in every layer, and all ReLUs on.
+
+00:09:47.655 --> 00:09:52.056
+The gradient contains W transposed, to the power L minus one.
+
+00:09:52.756 --> 00:09:56.393
+Matrices have special directions, called eigenvectors.
+
+00:09:56.393 --> 00:10:04.004
+Multiply an eigenvector v by the matrix and you get the same vector stretched by a number lambda, its eigenvalue.
+
+00:10:04.004 --> 00:10:06.698
+Repeat: lambda to the power L minus one.
+
+00:10:06.698 --> 00:10:09.460
+So lambda plays the role of the number w.
+
+00:10:10.160 --> 00:10:14.983
+Any error vector is a mix of eigenvectors with coefficients a one up to a n.
+
+00:10:14.983 --> 00:10:21.392
+This assumes the matrix can be diagonalized, which is not always true, but gives the right intuition.
+
+00:10:22.092 --> 00:10:29.256
+Applying the matrix power to the mix, each direction is multiplied by its eigenvalue to the power L minus one.
+
+00:10:29.256 --> 00:10:34.271
+If even one eigenvalue has absolute value above one, that direction explodes.
+
+00:10:34.271 --> 00:10:37.006
+If all are below one, everything vanishes.
+
+00:10:37.006 --> 00:10:49.380
+For example, lambda one equal to one point one and lambda two equal to zero point five, at fifty layers: one direction is multiplied by about one hundred and seven, the other by almost zero.
+
+00:10:50.080 --> 00:10:52.013
+Why this matters for the exam.
+
+00:10:52.013 --> 00:11:05.546
+The lecturer's twenty twenty-six Moed B, question two, asks why gradients vanish or explode in a recurrent neural network, or RNN: a network that reads a sequence step by step and reuses the same matrix at every step.
+
+00:11:05.546 --> 00:11:09.090
+We have not met RNNs yet; they come in a later lecture.
+
+00:11:09.090 --> 00:11:19.271
+But the official answer is today's argument: the same matrix is used at every time step, so backpropagation through time multiplies by a power of that matrix.
+
+00:11:19.271 --> 00:11:24.040
+Eigenvalues below one make the gradient vanish, above one make it explode.
+
+00:11:24.740 --> 00:11:26.256
+How can we fight this?
+
+00:11:26.256 --> 00:11:31.563
+First, for exploding gradients: gradient clipping, by Mikolov, twenty twelve.
+
+00:11:31.563 --> 00:11:38.180
+Whenever a gradient is computed, cut every coordinate to the range from minus beta to plus beta.
+
+00:11:38.880 --> 00:11:50.681
+The slide's example uses beta equal to one and the numbers we computed: the gradient one hundred and seven, zero point zero zero six becomes one, zero point zero zero six.
+
+00:11:50.681 --> 00:11:54.960
+The huge coordinate is cut to one, the small one is untouched.
+
+00:11:54.960 --> 00:11:57.168
+No layer gets an exploding step.
+
+00:11:57.868 --> 00:11:59.003
+There is a price.
+
+00:11:59.003 --> 00:12:02.139
+Clipping changes the direction of the gradient.
+
+00:12:02.139 --> 00:12:11.283
+In my own example, the gradient ten, two points mostly sideways, but after clipping to one, it becomes one, one, which points diagonally.
+
+00:12:11.283 --> 00:12:14.620
+We no longer step in the exact steepest direction.
+
+00:12:15.320 --> 00:12:19.616
+In summary: clipping is a simple fix for exploding gradients.
+
+00:12:19.616 --> 00:12:28.913
+The threshold beta is found by trial and error, the clipped direction is not exact, and, most important, vanishing gradients remain.
+
+00:12:28.913 --> 00:12:30.392
+We need another idea.
+
+00:12:31.092 --> 00:12:33.417
+The second idea is the starting point.
+
+00:12:33.417 --> 00:12:41.495
+Imagine you are a bad employee in a very large factory, and the manager wants to tell you how much your work hurt the final product.
+
+00:12:41.495 --> 00:12:44.555
+You are one weight; the feedback is your gradient.
+
+00:12:44.555 --> 00:12:53.244
+In the first factory everyone else is a superhero: any mistake you make is loud, it changes the final product a lot, so the manager tells you.
+
+00:12:53.944 --> 00:12:57.072
+In the second factory everyone else is a muppet.
+
+00:12:57.072 --> 00:13:02.415
+Your fix hardly changes the output, because the muppets mess everything up anyway.
+
+00:13:02.415 --> 00:13:03.783
+The feedback is tiny.
+
+00:13:03.783 --> 00:13:07.432
+That is vanishing: fixing you barely changes the output.
+
+00:13:08.132 --> 00:13:15.126
+So initialization matters: poorly initialised layers make it impossible to assign credit to a single weight.
+
+00:13:15.126 --> 00:13:20.954
+A good starting point for the rest of the network lets the gradient identify a bad weight.
+
+00:13:20.954 --> 00:13:22.508
+Yes: the residual layer.
+
+00:13:23.208 --> 00:13:24.367
+Pause and think.
+
+00:13:24.367 --> 00:13:33.782
+In a fifty layer network, with all weights equal to w and all ReLUs on, the first layer's gradient factor is w to the forty-ninth.
+
+00:13:33.782 --> 00:13:36.244
+For which w does it keep its size?
+
+00:13:36.244 --> 00:13:41.024
+Zero point nine, zero point nine nine, one, or one point zero one?
+
+00:13:41.024 --> 00:13:43.776
+Pause the video if you need more time.
+
+00:13:48.776 --> 00:13:50.889
+The answer is C, w equal to one.
+
+00:13:50.889 --> 00:13:52.474
+One to any power is one.
+
+00:13:52.474 --> 00:14:06.608
+Zero point nine nine to the forty-ninth is about zero point six, and one point zero one to the forty-ninth about one point six: not dramatic at fifty layers, but they keep drifting with depth, as the curves showed.
+
+00:14:07.308 --> 00:14:16.429
+Now the main idea of this video, from He and colleagues in twenty fifteen: the residual connection, also called a skip connection.
+
+00:14:16.429 --> 00:14:23.445
+An ordinary block, with input x: a linear layer W one, then a ReLU, then another linear layer W two.
+
+00:14:23.445 --> 00:14:27.865
+The block computes W two times the maximum of W one x and zero.
+
+00:14:27.865 --> 00:14:31.092
+Call this function f orig, the original block.
+
+00:14:31.792 --> 00:14:35.139
+Think of a staircase with an express elevator beside it.
+
+00:14:35.139 --> 00:14:44.344
+The stairs are the layers, the elevator is the skip: a wire that carries the input x directly to the output, where it is added to the result of the block.
+
+00:14:45.044 --> 00:14:51.564
+In practice, the block's output is often multiplied by a small number alpha first, called the layer scale.
+
+00:14:51.564 --> 00:14:55.316
+Careful: this alpha has nothing to do with the learning rate.
+
+00:14:55.316 --> 00:14:57.284
+We come back to its job shortly.
+
+00:14:57.984 --> 00:15:04.334
+In math, the residual block is f res of x equals W two max of W one x and zero, plus x.
+
+00:15:04.334 --> 00:15:05.283
+Why residual?
+
+00:15:05.283 --> 00:15:12.291
+The layers only have to learn the residual, what must be added to x to reach the desired output.
+
+00:15:12.291 --> 00:15:17.400
+If the right answer is x plus three, the block just learns plus three.
+
+00:15:18.100 --> 00:15:22.785
+Important: the skip connection does not make the network more expressive.
+
+00:15:22.785 --> 00:15:26.636
+Anything the old network could compute, the new one can too.
+
+00:15:26.636 --> 00:15:32.220
+If a block should do nothing, it sets W two to zero and the block becomes the identity.
+
+00:15:32.220 --> 00:15:36.841
+In the chain of functions, each f i of x is replaced by f i of x plus x.
+
+00:15:36.841 --> 00:15:40.756
+The difference is only in the gradients, which we study next.
+
+00:15:41.456 --> 00:15:45.272
+In PyTorch, here is the forward function of such a block.
+
+00:15:45.272 --> 00:15:51.565
+The first line applies the linear layer lin one, then the ReLU, then the linear layer lin two.
+
+00:15:51.565 --> 00:15:52.904
+This is f orig of x.
+
+00:15:53.604 --> 00:15:58.290
+The second line, return out plus x, is the whole change.
+
+00:15:58.290 --> 00:15:59.964
+It makes f res of x.
+
+00:16:00.664 --> 00:16:07.879
+One practical condition: the block's output must have the same size as its input, otherwise you cannot add them.
+
+00:16:07.879 --> 00:16:12.904
+A one-line change, and the most important idea in training very deep networks.
+
+00:16:13.604 --> 00:16:15.343
+Now why does it help?
+
+00:16:15.343 --> 00:16:22.630
+Take one block with one neuron, and ReLU on, so max of w one x and zero is just w one x.
+
+00:16:22.630 --> 00:16:29.420
+Without the skip, the block computes f orig of x equals w two times w one times x.
+
+00:16:30.120 --> 00:16:35.256
+Its slope, the derivative with respect to x, is w two times w one.
+
+00:16:35.956 --> 00:16:40.343
+With the skip, f res is w two w one x, plus x.
+
+00:16:40.343 --> 00:16:44.253
+Its slope is w two times w one, plus one.
+
+00:16:44.253 --> 00:16:46.732
+The skip added a plus one.
+
+00:16:47.432 --> 00:16:58.691
+Backpropagation through the block uses the chain rule: the derivative of the loss with respect to x is the derivative of the loss with respect to f, times the slope of the block.
+
+00:16:58.691 --> 00:17:07.040
+So going back through a block, the gradient is multiplied by w two w one without the skip, or by w two w one plus one with the skip.
+
+00:17:07.740 --> 00:17:10.140
+Here is the picture behind the plus one.
+
+00:17:10.140 --> 00:17:14.940
+A block with a skip, drawn again with x on the left and the output on the right.
+
+00:17:15.640 --> 00:17:19.000
+The skip is a second path from x to the output.
+
+00:17:19.700 --> 00:17:22.373
+Backward, the gradient has two routes.
+
+00:17:22.373 --> 00:17:27.648
+Route one goes back through the layers, and gets multiplied by w two w one.
+
+00:17:27.648 --> 00:17:28.844
+That may be tiny.
+
+00:17:29.544 --> 00:17:31.986
+Route two goes back along the skip.
+
+00:17:31.986 --> 00:17:36.241
+Nothing multiplies it except one, so it arrives at full size.
+
+00:17:36.241 --> 00:17:37.776
+The two routes add up.
+
+00:17:38.476 --> 00:17:40.839
+Total slope: w two w one plus one.
+
+00:17:40.839 --> 00:17:46.260
+Even when the weights are tiny, the factor is close to one, not close to zero.
+
+00:17:46.260 --> 00:17:51.820
+This is the whole trick: the plus one is a direct path back through every block.
+
+00:17:52.520 --> 00:17:55.741
+Now the fifty-block example from the lecture.
+
+00:17:55.741 --> 00:18:03.900
+Take n identical blocks, so the slopes multiply, with small weights: w one and w two both equal to zero point one.
+
+00:18:03.900 --> 00:18:09.339
+Without the skip, each block multiplies the gradient by zero point zero one.
+
+00:18:09.339 --> 00:18:11.987
+With the skip, by one point zero one.
+
+00:18:11.987 --> 00:18:16.568
+After one block: zero point zero one, versus one point zero one.
+
+00:18:17.268 --> 00:18:25.073
+After ten blocks: zero point zero one to the tenth is ten to the minus twenty, which is zero for all practical purposes.
+
+00:18:25.073 --> 00:18:28.260
+One point zero one to the tenth is one point one.
+
+00:18:28.960 --> 00:18:34.288
+After fifty blocks: ten to the minus one hundred, against about one point six.
+
+00:18:34.288 --> 00:18:42.212
+The slide writes one point one and one point six four, truncating one point one oh five and one point six four five.
+
+00:18:42.212 --> 00:18:46.720
+So with skips, even small weights do not make the gradient vanish.
+
+00:18:47.420 --> 00:18:49.168
+The same idea as a picture.
+
+00:18:49.168 --> 00:18:54.799
+The top row is a network without skips: the gradient arrow gets thinner at every block.
+
+00:18:54.799 --> 00:18:58.424
+The bottom row has skips: the arrow keeps its thickness.
+
+00:18:58.424 --> 00:19:03.020
+The gradient reaches block one in both, but one carries almost nothing.
+
+00:19:03.720 --> 00:19:15.024
+In general, with matrices, the gradient of the plain block with respect to its input is W one transposed, times the ReLU mask, times W two transposed.
+
+00:19:15.024 --> 00:19:18.264
+With one neuron, that is w two times w one.
+
+00:19:18.964 --> 00:19:22.126
+With the skip, we add the identity matrix I.
+
+00:19:22.126 --> 00:19:31.612
+With one neuron, that is w two w one plus one: the capital I plays the role of the number one, and W transposed plays the role of w.
+
+00:19:32.312 --> 00:19:38.897
+So even with small weights, the gradient of a residual block is close to the identity and cannot vanish.
+
+00:19:38.897 --> 00:19:43.392
+Important for the exam: residual connections solve vanishing gradients.
+
+00:19:43.392 --> 00:19:54.536
+In the lecturer's Moed B, question three, stochastic depth, which randomly skips whole blocks, is explained as shortening the path the gradient travels, and it needs skip connections.
+
+00:19:55.236 --> 00:19:57.015
+Skips do not fix everything.
+
+00:19:57.015 --> 00:20:04.511
+They solve vanishing gradients, but not exploding gradients: with big weights, w two w one plus one can still be huge.
+
+00:20:04.511 --> 00:20:11.182
+With both weights equal to two, the slope is five per block, and five to the tenth is almost ten million.
+
+00:20:11.182 --> 00:20:22.300
+The recipe against exploding gradients: start with small weights, which is the job of the layer scale alpha, so the block starts close to the identity, plus gradient clipping.
+
+00:20:22.300 --> 00:20:26.556
+Together, networks with more than a thousand layers can be trained.
+
+00:20:27.256 --> 00:20:29.744
+Back to the experiment we began with.
+
+00:20:29.744 --> 00:20:37.276
+Plain network: twenty layers, about nine and a half percent test error; fifty-six layers, worse, about thirteen.
+
+00:20:37.276 --> 00:20:41.176
+These bars are read off the plot, so they are approximate.
+
+00:20:41.876 --> 00:20:54.956
+Now with residual connections, the same kind of networks give eight point seven five percent test error at twenty layers, six point nine seven at fifty-six, and six point four three at a hundred and ten layers.
+
+00:20:55.656 --> 00:20:57.009
+Deeper is now better.
+
+00:20:57.009 --> 00:21:03.840
+The simple plus x rescued deep learning, and the networks you hear about today are built from such blocks.
+
+00:21:04.540 --> 00:21:05.853
+From Recitation 8.
+
+00:21:05.853 --> 00:21:16.864
+Back to clipping, with a gradient of five coordinates: zero point nine, three point eight, one hundred fifty, minus four point six, and zero point two.
+
+00:21:16.864 --> 00:21:25.688
+Clip each coordinate to the range minus one to one, so beta is one: zero point nine, one, one, minus one, zero point two.
+
+00:21:25.688 --> 00:21:29.188
+Only the coordinates outside the range were cut.
+
+00:21:29.888 --> 00:21:31.817
+A second way to clip: by norm.
+
+00:21:31.817 --> 00:21:34.904
+Compute the length of the whole gradient vector.
+
+00:21:34.904 --> 00:21:43.972
+If it is larger than beta, divide the vector by its length and multiply by beta: the vector keeps its direction and gets length exactly beta.
+
+00:21:43.972 --> 00:21:46.352
+If it is already shorter, do nothing.
+
+00:21:47.052 --> 00:21:58.292
+For our vector, square each entry and add: zero point eight one, fourteen point four four, twenty-two thousand five hundred, twenty-one point one six, and zero point zero four.
+
+00:21:58.292 --> 00:22:05.892
+The sum is about twenty-two thousand five hundred thirty-six, and its square root is about one hundred fifty point one.
+
+00:22:06.592 --> 00:22:20.625
+Divide every entry by one hundred fifty point one: zero point zero zero six, zero point zero two five, zero point nine nine nine, minus zero point zero three one, zero point zero zero one.
+
+00:22:20.625 --> 00:22:22.864
+The new length is exactly one.
+
+00:22:23.564 --> 00:22:24.571
+Compare the two.
+
+00:22:24.571 --> 00:22:35.896
+Value clipping cut the huge coordinate to one but left the small ones, so the vector now points in a different direction: its cosine with the original is only zero point five four.
+
+00:22:35.896 --> 00:22:41.622
+The slide just says that value clipping distorts the direction; the cosine is my own check.
+
+00:22:41.622 --> 00:22:47.977
+Norm clipping multiplies everything by the same number, so the direction is exactly kept: cosine one.
+
+00:22:47.977 --> 00:22:54.017
+The price: it needs the length over all the weights together, an extra pass over the parameters.
+
+00:22:54.017 --> 00:22:56.156
+Neither fixes vanishing gradients.
+
+00:22:56.856 --> 00:23:00.373
+Recitation 8 gives two more reasons for the skip.
+
+00:23:00.373 --> 00:23:02.096
+First, an easy identity.
+
+00:23:02.096 --> 00:23:11.930
+In theory a fifty-six layer network is never worse than a twenty layer one, because the extra thirty-six layers just pass x on unchanged.
+
+00:23:11.930 --> 00:23:19.682
+For a plain block, fully connected, ReLU, fully connected, returning exactly x is hard for gradient descent.
+
+00:23:19.682 --> 00:23:28.009
+For a residual block, push the weights of the last layer, and its bias, to zero: then F is zero and the output is x.
+
+00:23:28.009 --> 00:23:28.368
+Easy.
+
+00:23:29.068 --> 00:23:31.799
+The second reason: small corrections.
+
+00:23:31.799 --> 00:23:38.589
+A block has some target function H of x; a residual block learns only F, which is H minus x.
+
+00:23:38.589 --> 00:23:44.420
+Deep in the network x is already good, so H is about x plus a small fix, delta.
+
+00:23:44.420 --> 00:23:52.612
+My own example, not on the slide: x equal two, minus one, and delta equal zero point one, zero point zero five.
+
+00:23:53.312 --> 00:23:57.445
+A plain block starts near zero, because the weights are small.
+
+00:23:57.445 --> 00:24:01.845
+Its target is two point one, minus zero point nine five: far away.
+
+00:24:01.845 --> 00:24:05.712
+It must first rebuild x itself, and only then add the fix.
+
+00:24:05.712 --> 00:24:08.912
+The error at the start is about two point three.
+
+00:24:09.612 --> 00:24:15.243
+A residual block starts near zero too, but its output is F plus x, so it starts at x.
+
+00:24:15.243 --> 00:24:22.066
+Its target is only delta, and the error at the start is about zero point one one, twenty times smaller.
+
+00:24:22.066 --> 00:24:25.908
+Like editing a draft instead of rewriting it from scratch.
+
+00:24:26.608 --> 00:24:27.659
+Common mix-ups.
+
+00:24:27.659 --> 00:24:34.455
+One: worse training error for a deeper network is not overfitting; it is an optimization failure.
+
+00:24:34.455 --> 00:24:40.341
+Two: vanishing gradients come from the product of many factors in the backward pass.
+
+00:24:40.341 --> 00:24:49.730
+Three: for matrices, the eigenvalues of W matter, below one vanish, above one explode; this lambda is not the regularization constant.
+
+00:24:49.730 --> 00:24:56.176
+Four: a residual connection does not add expressivity, it adds the identity to the gradient.
+
+00:24:56.176 --> 00:25:02.272
+Five: residual connections fix vanishing, clipping fixes exploding; neither fixes both.
+
+00:25:02.972 --> 00:25:03.517
+Summary.
+
+00:25:03.517 --> 00:25:10.742
+Very deep plain networks train worse, even on the training data: an optimization problem, not overfitting.
+
+00:25:10.742 --> 00:25:15.650
+The gradient is a product of one factor per layer: w to the L minus one.
+
+00:25:15.650 --> 00:25:21.103
+Below one it vanishes, above one it explodes; with matrices, eigenvalues decide.
+
+00:25:21.103 --> 00:25:23.489
+Clipping fixes exploding gradients.
+
+00:25:23.489 --> 00:25:35.212
+A residual connection, f of x plus x, gives a slope of w two w one plus one, so the gradient always has a direct route back: it fixes vanishing, with the same expressivity.
+
+00:25:35.212 --> 00:25:41.756
+With small initial weights and clipping, we can train networks with more than a thousand layers.
+
+00:25:42.456 --> 00:25:45.186
+Before the next video, answer from memory.
+
+00:25:45.186 --> 00:25:54.090
+One: why is a fifty-six layer network with a higher training error than a twenty layer one not overfitting, and what is the real problem?
+
+00:25:54.090 --> 00:26:04.685
+Two: compute zero point nine and one point one to the power L minus one, for L equal three, ten and fifty, and say what happens to the gradient of the first layer.
+
+00:26:04.685 --> 00:26:12.354
+Three: write the residual block, say what slope the gradient gets going back through it, and why that stops vanishing.
+
+00:26:12.354 --> 00:26:17.424
+Next: huge inputs, like long signals and images, with tokens and convolutions.
+

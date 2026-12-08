@@ -1,0 +1,1093 @@
+{
+ "id": "v01-why-networking-is-hard",
+ "number": 1,
+ "lecture": 1,
+ "lecture_title": "Introduction to networking",
+ "title": "Why networking is hard",
+ "subtitle": "What a network is, why sending data is slower than you think, and why the Internet only just works",
+ "source": "Lecture 1, slides 5-37",
+ "recitation": null,
+ "duration": 865.6,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What is a network?",
+   "start": 123.74
+  },
+  {
+   "title": "Why it's hard: streaming video",
+   "start": 237.41
+  },
+  {
+   "title": "The Internet only just works",
+   "start": 374.42
+  },
+  {
+   "title": "The speed-of-light riddle",
+   "start": 443.17
+  },
+  {
+   "title": "Networks of every size",
+   "start": 661.84
+  },
+  {
+   "title": "Summary",
+   "start": 803.66
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   3.79,
+   "Welcome to the course Introduction to Communication Networks."
+  ],
+  [
+   3.79,
+   9.69,
+   "This is lecture one, introduction to networking, and this is video one: why networking is hard."
+  ],
+  [
+   9.69,
+   12.48,
+   "You don't need any background for this video."
+  ],
+  [
+   12.48,
+   15.65,
+   "Every term will be explained when it first appears."
+  ],
+  [
+   16.65,
+   18.8,
+   "Here is a map of the whole course."
+  ],
+  [
+   18.8,
+   22.53,
+   "The Internet is built in layers, like floors in a building."
+  ],
+  [
+   22.53,
+   27.4,
+   "At the bottom, the physical layer moves raw bits over copper, fiber or radio."
+  ],
+  [
+   27.4,
+   33.35,
+   "Above it, the link layer lets machines that share a wire or a WiFi network talk to each other."
+  ],
+  [
+   33.35,
+   39.42,
+   "Above that, the network layer moves data across the whole world, using IP addresses and routing."
+  ],
+  [
+   39.42,
+   47.2,
+   "Then comes transport, which makes delivery reliable, and finally the application layer, with things like the web and video."
+  ],
+  [
+   47.2,
+   50.18,
+   "We will climb this building from the bottom up."
+  ],
+  [
+   50.18,
+   58.53,
+   "But first, videos one to four build the foundations: what a network is, how data is shared, and the vocabulary everything else uses."
+  ],
+  [
+   59.23,
+   63.76,
+   "To tie everything together, we'll follow one story through the whole course."
+  ],
+  [
+   63.76,
+   67.22,
+   "You open your laptop, type a web address, and press Enter."
+  ],
+  [
+   67.92,
+   71.13,
+   "Your laptop first talks to the WiFi access point."
+  ],
+  [
+   71.13,
+   77.02,
+   "How several devices share one radio channel without talking over each other is video five."
+  ],
+  [
+   77.72,
+   83.84,
+   "The access point is connected to a switch, a box that forwards data inside your local network."
+  ],
+  [
+   83.84,
+   88.2,
+   "Videos six and seven explain how a switch learns where everyone is."
+  ],
+  [
+   88.9,
+   93.51,
+   "Then the data reaches a router, the gateway out of your local network."
+  ],
+  [
+   93.51,
+   96.53,
+   "To get there, your laptop needs an IP address."
+  ],
+  [
+   96.53,
+   97.78,
+   "That's video eight."
+  ],
+  [
+   98.48,
+   102.65,
+   "Next the data crosses the Internet, hopping from router to router."
+  ],
+  [
+   102.65,
+   106.19,
+   "How routers choose the path is videos twelve to fifteen."
+  ],
+  [
+   106.89,
+   109.05,
+   "Finally it reaches the web server."
+  ],
+  [
+   109.05,
+   118.27,
+   "And before any of this, your laptop had to turn the name of the website into an address, using a system called DNS, which is videos nine and ten."
+  ],
+  [
+   118.27,
+   119.92,
+   "Keep this picture in mind."
+  ],
+  [
+   119.92,
+   123.04,
+   "Every video zooms in on one step of this journey."
+  ],
+  [
+   123.74,
+   127.66,
+   "Let's start with the most basic question: what is a network?"
+  ],
+  [
+   127.66,
+   133.2,
+   "The lecture gives the ultimate goal in one line: transmitting data between end users."
+  ],
+  [
+   133.2,
+   139.08,
+   "Everything in this course is about doing that well: fast, reliably, cheaply, and securely."
+  ],
+  [
+   139.78,
+   141.5,
+   "Here is a bird's eye view."
+  ],
+  [
+   141.5,
+   144.83,
+   "Inside the cloud are nodes, drawn as blue circles."
+  ],
+  [
+   144.83,
+   150.15,
+   "Nodes are devices whose job is to pass data along, such as routers and switches."
+  ],
+  [
+   150.15,
+   157.66,
+   "The lines between them are links: the physical connections, like optical fiber, copper cables, or wireless radio."
+  ],
+  [
+   158.36,
+   162.46,
+   "Outside the cloud are the end users, drawn as purple squares."
+  ],
+  [
+   162.46,
+   166.23,
+   "The course also calls them hosts, terminals or stations."
+  ],
+  [
+   166.23,
+   171.61,
+   "These are the laptops, phones and servers that actually create and consume data."
+  ],
+  [
+   171.61,
+   175.17,
+   "So, three words to remember: nodes, links, and hosts."
+  ],
+  [
+   175.17,
+   180.15,
+   "Hosts sit at the edge, and nodes and links form the inside of the network."
+  ],
+  [
+   180.85,
+   183.23,
+   "The lecture makes one more distinction."
+  ],
+  [
+   183.23,
+   188.72,
+   "The computer network is the infrastructure and technology that carries data between hosts."
+  ],
+  [
+   188.72,
+   192.63,
+   "The distributed system is the set of hosts that use the network."
+  ],
+  [
+   192.63,
+   195.86,
+   "Notice that the network itself does not produce data."
+  ],
+  [
+   195.86,
+   201.66,
+   "It only carries other people's data, apart from a little control data it uses to manage itself."
+  ],
+  [
+   201.66,
+   206.24,
+   "In this course, we care about the network: the bottom part of this picture."
+  ],
+  [
+   206.94,
+   207.79,
+   "Quick check."
+  ],
+  [
+   207.79,
+   210.41,
+   "Your phone sends a photo to a friend."
+  ],
+  [
+   210.41,
+   214.31,
+   "In network terms, what is the WiFi router in your home?"
+  ],
+  [
+   214.31,
+   217.85,
+   "A host, a node, a link, or the distributed system?"
+  ],
+  [
+   217.85,
+   220.55,
+   "Pause the video if you need more time."
+  ],
+  [
+   225.55,
+   227.12,
+   "The answer is B, a node."
+  ],
+  [
+   227.12,
+   231.13,
+   "The router doesn't create the photo; it only passes it along."
+  ],
+  [
+   231.13,
+   236.71,
+   "Your phone and your friend's phone are the hosts, and the radio connection is a link."
+  ],
+  [
+   237.41,
+   239.92,
+   "Why is networking fascinating, and hard?"
+  ],
+  [
+   239.92,
+   244.18,
+   "The lecture starts with something you do every day: streaming video."
+  ],
+  [
+   244.18,
+   249.2,
+   "A server stores the video, you are the client, and the Internet sits in between."
+  ],
+  [
+   249.2,
+   250.08,
+   "Sounds simple."
+  ],
+  [
+   250.78,
+   252.19,
+   "But users are impatient."
+  ],
+  [
+   252.19,
+   258.26,
+   "Measurements found that people start leaving if a video doesn't start playing within about two seconds."
+  ],
+  [
+   258.26,
+   263.91,
+   "So the network has to deliver data fast, and keep delivering it, or you get that spinning wheel."
+  ],
+  [
+   264.61,
+   269.52,
+   "The standard solution is called DASH, Dynamic Adaptive Streaming over HTTP."
+  ],
+  [
+   269.52,
+   272.92,
+   "The video is cut into short chunks of a few seconds."
+  ],
+  [
+   272.92,
+   278.22,
+   "Before each chunk, your player asks the server for the next chunk at a bitrate r."
+  ],
+  [
+   278.22,
+   284.37,
+   "Bitrate means how many bits per second the video needs; a higher bitrate means better quality."
+  ],
+  [
+   284.37,
+   288.3,
+   "If the network seems fast, the player asks for high quality."
+  ],
+  [
+   288.3,
+   293.07,
+   "If it seems slow, it asks for lower quality, so the video doesn't freeze."
+  ],
+  [
+   293.77,
+   295.8,
+   "Two words you'll need constantly."
+  ],
+  [
+   295.8,
+   299.18,
+   "Bandwidth is how many bits per second a link can carry."
+  ],
+  [
+   299.18,
+   301.33,
+   "Think of it as the width of a pipe."
+  ],
+  [
+   301.33,
+   305.57,
+   "The bitrate of the video is how many bits per second the video needs."
+  ],
+  [
+   305.57,
+   310.55,
+   "For smooth playback, the video's bitrate must stay below the available bandwidth."
+  ],
+  [
+   311.25,
+   312.86,
+   "So why is adaptation hard?"
+  ],
+  [
+   312.86,
+   322.02,
+   "On a phone, the bandwidth of the wireless link changes all the time: you walk behind a wall, other people start downloading, you switch cell towers."
+  ],
+  [
+   322.02,
+   328.65,
+   "Sometimes the video's bitrate is far below what the network could carry, and you wonder why quality is low."
+  ],
+  [
+   328.65,
+   333.29,
+   "A second later, bandwidth collapses and the server can't adapt fast enough."
+  ],
+  [
+   333.29,
+   335.21,
+   "The network is a moving target."
+  ],
+  [
+   335.21,
+   343.82,
+   "That's the lecture's term Quality of Experience, or QoE: the network should give the user the level of performance their application needs."
+  ],
+  [
+   344.52,
+   347.2,
+   "Here's a surprising chart from the lecture."
+  ],
+  [
+   347.2,
+   355.81,
+   "Researchers compared sending 100 gigabytes of data over the Internet, in green, with copying it onto disks and taking a flight, in yellow."
+  ],
+  [
+   355.81,
+   359.37,
+   "From Utah to Berlin, the Internet took almost three days."
+  ],
+  [
+   359.37,
+   361.68,
+   "The flight took about fourteen hours."
+  ],
+  [
+   361.68,
+   365.36,
+   "From Georgia to Ljubljana, the Internet needed over a week."
+  ],
+  [
+   365.36,
+   373.72,
+   "For a few routes the Internet did win, but the point stands: moving big data over the Internet is often much slower than you'd expect."
+  ],
+  [
+   374.42,
+   377.52,
+   "The lecture says the Internet only just works."
+  ],
+  [
+   377.52,
+   389.96,
+   "It is more important than ever, for banking, video, social media and search, but it is surprisingly fragile: performance is often not optimal, it is not secure, and it is unpredictable."
+  ],
+  [
+   389.96,
+   391.37,
+   "Look at this picture."
+  ],
+  [
+   391.37,
+   395.87,
+   "On top, applications like YouTube and Facebook innovate constantly."
+  ],
+  [
+   395.87,
+   401.05,
+   "At the bottom, the hardware, the routers and links, also improves constantly."
+  ],
+  [
+   401.05,
+   410.67,
+   "But in the middle are the Internet protocols, the rules for routing, naming and congestion control, with names like TCP, IP, BGP, DNS and OSPF."
+  ],
+  [
+   410.67,
+   412.21,
+   "That layer is stagnant."
+  ],
+  [
+   412.21,
+   414.43,
+   "It has barely changed in decades."
+  ],
+  [
+   414.43,
+   421.15,
+   "Everything rests on it, like the old picture of the world resting on elephants standing on a turtle."
+  ],
+  [
+   421.15,
+   424.58,
+   "You'll meet many of these protocols in this course."
+  ],
+  [
+   425.28,
+   431.58,
+   "The good news: change is slowly coming, including real progress on old goals like securing the Internet."
+  ],
+  [
+   431.58,
+   435.69,
+   "And the big open question is what future protocols should look like."
+  ],
+  [
+   435.69,
+   442.47,
+   "To answer that, you first need to understand how today's protocols work, which is exactly what this course does."
+  ],
+  [
+   443.17,
+   444.92,
+   "Now a riddle from the lecture."
+  ],
+  [
+   444.92,
+   448.53,
+   "How long does light take to travel from Jerusalem to New York?"
+  ],
+  [
+   448.53,
+   456.4,
+   "The distance is nine thousand one hundred and sixty-four kilometers, and light travels at three hundred thousand kilometers per second."
+  ],
+  [
+   456.4,
+   458.55,
+   "Try to work it out before I continue."
+  ],
+  [
+   462.55,
+   475.67,
+   "Divide the distance by the speed: nine thousand one hundred and sixty-four divided by three hundred thousand is about zero point zero three zero five five seconds, or thirty point five five milliseconds."
+  ],
+  [
+   475.67,
+   478.51,
+   "A millisecond is one thousandth of a second."
+  ],
+  [
+   479.21,
+   481.71,
+   "So how long does an Internet packet take?"
+  ],
+  [
+   481.71,
+   488.37,
+   "A packet is a small chunk of data, at most a few thousand bytes, that travels through the network on its own."
+  ],
+  [
+   488.37,
+   494.16,
+   "It can never beat the speed of light, so it takes at least thirty point five five milliseconds."
+  ],
+  [
+   494.16,
+   497.52,
+   "But in practice it takes at least seventy milliseconds."
+  ],
+  [
+   497.52,
+   500.63,
+   "Even inside Israel, it's at least ten milliseconds."
+  ],
+  [
+   500.63,
+   501.92,
+   "Why more than double?"
+  ],
+  [
+   502.62,
+   509.31,
+   "There are four reasons, and they are four kinds of delay you will use in calculations for the rest of the course."
+  ],
+  [
+   509.31,
+   513.64,
+   "First, propagation delay: the time for the signal to travel the distance."
+  ],
+  [
+   513.64,
+   516.48,
+   "It's the distance divided by the signal's speed."
+  ],
+  [
+   516.48,
+   521.58,
+   "And in optical fiber, light only travels at about two thirds of its speed in a vacuum."
+  ],
+  [
+   521.58,
+   523.83,
+   "The route is also not a straight line."
+  ],
+  [
+   524.53,
+   529.56,
+   "Second, transmission delay: the time to push all of the packet's bits onto the link."
+  ],
+  [
+   529.56,
+   532.74,
+   "It's the packet size divided by the link's bandwidth."
+  ],
+  [
+   532.74,
+   540.53,
+   "Picture cars entering a highway through a toll booth: transmission is how long it takes the whole convoy to get through the booth."
+  ],
+  [
+   540.53,
+   543.58,
+   "Propagation is how long the drive takes after that."
+  ],
+  [
+   543.58,
+   547.72,
+   "A bigger packet, or a slower link, means a longer transmission delay."
+  ],
+  [
+   548.42,
+   549.92,
+   "Third, processing delay."
+  ],
+  [
+   549.92,
+   557.61,
+   "Each node the packet passes through, which we call a hop, has to read the packet's header and decide where to send it next."
+  ],
+  [
+   557.61,
+   559.98,
+   "That takes a little time at every hop."
+  ],
+  [
+   560.68,
+   562.05,
+   "Fourth, queueing delay."
+  ],
+  [
+   562.05,
+   564.42,
+   "Many packets compete for the same links."
+  ],
+  [
+   564.42,
+   568.99,
+   "When a link is busy, packets wait in line in the router's memory, in a queue."
+  ],
+  [
+   568.99,
+   573.56,
+   "This is called congestion, and it's the least predictable of the four delays."
+  ],
+  [
+   573.56,
+   583.88,
+   "Important for the exam: these delays are the building blocks of the timing questions that appear on almost every exam, such as how long Stop-and-Wait takes to deliver a file."
+  ],
+  [
+   583.88,
+   585.96,
+   "Make sure you can compute each one."
+  ],
+  [
+   586.66,
+   587.66,
+   "Check yourself."
+  ],
+  [
+   587.66,
+   592.59,
+   "You upgrade your home Internet from ten megabits per second to a thousand."
+  ],
+  [
+   592.59,
+   597.25,
+   "Which delay gets smaller: propagation, transmission, neither, or both?"
+  ],
+  [
+   597.25,
+   599.78,
+   "Pause the video if you need more time."
+  ],
+  [
+   604.78,
+   607.03,
+   "The answer is B, transmission delay."
+  ],
+  [
+   607.03,
+   610.4,
+   "More bandwidth means the bits go onto the wire faster."
+  ],
+  [
+   610.4,
+   617.14,
+   "But the signal still has to travel the same distance at the same speed, so propagation delay doesn't change."
+  ],
+  [
+   617.14,
+   622.45,
+   "This is the most common mix-up in the whole course: bandwidth is not speed of travel."
+  ],
+  [
+   623.15,
+   623.58,
+   "Why does this matter?"
+  ],
+  [
+   623.58,
+   626.11,
+   "The lecture asks: how many cycles does your computer run before it can possibly get a reply from a web server in New York?"
+  ],
+  [
+   626.11,
+   627.72,
+   "A round trip, there and back, takes at least a hundred and forty milliseconds."
+  ],
+  [
+   627.72,
+   629.31,
+   "A typical processor runs at three gigahertz, three billion cycles per second."
+  ],
+  [
+   629.31,
+   631.01,
+   "Three billion times zero point one four is four hundred and twenty million cycles."
+  ],
+  [
+   631.01,
+   631.67,
+   "For a computer, that is forever."
+  ],
+  [
+   632.37,
+   636.22,
+   "The lesson is that communication is fundamentally asynchronous."
+  ],
+  [
+   636.22,
+   641.53,
+   "Any feedback you get from the other side is already out of date by the time it arrives."
+  ],
+  [
+   641.53,
+   649.54,
+   "Even two machines connected directly by a cable have a delay of about point two milliseconds, which is six hundred thousand cycles."
+  ],
+  [
+   649.54,
+   652.35,
+   "So networked programs can't just sit and wait."
+  ],
+  [
+   652.35,
+   656.26,
+   "They send, continue working, and handle the reply when it comes."
+  ],
+  [
+   656.26,
+   661.14,
+   "And researchers treat getting closer to the speed of light as a grand challenge."
+  ],
+  [
+   661.84,
+   663.65,
+   "Networks come in every size."
+  ],
+  [
+   663.65,
+   668.43,
+   "At one end is a small home or office network: two computers and a printer."
+  ],
+  [
+   668.43,
+   676.9,
+   "At the other end is the Internet: in 2025, about six point one billion users in the world, and eight point seven million in Israel."
+  ],
+  [
+   676.9,
+   685.1,
+   "That's about seventy-four percent of the world's population, and over ninety-five percent in North America and northern Europe."
+  ],
+  [
+   685.8,
+   688.2,
+   "And it's not just computers anymore."
+  ],
+  [
+   688.2,
+   699.39,
+   "The Internet of Things means everyday objects with sensors, software and a network connection: smart fridges, door locks, thermostats, connected cars, even tagged cows."
+  ],
+  [
+   699.39,
+   704.45,
+   "Each one is uniquely identifiable, but they all work over the same Internet."
+  ],
+  [
+   705.15,
+   708.19,
+   "This chart shows how fast this is growing."
+  ],
+  [
+   708.19,
+   718.19,
+   "In 2015 there were about fourteen billion connected devices, and by 2025 about thirty-four billion, roughly ten percent growth every year."
+  ],
+  [
+   718.19,
+   723.47,
+   "Around 2021, IoT devices, in red, overtook phones, tablets and computers."
+  ],
+  [
+   723.47,
+   729.41,
+   "That means more devices, more traffic, and more variety for the network to handle."
+  ],
+  [
+   730.11,
+   732.04,
+   "Variety is the real problem."
+  ],
+  [
+   732.04,
+   736.03,
+   "The devices differ: phones, supercomputers, cars, sensors."
+  ],
+  [
+   736.03,
+   741.89,
+   "The network hardware differs: fiber, copper, WiFi cards, routers, telephone switches."
+  ],
+  [
+   741.89,
+   745.33,
+   "And applications want completely different things."
+  ],
+  [
+   745.33,
+   752.08,
+   "Some transfers are huge, which the lecture calls elephants; others are tiny messages, called mice."
+  ],
+  [
+   752.08,
+   755.86,
+   "A video call needs low delay, while email doesn't care."
+  ],
+  [
+   755.86,
+   760.2,
+   "Live audio hates jitter, which means delay that keeps changing."
+  ],
+  [
+   760.2,
+   765.43,
+   "A bank transfer can't lose a single packet, while live video can skip a few."
+  ],
+  [
+   765.43,
+   769.49,
+   "And one network has to serve all of these at the same time."
+  ],
+  [
+   769.49,
+   771.56,
+   "That's why networking is hard."
+  ],
+  [
+   772.26,
+   773.26,
+   "One more check."
+  ],
+  [
+   773.26,
+   782.48,
+   "Which application is most sensitive to delay and jitter: an overnight game download, an email, a live video call, or a weekly cloud backup?"
+  ],
+  [
+   782.48,
+   785.0,
+   "Pause the video if you need more time."
+  ],
+  [
+   790.0,
+   792.49,
+   "The answer is C, the live video call."
+  ],
+  [
+   792.49,
+   797.19,
+   "If the delay is long, or keeps changing, the conversation breaks down."
+  ],
+  [
+   797.19,
+   802.96,
+   "The download, the email and the backup just finish a little later, and nobody notices."
+  ],
+  [
+   803.66,
+   804.67,
+   "Let's summarize."
+  ],
+  [
+   804.67,
+   810.78,
+   "A network carries data between hosts, using nodes, like routers and switches, connected by links."
+  ],
+  [
+   810.78,
+   817.64,
+   "Bandwidth is the number of bits per second a link carries, and it is not the speed at which a signal travels."
+  ],
+  [
+   817.64,
+   823.68,
+   "The delay of a packet is made of four parts: propagation, transmission, processing and queueing."
+  ],
+  [
+   823.68,
+   830.1,
+   "Even the speed of light makes a round trip take ages for a computer, so communication is asynchronous."
+  ],
+  [
+   830.1,
+   837.02,
+   "The Internet only just works: applications and hardware keep innovating, but the core protocols barely change."
+  ],
+  [
+   837.02,
+   843.19,
+   "And networks range from three devices to billions, serving applications with very different needs."
+  ],
+  [
+   843.89,
+   849.07,
+   "Before you start video two, close your notes and answer these three questions from memory."
+  ],
+  [
+   849.07,
+   850.91,
+   "Saying them out loud works best."
+  ],
+  [
+   850.91,
+   855.28,
+   "Then try the understanding questions under this video on the course website."
+  ],
+  [
+   855.28,
+   864.13,
+   "In the next video, we'll compare the two big ideas for building a network: the telephone network's circuit switching, and the Internet's packet switching."
+  ],
+  [
+   864.13,
+   864.94,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v01-why-networking-is-hard.mp4",
+ "captions": "videos/v01-why-networking-is-hard.vtt",
+ "questions": [
+  {
+   "q": "What is the ultimate goal of a computer network, according to the lecture?",
+   "options": [
+    "To store data safely",
+    "To transmit data between end users",
+    "To run applications for users",
+    "To connect routers to each other"
+   ],
+   "answer": 1,
+   "explain": "The network's job is to carry data between end users (hosts). It doesn't produce data itself, apart from control messages."
+  },
+  {
+   "q": "In a network diagram, which of these is a host (end user)?",
+   "options": [
+    "A router",
+    "An optical fiber cable",
+    "A web server",
+    "A switch"
+   ],
+   "answer": 2,
+   "explain": "Hosts sit at the edge and create or consume data: laptops, phones, servers. Routers and switches are nodes, and cables are links."
+  },
+  {
+   "q": "Light travels 300,000 km/s. Jerusalem to New York is 9,164 km. What is the one-way time for light?",
+   "options": [
+    "About 3 ms",
+    "About 30.55 ms",
+    "About 70 ms",
+    "About 140 ms"
+   ],
+   "answer": 1,
+   "explain": "9,164 ÷ 300,000 = 0.03055 s = 30.55 ms. Real packets take at least 70 ms one way, and a round trip takes at least 140 ms."
+  },
+  {
+   "q": "A link's bandwidth doubles. What happens to the propagation delay over it?",
+   "options": [
+    "It halves",
+    "It doubles",
+    "It stays the same",
+    "It becomes zero"
+   ],
+   "answer": 2,
+   "explain": "Propagation delay = distance ÷ signal speed. Bandwidth affects transmission delay (packet size ÷ bandwidth), not propagation."
+  },
+  {
+   "q": "Which delay depends on how many other packets are competing for the same link?",
+   "options": [
+    "Propagation delay",
+    "Transmission delay",
+    "Processing delay",
+    "Queueing delay"
+   ],
+   "answer": 3,
+   "explain": "When links are busy (congestion), packets wait in router queues. That waiting is queueing delay."
+  },
+  {
+   "q": "A 3 GHz computer waits for a 140 ms round trip. About how many cycles pass?",
+   "options": [
+    "420 thousand",
+    "4.2 million",
+    "420 million",
+    "42 billion"
+   ],
+   "answer": 2,
+   "explain": "3,000,000,000 × 0.14 = 420,000,000 cycles. That's why networked programs must be asynchronous."
+  },
+  {
+   "q": "In DASH video streaming, who decides the bitrate of the next chunk?",
+   "options": [
+    "The server, once at the start",
+    "The client, before every chunk",
+    "The routers along the path",
+    "The user, manually"
+   ],
+   "answer": 1,
+   "explain": "The client requests each chunk at a bitrate r that it chooses based on how fast the network currently seems."
+  },
+  {
+   "q": "Why does the lecture say the Internet 'only just works'?",
+   "options": [
+    "Because routers are too slow",
+    "Because applications and hardware innovate, but the core protocols barely change",
+    "Because there are too few users",
+    "Because fiber is slower than light"
+   ],
+   "answer": 1,
+   "explain": "The protocols in the middle (TCP/IP, BGP, DNS, OSPF...) are stagnant while everything above and below keeps changing, so the Internet is fragile, insecure and unpredictable."
+  },
+  {
+   "q": "What is the difference between a computer network and a distributed system?",
+   "open": true,
+   "explain": "The computer network is the infrastructure and technology that carries data between hosts. The distributed system is the set of hosts that use the network. The network itself doesn't produce data, apart from control data."
+  },
+  {
+   "q": "Explain in your own words why communication is 'fundamentally asynchronous'.",
+   "open": true,
+   "explain": "Even at the speed of light, a reply takes a very long time in computer terms (hundreds of millions of cycles), so any feedback describes the past. Programs can't wait for each answer: they send, continue, and handle replies when they arrive."
+  }
+ ],
+ "cheatsheet": [
+  "Network = nodes (routers, switches) + links (fiber, copper, radio), carrying data between hosts (end users).",
+  "Distributed system = the hosts using the network. The network doesn't create data, apart from control data.",
+  "Bandwidth = bits per second a link carries. Bitrate = bits per second an application needs.",
+  "Propagation delay = distance ÷ signal speed (about 2/3 of c in fiber).",
+  "Transmission delay = packet size ÷ bandwidth.",
+  "Processing delay = time per hop to read the header. Queueing delay = time waiting in router buffers (congestion).",
+  "Jerusalem to New York: light 30.55 ms; a packet at least 70 ms one way, at least 140 ms round trip, which is 420M cycles at 3 GHz.",
+  "DASH: the video is cut into chunks; the client picks bitrate r for each chunk. QoE = the performance the user needs.",
+  "Elephants = huge transfers, mice = small messages. Jitter = variation in delay."
+ ],
+ "exam_focus": [
+  "The four delays (propagation, transmission, processing, queueing): the base of the timing and Stop-and-Wait questions on almost every exam.",
+  "Bandwidth vs propagation: know which delay each one affects."
+ ],
+ "exam_practice": [
+  "Delay and timing parts of the Stop-and-Wait questions: 2017 Moed B, 2019 Moed A, 2020 Moed B (exam folder). These also need later lectures, so come back to them after the transport videos."
+ ]
+}

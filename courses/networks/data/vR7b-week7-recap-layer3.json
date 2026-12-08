@@ -1,0 +1,3157 @@
+{
+ "id": "vR7b-week7-recap-layer3",
+ "number": 11.5,
+ "label": "R7b",
+ "lecture": 4,
+ "lecture_title": "Week 7 Recap",
+ "group": "Recitation 7",
+ "title": "Week 7 Recap: Layer 3 problems (switching, STP, DHCP, ARP, DNS)",
+ "subtitle": "A problem-solving session on both versions of the recap: switching, spanning trees, DHCP relay, ARP, the full message table, and DNS caching, step by step",
+ "source": "Week 7 Recap, both versions (23 Nov and 26 Nov)",
+ "recitation": "Week 7 Recap",
+ "duration": 2508.3,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Week 6 problems: switching",
+   "start": 192.97
+  },
+  {
+   "title": "Week 6 problems: ARP and claims",
+   "start": 555.68
+  },
+  {
+   "title": "Question 1: trees and frames",
+   "start": 831.58
+  },
+  {
+   "title": "Question 1: relay, DHCP, ARP, DNS",
+   "start": 1247.72
+  },
+  {
+   "title": "DNS: Drekflix and Madripour",
+   "start": 1536.64
+  },
+  {
+   "title": "Old recap: STP and layer 3",
+   "start": 1844.55
+  },
+  {
+   "title": "Both versions: mix-ups and summary",
+   "start": 2347.64
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.55,
+   "Welcome."
+  ],
+  [
+   0.55,
+   2.79,
+   "This is recitation seven, part B."
+  ],
+  [
+   2.79,
+   4.97,
+   "It is a problem-solving session."
+  ],
+  [
+   4.97,
+   9.75,
+   "In part A you did the shared-channel problems of the Week Seven recap."
+  ],
+  [
+   9.75,
+   19.29,
+   "Here we do everything from the recap that belongs to layers two and three: learning switches, the spanning tree, subnets, DHCP, ARP and DNS."
+  ],
+  [
+   19.29,
+   27.05,
+   "The recap exists in two versions, one from the twenty-third of November and a corrected one from the twenty-sixth."
+  ],
+  [
+   27.05,
+   29.24,
+   "You need both, so we solve both."
+  ],
+  [
+   29.24,
+   38.64,
+   "Each problem follows the same rhythm: the question, a pause so that you can try it, a step-by-step solution, and the pattern to take away."
+  ],
+  [
+   39.64,
+   40.69,
+   "Here is the hook."
+  ],
+  [
+   40.69,
+   43.78,
+   "A new laptop joins a network and loads a web page."
+  ],
+  [
+   43.78,
+   47.98,
+   "Which exact messages cross which cables, and which cables hear them?"
+  ],
+  [
+   47.98,
+   52.18,
+   "That one question is the heart of Question one in almost every exam."
+  ],
+  [
+   52.18,
+   54.65,
+   "Video eleven gave you the method for it."
+  ],
+  [
+   54.65,
+   56.13,
+   "This video is the drill."
+  ],
+  [
+   56.13,
+   59.96,
+   "We solve every layer two and layer three problem in the recap."
+  ],
+  [
+   59.96,
+   66.69,
+   "When the next video starts, it will move on to network shapes and topologies, but only after you can do this."
+  ],
+  [
+   67.39,
+   68.87,
+   "There are two versions."
+  ],
+  [
+   68.87,
+   78.13,
+   "The old one, from the twenty-third of November, has fifty-seven numbered slides, in eighty-three PDF pages, because answers appear step by step."
+  ],
+  [
+   78.13,
+   85.47,
+   "Its layer three half uses a small network with two subnets, ten dot fourteen dot one and ten dot fourteen dot two."
+  ],
+  [
+   85.47,
+   89.2,
+   "The new one, from the twenty-sixth, has eighty-two slides."
+  ],
+  [
+   89.2,
+   94.73,
+   "It brings back the week-six problems, then a big Question one, then two DNS questions."
+  ],
+  [
+   94.73,
+   96.66,
+   "Here is a very important fact."
+  ],
+  [
+   96.66,
+   104.71,
+   "The new Question one is the same network, with the same frames and the same answers, as Question one of the 2025 Moed B exam."
+  ],
+  [
+   104.71,
+   108.18,
+   "We checked every answer against the official solution."
+  ],
+  [
+   108.18,
+   111.46,
+   "Where the two versions disagree, we say so clearly."
+  ],
+  [
+   111.46,
+   118.6,
+   "The rule is: follow the newest version, the one from the twenty-sixth, and confirm with the teaching assistant."
+  ],
+  [
+   119.3,
+   124.63,
+   "To avoid repeating ourselves, here is what is already solved in full in earlier videos."
+  ],
+  [
+   124.63,
+   130.13,
+   "The slash twenty-seven subnet example and the twelve-row YouTube table are in video eight."
+  ],
+  [
+   130.13,
+   134.42,
+   "The DNS iterative resolution and the cache timeline are in video nine."
+  ],
+  [
+   134.42,
+   139.49,
+   "The six-frame questions on other exam networks are in videos six, seven and eleven."
+  ],
+  [
+   139.49,
+   142.67,
+   "In this video each of those gets only a short recap."
+  ],
+  [
+   142.67,
+   149.16,
+   "Everything else gets a full solution, so you will see something new here even if you watched those videos."
+  ],
+  [
+   149.86,
+   151.66,
+   "Here are the rules you need."
+  ],
+  [
+   151.66,
+   155.27,
+   "A learning switch learns the source port of every frame."
+  ],
+  [
+   155.27,
+   159.45,
+   "If the destination is known on another port, it sends only there."
+  ],
+  [
+   159.45,
+   163.12,
+   "If it is known on the port the frame came from, it drops."
+  ],
+  [
+   163.12,
+   165.88,
+   "If it is unknown or a broadcast, it floods."
+  ],
+  [
+   165.88,
+   168.97,
+   "In the spanning tree, the lowest ID is the root."
+  ],
+  [
+   168.97,
+   171.35,
+   "Every other switch has one root port."
+  ],
+  [
+   171.35,
+   173.67,
+   "Every LAN has one designated switch."
+  ],
+  [
+   173.67,
+   175.47,
+   "All other ports are blocked."
+  ],
+  [
+   175.47,
+   182.04,
+   "At layer three, the same subnet gets the destination's own MAC, another subnet gets the gateway's MAC."
+  ],
+  [
+   182.04,
+   186.67,
+   "IPs stay the same all the way, while MACs are rewritten at every router."
+  ],
+  [
+   186.67,
+   192.27,
+   "ARP requests are broadcasts, replies are unicast, and routers never forward broadcasts."
+  ],
+  [
+   192.97,
+   196.32,
+   "The new recap opens with the week-six problems."
+  ],
+  [
+   196.32,
+   202.67,
+   "Problem one: a brand new PC, with the DNS and DHCP servers inside its LAN, loads YouTube."
+  ],
+  [
+   202.67,
+   207.52,
+   "This is solved in full in video eight, so here is the short version."
+  ],
+  [
+   207.52,
+   209.81,
+   "Four DHCP messages by broadcast."
+  ],
+  [
+   209.81,
+   213.66,
+   "Then ARP for the DNS server, because it is on the LAN."
+  ],
+  [
+   213.66,
+   215.8,
+   "Then the DNS query and answer."
+  ],
+  [
+   215.8,
+   220.94,
+   "Then ARP for the default gateway, because YouTube is outside the subnet."
+  ],
+  [
+   220.94,
+   225.36,
+   "Then HTTP, addressed to the gateway's MAC but to YouTube's IP."
+  ],
+  [
+   225.36,
+   229.15,
+   "One honest note: the slide ignores the TCP handshake."
+  ],
+  [
+   229.15,
+   234.93,
+   "A real browser would send a SYN first, and the first response would be a SYN-ACK."
+  ],
+  [
+   234.93,
+   238.28,
+   "Exams avoid this by using a single UDP message."
+  ],
+  [
+   238.98,
+   239.98,
+   "Problem two."
+  ],
+  [
+   239.98,
+   247.38,
+   "This network has three switches, numbered ten, eleven and twelve, and one router, R zero."
+  ],
+  [
+   247.38,
+   249.29,
+   "R zero has three ports."
+  ],
+  [
+   249.29,
+   251.79,
+   "Port one goes to the internet."
+  ],
+  [
+   251.79,
+   253.7,
+   "Port two goes to LAN D."
+  ],
+  [
+   253.7,
+   255.78,
+   "Port three goes to LAN X."
+  ],
+  [
+   255.78,
+   258.36,
+   "Switch ten connects Z, Y and X."
+  ],
+  [
+   258.36,
+   261.44,
+   "Switch eleven connects Y, A, C and B."
+  ],
+  [
+   261.44,
+   264.02,
+   "Switch twelve connects D and E."
+  ],
+  [
+   264.02,
+   269.43,
+   "So the left subnet is A, B, C, X, Y, Z, and the right is D and E."
+  ],
+  [
+   269.43,
+   275.0,
+   "The switching tables are erased and every node knows every address."
+  ],
+  [
+   275.0,
+   281.9,
+   "Six messages are sent in order: a to b, a to z, e to b, x to z, c to a, and z to c."
+  ],
+  [
+   281.9,
+   284.32,
+   "Which segments hear each one?"
+  ],
+  [
+   285.02,
+   286.28,
+   "Pause the video now."
+  ],
+  [
+   286.28,
+   288.24,
+   "Write the six sets of segments."
+  ],
+  [
+   288.24,
+   294.11,
+   "Use the notebook method: after every message, note what switch ten and switch eleven learned."
+  ],
+  [
+   294.11,
+   298.53,
+   "Remember that e to b crosses the router, so it is two separate frames."
+  ],
+  [
+   304.53,
+   306.38,
+   "Message one: a sends to b."
+  ],
+  [
+   306.38,
+   307.88,
+   "Both are on the left."
+  ],
+  [
+   307.88,
+   311.81,
+   "Switch eleven learns a on its port two, which is LAN A."
+  ],
+  [
+   311.81,
+   315.52,
+   "It has never heard of b, so it floods to B, C and Y."
+  ],
+  [
+   315.52,
+   319.66,
+   "Switch ten hears it on Y, learns a, and floods to Z and X."
+  ],
+  [
+   319.66,
+   323.16,
+   "So the message is heard on all six left segments."
+  ],
+  [
+   323.16,
+   329.16,
+   "Router R zero hears it on X too, but it ignores a frame that is not addressed to it."
+  ],
+  [
+   329.16,
+   332.87,
+   "Notebook: switch eleven knows a, switch ten knows a."
+  ],
+  [
+   333.57,
+   335.34,
+   "Message two: a sends to z."
+  ],
+  [
+   335.34,
+   339.5,
+   "Switch eleven already knows a, but it has never heard from z."
+  ],
+  [
+   339.5,
+   345.09,
+   "The destination is unknown, so it floods again, and the same six segments hear it."
+  ],
+  [
+   345.09,
+   346.99,
+   "Learning depends on SOURCES."
+  ],
+  [
+   346.99,
+   350.88,
+   "z has not sent anything yet, so nobody knows where it is."
+  ],
+  [
+   351.58,
+   353.82,
+   "Message three: e sends to b."
+  ],
+  [
+   353.82,
+   358.07,
+   "They are in different subnets, so this is two frames."
+  ],
+  [
+   358.07,
+   361.76,
+   "Frame one goes from e to the router, port two."
+  ],
+  [
+   361.76,
+   367.22,
+   "Switch twelve does not know the router yet, so it floods to E and D."
+  ],
+  [
+   367.22,
+   374.6,
+   "The router builds a new frame, with source MAC R zero port three, destination b, onto LAN X."
+  ],
+  [
+   374.6,
+   379.09,
+   "Switch ten learns R zero port three, and floods Y and Z."
+  ],
+  [
+   379.09,
+   384.39,
+   "Switch eleven learns R zero on its port one and floods A, B and C."
+  ],
+  [
+   384.39,
+   388.8,
+   "The answer is every segment: A, B, C, X, Y, Z, D and E."
+  ],
+  [
+   389.5,
+   391.66,
+   "Message four: x sends to z."
+  ],
+  [
+   391.66,
+   397.16,
+   "Switch ten learns x, but z is still unknown, so it floods to Z and Y."
+  ],
+  [
+   397.16,
+   401.71,
+   "Switch eleven learns x on port one and floods A, B and C."
+  ],
+  [
+   401.71,
+   403.95,
+   "All six left segments again."
+  ],
+  [
+   404.65,
+   406.5,
+   "Message five: c sends to a."
+  ],
+  [
+   406.5,
+   409.04,
+   "Switch eleven learns c on port three."
+  ],
+  [
+   409.04,
+   412.75,
+   "And it already knows a, on port two, from message one."
+  ],
+  [
+   412.75,
+   414.47,
+   "So it forwards only to A."
+  ],
+  [
+   414.47,
+   416.66,
+   "Switch ten never hears anything."
+  ],
+  [
+   416.66,
+   418.79,
+   "Only A and C hear this message."
+  ],
+  [
+   418.79,
+   421.95,
+   "This is the first message that is not flooded."
+  ],
+  [
+   422.65,
+   424.64,
+   "Message six: z sends to c."
+  ],
+  [
+   424.64,
+   432.0,
+   "Switch ten learns z, but it has never heard c, because message five stayed inside switch eleven."
+  ],
+  [
+   432.0,
+   434.45,
+   "So switch ten floods to Y and X."
+  ],
+  [
+   434.45,
+   442.34,
+   "Switch eleven hears it on Y, learns z on port one, and knows c on port three, so it forwards only to C."
+  ],
+  [
+   442.34,
+   444.49,
+   "The answer is Z, Y, X and C."
+  ],
+  [
+   444.49,
+   447.32,
+   "That matches the recap slide exactly."
+  ],
+  [
+   448.02,
+   448.83,
+   "The pattern."
+  ],
+  [
+   448.83,
+   451.06,
+   "Keep a notebook for every switch."
+  ],
+  [
+   451.06,
+   454.65,
+   "After every frame, write down the source you learned."
+  ],
+  [
+   454.65,
+   462.55,
+   "Then decide by the destination: known elsewhere, forward only there; known on the arrival port, drop; unknown, flood."
+  ],
+  [
+   462.55,
+   467.08,
+   "And a message between subnets is two frames, so both sides hear it."
+  ],
+  [
+   467.78,
+   468.72,
+   "Problem three."
+  ],
+  [
+   468.72,
+   472.81,
+   "Fill the table of switch eleven right after the last message."
+  ],
+  [
+   472.81,
+   480.65,
+   "Its ports are numbered: port one faces LAN Y, port two faces LAN A, port three faces LAN C and port four faces LAN B."
+  ],
+  [
+   480.65,
+   487.22,
+   "The rule is simple: one row for each source that switch eleven heard, with the port it came in on."
+  ],
+  [
+   487.22,
+   492.38,
+   "Walk through the six messages and write a row each time a new source appears."
+  ],
+  [
+   493.08,
+   495.43,
+   "Pause the video and write the table."
+  ],
+  [
+   495.43,
+   500.38,
+   "Remember that only sources are learned, so some host may have no row at all."
+  ],
+  [
+   506.38,
+   510.53,
+   "From message one, a arrived on port two, LAN A."
+  ],
+  [
+   510.53,
+   511.59,
+   "Row: a, two."
+  ],
+  [
+   511.59,
+   517.51,
+   "From message three, the router's frame arrived from Y, on port one."
+  ],
+  [
+   517.51,
+   519.98,
+   "Row: R zero port three, one."
+  ],
+  [
+   520.68,
+   528.23,
+   "From message four, x came from the left through switch ten, so it arrives on port one, LAN Y."
+  ],
+  [
+   528.23,
+   529.21,
+   "Row: x, one."
+  ],
+  [
+   529.21,
+   532.7,
+   "From message five, c arrived on port three."
+  ],
+  [
+   532.7,
+   533.84,
+   "Row: c, three."
+  ],
+  [
+   534.54,
+   538.06,
+   "From message six, z arrived on port one."
+  ],
+  [
+   538.06,
+   539.12,
+   "Row: z, one."
+  ],
+  [
+   539.12,
+   539.65,
+   "And b?"
+  ],
+  [
+   539.65,
+   545.02,
+   "b never sent anything, so there is no row for b, only a dash."
+  ],
+  [
+   545.02,
+   551.99,
+   "The final table is a two, b dash, c three, x one, z one, R zero port three one."
+  ],
+  [
+   551.99,
+   554.98,
+   "That is exactly the recap's table."
+  ],
+  [
+   555.68,
+   556.53,
+   "Problem four."
+  ],
+  [
+   556.53,
+   560.1,
+   "Right after those messages, a sends an IP message to d."
+  ],
+  [
+   560.1,
+   565.23,
+   "This time all the ARP tables are empty, and a and d know everyone's IP address."
+  ],
+  [
+   565.23,
+   569.78,
+   "Describe every message that is transmitted and which segments hear it."
+  ],
+  [
+   569.78,
+   576.21,
+   "This problem appears in both versions of the recap and also in Recitation six, with the same table."
+  ],
+  [
+   576.21,
+   580.69,
+   "The switching tables are not empty: they hold what you just computed."
+  ],
+  [
+   581.39,
+   582.44,
+   "Pause the video."
+  ],
+  [
+   582.44,
+   584.08,
+   "Write the list of frames."
+  ],
+  [
+   584.08,
+   586.24,
+   "Ask: whose MAC does a need first?"
+  ],
+  [
+   586.24,
+   589.91,
+   "Then which frames does the router add on the other side?"
+  ],
+  [
+   595.91,
+   596.5,
+   "Row one."
+  ],
+  [
+   596.5,
+   600.1,
+   "a wants to send to d, which is in another subnet."
+  ],
+  [
+   600.1,
+   604.65,
+   "So a must send to its gateway, and it needs the gateway's MAC."
+  ],
+  [
+   604.65,
+   607.07,
+   "Its gateway is R zero port three."
+  ],
+  [
+   607.07,
+   613.38,
+   "a does not know that MAC, so it broadcasts an ARP request for IP of R zero port three."
+  ],
+  [
+   613.38,
+   618.0,
+   "A broadcast floods everything on the left: A, B, C, X, Y and Z."
+  ],
+  [
+   618.0,
+   621.23,
+   "The router does not forward it to the right."
+  ],
+  [
+   621.93,
+   622.58,
+   "Row two."
+  ],
+  [
+   622.58,
+   630.04,
+   "R zero answers with a unicast ARP response, source MAC R zero port three, destination MAC a."
+  ],
+  [
+   630.04,
+   638.08,
+   "Switches ten and eleven already know where a is, so only the path from X to a hears it: X, Y and A."
+  ],
+  [
+   638.08,
+   638.89,
+   "Row three."
+  ],
+  [
+   638.89,
+   641.48,
+   "Now a sends the real IP message."
+  ],
+  [
+   641.48,
+   648.22,
+   "Source MAC a, source IP a, destination MAC R zero port three, and destination IP d."
+  ],
+  [
+   648.22,
+   653.81,
+   "Notice: the destination MAC is the router's, the destination IP is d."
+  ],
+  [
+   653.81,
+   656.08,
+   "Same path again: A, Y and X."
+  ],
+  [
+   656.78,
+   659.95,
+   "Rows four to six happen on the right side."
+  ],
+  [
+   659.95,
+   664.62,
+   "The router must now send to d, but its ARP table is empty too."
+  ],
+  [
+   664.62,
+   669.22,
+   "So row four: R zero port two broadcasts an ARP request for d."
+  ],
+  [
+   669.22,
+   671.7,
+   "Switch twelve floods it: D and E."
+  ],
+  [
+   671.7,
+   675.32,
+   "Row five: d replies by unicast, heard on D only."
+  ],
+  [
+   675.32,
+   683.98,
+   "Row six: the router finally forwards the message, source MAC R zero port two, source IP still a, destination MAC d."
+  ],
+  [
+   683.98,
+   684.81,
+   "Heard on D."
+  ],
+  [
+   684.81,
+   693.55,
+   "The recap slide ends after row five, but the question says describe ALL messages, so row six belongs in your answer."
+  ],
+  [
+   694.25,
+   695.01,
+   "The pattern."
+  ],
+  [
+   695.01,
+   704.27,
+   "Whenever the destination is in another subnet: first ARP for the gateway, then send the packet with the destination IP of d but the gateway's MAC."
+  ],
+  [
+   704.27,
+   709.72,
+   "Then the router does its own ARP on the far side, and sends a new frame with new MACs."
+  ],
+  [
+   709.72,
+   712.83,
+   "That is six frames when every ARP table is empty."
+  ],
+  [
+   713.53,
+   715.74,
+   "Now the true or false claims."
+  ],
+  [
+   715.74,
+   720.31,
+   "Claim A: node d will hear an ARP request from z for IP of b."
+  ],
+  [
+   720.31,
+   720.77,
+   "False."
+  ],
+  [
+   720.77,
+   726.78,
+   "An ARP request is a broadcast, and the router blocks it, so it never reaches D."
+  ],
+  [
+   726.78,
+   730.67,
+   "Claim B: d hears an ARP request from z for IP of e."
+  ],
+  [
+   730.67,
+   731.13,
+   "False."
+  ],
+  [
+   731.13,
+   733.03,
+   "z would not even send it."
+  ],
+  [
+   733.03,
+   737.98,
+   "e is in the other subnet, so z would ARP for its gateway instead."
+  ],
+  [
+   737.98,
+   740.19,
+   "And it is a broadcast anyway."
+  ],
+  [
+   740.89,
+   744.33,
+   "Claim C: R zero has at least three IP addresses."
+  ],
+  [
+   744.33,
+   746.98,
+   "True: one on each of its three ports."
+  ],
+  [
+   746.98,
+   749.71,
+   "Claim D: at least three MAC addresses."
+  ],
+  [
+   749.71,
+   750.5,
+   "True again."
+  ],
+  [
+   750.5,
+   754.37,
+   "Every router interface has its own MAC and its own IP."
+  ],
+  [
+   754.37,
+   762.04,
+   "This is exactly the mix-up in the common mistakes list: a router has a different MAC address on every port."
+  ],
+  [
+   762.74,
+   766.52,
+   "Claim E: switch eleven has at least four IP addresses."
+  ],
+  [
+   766.52,
+   766.94,
+   "False."
+  ],
+  [
+   766.94,
+   768.9,
+   "A switch works at layer two."
+  ],
+  [
+   768.9,
+   771.91,
+   "It forwards by MAC and needs no IP address."
+  ],
+  [
+   771.91,
+   774.5,
+   "Claim F: at least four MAC addresses."
+  ],
+  [
+   774.5,
+   776.4,
+   "Here the versions disagree."
+  ],
+  [
+   776.4,
+   779.83,
+   "The old recap, from the twenty-third, says false."
+  ],
+  [
+   779.83,
+   784.52,
+   "The new recap, from the twenty-sixth, and Recitation six, say true."
+  ],
+  [
+   784.52,
+   786.97,
+   "We follow the newest version: true."
+  ],
+  [
+   786.97,
+   796.15,
+   "The reasoning is that switch eleven has four ports, every port is a network interface, and every interface has its own MAC address."
+  ],
+  [
+   796.15,
+   801.19,
+   "Since the slides disagree, confirm this one with the teaching assistant."
+  ],
+  [
+   801.19,
+   804.14,
+   "So: no IP addresses, yet one MAC per port."
+  ],
+  [
+   804.84,
+   805.91,
+   "The last part."
+  ],
+  [
+   805.91,
+   810.61,
+   "z is moved from LAN Z to LAN X, and tables stay as they were."
+  ],
+  [
+   810.61,
+   812.69,
+   "Must z send a DHCP request?"
+  ],
+  [
+   812.69,
+   813.16,
+   "False."
+  ],
+  [
+   813.16,
+   818.32,
+   "X and Z are both left of the router, so the address is still valid."
+  ],
+  [
+   818.32,
+   820.86,
+   "Does a packet from a to z arrive?"
+  ],
+  [
+   820.86,
+   821.32,
+   "False."
+  ],
+  [
+   821.32,
+   824.17,
+   "The switches still believe z is on Z."
+  ],
+  [
+   824.17,
+   825.41,
+   "And from d to z?"
+  ],
+  [
+   825.41,
+   825.79,
+   "True."
+  ],
+  [
+   825.79,
+   830.88,
+   "The router sends the last hop directly onto LAN X, and z is there."
+  ],
+  [
+   831.58,
+   839.1,
+   "Important for the exam: this is Question one of the 2025 Moed B exam, and every exam has a Question one like it."
+  ],
+  [
+   839.1,
+   842.26,
+   "Now the big one: Question one of the new recap."
+  ],
+  [
+   842.26,
+   845.75,
+   "This is exactly the network of the 2025 Moed B exam."
+  ],
+  [
+   845.75,
+   848.44,
+   "The thick bars A to M are Ethernet LANs."
+  ],
+  [
+   848.44,
+   852.13,
+   "The squares are switches, and their ID is their number."
+  ],
+  [
+   852.13,
+   853.54,
+   "R zero is the router."
+  ],
+  [
+   853.54,
+   860.8,
+   "Left of R zero are switches six to eleven, LANs A to G, hosts H one to H three, and the DNS server on LAN D."
+  ],
+  [
+   860.8,
+   868.12,
+   "Right of R zero are switches one to five, LANs H to M, hosts H four and H five, and the DHCP server on LAN J."
+  ],
+  [
+   868.12,
+   872.35,
+   "All costs are one, and R zero is a router and DHCP relay agent."
+  ],
+  [
+   872.35,
+   877.66,
+   "Four parts follow: trees, a replaced switch, six frames, and the message table."
+  ],
+  [
+   878.36,
+   879.28,
+   "Pause the video."
+  ],
+  [
+   879.28,
+   883.63,
+   "How many independent spanning trees are there, and who is the root of each?"
+  ],
+  [
+   883.63,
+   887.28,
+   "Then try to say which switch blocks which LAN on the left side."
+  ],
+  [
+   893.28,
+   897.4,
+   "Important for the exam: Question one always starts by asking how many spanning trees there are and who the roots are."
+  ],
+  [
+   897.4,
+   897.86,
+   "Step by step."
+  ],
+  [
+   897.86,
+   898.53,
+   "R zero is a router."
+  ],
+  [
+   898.53,
+   902.33,
+   "It does not run the spanning tree protocol, so it splits the network into two separate layer-two components."
+  ],
+  [
+   902.33,
+   903.56,
+   "Each component builds its own tree."
+  ],
+  [
+   903.56,
+   906.06,
+   "On the left the switches are six to eleven, and the lowest ID is S six."
+  ],
+  [
+   906.06,
+   908.52,
+   "On the right the switches are one to five, and the lowest ID is S one."
+  ],
+  [
+   908.52,
+   909.96,
+   "Answer: two trees, roots S six and S one."
+  ],
+  [
+   910.66,
+   911.16,
+   "The left tree."
+  ],
+  [
+   911.16,
+   911.8,
+   "S six is the root."
+  ],
+  [
+   911.8,
+   915.42,
+   "S ten and S nine reach it through E, S eleven through F, S eight and S seven through B: all two links."
+  ],
+  [
+   915.42,
+   917.8,
+   "Each LAN picks the closest designated switch, ties to the lower ID."
+  ],
+  [
+   917.8,
+   918.76,
+   "E, F and B belong to S six."
+  ],
+  [
+   918.76,
+   919.82,
+   "LAN A: S seven beats S eleven."
+  ],
+  [
+   919.82,
+   921.07,
+   "LANs C and D: S eight beats S nine."
+  ],
+  [
+   921.07,
+   922.06,
+   "LAN G: S ten beats S eleven."
+  ],
+  [
+   922.06,
+   926.14,
+   "S nine and S eleven forward on one port each, so they are leaves, and the official drawing leaves them unconnected."
+  ],
+  [
+   926.84,
+   927.84,
+   "Here is the official picture."
+  ],
+  [
+   927.84,
+   929.8,
+   "On the left, root S six, with E, F and B hanging from it."
+  ],
+  [
+   929.8,
+   931.79,
+   "Below B, S eight and S seven, and S eight reaches C and D."
+  ],
+  [
+   931.79,
+   932.59,
+   "S ten reaches G, and E."
+  ],
+  [
+   932.59,
+   933.82,
+   "S nine and S eleven are drawn alone."
+  ],
+  [
+   933.82,
+   935.51,
+   "On the right, the root is S one, with H, I and M."
+  ],
+  [
+   935.51,
+   937.47,
+   "S two goes to L, S three reaches J, and S four reaches K."
+  ],
+  [
+   937.47,
+   938.02,
+   "S five is alone."
+  ],
+  [
+   938.02,
+   939.56,
+   "Let's check the right side in the next scene."
+  ],
+  [
+   940.26,
+   941.41,
+   "The right tree."
+  ],
+  [
+   941.41,
+   942.78,
+   "The root is S one."
+  ],
+  [
+   942.78,
+   946.96,
+   "S two and S three reach it through H, S four through M."
+  ],
+  [
+   946.96,
+   952.14,
+   "S five has two paths of the same cost, four, through J or through K."
+  ],
+  [
+   952.14,
+   959.38,
+   "The tie-break compares the neighbour's ID: S three beats S four, so S five's root port is on J."
+  ],
+  [
+   959.38,
+   965.01,
+   "LAN L is shared by S two and S four, both at distance two, and S two wins."
+  ],
+  [
+   965.01,
+   968.82,
+   "LAN K goes to S four, which is nearer than S five."
+  ],
+  [
+   968.82,
+   972.93,
+   "So S four is blocked on L, and S five is blocked on K."
+  ],
+  [
+   973.63,
+   975.14,
+   "Question one point two."
+  ],
+  [
+   975.14,
+   978.37,
+   "S one is replaced by a new switch with ID twelve."
+  ],
+  [
+   978.37,
+   980.21,
+   "The left tree is unaffected."
+  ],
+  [
+   980.21,
+   982.39,
+   "On the right, S one was the root."
+  ],
+  [
+   982.39,
+   987.98,
+   "Now the lowest ID is S two, so S two becomes the root and the tree is computed again."
+  ],
+  [
+   987.98,
+   995.76,
+   "Here the new switch has ID twelve, higher than every other ID, which matters because the replaced switch was the root."
+  ],
+  [
+   996.46,
+   998.17,
+   "The new tree, root S two."
+  ],
+  [
+   998.17,
+   1001.06,
+   "S two is the designated switch on H and L."
+  ],
+  [
+   1001.06,
+   1006.98,
+   "S twelve and S three reach the root through H, S four through L, and S five through J."
+  ],
+  [
+   1006.98,
+   1009.18,
+   "The interesting change is LAN M."
+  ],
+  [
+   1009.18,
+   1013.85,
+   "S twelve and S four both sit at distance two, and the lower ID wins."
+  ],
+  [
+   1013.85,
+   1017.15,
+   "That is S four, so now S twelve is blocked on M."
+  ],
+  [
+   1017.15,
+   1025.06,
+   "Compare the official solution: M is connected through S four, and S four reaches the root through L, not through M."
+  ],
+  [
+   1025.06,
+   1029.05,
+   "The cables are the same, but the active tree is different."
+  ],
+  [
+   1029.75,
+   1035.67,
+   "Important for the exam: Question one always asks which LANs hear each of six frames."
+  ],
+  [
+   1035.67,
+   1038.07,
+   "Frame one: H one sends to H three."
+  ],
+  [
+   1038.07,
+   1039.55,
+   "Both are on the left."
+  ],
+  [
+   1039.55,
+   1043.85,
+   "All the tables are empty, so the frame floods the whole tree."
+  ],
+  [
+   1043.85,
+   1052.1,
+   "It leaves D through S eight, goes to B and C, through S six to E and F, through S ten to G, and through S seven to A."
+  ],
+  [
+   1052.1,
+   1053.44,
+   "Seven LANs: A to G."
+  ],
+  [
+   1053.44,
+   1057.25,
+   "Every left switch now knows where H one is: towards D."
+  ],
+  [
+   1057.95,
+   1060.11,
+   "Frame two: H two to H one."
+  ],
+  [
+   1060.11,
+   1061.28,
+   "H two is on G."
+  ],
+  [
+   1061.28,
+   1066.76,
+   "Switch ten learned H one from frame one, so it forwards only to E."
+  ],
+  [
+   1066.76,
+   1074.4,
+   "On E, S six knows H one is toward B, and S nine knows H one is on E itself, so S nine drops."
+  ],
+  [
+   1074.4,
+   1078.31,
+   "S six forwards to B, and S eight sends it to D."
+  ],
+  [
+   1078.31,
+   1080.64,
+   "The answer is G, E, B and D."
+  ],
+  [
+   1080.64,
+   1082.22,
+   "No flooding at all."
+  ],
+  [
+   1082.92,
+   1085.03,
+   "Frame three: H four to H five."
+  ],
+  [
+   1085.03,
+   1089.19,
+   "Both are on the right, and the right-hand tables are empty."
+  ],
+  [
+   1089.19,
+   1097.87,
+   "So it floods the whole right tree: K, then M through S four, H and I through S one, L through S two, and J through S three."
+  ],
+  [
+   1097.87,
+   1099.21,
+   "All six right LANs."
+  ],
+  [
+   1099.21,
+   1103.72,
+   "The left side hears nothing, because R zero does not forward it."
+  ],
+  [
+   1104.42,
+   1105.57,
+   "Pause the video."
+  ],
+  [
+   1105.57,
+   1108.65,
+   "Frames four, five and six cross the router."
+  ],
+  [
+   1108.65,
+   1110.73,
+   "For each, write the two legs."
+  ],
+  [
+   1110.73,
+   1115.9,
+   "Think about what each switch has learned so far, including R zero's MAC."
+  ],
+  [
+   1121.9,
+   1125.81,
+   "Frame four: H one to H four, a different subnet."
+  ],
+  [
+   1125.81,
+   1128.83,
+   "Leg one: H one sends to R zero's MAC."
+  ],
+  [
+   1128.83,
+   1134.63,
+   "No left switch has heard from R zero, so it floods the whole left tree."
+  ],
+  [
+   1134.63,
+   1137.98,
+   "Leg two: R zero sends a new frame onto H."
+  ],
+  [
+   1137.98,
+   1142.06,
+   "Now the right tables know H four from frame three."
+  ],
+  [
+   1142.06,
+   1147.77,
+   "S one forwards on M, S four forwards on K, and S two and S three drop."
+  ],
+  [
+   1147.77,
+   1150.38,
+   "Answer: A to G, plus H, M and K."
+  ],
+  [
+   1151.08,
+   1153.51,
+   "Frame five: H five to H two."
+  ],
+  [
+   1153.51,
+   1157.05,
+   "Leg one: H five sends to R zero on LAN J."
+  ],
+  [
+   1157.05,
+   1163.71,
+   "Switch three learned R zero on H during frame four, so it forwards only to H."
+  ],
+  [
+   1163.71,
+   1166.22,
+   "Leg two: R zero sends onto A."
+  ],
+  [
+   1166.22,
+   1173.48,
+   "S seven knows H two is toward B, S six knows it is toward E, S ten knows it is on G."
+  ],
+  [
+   1173.48,
+   1181.61,
+   "S eight and S nine hear it but drop it, because H two is behind the port the frame arrived on."
+  ],
+  [
+   1181.61,
+   1183.77,
+   "Answer: J, H, A, B, E, G."
+  ],
+  [
+   1184.47,
+   1186.82,
+   "Frame six: H one to H five."
+  ],
+  [
+   1186.82,
+   1188.21,
+   "Leg one: from D."
+  ],
+  [
+   1188.21,
+   1194.13,
+   "Switch eight knows R zero from frame five, so it forwards only on B."
+  ],
+  [
+   1194.13,
+   1198.22,
+   "On B, S six drops it and S seven sends it to A."
+  ],
+  [
+   1198.22,
+   1200.74,
+   "Leg two: R zero sends onto H."
+  ],
+  [
+   1200.74,
+   1204.74,
+   "S three knows H five is on J, from frame five."
+  ],
+  [
+   1204.74,
+   1205.61,
+   "So only J."
+  ],
+  [
+   1205.61,
+   1208.31,
+   "The answer is D, B, A, H and J."
+  ],
+  [
+   1208.31,
+   1213.18,
+   "All six sets match the official solution of 2025 Moed B."
+  ],
+  [
+   1213.88,
+   1215.85,
+   "Here are the six answers together."
+  ],
+  [
+   1215.85,
+   1219.75,
+   "Notice that the order of the letters does not matter, only the set."
+  ],
+  [
+   1219.75,
+   1221.84,
+   "The order of the frames does matter."
+  ],
+  [
+   1221.84,
+   1229.81,
+   "And notice how the same trap appears in frame five: if you forget what a switch learned, you flood where the real answer is a single LAN."
+  ],
+  [
+   1230.51,
+   1230.97,
+   "A trap."
+  ],
+  [
+   1230.97,
+   1240.25,
+   "In frame six, many students flood the left leg across all of A to G, because they forget that frame five taught the switches where R zero is."
+  ],
+  [
+   1240.25,
+   1244.79,
+   "R zero's own frame is a source, and switches learn from every source."
+  ],
+  [
+   1244.79,
+   1247.02,
+   "The notebook method prevents this."
+  ],
+  [
+   1247.72,
+   1249.41,
+   "Question one point four."
+  ],
+  [
+   1249.41,
+   1254.35,
+   "H one joins the left network, but there is no DHCP server on the left."
+  ],
+  [
+   1254.35,
+   1257.31,
+   "The DHCP server is on LAN J, on the right."
+  ],
+  [
+   1257.31,
+   1259.0,
+   "What must be configured?"
+  ],
+  [
+   1259.0,
+   1259.77,
+   "Two things."
+  ],
+  [
+   1259.77,
+   1266.39,
+   "First, R zero must work as a DHCP relay agent for the left network, with the server's address."
+  ],
+  [
+   1266.39,
+   1273.23,
+   "Second, the server itself needs an address pool, and the matching parameters, for H one's subnet."
+  ],
+  [
+   1273.23,
+   1280.56,
+   "Without the pool for the left subnet, the server has nothing valid to offer, as the old recap also says."
+  ],
+  [
+   1281.26,
+   1282.09,
+   "The sequence."
+  ],
+  [
+   1282.09,
+   1284.58,
+   "H one broadcasts a Discover on its LAN."
+  ],
+  [
+   1284.58,
+   1294.12,
+   "The router hears it, and since it is a relay it forwards it as a unicast to the server, and it writes the client's subnet into a field called giaddr."
+  ],
+  [
+   1294.12,
+   1302.11,
+   "The server uses giaddr to pick an address from the left pool, and sends the Offer back to R zero, which delivers it to H one."
+  ],
+  [
+   1302.11,
+   1304.67,
+   "Request and ACK follow the same pattern."
+  ],
+  [
+   1304.67,
+   1309.34,
+   "Note the common mix-up on the slide: the relay is not an Ethernet bridge."
+  ],
+  [
+   1309.34,
+   1311.71,
+   "The two spanning trees stay separate."
+  ],
+  [
+   1312.41,
+   1318.2,
+   "Important for the exam: Question one always ends with a message table like this one."
+  ],
+  [
+   1318.2,
+   1319.85,
+   "Question one point five."
+  ],
+  [
+   1319.85,
+   1320.81,
+   "The big table."
+  ],
+  [
+   1320.81,
+   1326.74,
+   "H four is powered on for the first time and sends one UDP message to the Huji website."
+  ],
+  [
+   1326.74,
+   1330.25,
+   "List, in order, every message seen on LANs H and A."
+  ],
+  [
+   1330.25,
+   1332.94,
+   "All caches and switch tables are empty."
+  ],
+  [
+   1332.94,
+   1338.17,
+   "BC two means a layer-two broadcast MAC, BC three a layer-three broadcast IP."
+  ],
+  [
+   1338.17,
+   1342.58,
+   "Before you look at the table, decide the stages and their order."
+  ],
+  [
+   1343.28,
+   1344.52,
+   "Pause the video."
+  ],
+  [
+   1344.52,
+   1348.61,
+   "First write the stages in order, then fill the table."
+  ],
+  [
+   1348.61,
+   1352.93,
+   "Ask yourself: is the DHCP server on H4's side of R zero?"
+  ],
+  [
+   1352.93,
+   1354.32,
+   "Is the DNS server?"
+  ],
+  [
+   1360.32,
+   1361.22,
+   "The stages."
+  ],
+  [
+   1361.22,
+   1362.04,
+   "One: DHCP."
+  ],
+  [
+   1362.04,
+   1371.21,
+   "The DHCP server is on LAN J, on H four's own side of the router, so it is four broadcast messages with no relay."
+  ],
+  [
+   1371.21,
+   1376.86,
+   "Two: ARP for R zero's MAC, because the website is outside the subnet."
+  ],
+  [
+   1376.86,
+   1380.79,
+   "Three: the DNS query, addressed to R zero's MAC."
+  ],
+  [
+   1380.79,
+   1385.78,
+   "The DNS server is behind R zero, so H four never ARPs for it."
+  ],
+  [
+   1385.78,
+   1389.22,
+   "Four: R zero does its own ARP on the left."
+  ],
+  [
+   1389.22,
+   1392.82,
+   "Five: the DNS answer returns through R zero."
+  ],
+  [
+   1392.82,
+   1396.75,
+   "Six: the UDP message, again addressed to R zero."
+  ],
+  [
+   1397.45,
+   1399.01,
+   "The first six rows."
+  ],
+  [
+   1399.01,
+   1406.62,
+   "The discover: source MAC H four, destination BC two, source IP zero, destination IP BC three."
+  ],
+  [
+   1406.62,
+   1410.79,
+   "The offer from the DHCP server, again to broadcast."
+  ],
+  [
+   1410.79,
+   1415.37,
+   "The request, again from zero dot zero dot zero dot zero."
+  ],
+  [
+   1415.37,
+   1416.02,
+   "The ACK."
+  ],
+  [
+   1416.02,
+   1422.65,
+   "Then the ARP request: source H four, destination broadcast, no IPs in an ARP row."
+  ],
+  [
+   1422.65,
+   1427.4,
+   "And the ARP reply from R zero port two, unicast to H four."
+  ],
+  [
+   1427.4,
+   1437.05,
+   "All of these are heard on LAN H, because the right tree is one broadcast domain and DHCP's broadcasts flood across it."
+  ],
+  [
+   1437.75,
+   1439.33,
+   "The last seven rows."
+  ],
+  [
+   1439.33,
+   1447.43,
+   "The DNS query: source H four, destination MAC R zero port two, destination IP the DNS server, on LAN H."
+  ],
+  [
+   1447.43,
+   1454.27,
+   "Then on LAN A, R zero ARPs for the DNS server, source MAC R zero port three, broadcast."
+  ],
+  [
+   1454.27,
+   1456.95,
+   "The DNS server replies by unicast."
+  ],
+  [
+   1456.95,
+   1461.35,
+   "R zero forwards the query: new MACs, same IPs, on LAN A."
+  ],
+  [
+   1461.35,
+   1468.36,
+   "The DNS answer comes back on A, and is delivered on H with R zero port two as source MAC."
+  ],
+  [
+   1468.36,
+   1474.33,
+   "Finally the UDP message, destination MAC R zero, destination IP the website."
+  ],
+  [
+   1474.33,
+   1482.75,
+   "The key observation: IP addresses never change through R zero, but the MAC header is replaced at every LAN."
+  ],
+  [
+   1483.45,
+   1486.19,
+   "Now compare with the official 2025 exam."
+  ],
+  [
+   1486.19,
+   1490.57,
+   "The exam asked for the messages seen on LAN K, H four's own LAN."
+  ],
+  [
+   1490.57,
+   1498.79,
+   "There, the official table has nine rows: four DHCP, the ARP for R zero, the DNS query and response, and the UDP message."
+  ],
+  [
+   1498.79,
+   1505.09,
+   "The ARP that R zero does for the DNS server happens on the left, so it does not appear on K."
+  ],
+  [
+   1505.09,
+   1511.94,
+   "So the recap's table and the exam's table tell the same story from two different observation points."
+  ],
+  [
+   1511.94,
+   1517.63,
+   "Always check which LAN the question asks about, and write only what that LAN hears."
+  ],
+  [
+   1518.33,
+   1521.79,
+   "The pattern for Question one, the big table."
+  ],
+  [
+   1521.79,
+   1527.45,
+   "Locate the DHCP server, the DNS server and R zero, relative to the host."
+  ],
+  [
+   1527.45,
+   1531.54,
+   "Then walk the stages in order: DHCP, ARP, DNS, data."
+  ],
+  [
+   1531.54,
+   1535.94,
+   "And always ask yourself which LAN the question looks at."
+  ],
+  [
+   1536.64,
+   1537.18,
+   "Now DNS."
+  ],
+  [
+   1537.18,
+   1538.18,
+   "Question two A."
+  ],
+  [
+   1538.18,
+   1543.26,
+   "A streaming service, Drekflix, serves movies dot local dot drekflix dot com."
+  ],
+  [
+   1543.26,
+   1547.34,
+   "Its dot com delegation points to ns one dot drekflix dot com."
+  ],
+  [
+   1547.34,
+   1552.22,
+   "That server guesses the country from the IP address of whoever is asking."
+  ],
+  [
+   1552.22,
+   1561.92,
+   "Each country has another authoritative server, for example ns one dot israel dot drekflix dot com, which knows the load of its own video servers."
+  ],
+  [
+   1561.92,
+   1564.99,
+   "An Israeli user's resolver has an empty cache."
+  ],
+  [
+   1564.99,
+   1568.47,
+   "List the queries and the records returned, in order."
+  ],
+  [
+   1569.17,
+   1570.25,
+   "Pause the video."
+  ],
+  [
+   1570.25,
+   1572.07,
+   "Write the queries in order."
+  ],
+  [
+   1572.07,
+   1577.47,
+   "For each one say: who is asked, and is the reply a referral or the final answer?"
+  ],
+  [
+   1583.47,
+   1584.36,
+   "The solution."
+  ],
+  [
+   1584.36,
+   1589.81,
+   "Step one: the client asks its local resolver for the A record of the movie name."
+  ],
+  [
+   1589.81,
+   1596.84,
+   "Step two: the resolver asks a root server, which returns a referral, an NS record, for the dot com TLD."
+  ],
+  [
+   1596.84,
+   1605.57,
+   "Step three: the resolver asks the dot com server, which refers it to ns one dot drekflix dot com, the organisation's own server."
+  ],
+  [
+   1605.57,
+   1608.7,
+   "Root and TLD servers only provide delegations."
+  ],
+  [
+   1608.7,
+   1610.95,
+   "They never pick the movie server."
+  ],
+  [
+   1611.65,
+   1615.64,
+   "Step four: the resolver asks ns one dot drekflix dot com."
+  ],
+  [
+   1615.64,
+   1626.62,
+   "It looks at the resolver's IP address, infers Israel, and returns an NS referral: for local dot drekflix dot com, ask ns one dot israel dot drekflix dot com."
+  ],
+  [
+   1626.62,
+   1629.98,
+   "Step five: the resolver asks the Israeli server."
+  ],
+  [
+   1629.98,
+   1636.34,
+   "It knows the current loads and returns an A record for a lightly loaded local video server."
+  ],
+  [
+   1636.34,
+   1640.54,
+   "Step six: the resolver returns the IP address to the client."
+  ],
+  [
+   1640.54,
+   1649.07,
+   "The assumption on the slide: the addresses of the name servers, the glue, are available, so we do not count extra lookups."
+  ],
+  [
+   1649.77,
+   1656.81,
+   "Important for the exam: the TTL choice and why caches make failures gradual come back in DNS questions."
+  ],
+  [
+   1656.81,
+   1661.74,
+   "Question two A two: when the resolver caches a record, who sets its TTL?"
+  ],
+  [
+   1661.74,
+   1664.07,
+   "The server that serves the record."
+  ],
+  [
+   1664.07,
+   1669.4,
+   "The resolver keeps a copy with a countdown, and it cannot make it last longer."
+  ],
+  [
+   1669.4,
+   1672.41,
+   "Question two A three: one minute or one day?"
+  ],
+  [
+   1672.41,
+   1679.46,
+   "One day for the stable referrals: root to dot com, dot com to Drekflix, Drekflix to its country server."
+  ],
+  [
+   1679.46,
+   1685.55,
+   "One minute for the final video server record, so that the load can be rebalanced quickly."
+  ],
+  [
+   1685.55,
+   1690.27,
+   "The trade-off: a long TTL means fewer requests but slower adaptation."
+  ],
+  [
+   1690.27,
+   1694.17,
+   "A short TTL gives fresher decisions but more DNS traffic."
+  ],
+  [
+   1694.87,
+   1695.82,
+   "Question two B."
+  ],
+  [
+   1695.82,
+   1702.45,
+   "The country Madripour has the top-level domain dot mad, held by exactly one server, on a distant island."
+  ],
+  [
+   1702.45,
+   1703.73,
+   "A storm destroys it."
+  ],
+  [
+   1703.73,
+   1711.51,
+   "Why do users in Madripour lose access to dot mad websites, though the dead server was abroad and the web servers are fine?"
+  ],
+  [
+   1711.51,
+   1716.16,
+   "Because every dot mad name depends on that one server for its delegation."
+  ],
+  [
+   1716.16,
+   1724.77,
+   "A resolver that has no cached answer cannot find the authoritative server of any dot mad site, so the name never turns into an address."
+  ],
+  [
+   1724.77,
+   1729.93,
+   "The web servers still work if you know their IP, but nobody can look the name up."
+  ],
+  [
+   1730.63,
+   1733.49,
+   "Why was the outage gradual instead of instant?"
+  ],
+  [
+   1733.49,
+   1740.14,
+   "Different resolvers cached different records at different times, and each record has its own remaining TTL."
+  ],
+  [
+   1740.14,
+   1743.0,
+   "Cached answers keep working until they expire."
+  ],
+  [
+   1743.0,
+   1748.35,
+   "As more and more records expire, more resolvers must contact the dead server and fail."
+  ],
+  [
+   1748.35,
+   1750.77,
+   "So the damage grows over hours or days."
+  ],
+  [
+   1750.77,
+   1755.75,
+   "Established connections keep working too, because they do not need DNS any more."
+  ],
+  [
+   1755.75,
+   1764.45,
+   "The design fix is the one from the old recap: several independent authoritative servers, so that one failure does not remove the delegation."
+  ],
+  [
+   1765.15,
+   1767.74,
+   "From the old recap, the cache timeline."
+  ],
+  [
+   1767.74,
+   1779.85,
+   "At time zero the resolver caches an A record with TTL one hundred and twenty seconds, the authoritative NS with six hundred, and the dot edu referral with three thousand six hundred."
+  ],
+  [
+   1779.85,
+   1783.31,
+   "The website changes address at seventy-five seconds."
+  ],
+  [
+   1783.31,
+   1789.49,
+   "At ninety seconds, the old A record is still valid, so the client gets the stale old address."
+  ],
+  [
+   1789.49,
+   1798.34,
+   "At one hundred and fifty, the A record is expired, but the NS is still valid, so the resolver asks the authoritative server directly."
+  ],
+  [
+   1798.34,
+   1806.05,
+   "At six hundred and fifty, the authoritative NS expired, but the dot edu referral is still valid, so it asks the TLD."
+  ],
+  [
+   1806.05,
+   1808.52,
+   "This is solved in full in video nine."
+  ],
+  [
+   1809.22,
+   1812.52,
+   "The old recap also has two authoritative servers."
+  ],
+  [
+   1812.52,
+   1814.94,
+   "A zone advertises ns one and ns two."
+  ],
+  [
+   1814.94,
+   1817.44,
+   "At noon, ns one dies, ns two is fine."
+  ],
+  [
+   1817.44,
+   1822.83,
+   "With a cache hit, the resolver simply answers from its cache until the TTL ends."
+  ],
+  [
+   1822.83,
+   1825.66,
+   "With a cache miss, it retries with ns two."
+  ],
+  [
+   1825.66,
+   1831.52,
+   "Only if both are down do uncached lookups fail, although the website itself is healthy."
+  ],
+  [
+   1831.52,
+   1840.28,
+   "That is why independent authoritative servers improve availability, and why a short final TTL helps address changes spread faster."
+  ],
+  [
+   1840.28,
+   1843.85,
+   "Compare it with Madripour: there was only one server."
+  ],
+  [
+   1844.55,
+   1846.95,
+   "Now the old recap, layer by layer."
+  ],
+  [
+   1846.95,
+   1849.21,
+   "A warm-up: a host changes ports."
+  ],
+  [
+   1849.21,
+   1852.38,
+   "The switch table still says B is on port two."
+  ],
+  [
+   1852.38,
+   1855.84,
+   "An A to B frame goes to port two, and it is lost."
+  ],
+  [
+   1855.84,
+   1859.09,
+   "It is not flooded, because B is a known entry."
+  ],
+  [
+   1859.09,
+   1864.25,
+   "The switch learns the new port as soon as B sends any frame on port four."
+  ],
+  [
+   1864.25,
+   1872.58,
+   "And B's addresses need not change: the port is not part of the MAC or IP address, provided B stays in the same subnet."
+  ],
+  [
+   1872.58,
+   1876.81,
+   "This is exactly the lesson of the last part of Problem four."
+  ],
+  [
+   1876.81,
+   1882.04,
+   "Remember: the ARP table maps IP to MAC, the switch table maps MAC to port."
+  ],
+  [
+   1882.74,
+   1888.19,
+   "A three-port learning switch with A on port one, B on two and C on three."
+  ],
+  [
+   1888.19,
+   1889.91,
+   "The table starts empty."
+  ],
+  [
+   1889.91,
+   1892.98,
+   "Frames: A to B, then C to A, then B to C."
+  ],
+  [
+   1892.98,
+   1896.34,
+   "First frame: the switch learns A on port one."
+  ],
+  [
+   1896.34,
+   1900.08,
+   "B is unknown, so it floods to ports two and three."
+  ],
+  [
+   1900.08,
+   1906.05,
+   "Second: it learns C on port three, and A is known, so it sends only on port one."
+  ],
+  [
+   1906.05,
+   1911.06,
+   "Third: it learns B on port two, and C is known, so only port three."
+  ],
+  [
+   1911.06,
+   1916.14,
+   "The final table has all three, and the order of the frames mattered."
+  ],
+  [
+   1916.84,
+   1919.91,
+   "Now the two-subnet network of the old recap."
+  ],
+  [
+   1919.91,
+   1929.13,
+   "On the left, subnet ten dot fourteen dot one, there are switches two, five, seven and nine, with hosts A on S nine and B on S seven."
+  ],
+  [
+   1929.13,
+   1936.18,
+   "On the right, subnet ten dot fourteen dot two, switches one, four, six and eight, with hosts C and D."
+  ],
+  [
+   1936.18,
+   1938.83,
+   "The router R connects S two and S one."
+  ],
+  [
+   1938.83,
+   1943.92,
+   "Every switch-to-switch link is a separate Ethernet segment with cost one."
+  ],
+  [
+   1943.92,
+   1949.16,
+   "The router does not bridge broadcasts, so STP runs on each side separately."
+  ],
+  [
+   1949.16,
+   1956.28,
+   "The question: find the root in each subnet, the root port of S nine and S eight, and the blocked ends."
+  ],
+  [
+   1956.98,
+   1958.05,
+   "Pause the video."
+  ],
+  [
+   1958.05,
+   1964.26,
+   "Find the roots, the root ports of S nine and S eight, and every link with a blocked endpoint."
+  ],
+  [
+   1964.26,
+   1969.67,
+   "The hint on the slide: when equal-cost paths exist, compare the sender bridge ID."
+  ],
+  [
+   1975.67,
+   1982.72,
+   "Important for the exam: roots, root ports and blocked ends, with ties broken by the sender's ID."
+  ],
+  [
+   1982.72,
+   1983.68,
+   "The solution."
+  ],
+  [
+   1983.68,
+   1986.98,
+   "Roots: S two on the left, S one on the right."
+  ],
+  [
+   1986.98,
+   1991.75,
+   "S nine is two links from S two, through S five or S seven: a tie."
+  ],
+  [
+   1991.75,
+   1997.11,
+   "The sender with the lower ID wins, S five, so that is S nine's root port."
+  ],
+  [
+   1997.11,
+   2005.04,
+   "On the S five to S seven link both ends are at distance one, and S five has the lower ID, so S seven blocks."
+  ],
+  [
+   2005.04,
+   2009.3,
+   "On S seven to S nine, S nine is farther, so S nine blocks."
+  ],
+  [
+   2009.3,
+   2018.85,
+   "The right side mirrors it: S eight's root port points to S four, S six blocks on S four to S six, and S eight on S six to S eight."
+  ],
+  [
+   2019.55,
+   2021.46,
+   "Here are the rules behind it."
+  ],
+  [
+   2021.46,
+   2023.17,
+   "The root is the lowest ID."
+  ],
+  [
+   2023.17,
+   2028.77,
+   "The root port is the lowest cost to the root, and on a tie, the lower sender ID wins."
+  ],
+  [
+   2028.77,
+   2034.43,
+   "A designated port is the switch closest to the root on each segment, again ties by ID."
+  ],
+  [
+   2034.43,
+   2036.21,
+   "Everything else is blocked."
+  ],
+  [
+   2036.21,
+   2039.23,
+   "Notice a blocked port only blocks its own end."
+  ],
+  [
+   2039.23,
+   2044.17,
+   "The other end of a dashed link is still a designated port, and can forward."
+  ],
+  [
+   2044.87,
+   2045.82,
+   "A link fails."
+  ],
+  [
+   2045.82,
+   2048.24,
+   "The link S two to S seven is cut."
+  ],
+  [
+   2048.24,
+   2049.78,
+   "Does the root change?"
+  ],
+  [
+   2049.78,
+   2052.19,
+   "No, S two is still the lowest ID."
+  ],
+  [
+   2052.19,
+   2058.05,
+   "S seven loses its direct path, so now it reaches S two through S five, cost two."
+  ],
+  [
+   2058.05,
+   2060.1,
+   "S nine still prefers S five."
+  ],
+  [
+   2060.1,
+   2068.15,
+   "On the S seven to S nine link both are at distance two, and S seven has the lower ID, so S nine stays blocked."
+  ],
+  [
+   2068.15,
+   2073.86,
+   "The active edges are S two to S five, S five to S seven, and S five to S nine."
+  ],
+  [
+   2073.86,
+   2078.62,
+   "The S five to S seven link was blocked before, and is now active."
+  ],
+  [
+   2079.32,
+   2080.43,
+   "A conversation."
+  ],
+  [
+   2080.43,
+   2082.67,
+   "Restore the original topology."
+  ],
+  [
+   2082.67,
+   2083.94,
+   "Tables are empty."
+  ],
+  [
+   2083.94,
+   2086.1,
+   "A sends to B, then B replies."
+  ],
+  [
+   2086.1,
+   2088.41,
+   "Why is the first frame flooded?"
+  ],
+  [
+   2088.41,
+   2089.38,
+   "B is unknown."
+  ],
+  [
+   2089.38,
+   2097.35,
+   "S nine learns A, floods through S five and S two to S seven, and each switch learns A on its incoming port."
+  ],
+  [
+   2097.35,
+   2099.21,
+   "S seven delivers it to B."
+  ],
+  [
+   2099.21,
+   2107.11,
+   "The router also hears it on its left interface, but does not forward it to the right as an Ethernet frame."
+  ],
+  [
+   2107.11,
+   2111.36,
+   "Four switches learn A: S nine, S five, S two and S seven."
+  ],
+  [
+   2111.36,
+   2121.2,
+   "The reply B to A is a known path, B, S seven, S two, S five, S nine, A, and on the way every switch learns B in the other direction."
+  ],
+  [
+   2121.9,
+   2123.36,
+   "Crossing the router."
+  ],
+  [
+   2123.36,
+   2125.84,
+   "A sends to C, in the other subnet."
+  ],
+  [
+   2125.84,
+   2132.56,
+   "Gateways are RL, ten dot fourteen dot one dot one, and RR, ten dot fourteen dot two dot one."
+  ],
+  [
+   2132.56,
+   2139.42,
+   "A sees that C is outside its slash twenty-four and sends the frame to the MAC of RL, not to C."
+  ],
+  [
+   2139.42,
+   2145.19,
+   "R extracts the packet and builds a new frame: source MAC RR, destination MAC C."
+  ],
+  [
+   2145.19,
+   2150.59,
+   "The IP addresses stay the same, assuming no NAT, and the TTL drops by one."
+  ],
+  [
+   2150.59,
+   2156.36,
+   "A broadcast from A never crosses R: it is the boundary of the broadcast domain."
+  ],
+  [
+   2157.06,
+   2161.35,
+   "A quick recap of the subnet question, solved in full in video eight."
+  ],
+  [
+   2161.35,
+   2165.89,
+   "Slash twenty-seven means five host bits, thirty-two addresses per block."
+  ],
+  [
+   2165.89,
+   2169.36,
+   "The block holding dot one-ten starts at dot ninety-six."
+  ],
+  [
+   2169.36,
+   2179.21,
+   "So the network is dot ninety-six slash twenty-seven, the broadcast is dot one twenty-seven, and the usable hosts are dot ninety-seven to dot one twenty-six."
+  ],
+  [
+   2179.21,
+   2185.64,
+   "Dot one-twenty-nine is in the next block, so it is outside, and the host must use its default gateway."
+  ],
+  [
+   2186.34,
+   2187.4,
+   "Pause the video."
+  ],
+  [
+   2187.4,
+   2191.16,
+   "Which IP address does A ask for in its first ARP request?"
+  ],
+  [
+   2191.16,
+   2194.06,
+   "Does A ever ARP for the DNS server directly?"
+  ],
+  [
+   2194.06,
+   2197.82,
+   "And which IP does the router resolve on the other subnet?"
+  ],
+  [
+   2203.82,
+   2204.79,
+   "The solution."
+  ],
+  [
+   2204.79,
+   2211.03,
+   "One: A broadcasts an ARP request for ten dot fourteen dot one dot one, the gateway."
+  ],
+  [
+   2211.03,
+   2212.91,
+   "Two: RL replies, unicast."
+  ],
+  [
+   2212.91,
+   2218.62,
+   "Three: A sends the IP packet for the server, with the destination MAC of RL."
+  ],
+  [
+   2218.62,
+   2223.43,
+   "Four: on the right, RR broadcasts an ARP request for the server."
+  ],
+  [
+   2223.43,
+   2225.31,
+   "Five: the server replies."
+  ],
+  [
+   2225.31,
+   2229.52,
+   "Six: R forwards the packet in a new frame to the server."
+  ],
+  [
+   2229.52,
+   2233.43,
+   "So A never ARPs for the server, and the router does."
+  ],
+  [
+   2233.43,
+   2241.4,
+   "And if the switch table is empty but the ARP cache is full, the first unicast is flooded, not single-path."
+  ],
+  [
+   2242.1,
+   2245.86,
+   "DHCP in the old recap: Discover, Offer, Request, ACK."
+  ],
+  [
+   2245.86,
+   2250.05,
+   "The client learns an address, mask, gateway and DNS server."
+  ],
+  [
+   2250.05,
+   2255.09,
+   "The first messages are broadcasts from zero dot zero dot zero dot zero."
+  ],
+  [
+   2255.09,
+   2256.29,
+   "The relay puzzle."
+  ],
+  [
+   2256.29,
+   2262.97,
+   "The only DHCP server is on the right subnet, and a new host on the left broadcasts a Discover."
+  ],
+  [
+   2262.97,
+   2273.68,
+   "The router does not forward layer two broadcasts, so a relay on its left interface forwards it as a unicast, marked with the client's subnet in giaddr."
+  ],
+  [
+   2273.68,
+   2280.64,
+   "The server chooses from the left pool, not its own, and with only a right-hand pool it would fail."
+  ],
+  [
+   2280.64,
+   2283.55,
+   "Offers and ACKs return through the relay."
+  ],
+  [
+   2284.25,
+   2286.59,
+   "The old recap has a quick quiz."
+  ],
+  [
+   2286.59,
+   2291.49,
+   "One: an ARP request for a remote server crosses ordinary routers."
+  ],
+  [
+   2291.49,
+   2293.0,
+   "False, ARP is local."
+  ],
+  [
+   2293.0,
+   2298.06,
+   "Two: a learning switch records the source MAC of an incoming frame."
+  ],
+  [
+   2298.06,
+   2298.43,
+   "True."
+  ],
+  [
+   2298.43,
+   2304.7,
+   "Three: DNS must finish before the host knows the server's IP, if nothing is cached."
+  ],
+  [
+   2304.7,
+   2305.07,
+   "True."
+  ],
+  [
+   2305.07,
+   2308.85,
+   "Four: a router has a single MAC for all its ports."
+  ],
+  [
+   2308.85,
+   2311.49,
+   "False, every interface has its own."
+  ],
+  [
+   2312.19,
+   2315.52,
+   "The last integrated question of the old recap."
+  ],
+  [
+   2315.52,
+   2323.19,
+   "A new host joins an Ethernet LAN behind a router and opens an external website by name, with empty caches."
+  ],
+  [
+   2323.19,
+   2323.92,
+   "One: DHCP."
+  ],
+  [
+   2323.92,
+   2325.8,
+   "Two: ARP, for the gateway."
+  ],
+  [
+   2325.8,
+   2326.6,
+   "Three: DNS."
+  ],
+  [
+   2326.6,
+   2334.92,
+   "Four: if the next-hop MAC is unknown to a switch, it floods the frame within the active tree and learns the source."
+  ],
+  [
+   2334.92,
+   2343.18,
+   "Five: the IP endpoints stay the same, the Ethernet addresses are replaced at the router, and the TTL drops by one."
+  ],
+  [
+   2343.18,
+   2346.94,
+   "That is the whole story of this video in five lines."
+  ],
+  [
+   2347.64,
+   2349.64,
+   "The two versions side by side."
+  ],
+  [
+   2349.64,
+   2357.25,
+   "Claim F, four MAC addresses on switch eleven: the old version says false, the new one and Recitation six say true."
+  ],
+  [
+   2357.25,
+   2365.05,
+   "Follow the newest version, because every port is an interface with a MAC, and confirm it with the teaching assistant."
+  ],
+  [
+   2365.05,
+   2371.45,
+   "Claim E, four IP addresses: Recitation six said true, but both recaps say false, which is right."
+  ],
+  [
+   2371.45,
+   2381.26,
+   "The Problem four table is identical in all three documents, with R zero port three as the destination MAC of row three; it just lacks its last row."
+  ],
+  [
+   2381.26,
+   2386.93,
+   "The old version alone has the ten dot fourteen network, gateway ARP and the timeline."
+  ],
+  [
+   2386.93,
+   2392.33,
+   "The new one alone has Problems one to three, Question one, and the DNS questions."
+  ],
+  [
+   2392.33,
+   2393.26,
+   "You need both."
+  ],
+  [
+   2393.96,
+   2395.26,
+   "The common mix-ups."
+  ],
+  [
+   2395.26,
+   2401.49,
+   "Learning a destination MAC because a frame is addressed to it: switches learn sources only."
+  ],
+  [
+   2401.49,
+   2405.8,
+   "Treating a switch as a router, or thinking ARP crosses routers."
+  ],
+  [
+   2405.8,
+   2411.62,
+   "Confusing the destination IP, the remote end, with the destination MAC, the next hop."
+  ],
+  [
+   2411.62,
+   2416.88,
+   "Forgetting that a message between subnets is two frames, heard on both sides."
+  ],
+  [
+   2416.88,
+   2422.77,
+   "Writing an ARP for a DNS server that is behind R zero, or forgetting R zero's own ARP."
+  ],
+  [
+   2422.77,
+   2430.16,
+   "And thinking that all DNS records share the same TTL, or that one server failing erases every cache at once."
+  ],
+  [
+   2430.86,
+   2431.59,
+   "To sum up."
+  ],
+  [
+   2431.59,
+   2437.93,
+   "Switches learn sources and forward by destination, and the order of the frames matters."
+  ],
+  [
+   2437.93,
+   2446.61,
+   "In STP, the lowest ID is the root, with tie-breaks by sender ID, and the router splits the network into separate trees."
+  ],
+  [
+   2446.61,
+   2454.7,
+   "At layer three, the destination MAC is the host's own if it is on the same subnet, and the gateway's otherwise."
+  ],
+  [
+   2454.7,
+   2457.4,
+   "IPs stay, MACs change, the TTL drops."
+  ],
+  [
+   2457.4,
+   2462.65,
+   "DHCP has four messages and a relay needs a pool for the client's subnet."
+  ],
+  [
+   2462.65,
+   2465.86,
+   "The message table runs DHCP, ARP, DNS, data."
+  ],
+  [
+   2465.86,
+   2476.22,
+   "And in DNS, stable referrals get long TTLs, the final answer gets a short one, and one lone authoritative server is a single point of failure."
+  ],
+  [
+   2476.92,
+   2479.54,
+   "Answer from memory before video twelve."
+  ],
+  [
+   2479.54,
+   2486.15,
+   "One: in frame five of Question one point three, why is the second leg heard only on A, B, E and G?"
+  ],
+  [
+   2486.15,
+   2493.43,
+   "Two: when S one is replaced by S twelve, which switch becomes the right root, and which switch blocks LAN M?"
+  ],
+  [
+   2493.43,
+   2501.72,
+   "Three: list the rows of the Question one point five table, and say what changes if the DNS server were on H four's own LAN."
+  ],
+  [
+   2501.72,
+   2503.47,
+   "Pause and answer out loud."
+  ],
+  [
+   2503.47,
+   2506.84,
+   "Video twelve covers network shapes and topologies."
+  ]
+ ],
+ "file": "videos/vR7b-week7-recap-layer3.mp4",
+ "captions": "videos/vR7b-week7-recap-layer3.vtt",
+ "questions": [
+  {
+   "q": "New recap Q1.2 (= 2025 Moed B Q1 item 2): S1 is replaced by S12 (ID 12). Which switch becomes the root of the right-hand tree?",
+   "options": [
+    "S12",
+    "S2",
+    "S3",
+    "S5"
+   ],
+   "answer": 1,
+   "explain": "The lowest ID left on the right side is S2. (Like 2025 Moed B, Q1 item 2.)",
+   "exam": true
+  },
+  {
+   "q": "In Q1.3 (2025 Moed B), H5 sends to H2 after frames 1-4. Which LANs hear the whole message (both legs)?",
+   "options": [
+    "J, H, A, B, E, G",
+    "J, H, A, B, C, D, E, F, G",
+    "J, H, A, G",
+    "K, L, J, A, G"
+   ],
+   "answer": 0,
+   "explain": "Leg 1: J and H (S3 knows R0 on H). Leg 2: R0 on A, then B (S7), E (S6), G (S10); S8 and S9 drop. (2025 Moed B, Q1 item 3.)",
+   "exam": true
+  },
+  {
+   "q": "H1 (left, no DHCP server on its side) must get an address automatically. What do you configure?",
+   "options": [
+    "Only a bigger lease time",
+    "R0 as DHCP relay toward the server, and a pool for H1's subnet on the server",
+    "A second spanning tree",
+    "An ARP entry for the server in every switch"
+   ],
+   "answer": 1,
+   "explain": "The relay forwards the Discover by unicast with giaddr; the server needs a pool for the client's subnet. (New recap Q1.4.)",
+   "exam": true
+  },
+  {
+   "q": "Problem 2: e sends to b (different subnets, switch tables erased). Which segments hear the message?",
+   "options": [
+    "D and E only",
+    "A, B, C, X, Y, Z only",
+    "All eight: D, E and A, B, C, X, Y, Z",
+    "D, E, X"
+   ],
+   "answer": 2,
+   "explain": "Frame 1 (e to R0 port 2) is heard on E and D; R0's new frame is flooded on the left because b is unknown. (New recap Problem 2.)"
+  },
+  {
+   "q": "After the six messages of Problem 2, what is switch 11's entry for b?",
+   "options": [
+    "port 4",
+    "port 1",
+    "no entry",
+    "port 3"
+   ],
+   "answer": 2,
+   "explain": "b never sent anything, so it was never learned. Only sources are learned. (New recap Problem 3.)",
+   "exam": true
+  },
+  {
+   "q": "Claim: 'Switch 11 has at least 4 MAC addresses.' Which statement is right?",
+   "options": [
+    "False, a switch has no MAC address",
+    "True, each port is an interface with its own MAC (the 26 Nov version)",
+    "True, but only because it also has IP addresses",
+    "False, a switch has exactly one MAC"
+   ],
+   "answer": 1,
+   "explain": "The versions disagree: NEW recap (26 Nov) and Recitation 6 say True; the old 23 Nov slide said False. Follow the newest version and confirm with the TA. A switch has no IP address (claim E is False)."
+  },
+  {
+   "q": "Old recap 10.14 network: what is S9's root port, given S5 and S7 both sit one link from the root S2?",
+   "options": [
+    "toward S7",
+    "toward S5 (tie, lower sender ID)",
+    "toward S2 directly",
+    "S9 has no root port"
+   ],
+   "answer": 1,
+   "explain": "Both paths cost 2, so the lower sender ID wins: S5 < S7. (Old recap, STP worked solution.)",
+   "exam": true
+  },
+  {
+   "q": "The link S2-S7 fails (old recap). Which links are active on the left?",
+   "options": [
+    "S2-S5, S5-S7, S5-S9",
+    "S2-S5, S2-S7, S7-S9",
+    "S5-S7 and S7-S9",
+    "none"
+   ],
+   "answer": 0,
+   "explain": "S2 stays root; S7 reaches it through S5; S7-S9 stays blocked at S9 (S7 has the lower ID at equal distance)."
+  },
+  {
+   "q": "Drekflix (new recap Q2A): which record should get the one-minute TTL?",
+   "options": [
+    "root to .com referral",
+    "the final A record of the video server",
+    "ns1.drekflix.com's NS referral",
+    "the .com NS record"
+   ],
+   "answer": 1,
+   "explain": "The final A record changes with server load, so it must expire quickly; the referrals are stable and can last a day.",
+   "exam": true
+  },
+  {
+   "q": "A host in 10.14.1.0/24 sends to 10.14.2.53 (empty caches). Which IP does it ARP for first?",
+   "options": [
+    "10.14.2.53",
+    "10.14.1.1 (the gateway)",
+    "10.14.2.1",
+    "255.255.255.255"
+   ],
+   "answer": 1,
+   "explain": "The destination is in another subnet, so the host ARPs for its gateway; the router ARPs for 10.14.2.53 on the far side. (Old recap.)"
+  },
+  {
+   "q": "Explain Q2B: why does the loss of the only .mad TLD server hurt more and more over hours or days, instead of at once?",
+   "open": true,
+   "explain": "Resolvers cached the .mad delegation (NS) and A records at different times, each with its own TTL. Cached answers keep working until they expire. As they expire, more resolvers must query the dead server and cannot complete a new lookup. Hosts and established connections are unaffected; only new name lookups fail. (Same idea as 2025 Moed B Q4.1 on caching and TTL.)"
+  },
+  {
+   "q": "H4 boots and sends one UDP message to a website. DHCP server on H4's side of R0, DNS server behind R0. List the message rows in order.",
+   "open": true,
+   "explain": "Four DHCP (discover, offer, request, ACK, by broadcast; src IP 0.0.0.0 for discover and request). ARP request for R0's MAC (broadcast) and the reply (unicast). DNS query to R0's MAC (dst IP DNS), then R0's own ARP on the far LAN, the query forwarded, the answer back, delivered with src MAC R0. Finally the UDP message to R0's MAC with the website's IP. On the exam's LAN K only 9 rows appear (R0's ARP for DNS is not heard there). (2025 Moed B Q1 item 4.)",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Switch: learn SOURCE port; destination known elsewhere: send there; known on arrival port: drop; unknown/broadcast: flood. Keep a notebook per switch; frame order matters.",
+  "A message between subnets = TWO frames (host to R0 MAC; R0's new frame to the target). Both sides hear them; switches learn R0's MAC from R0's own frames.",
+  "STP: root = lowest ID per component (R0 splits components); root port = lowest cost, tie: lower sender ID; designated switch per LAN = nearest, tie: lower ID; the rest blocked. Leaf switches may forward on one port only.",
+  "2025 Moed B Q1: roots S6 and S1; S1 -> S12 gives root S2 and M hangs from S4. Six frames: A-G; G,E,B,D; H-M; A-G,H,M,K; J,H,A,B,E,G; D,B,A,H,J.",
+  "Relay: R0 forwards Discover by unicast with giaddr; the server needs a pool for the client's subnet. The relay is not a bridge.",
+  "Message table order: DHCP (4: 0.0.0.0 and BC3 on discover/request), ARP for R0 (or for DNS if on the same LAN), DNS query to R0's MAC, R0's own ARP, DNS answer, data. Observe the LAN the question asks about (K, or H and A).",
+  "Router: IP and MAC per port; IP never changes, MACs rewritten, TTL minus 1. Switch: MAC per port, no IP. ARP request broadcast, reply unicast; ARP stays in the subnet.",
+  "Gateway ARP trace: host ARPs for the gateway only, router ARPs for the destination; switch with empty table floods an unknown unicast.",
+  "DNS referral path: client, resolver, root (NS .com), TLD (NS org), org server (maybe NS for the country), country server (A). TTL is set by the serving server.",
+  "TTL choice: day for stable referrals, minute for load-balanced final A. One TLD server is a single point of failure; the outage grows as caches expire.",
+  "Claim F (switch 11 has 4 MACs): old recap False, NEW recap and R6 True. Follow NEW (26 Nov), confirm with the TA. Switch has no IP (claim E False). Old Problem 4 table lacks the final forwarded IP row."
+ ],
+ "exam_focus": [
+  "Question 1 of 2025 Moed B: trees (S6 and S1), replacement of S1 by S12 (root S2), six frames with learning, the 9-row message table.",
+  "Notebook method for switches: learn SOURCES after every frame; cross-router messages are two frames.",
+  "Message table logic: where DHCP, DNS and R0 sit decides the ARP rows; destination MAC is R0's for anything off-subnet.",
+  "DNS: referral chain, TTL choice, caching and a lost server (gradual outage).",
+  "STP tie-breaks: lower sender ID, per-LAN designated switch, a failed link (old recap 10.14 network)."
+ ],
+ "exam_practice": [
+  "2025 Moed B, Question 1, all four items (exam/67594_2025_1_2_1.pdf); official solution: exam/exam - solved/moed-b-sol.pdf (this video solves them).",
+  "2025 Moed B, Question 4 item 1 (DNS and TTL) (exam/67594_2025_1_2_1.pdf); official solution: exam/exam - solved/moed-b-sol.pdf (video 9).",
+  "2025 Moed A, Question 1 (exam/67594_2025_1_1_1.pdf); official solution: exam/exam - solved/moed-a-sol.pdf (same format, different network).",
+  "2023 Moed A, Question 1 (exam/67594_2023_1_1_1.pdf) and 2023 Moed B, Question 1 (exam/67594_2023_1_2_1.pdf); official solutions: exam/exam - solved/Exam_2023A_-_solution.pdf and exam/exam - solved/Exam 2023B - solution (1).pdf.",
+  "Week 7 Recap, both versions (Recitations/Week 7 Recap.pdf and Recitations/Week 7 Recap (26 Nov).pdf): redo Problems 2-4, Q1.1-Q1.5, Q2A and Q2B without looking."
+ ]
+}

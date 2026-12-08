@@ -1,0 +1,2458 @@
+{
+ "id": "v16b-pooling-vgg",
+ "number": 16.5,
+ "label": "16b",
+ "lecture": 7,
+ "lecture_title": "Deep networks and CNNs",
+ "title": "Convolutional networks, part b: receptive field, pooling, VGG and trained networks",
+ "subtitle": "Recitation 8 convolution practice, receptive field, pooling, the lecturer's Moed B question 8, VGG, how far a token sees (212), depthwise convolution, ResNet-18, 1x1 and grouped convolutions, linear probing and finetuning",
+ "source": "Week 7, slides 55-67; Recitation 8, slides 15-33",
+ "recitation": "Recitation 8, slides 15-33: CNN motivation and shift robustness, the 5x5 convolution example, kernels as feature detectors, padding, multi-channel filters, striding, max and average pooling, ResNet-18, 1x1 convolution, regular, grouped, depthwise and depthwise-separable convolution (with parameter counts)",
+ "duration": 2189.8,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Recitation 8: convolutions",
+   "start": 63.21
+  },
+  {
+   "title": "Receptive field and pooling",
+   "start": 336.71
+  },
+  {
+   "title": "Exam workshop: Moed B Q8",
+   "start": 739.09
+  },
+  {
+   "title": "A full network: VGG",
+   "start": 998.53
+  },
+  {
+   "title": "How far can a token see?",
+   "start": 1130.26
+  },
+  {
+   "title": "Averaging instead of concatenation",
+   "start": 1270.31
+  },
+  {
+   "title": "Recitation 8: ResNet, 1x1, groups",
+   "start": 1457.5
+  },
+  {
+   "title": "Trained networks as features",
+   "start": 1864.88
+  },
+  {
+   "title": "Summary",
+   "start": 2046.6
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   3.2,
+   "Welcome back to Introduction to Machine Learning."
+  ],
+  [
+   3.2,
+   6.14,
+   "This is lecture seven, video sixteen, part b."
+  ],
+  [
+   6.14,
+   16.4,
+   "We start with extra convolution practice from Recitation 8, then see how far a neuron can see and why pooling helps, and solve the lecturer's Moed B question eight."
+  ],
+  [
+   16.4,
+   23.14,
+   "Then come a full network called VGG, a cheaper kind of convolution, and how to reuse a trained network."
+  ],
+  [
+   24.14,
+   25.92,
+   "A quick reminder of part a."
+  ],
+  [
+   25.92,
+   33.3,
+   "A convolution layer uses one shared matrix W on every window, so its parameters do not depend on the input size."
+  ],
+  [
+   33.3,
+   44.05,
+   "A filter spans all the input channels, the output size is the floor of n plus two P minus K, over S, plus one, and the parameters are M times K squared C plus one."
+  ],
+  [
+   44.05,
+   45.24,
+   "Today's questions."
+  ],
+  [
+   45.24,
+   51.1,
+   "A neuron looks only at a small patch, so how can the network still use the whole picture?"
+  ],
+  [
+   51.1,
+   56.12,
+   "What does pooling do, and exactly how far can a token see in a full network?"
+  ],
+  [
+   56.12,
+   60.01,
+   "Can we look at a large neighbourhood without a huge matrix?"
+  ],
+  [
+   60.01,
+   62.51,
+   "And how do we reuse a trained network?"
+  ],
+  [
+   63.21,
+   67.08,
+   "From Recitation 8: some motivation again, then extra examples."
+  ],
+  [
+   67.08,
+   79.93,
+   "A fully connected layer on a two hundred twenty-four by two hundred twenty-four colour image has over one hundred fifty thousand inputs, so one square layer has about twenty-two point seven billion weights."
+  ],
+  [
+   79.93,
+   84.29,
+   "That count is my own arithmetic; the slide only says the cost is huge."
+  ],
+  [
+   84.29,
+   89.65,
+   "Making the output much smaller loses information, so let each neuron see only a patch."
+  ],
+  [
+   89.65,
+   92.4,
+   "There is a second benefit, shift robustness."
+  ],
+  [
+   92.4,
+   99.57,
+   "A fully connected neuron is tied to fixed pixel positions: shift a nine by a few pixels, and different inputs fire."
+  ],
+  [
+   99.57,
+   104.68,
+   "A convolution slides the same kernel everywhere, so it finds the feature anywhere."
+  ],
+  [
+   105.38,
+   108.66,
+   "Recitation 8 has a bigger worked example."
+  ],
+  [
+   108.66,
+   111.86,
+   "The five by five input is on the screen."
+  ],
+  [
+   111.86,
+   119.13,
+   "The kernel is three by three, with rows zero, one, two; two, two, zero; and zero, one, two."
+  ],
+  [
+   119.13,
+   124.01,
+   "No padding, stride one, so the output will be three by three."
+  ],
+  [
+   124.71,
+   132.72,
+   "Window one is the top-left block, with rows three, three, two; zero, zero, one; three, one, two."
+  ],
+  [
+   132.72,
+   134.72,
+   "Multiply entry by entry."
+  ],
+  [
+   134.72,
+   142.57,
+   "Row one of the kernel gives zero times three, plus one times three, plus two times two: seven."
+  ],
+  [
+   142.57,
+   148.08,
+   "Row two gives zero, row three gives zero plus one plus four: five."
+  ],
+  [
+   148.08,
+   151.08,
+   "Seven plus zero plus five is twelve."
+  ],
+  [
+   151.78,
+   154.66,
+   "Slide one step to the right: twelve again."
+  ],
+  [
+   154.66,
+   158.29,
+   "Slide once more: seventeen, as written on the screen."
+  ],
+  [
+   158.29,
+   162.2,
+   "The first row of the output is twelve, twelve, seventeen."
+  ],
+  [
+   162.9,
+   164.64,
+   "Continue row by row."
+  ],
+  [
+   164.64,
+   172.65,
+   "The full output is twelve, twelve, seventeen; ten, seventeen, nineteen; nine, six, fourteen."
+  ],
+  [
+   172.65,
+   180.05,
+   "Check the bottom-left window: rows three, one, two; two, zero, zero; two, zero, zero."
+  ],
+  [
+   180.05,
+   185.89,
+   "Row one gives five, row two gives four, row three gives zero: nine."
+  ],
+  [
+   185.89,
+   192.42,
+   "The five by five input shrank to three by three, five minus three plus one."
+  ],
+  [
+   193.12,
+   195.13,
+   "A kernel is a feature detector."
+  ],
+  [
+   195.13,
+   208.23,
+   "On this slide, a small kernel slides over a pixel-art picture, and the picture on the right shows where it responds: strongly positive in some places, strongly negative in others, nothing on flat areas."
+  ],
+  [
+   208.23,
+   213.1,
+   "This kernel reacts to edges of one orientation, like the sides of the legs."
+  ],
+  [
+   213.1,
+   219.45,
+   "It is the same idea as the one, zero, minus one difference detector from the one-dimensional case."
+  ],
+  [
+   219.45,
+   222.76,
+   "A network learns many such kernels, one per filter."
+  ],
+  [
+   223.46,
+   225.6,
+   "Padding, again from Recitation 8."
+  ],
+  [
+   225.6,
+   232.16,
+   "Count in how many three by three windows each pixel of a five by five input appears, with no padding."
+  ],
+  [
+   232.16,
+   237.61,
+   "A corner pixel is in just one window, the centre pixel in nine; the slide says that."
+  ],
+  [
+   237.61,
+   241.12,
+   "The other counts on the screen are my own calculation."
+  ],
+  [
+   241.12,
+   245.47,
+   "The border hardly counts, and the output shrinks to three by three."
+  ],
+  [
+   246.17,
+   248.13,
+   "Now pad with a ring of zeros."
+  ],
+  [
+   248.13,
+   251.85,
+   "The output is five by five, the same size as the input."
+  ],
+  [
+   251.85,
+   258.2,
+   "The corner pixel appears in four windows, an edge pixel in six, and every inner pixel in nine."
+  ],
+  [
+   258.2,
+   264.02,
+   "The slide only says that edge pixels join more windows; these exact counts are my own."
+  ],
+  [
+   264.02,
+   268.01,
+   "Padding lets the border pixels join in, and keeps the size."
+  ],
+  [
+   268.71,
+   273.34,
+   "Recitation 8 describes the multi-channel layer as a collection of kernels."
+  ],
+  [
+   273.34,
+   279.11,
+   "A filter has one kernel for each input channel, and each kernel has its own, unique weights."
+  ],
+  [
+   279.11,
+   284.12,
+   "Each channel is processed with its own kernel, and the three results are summed."
+  ],
+  [
+   284.82,
+   293.61,
+   "Then add the bias and apply the ReLU: the output is the maximum of zero and the sum over channels of kernel convolved with channel, plus b."
+  ],
+  [
+   293.61,
+   300.63,
+   "This is exactly the seventy-five number dot product from before, written as three small kernels that are added."
+  ],
+  [
+   300.63,
+   304.93,
+   "Each filter gives one output channel, and M filters give M channels."
+  ],
+  [
+   305.63,
+   309.32,
+   "Striding, from Recitation 8, skips window positions."
+  ],
+  [
+   309.32,
+   322.59,
+   "On the same five by five input with stride two, the kernel visits only positions one and three in each direction: four windows, and a two by two output, twelve, seventeen, nine, fourteen."
+  ],
+  [
+   322.59,
+   328.49,
+   "Check with the formula: five minus three, over two, rounded down, plus one, is two."
+  ],
+  [
+   328.49,
+   336.01,
+   "Stride shrinks the data without pooling, so it also makes the receptive field of later layers grow faster."
+  ],
+  [
+   336.71,
+   343.03,
+   "Each neuron of a conv layer looks only at a small patch: nine pixels for a three by three kernel."
+  ],
+  [
+   343.03,
+   346.22,
+   "Can the network still understand a whole picture?"
+  ],
+  [
+   346.22,
+   349.8,
+   "Stacking conv layers increases the context, but slowly."
+  ],
+  [
+   349.8,
+   354.1,
+   "The receptive field is the part of the input that one neuron sees."
+  ],
+  [
+   354.1,
+   359.57,
+   "On the slide, with three by three kernels, after L layers it is two L plus one wide."
+  ],
+  [
+   359.57,
+   364.19,
+   "So the token on the left eye is unlikely to see the token on the mouth."
+  ],
+  [
+   364.89,
+   367.49,
+   "Let's see why, in one dimension first."
+  ],
+  [
+   367.49,
+   372.88,
+   "A neuron in layer one sees three pixels: itself and one neighbour on each side."
+  ],
+  [
+   373.58,
+   374.85,
+   "Add a second layer."
+  ],
+  [
+   374.85,
+   380.37,
+   "A neuron there sees three neurons of layer one, and each of those saw three pixels."
+  ],
+  [
+   380.37,
+   383.83,
+   "The groups overlap, so together it sees five pixels."
+  ],
+  [
+   384.53,
+   386.93,
+   "A third layer: seven pixels."
+  ],
+  [
+   386.93,
+   391.13,
+   "Each extra layer adds only two, one on each side."
+  ],
+  [
+   391.13,
+   395.07,
+   "The growth is linear: one, three, five, seven."
+  ],
+  [
+   395.77,
+   396.94,
+   "Let's derive it."
+  ],
+  [
+   396.94,
+   399.05,
+   "Stride is one in every layer."
+  ],
+  [
+   399.05,
+   404.45,
+   "A neuron of layer one looks at K input pixels, where K is the kernel size."
+  ],
+  [
+   404.45,
+   406.86,
+   "For K equal three, that is three."
+  ],
+  [
+   407.56,
+   412.17,
+   "A neuron of layer two looks at K neighbouring neurons of layer one."
+  ],
+  [
+   412.17,
+   420.78,
+   "Neighbours are shifted by one pixel, so they overlap, and together they add only K minus one new pixels beyond the first one."
+  ],
+  [
+   420.78,
+   422.3,
+   "So K plus K minus one."
+  ],
+  [
+   422.3,
+   425.05,
+   "For K equal three: three plus two, five."
+  ],
+  [
+   425.75,
+   430.83,
+   "The same argument repeats for every layer: each extra layer adds K minus one."
+  ],
+  [
+   430.83,
+   436.89,
+   "Starting from one pixel, after L layers the receptive field is one plus L times K minus one."
+  ],
+  [
+   437.59,
+   440.78,
+   "For kernels of size three, one plus two L."
+  ],
+  [
+   440.78,
+   444.28,
+   "That is the lecture's formula, two L plus one."
+  ],
+  [
+   444.28,
+   445.58,
+   "Two layers: five."
+  ],
+  [
+   445.58,
+   447.1,
+   "Three layers: seven."
+  ],
+  [
+   447.1,
+   457.75,
+   "Important for the exam: The lecturer's Moed B question eight, part c, asks exactly this, two three by three layers, and the answer is five by five."
+  ],
+  [
+   458.45,
+   460.45,
+   "The same in two dimensions."
+  ],
+  [
+   460.45,
+   462.96,
+   "Start with a seven by seven input."
+  ],
+  [
+   462.96,
+   468.89,
+   "A three by three conv gives five by five, and a second one gives three by three."
+  ],
+  [
+   469.59,
+   471.79,
+   "Take the centre neuron of layer two."
+  ],
+  [
+   471.79,
+   474.72,
+   "It looks at a three by three block of layer one."
+  ],
+  [
+   475.42,
+   479.85,
+   "Each of those nine neurons looks at a three by three block of the input."
+  ],
+  [
+   479.85,
+   484.64,
+   "The blocks overlap, and together they cover a five by five block of the input."
+  ],
+  [
+   484.64,
+   488.82,
+   "That is the answer to the exam question: five pixels by five pixels."
+  ],
+  [
+   488.82,
+   493.42,
+   "This is the picture from the recitation that the official answer refers to."
+  ],
+  [
+   494.12,
+   500.53,
+   "So the growth is slow: to see one hundred and one pixels in one direction, you would need fifty layers."
+  ],
+  [
+   500.53,
+   505.83,
+   "A token on the left eye would never see the mouth, but recognising a face needs both."
+  ],
+  [
+   505.83,
+   509.87,
+   "We need to grow the field of view faster, without so many layers."
+  ],
+  [
+   509.87,
+   511.12,
+   "The tool is pooling."
+  ],
+  [
+   511.82,
+   515.93,
+   "Pooling, or downscaling, the data after a stack of conv layers."
+  ],
+  [
+   515.93,
+   519.58,
+   "For example, take the average of every two by two patch."
+  ],
+  [
+   519.58,
+   527.81,
+   "This reduces the number of tokens by a factor of four, and increases the receptive field by a factor of two in each direction."
+  ],
+  [
+   527.81,
+   534.86,
+   "On the right of the slide is a famous network called VGG, which we meet shortly: the red layers are pooling."
+  ],
+  [
+   535.56,
+   540.12,
+   "Here is the idea, with eight by eight tokens, one pixel each."
+  ],
+  [
+   540.82,
+   542.18,
+   "Pool by two by two."
+  ],
+  [
+   542.18,
+   544.68,
+   "The result has four by four tokens."
+  ],
+  [
+   544.68,
+   552.98,
+   "A token now stands for a two by two block, so the same three by three conv that follows sees a region twice as wide."
+  ],
+  [
+   553.68,
+   555.7,
+   "Pool again: two by two tokens."
+  ],
+  [
+   555.7,
+   559.4,
+   "One token now covers a four by four block of the input."
+  ],
+  [
+   559.4,
+   564.38,
+   "Each pooling makes four times fewer tokens, and doubles the field of view."
+  ],
+  [
+   564.38,
+   568.61,
+   "Like zooming out on a map: the same window shows a bigger area."
+  ],
+  [
+   569.31,
+   572.22,
+   "Here is the lecture's slide on max pooling."
+  ],
+  [
+   572.22,
+   573.64,
+   "A four by four slice."
+  ],
+  [
+   573.64,
+   581.16,
+   "We use a two by two window with stride two, so the windows do not overlap, and keep the largest number in each."
+  ],
+  [
+   581.16,
+   582.85,
+   "The output is two by two."
+  ],
+  [
+   583.55,
+   586.58,
+   "Let's do it by hand, with the slide's numbers."
+  ],
+  [
+   586.58,
+   589.47,
+   "This is one channel of a four by four image."
+  ],
+  [
+   589.47,
+   592.24,
+   "We cut it into four patches of two by two."
+  ],
+  [
+   592.94,
+   597.15,
+   "The top-left patch holds one, one, five, six."
+  ],
+  [
+   597.15,
+   598.94,
+   "The maximum is six."
+  ],
+  [
+   599.64,
+   604.27,
+   "Top right: two, four, seven, eight, maximum eight."
+  ],
+  [
+   604.27,
+   608.81,
+   "Bottom left: three, two, one, two, maximum three."
+  ],
+  [
+   608.81,
+   613.54,
+   "Bottom right: one, zero, three, four, maximum four."
+  ],
+  [
+   613.54,
+   617.06,
+   "The output is six, eight, three, four."
+  ],
+  [
+   617.06,
+   619.65,
+   "Height and width are halved."
+  ],
+  [
+   620.35,
+   631.02,
+   "Average pooling would take the mean instead: one plus one plus five plus six over four is three point two five, and the others are five point two five, two and two."
+  ],
+  [
+   631.02,
+   635.77,
+   "Max pooling and average pooling have no weights at all: nothing to learn."
+  ],
+  [
+   635.77,
+   641.04,
+   "And each channel is pooled separately, so the number of channels does not change."
+  ],
+  [
+   641.74,
+   644.06,
+   "What does pooling do to the size?"
+  ],
+  [
+   644.06,
+   649.48,
+   "Use the same output size formula, with kernel two, stride two and no padding."
+  ],
+  [
+   649.48,
+   654.13,
+   "For an even size n, n minus two over two, plus one, is n over two."
+  ],
+  [
+   654.13,
+   656.24,
+   "Heights and widths are halved."
+  ],
+  [
+   656.24,
+   660.53,
+   "For a twenty-eight by twenty-eight map: fourteen by fourteen."
+  ],
+  [
+   661.23,
+   668.09,
+   "With six channels, a twenty-eight by twenty-eight by six block becomes fourteen by fourteen by six."
+  ],
+  [
+   668.09,
+   669.68,
+   "The depth is unchanged."
+  ],
+  [
+   670.38,
+   674.63,
+   "And the number of parameters is zero: pooling is a fixed operation."
+  ],
+  [
+   674.63,
+   683.32,
+   "Important for the exam: The lecturer's official answer for Moed B question eight says explicitly that the max pooling layer has zero parameters."
+  ],
+  [
+   684.02,
+   684.62,
+   "Why pool?"
+  ],
+  [
+   684.62,
+   685.41,
+   "Two reasons."
+  ],
+  [
+   685.41,
+   692.08,
+   "First, to shrink the data gradually: four times fewer tokens each time, so later layers are cheaper."
+  ],
+  [
+   692.08,
+   699.2,
+   "Second, for the receptive field: pooling doubles the distance between tokens, so later convs see much more."
+  ],
+  [
+   699.2,
+   704.46,
+   "The pattern of convolutions and pooling, repeated, is called a feature pyramid."
+  ],
+  [
+   705.16,
+   706.17,
+   "Pause and think."
+  ],
+  [
+   706.17,
+   712.01,
+   "A twenty-eight by twenty-eight by six block goes through max pooling, two by two, stride two."
+  ],
+  [
+   712.01,
+   716.34,
+   "What is the output size, and how many parameters does the layer have?"
+  ],
+  [
+   716.34,
+   718.72,
+   "Pause the video if you need more time."
+  ],
+  [
+   723.72,
+   724.77,
+   "The answer is A."
+  ],
+  [
+   724.77,
+   727.39,
+   "Height and width are halved to fourteen."
+  ],
+  [
+   727.39,
+   731.45,
+   "The six channels are each pooled separately, so they stay six."
+  ],
+  [
+   731.45,
+   735.05,
+   "And pooling is a fixed operation, with zero parameters."
+  ],
+  [
+   735.05,
+   738.39,
+   "Answer D would be a window sliding with stride one."
+  ],
+  [
+   739.09,
+   745.48,
+   "Time for the exam workshop: The lecturer's twenty twenty-six Moed B, question eight, ten points."
+  ],
+  [
+   745.48,
+   749.51,
+   "Important for the exam: this is exactly what we learned."
+  ],
+  [
+   749.51,
+   754.03,
+   "The input is an RGB image of thirty-two by thirty-two by three."
+  ],
+  [
+   754.03,
+   757.05,
+   "A two-dimensional CNN with two operations."
+  ],
+  [
+   757.05,
+   767.75,
+   "One: a convolution layer with M equal sixteen filters, spatial kernel size K equal three, padding one, stride one, and each filter has a single bias."
+  ],
+  [
+   767.75,
+   771.85,
+   "Two: max pooling with a two by two window and stride two."
+  ],
+  [
+   772.55,
+   780.78,
+   "Part a, four points: what is the dimension of the output tensor after the convolution layer, and after the max pooling layer?"
+  ],
+  [
+   780.78,
+   786.12,
+   "Part b, three points: how many learned parameters, weights plus biases, in total?"
+  ],
+  [
+   786.12,
+   788.62,
+   "Detail the calculation for each layer."
+  ],
+  [
+   788.62,
+   796.33,
+   "Part c, three points: ignoring the pooling, take two consecutive conv layers, both with K equal three and stride one."
+  ],
+  [
+   796.33,
+   803.51,
+   "What is the receptive field of one neuron at the output of the second layer, in pixels of the original image?"
+  ],
+  [
+   804.21,
+   805.34,
+   "First, the plan."
+  ],
+  [
+   805.34,
+   814.99,
+   "Watch the letters: here M is sixteen, the number of filters, and K is three, the kernel size, the opposite of the one-dimensional slides."
+  ],
+  [
+   814.99,
+   824.43,
+   "For part a, use the output size formula for the conv, and again for the pool; the channels after the conv equal the number of filters."
+  ],
+  [
+   824.43,
+   827.96,
+   "Give both shapes, since the four points need both."
+  ],
+  [
+   827.96,
+   833.17,
+   "For part b, go layer by layer, and write that pooling has zero parameters."
+  ],
+  [
+   833.17,
+   836.34,
+   "For part c, use one plus L times K minus one."
+  ],
+  [
+   837.04,
+   837.62,
+   "Part a."
+  ],
+  [
+   837.62,
+   843.24,
+   "We draw the input: thirty-two high, thirty-two wide, three channels."
+  ],
+  [
+   843.94,
+   845.49,
+   "After the convolution."
+  ],
+  [
+   845.49,
+   850.49,
+   "Height: thirty-two plus two times one, minus three, over one, plus one."
+  ],
+  [
+   850.49,
+   854.72,
+   "Thirty-four minus three is thirty-one, plus one, thirty-two."
+  ],
+  [
+   854.72,
+   861.99,
+   "The padded input is thirty-four by thirty-four, and the three by three window has thirty-two positions."
+  ],
+  [
+   861.99,
+   863.33,
+   "Same for the width."
+  ],
+  [
+   863.33,
+   867.35,
+   "The number of channels is the number of filters, sixteen."
+  ],
+  [
+   867.35,
+   870.1,
+   "So thirty-two by thirty-two by sixteen."
+  ],
+  [
+   870.8,
+   879.27,
+   "After the pooling, with a two by two window and stride two: thirty-two minus two, over two, plus one, is sixteen."
+  ],
+  [
+   879.27,
+   883.78,
+   "Height and width are halved, and the channels are unchanged."
+  ],
+  [
+   883.78,
+   887.08,
+   "The answer is sixteen by sixteen by sixteen."
+  ],
+  [
+   887.08,
+   892.78,
+   "Both shapes: thirty-two, thirty-two, sixteen; and sixteen, sixteen, sixteen."
+  ],
+  [
+   893.48,
+   893.94,
+   "Part b."
+  ],
+  [
+   893.94,
+   895.7,
+   "Layer one, the convolution."
+  ],
+  [
+   895.7,
+   903.28,
+   "Each filter spans all the input channels, so the weights per filter are three times three times three, twenty-seven."
+  ],
+  [
+   903.28,
+   905.89,
+   "This is the twenty-seven we saw earlier."
+  ],
+  [
+   906.59,
+   910.26,
+   "Add the single bias of the filter: twenty-eight per filter."
+  ],
+  [
+   910.96,
+   915.09,
+   "Multiply by the sixteen filters: four hundred and forty-eight."
+  ],
+  [
+   915.09,
+   923.54,
+   "Check: sixteen times twenty-seven is four hundred and thirty-two weights, plus sixteen biases, is four hundred and forty-eight."
+  ],
+  [
+   924.24,
+   928.65,
+   "Layer two, the max pooling: zero parameters, a fixed operation."
+  ],
+  [
+   928.65,
+   932.29,
+   "Say it explicitly, because the official answer does."
+  ],
+  [
+   932.29,
+   935.23,
+   "The total is four hundred and forty-eight."
+  ],
+  [
+   935.93,
+   937.76,
+   "Part c, the receptive field."
+  ],
+  [
+   937.76,
+   945.16,
+   "The official answer draws our picture: in the first layer, each neuron sees a three by three region of the input."
+  ],
+  [
+   945.16,
+   951.05,
+   "In the second layer, each neuron sees a three by three region of the first layer's output."
+  ],
+  [
+   951.05,
+   956.49,
+   "The overlapping windows together cover a five by five region of the original image."
+  ],
+  [
+   956.49,
+   960.54,
+   "Check with the formula: one plus two times two, which is five."
+  ],
+  [
+   960.54,
+   962.64,
+   "The answer: five by five pixels."
+  ],
+  [
+   963.34,
+   966.88,
+   "A professor may change the numbers, so try variations."
+  ],
+  [
+   966.88,
+   981.9,
+   "Same network with padding zero: the conv output is thirty by thirty by sixteen, the pool gives fifteen by fifteen by sixteen, and the parameters are still four hundred and forty-eight, because padding does not change the weights."
+  ],
+  [
+   981.9,
+   992.71,
+   "With kernel five and padding two: parameters sixteen times seventy-six, which is twelve hundred and sixteen, and the shape stays thirty-two by thirty-two by sixteen."
+  ],
+  [
+   992.71,
+   997.83,
+   "And three stacked three by three convolutions: receptive field seven by seven."
+  ],
+  [
+   998.53,
+   1002.33,
+   "Here is a real network, called VGG, from twenty fourteen."
+  ],
+  [
+   1002.33,
+   1014.32,
+   "A typical architecture is a stack of convolution layers, which are linear models for small three by three patches, then a pooling layer, repeated five times, and then a classifier."
+  ],
+  [
+   1014.32,
+   1022.98,
+   "On the picture, blue layers are convolution plus ReLU, red layers are max pooling, and green layers are fully connected plus ReLU."
+  ],
+  [
+   1023.68,
+   1025.51,
+   "Let's read it block by block."
+  ],
+  [
+   1025.51,
+   1029.93,
+   "The input image is two hundred twenty-four by two hundred twenty-four."
+  ],
+  [
+   1029.93,
+   1036.31,
+   "The first block has two three by three conv layers with sixty-four filters, and ends with a max pool."
+  ],
+  [
+   1036.31,
+   1043.51,
+   "The second block has two conv layers with a hundred twenty-eight filters, at a hundred twelve by a hundred twelve."
+  ],
+  [
+   1044.21,
+   1048.35,
+   "Blocks three, four and five have three conv layers each."
+  ],
+  [
+   1048.35,
+   1056.62,
+   "Each pooling halves the height and width: two twenty-four, one twelve, fifty-six, twenty-eight, fourteen, seven."
+  ],
+  [
+   1056.62,
+   1064.9,
+   "While the number of channels grows: sixty-four, a hundred twenty-eight, two fifty-six, five twelve, five twelve."
+  ],
+  [
+   1064.9,
+   1068.3,
+   "In total, thirteen conv layers and five pools."
+  ],
+  [
+   1068.3,
+   1075.17,
+   "Notice how the picture shrinks in space while it grows in depth: fewer tokens, richer tokens."
+  ],
+  [
+   1075.87,
+   1082.93,
+   "The last block gives seven by seven by five hundred twelve, which is twenty-five thousand and eighty-eight numbers."
+  ],
+  [
+   1082.93,
+   1095.02,
+   "They are flattened, and followed by three fully connected layers: fc six and fc seven with four thousand ninety-six numbers each, and fc eight with one thousand, the scores of one thousand classes."
+  ],
+  [
+   1095.72,
+   1099.83,
+   "A small check, not from the slides, to apply our counting rules."
+  ],
+  [
+   1099.83,
+   1111.9,
+   "The first conv layer has three times three times three, twenty-seven weights per filter, times sixty-four filters, plus sixty-four biases: one thousand seven hundred ninety-two parameters."
+  ],
+  [
+   1111.9,
+   1121.6,
+   "The layer fc six multiplies twenty-five thousand eighty-eight inputs by four thousand ninety-six outputs: about a hundred and three million parameters."
+  ],
+  [
+   1121.6,
+   1127.25,
+   "Weight sharing makes the convolutional part cheap, and the fully connected part is huge."
+  ],
+  [
+   1127.25,
+   1129.56,
+   "That is the lesson of part a, again."
+  ],
+  [
+   1130.26,
+   1132.86,
+   "Now let's count how far a token can see."
+  ],
+  [
+   1132.86,
+   1136.17,
+   "We follow one row of pixels, with three-wide convs."
+  ],
+  [
+   1136.17,
+   1141.62,
+   "The step is the number of pixels between two neighbouring tokens: at the start, one."
+  ],
+  [
+   1141.62,
+   1146.61,
+   "A conv adds two times the step to the receptive field, one step on each side."
+  ],
+  [
+   1146.61,
+   1157.0,
+   "A pool of size two adds one times the step, and then the step doubles: each token now stands for two of the previous ones, so neighbours are twice as far apart."
+  ],
+  [
+   1157.7,
+   1159.52,
+   "Here is the lecture's table."
+  ],
+  [
+   1159.52,
+   1168.65,
+   "The punchline on the left of the slide: in VGG sixteen, on a two hundred twenty-four wide image, a token sees two hundred and twelve pixels."
+  ],
+  [
+   1168.65,
+   1173.34,
+   "The same thirteen convs without any pooling would see only twenty-seven."
+  ],
+  [
+   1173.34,
+   1174.9,
+   "Let's rebuild the table."
+  ],
+  [
+   1175.6,
+   1178.74,
+   "Start with receptive field one, step one."
+  ],
+  [
+   1178.74,
+   1184.03,
+   "First conv three: adds two times one, so the token sees three pixels."
+  ],
+  [
+   1184.73,
+   1190.15,
+   "Second conv three: step still one, adds two, five pixels."
+  ],
+  [
+   1190.85,
+   1195.44,
+   "Now a pool two: it adds one times the step, one, so six pixels."
+  ],
+  [
+   1195.44,
+   1197.48,
+   "And the step doubles to two."
+  ],
+  [
+   1198.18,
+   1204.88,
+   "Now the step is two, so a conv adds two times two, four: ten pixels, then fourteen."
+  ],
+  [
+   1204.88,
+   1211.66,
+   "The next pool adds one times two, two, giving sixteen, and the step doubles to four."
+  ],
+  [
+   1211.66,
+   1218.29,
+   "These six rows, three, five, six, ten, fourteen, sixteen, are the lecture's table."
+  ],
+  [
+   1218.99,
+   1221.16,
+   "We continue with the same rule."
+  ],
+  [
+   1221.16,
+   1228.37,
+   "In block three the step is four, so each of the three convs adds eight: twenty-four, thirty-two, forty."
+  ],
+  [
+   1228.37,
+   1232.5,
+   "The pool adds four: forty-four, and the step becomes eight."
+  ],
+  [
+   1233.2,
+   1239.96,
+   "Block four has step eight, so each conv adds sixteen: sixty, seventy-six, ninety-two."
+  ],
+  [
+   1239.96,
+   1242.58,
+   "The pool adds eight: one hundred."
+  ],
+  [
+   1243.28,
+   1251.55,
+   "Block five has step sixteen, so each conv adds thirty-two: a hundred thirty-two, a hundred sixty-four, a hundred ninety-six."
+  ],
+  [
+   1251.55,
+   1254.95,
+   "The last pool adds sixteen: two hundred and twelve."
+  ],
+  [
+   1254.95,
+   1262.35,
+   "Without any pooling, the thirteen convs would add two each, one plus two times thirteen, which is twenty-seven."
+  ],
+  [
+   1262.35,
+   1269.61,
+   "Pooling is what gives a large context cheaply: and the token in the last layer sees almost the whole picture."
+  ],
+  [
+   1270.31,
+   1273.52,
+   "Now a different question: the size of the neighbourhood."
+  ],
+  [
+   1273.52,
+   1282.23,
+   "Traditionally, a conv layer concatenates the features of all the neighbours, which is expensive for a large neighbourhood, so people use three by three."
+  ],
+  [
+   1282.23,
+   1289.22,
+   "Recent methods compute a learned weighted average of the neighbours instead, with a different weighting for every channel."
+  ],
+  [
+   1289.22,
+   1293.81,
+   "These are called depthwise convolutions, and they scale to large neighbourhoods."
+  ],
+  [
+   1294.51,
+   1297.25,
+   "Here is the formula behind all the variants."
+  ],
+  [
+   1297.25,
+   1307.92,
+   "To build the new token x bar i, take each channel f separately: sum over j from minus g to g of a weight e j for channel f, times the value of channel f in token i plus j."
+  ],
+  [
+   1307.92,
+   1311.16,
+   "The variants differ in how the weights e are chosen."
+  ],
+  [
+   1311.86,
+   1314.44,
+   "Variant one, the plain average."
+  ],
+  [
+   1314.44,
+   1317.17,
+   "Every weight is one third, fixed."
+  ],
+  [
+   1317.17,
+   1324.97,
+   "Our example tokens: x i minus one is two, six; x i is four, three; x i plus one is nine, zero."
+  ],
+  [
+   1324.97,
+   1329.78,
+   "Channel one: two plus four plus nine, over three, is five."
+  ],
+  [
+   1329.78,
+   1334.76,
+   "Channel two: six plus three plus zero, over three, is three."
+  ],
+  [
+   1334.76,
+   1336.58,
+   "Zero weights to learn."
+  ],
+  [
+   1337.28,
+   1343.91,
+   "Variant two: learn the weights, one per position in the window, the same for all channels."
+  ],
+  [
+   1343.91,
+   1351.14,
+   "With weights minus one, zero, one: channel one is minus two, plus zero, plus nine, which is seven."
+  ],
+  [
+   1351.14,
+   1356.07,
+   "Channel two is minus six, plus zero, plus zero, which is minus six."
+  ],
+  [
+   1356.07,
+   1357.32,
+   "Three weights, M."
+  ],
+  [
+   1358.02,
+   1362.75,
+   "Variant three, depthwise: every channel has its own weights."
+  ],
+  [
+   1362.75,
+   1366.29,
+   "Channel one uses minus one, zero, one: seven."
+  ],
+  [
+   1366.29,
+   1374.16,
+   "Channel two uses one, two, one: one times six, plus two times three, plus one times zero, is twelve."
+  ],
+  [
+   1374.16,
+   1375.97,
+   "Six weights, M times C."
+  ],
+  [
+   1375.97,
+   1381.71,
+   "Each channel only mixes information across tokens, never across channels."
+  ],
+  [
+   1382.41,
+   1388.49,
+   "Variant four, our regular full convolution, which mixes both the tokens and the channels."
+  ],
+  [
+   1388.49,
+   1392.65,
+   "For each position in the window there is a two by two matrix."
+  ],
+  [
+   1392.65,
+   1398.66,
+   "The results are ten and sixteen, and the number of weights is M times C times C: twelve."
+  ],
+  [
+   1398.66,
+   1402.69,
+   "A full conv is the most expressive, and the most expensive."
+  ],
+  [
+   1403.39,
+   1407.07,
+   "Here is the whole example in one table: average with no weights, learned with three, depthwise with six, and the full conv with twelve."
+  ],
+  [
+   1407.07,
+   1409.66,
+   "Now the punchline, for a big window: seven by seven pixels with two hundred fifty-six channels."
+  ],
+  [
+   1409.66,
+   1412.36,
+   "Depthwise: forty-nine times two hundred fifty-six, twelve thousand five hundred forty-four weights."
+  ],
+  [
+   1412.36,
+   1416.34,
+   "A full conv: forty-nine times two hundred fifty-six squared, over three million, three million two hundred eleven thousand two hundred sixty-four."
+  ],
+  [
+   1416.34,
+   1418.03,
+   "That is why depthwise convolutions allow large neighbourhoods."
+  ],
+  [
+   1418.73,
+   1419.91,
+   "Pause and think."
+  ],
+  [
+   1419.91,
+   1425.21,
+   "A conv layer has a five by five window and C equals sixty-four channels."
+  ],
+  [
+   1425.21,
+   1431.61,
+   "How many weights does a depthwise conv have, and how many a full conv, ignoring biases?"
+  ],
+  [
+   1431.61,
+   1434.4,
+   "Pause the video if you need more time."
+  ],
+  [
+   1439.4,
+   1440.55,
+   "The answer is A."
+  ],
+  [
+   1440.55,
+   1447.35,
+   "Depthwise: the window has twenty-five positions, times sixty-four channels, is sixteen hundred."
+  ],
+  [
+   1447.35,
+   1454.01,
+   "Full: twenty-five times sixty-four times sixty-four, a hundred and two thousand four hundred."
+  ],
+  [
+   1454.01,
+   1456.8,
+   "The full conv has C times more weights."
+  ],
+  [
+   1457.5,
+   1463.45,
+   "From Recitation 8: ResNet-18, a full network that uses the residual idea of video fifteen."
+  ],
+  [
+   1463.45,
+   1470.84,
+   "The input goes through three by three convolutions, then average pooling, a fully connected layer and a softmax."
+  ],
+  [
+   1470.84,
+   1475.99,
+   "The curved arrows are the skip connections, one per block of two convolutions."
+  ],
+  [
+   1475.99,
+   1480.94,
+   "The dashed arrows, labelled slash two, are shortcuts that change the shape."
+  ],
+  [
+   1480.94,
+   1489.59,
+   "In the standard ResNet, which the slide does not spell out, they use stride two and a one by one convolution to match the channels."
+  ],
+  [
+   1489.59,
+   1492.76,
+   "The addition needs equal sizes, or a projection."
+  ],
+  [
+   1493.46,
+   1501.84,
+   "Read the picture as four stages, with sixty-four, one hundred twenty-eight, two hundred fifty-six and five hundred twelve channels."
+  ],
+  [
+   1501.84,
+   1508.81,
+   "At every new stage the first convolution has stride two, so height and width halve while the channels double."
+  ],
+  [
+   1508.81,
+   1514.89,
+   "For a two hundred twenty-four input, the sizes are fifty-six, twenty-eight, fourteen and seven."
+  ],
+  [
+   1514.89,
+   1518.85,
+   "These sizes are not on the slide: I used the standard network."
+  ],
+  [
+   1519.55,
+   1528.57,
+   "Count the layers: one convolution at the start, four stages with four convolutions each, which is sixteen, and one fully connected layer."
+  ],
+  [
+   1528.57,
+   1533.44,
+   "One plus sixteen plus one is eighteen layers with weights, hence the name."
+  ],
+  [
+   1533.44,
+   1544.1,
+   "A caveat: the real ResNet-18 starts with a seven by seven convolution with stride two and a max pool, while the slide's figure draws a three by three convolution."
+  ],
+  [
+   1544.8,
+   1546.8,
+   "Now the one by one convolution."
+  ],
+  [
+   1546.8,
+   1555.24,
+   "The input is sixty-four by sixty-four with one hundred ninety-two channels, and the kernel is one by one by one hundred ninety-two."
+  ],
+  [
+   1555.24,
+   1560.46,
+   "At each pixel it takes a dot product over all the channels, and gives one number."
+  ],
+  [
+   1560.46,
+   1569.28,
+   "It looks at a single position, so it has no spatial context: it only mixes channels, like a fully connected layer applied at every pixel."
+  ],
+  [
+   1569.98,
+   1577.08,
+   "A one by one filter has one by one by C in weights, which is one hundred ninety-two in the slide, plus a bias."
+  ],
+  [
+   1577.08,
+   1582.25,
+   "With N filters we get N output channels, and the height and width are unchanged."
+  ],
+  [
+   1582.95,
+   1587.89,
+   "So a one by one convolution is a cheap way to change the number of channels."
+  ],
+  [
+   1587.89,
+   1596.46,
+   "For example, thirty-two filters turn sixty-four by sixty-four by one hundred ninety-two into sixty-four by sixty-four by thirty-two."
+  ],
+  [
+   1597.16,
+   1607.61,
+   "It costs one hundred ninety-two times thirty-two, six thousand one hundred forty-four weights, against fifty-five thousand two hundred ninety-six for a three by three layer."
+  ],
+  [
+   1607.61,
+   1617.34,
+   "Beyond the slide: this is why deeper ResNets use one by one convolutions to shrink the channels before a three by three convolution, and to grow them back after."
+  ],
+  [
+   1618.04,
+   1622.82,
+   "Recitation 8 ends with a family of convolutions, drawn with animations."
+  ],
+  [
+   1622.82,
+   1626.25,
+   "Regular: every filter spans all the input channels."
+  ],
+  [
+   1626.25,
+   1633.25,
+   "Grouped, with cardinality g: split channels and filters into g groups, and a filter sees only its group."
+  ],
+  [
+   1633.25,
+   1640.58,
+   "Depthwise: grouped with as many groups as channels, so one kernel per channel and no mixing between channels."
+  ],
+  [
+   1640.58,
+   1648.12,
+   "Depthwise separable: a depthwise convolution to mix space, followed by a one by one convolution to mix channels."
+  ],
+  [
+   1648.82,
+   1651.55,
+   "Here is grouped convolution with two groups."
+  ],
+  [
+   1651.55,
+   1656.94,
+   "The filters are split into two sets, and each set sees only half of the input channels."
+  ],
+  [
+   1656.94,
+   1661.35,
+   "So each filter is half as deep, and the layer has half as many weights."
+  ],
+  [
+   1661.35,
+   1664.94,
+   "The slides give no counts, so the next scenes derive them."
+  ],
+  [
+   1665.64,
+   1672.15,
+   "Regular convolution: each of the C out filters covers K by K pixels and all C in channels."
+  ],
+  [
+   1672.15,
+   1675.47,
+   "So K squared, times C in, times C out weights."
+  ],
+  [
+   1675.47,
+   1678.08,
+   "This is the count we used all video."
+  ],
+  [
+   1678.78,
+   1685.93,
+   "Grouped convolution with g groups: each filter sees only C in over g channels, so the count is g times smaller."
+  ],
+  [
+   1686.63,
+   1696.27,
+   "Depthwise convolution is the extreme case, g equal to the number of channels: one K by K kernel for each channel, so K squared times C weights."
+  ],
+  [
+   1696.27,
+   1699.71,
+   "In the one-dimensional version, this was M times C."
+  ],
+  [
+   1700.41,
+   1710.92,
+   "Depthwise separable convolution does a depthwise convolution, then a one by one convolution that mixes the channels: K squared C in, plus C in times C out."
+  ],
+  [
+   1711.62,
+   1717.59,
+   "Compared with the regular convolution, the ratio is one over C out, plus one over K squared."
+  ],
+  [
+   1717.59,
+   1722.58,
+   "For three by three kernels and many output channels, that is about one ninth."
+  ],
+  [
+   1722.58,
+   1727.58,
+   "That is why light, fast networks are often built from separable convolutions."
+  ],
+  [
+   1728.28,
+   1735.16,
+   "Let's try numbers: eight input channels, eight output channels, three by three kernels, no biases."
+  ],
+  [
+   1735.16,
+   1739.02,
+   "These counts are mine; the slide only shows animations."
+  ],
+  [
+   1739.02,
+   1744.07,
+   "Regular: nine times eight times eight, five hundred seventy-six weights."
+  ],
+  [
+   1744.77,
+   1752.44,
+   "Grouped with two groups: each filter sees four channels, so nine times four times eight: two hundred eighty-eight."
+  ],
+  [
+   1752.44,
+   1753.32,
+   "Half as many."
+  ],
+  [
+   1754.02,
+   1760.93,
+   "Depthwise: one three by three kernel for each of the eight channels: nine times eight, seventy-two."
+  ],
+  [
+   1761.63,
+   1773.92,
+   "Depthwise separable: seventy-two for the depthwise part, plus eight times eight, sixty-four, for the one by one part: one hundred thirty-six, about four times fewer than regular."
+  ],
+  [
+   1774.62,
+   1791.92,
+   "With more channels the saving grows: from sixty-four to one hundred twenty-eight channels with three by three kernels, regular is seventy-three thousand seven hundred twenty-eight weights, and separable is only eight thousand seven hundred sixty-eight: about eight point four times fewer."
+  ],
+  [
+   1792.62,
+   1802.53,
+   "And the slide for depthwise separable convolution: the input goes through a depthwise step to an intermediate block, then through one by one filters to the output."
+  ],
+  [
+   1802.53,
+   1809.76,
+   "A wording note: the slide's phrase filters split into eight groups describes the depthwise step, one group per channel."
+  ],
+  [
+   1809.76,
+   1813.72,
+   "The second step is an ordinary, ungrouped one by one convolution."
+  ],
+  [
+   1814.42,
+   1815.45,
+   "Pause and think."
+  ],
+  [
+   1815.45,
+   1822.86,
+   "A conv layer maps sixty-four channels to one hundred twenty-eight channels with a three by three kernel, no biases."
+  ],
+  [
+   1822.86,
+   1829.1,
+   "How many weights does it have as a regular convolution, and as a depthwise separable convolution?"
+  ],
+  [
+   1829.1,
+   1831.55,
+   "Pause the video if you need more time."
+  ],
+  [
+   1836.55,
+   1837.55,
+   "The answer is A."
+  ],
+  [
+   1837.55,
+   1844.61,
+   "Regular: nine times sixty-four times one hundred twenty-eight, seventy-three thousand seven hundred twenty-eight."
+  ],
+  [
+   1844.61,
+   1856.93,
+   "Separable: nine times sixty-four, five hundred seventy-six, plus sixty-four times one hundred twenty-eight, eight thousand one hundred ninety-two, together eight thousand seven hundred sixty-eight."
+  ],
+  [
+   1856.93,
+   1864.18,
+   "Answer B forgot the one by one part, which is what changes the channels from sixty-four to one hundred twenty-eight."
+  ],
+  [
+   1864.88,
+   1869.65,
+   "The last part of the lecture is about using what a trained network has learned."
+  ],
+  [
+   1869.65,
+   1874.24,
+   "The activations of the intermediate layers are representations of the image."
+  ],
+  [
+   1874.24,
+   1878.17,
+   "Remember F of x in the k nearest neighbours lecture, in week two?"
+  ],
+  [
+   1878.17,
+   1882.52,
+   "There, we chose the features by hand, so that distances were meaningful."
+  ],
+  [
+   1882.52,
+   1893.03,
+   "Now the network takes raw pixels and learns useful representations itself, and deeper layers are more semantic: closer to what separates a cat from a dog than to raw colours."
+  ],
+  [
+   1893.73,
+   1894.95,
+   "Here is the recipe."
+  ],
+  [
+   1894.95,
+   1898.28,
+   "Take a network trained for classification, like VGG."
+  ],
+  [
+   1898.28,
+   1905.65,
+   "Feed an image, and look at the vector of the layer before the last one, fc seven: four thousand ninety-six numbers."
+  ],
+  [
+   1905.65,
+   1908.67,
+   "That vector is the representation of the image."
+  ],
+  [
+   1908.67,
+   1910.72,
+   "We can now use it in three ways."
+  ],
+  [
+   1911.42,
+   1912.99,
+   "Way one: linear probing."
+  ],
+  [
+   1912.99,
+   1920.38,
+   "We keep the network frozen, and train a linear classifier on the four thousand ninety-six numbers of every image."
+  ],
+  [
+   1920.38,
+   1922.61,
+   "Only the linear classifier learns."
+  ],
+  [
+   1922.61,
+   1925.29,
+   "This is cheap, and it can work very well."
+  ],
+  [
+   1925.99,
+   1927.8,
+   "Way two: nearest neighbours."
+  ],
+  [
+   1927.8,
+   1934.39,
+   "We compute the k nearest neighbours with the L2 distance on the same four thousand ninety-six numbers."
+  ],
+  [
+   1934.39,
+   1936.07,
+   "Nothing is trained at all."
+  ],
+  [
+   1936.77,
+   1940.58,
+   "On the slide, the queries are a golden retriever and a dessert."
+  ],
+  [
+   1940.58,
+   1947.59,
+   "Their nearest neighbours in the dataset are visually and semantically the same category: other dogs, other desserts."
+  ],
+  [
+   1947.59,
+   1954.66,
+   "In pixel space, the same dog under different lighting would look totally different, but in deep features it is close."
+  ],
+  [
+   1954.66,
+   1957.86,
+   "This is useful for retrieval, when we have no labels."
+  ],
+  [
+   1957.86,
+   1962.93,
+   "Wherever we picked a hand-made representation, we can replace it with a learned one."
+  ],
+  [
+   1963.63,
+   1965.02,
+   "Way three: finetuning."
+  ],
+  [
+   1965.02,
+   1973.6,
+   "Train a model on one dataset, then use its weights to initialise some layers of another model, and continue training on the new dataset."
+  ],
+  [
+   1973.6,
+   1977.63,
+   "Unlike linear probing, the pretrained weights keep training too."
+  ],
+  [
+   1977.63,
+   1980.98,
+   "Advantages: lower test risk, and faster optimization."
+  ],
+  [
+   1980.98,
+   1990.94,
+   "It helps most when you have little data for your task, but a lot for a related task: early layers learn general image features, deeper ones are more specific."
+  ],
+  [
+   1991.64,
+   1994.96,
+   "This leads to the current paradigm: foundation models."
+  ],
+  [
+   1994.96,
+   2005.69,
+   "Train a massive model on a huge general dataset once, for example all the images or all the text on the internet, and then finetune it on the task you want, with few examples."
+  ],
+  [
+   2005.69,
+   2009.43,
+   "The lecture says: you will do that yourself in exercise four."
+  ],
+  [
+   2010.13,
+   2011.2,
+   "Pause and think."
+  ],
+  [
+   2011.2,
+   2014.54,
+   "You have a pretrained VGG and a small new dataset."
+  ],
+  [
+   2014.54,
+   2024.37,
+   "You keep VGG frozen, take the four thousand ninety-six dimensional fc seven vector of each image, and train a logistic regression classifier on it."
+  ],
+  [
+   2024.37,
+   2025.71,
+   "What is this called?"
+  ],
+  [
+   2025.71,
+   2028.25,
+   "Pause the video if you need more time."
+  ],
+  [
+   2033.25,
+   2035.28,
+   "The answer is B, linear probing."
+  ],
+  [
+   2035.28,
+   2038.97,
+   "The network is frozen and only a linear classifier learns."
+  ],
+  [
+   2038.97,
+   2045.9,
+   "Finetuning would continue training the network's own weights too, and nearest neighbours would train nothing."
+  ],
+  [
+   2046.6,
+   2046.88,
+   "Common mix-ups."
+  ],
+  [
+   2046.88,
+   2049.96,
+   "One: the receptive field is not multiplied: stacked three by three convs give two L plus one, five for two layers, and a pool adds the step and then doubles it."
+  ],
+  [
+   2049.96,
+   2051.5,
+   "Two: pooling has no parameters, keeps the channels, and halves height and width."
+  ],
+  [
+   2051.5,
+   2053.79,
+   "Three: depthwise mixes only across tokens, M times C weights; a full conv mixes tokens and channels, M times C times C."
+  ],
+  [
+   2053.79,
+   2057.14,
+   "Four: linear probing freezes the network and trains only a linear classifier; finetuning keeps training the pretrained weights; nearest neighbours on features trains nothing."
+  ],
+  [
+   2057.14,
+   2058.72,
+   "Five: the representation is the layer before the classifier, not the class scores."
+  ],
+  [
+   2059.42,
+   2060.53,
+   "Let's summarize."
+  ],
+  [
+   2060.53,
+   2066.94,
+   "The receptive field of L stacked convolutions with kernel K is one plus L times K minus one."
+  ],
+  [
+   2066.94,
+   2072.09,
+   "Pooling halves the size, has no parameters, and doubles the field of view."
+  ],
+  [
+   2072.09,
+   2083.58,
+   "The lecturer's Moed B question eight: thirty-two by thirty-two by sixteen, sixteen by sixteen by sixteen, four hundred forty-eight parameters, receptive field five by five."
+  ],
+  [
+   2083.58,
+   2089.5,
+   "In VGG, a token sees two hundred twelve pixels, against twenty-seven without pooling."
+  ],
+  [
+   2089.5,
+   2093.26,
+   "To combine neighbours: zero, M, M C and M C C weights."
+  ],
+  [
+   2093.26,
+   2101.75,
+   "And trained networks give features for linear probing, nearest neighbours or finetuning, which leads to foundation models."
+  ],
+  [
+   2102.45,
+   2105.64,
+   "Finally, the lecture's own checklist for week seven."
+  ],
+  [
+   2105.64,
+   2116.44,
+   "You should be able to say why a very deep net can stop learning, compute the factor of a deep chain, and explain how clipping and skip connections help: that was video fifteen."
+  ],
+  [
+   2116.44,
+   2122.82,
+   "Count weights for a fully connected layer, a per-token layer, a convolution and a depthwise convolution."
+  ],
+  [
+   2122.82,
+   2127.42,
+   "Compute the output length of a convolution from window, stride and padding."
+  ],
+  [
+   2127.42,
+   2131.22,
+   "Compute the receptive field: convs add, pools double the step."
+  ],
+  [
+   2131.22,
+   2136.32,
+   "And use a trained network with k nearest neighbours, a linear probe, or finetuning."
+  ],
+  [
+   2137.02,
+   2140.53,
+   "Before video seventeen, answer these from memory."
+  ],
+  [
+   2140.53,
+   2147.06,
+   "One: rebuild the receptive field table for the first six layers of VGG, and state the rule."
+  ],
+  [
+   2147.06,
+   2151.01,
+   "The answer is three, five, six, ten, fourteen, sixteen."
+  ],
+  [
+   2151.01,
+   2163.93,
+   "Two: a sixty-four by sixty-four by three image goes through a conv with eight filters, three by three, padding one, stride one, with biases, then a two by two max pool, stride two."
+  ],
+  [
+   2163.93,
+   2171.54,
+   "Sixty-four, sixty-four, eight; then thirty-two, thirty-two, eight; two hundred and twenty-four parameters."
+  ],
+  [
+   2171.54,
+   2183.09,
+   "Three: compare average, learned, depthwise and full convolution, and explain linear probing, nearest neighbours on features, and finetuning in one sentence each."
+  ],
+  [
+   2183.09,
+   2189.12,
+   "In the next video, we use everything from weeks one to seven on full exam questions."
+  ]
+ ],
+ "file": "videos/v16b-pooling-vgg.mp4",
+ "captions": "videos/v16b-pooling-vgg.vtt",
+ "questions": [
+  {
+   "q": "Two consecutive 3 x 3 conv layers with stride 1. What is the receptive field of one neuron of the second layer, in input pixels?",
+   "options": [
+    "3 x 3",
+    "5 x 5",
+    "6 x 6",
+    "9 x 9"
+   ],
+   "answer": 1,
+   "explain": "Each layer adds K - 1 = 2: 1 + 2 x 2 = 5. (Like 2026 Moed B, Q8(c).)",
+   "exam": true
+  },
+  {
+   "q": "Max pooling 2 x 2 with stride 2 is applied to a 28 x 28 x 6 block. What is the output and how many parameters does the pooling layer have?",
+   "options": [
+    "14 x 14 x 6 and 0 parameters",
+    "14 x 14 x 6 and 6 parameters",
+    "14 x 14 x 3 and 0 parameters",
+    "28 x 28 x 6 and 0 parameters"
+   ],
+   "answer": 0,
+   "explain": "Height and width are halved, channels unchanged, and pooling is a fixed operation with no parameters. (Like 2026 Moed B, Q8(a),(b).)",
+   "exam": true
+  },
+  {
+   "q": "Max pooling 2 x 2, stride 2 on the slice [[1,1,2,4],[5,6,7,8],[3,2,1,0],[1,2,3,4]]. What is the output?",
+   "options": [
+    "[[6, 8], [3, 4]]",
+    "[[3.25, 5.25], [2, 2]]",
+    "[[1, 2], [1, 0]]",
+    "[[5, 8], [3, 4]]"
+   ],
+   "answer": 0,
+   "explain": "Patches: (1,1,5,6) -> 6; (2,4,7,8) -> 8; (3,2,1,2) -> 3; (1,0,3,4) -> 4. Answer B is average pooling."
+  },
+  {
+   "q": "Recitation 8: a 5 x 5 input, a 3 x 3 kernel, no padding. In how many windows does the corner pixel appear, and the centre pixel? And what changes with padding 1?",
+   "options": [
+    "1 and 9; with padding 1 the corner appears in 4 windows and the output is 5 x 5",
+    "1 and 9; with padding 1 nothing changes",
+    "9 and 9; the output is 3 x 3",
+    "3 and 9; the output is 7 x 7"
+   ],
+   "answer": 0,
+   "explain": "No padding: the corner pixel is covered by only the top-left window (1), the centre by all 9 windows that contain it. Padding 1 adds a ring of zeros: the corner joins 4 windows (an edge pixel 6, an inner pixel 9), and the output is (5 + 2 - 3)/1 + 1 = 5, the same size as the input."
+  },
+  {
+   "q": "Receptive-field rule (one row of pixels, 3-wide convs): what does a 2-pool add, and what happens to the step?",
+   "options": [
+    "Adds 2 x step; the step stays",
+    "Adds 1 x step; the step doubles",
+    "Adds 2 x step; the step doubles",
+    "Adds nothing; the step is halved"
+   ],
+   "answer": 1,
+   "explain": "A conv adds 2 x step. A pool of size 2 adds 1 x step and then the step doubles (the tokens are twice as far apart)."
+  },
+  {
+   "q": "Layers: conv 3, conv 3, pool 2, conv 3 (starting with step 1 and receptive field 1). How many pixels does a token see at the end?",
+   "options": [
+    "7",
+    "8",
+    "10",
+    "12"
+   ],
+   "answer": 2,
+   "explain": "3, 5, then pool adds 1: 6 (step becomes 2), then conv adds 2 x 2 = 4: 10.",
+   "exam": true
+  },
+  {
+   "q": "Roughly what receptive field would the same 13 conv layers have without any pooling?",
+   "options": [
+    "27 pixels",
+    "212 pixels",
+    "13 pixels",
+    "169 pixels"
+   ],
+   "answer": 0,
+   "explain": "1 + 2 x 13 = 27, versus 212 with the 5 pools. Pooling gives a large context cheaply."
+  },
+  {
+   "q": "Window 7 x 7 and C = 256 channels. How many weights in a depthwise conv, and in a full conv (no biases)?",
+   "options": [
+    "12,544 and 3,211,264",
+    "49 and 12,544",
+    "3,211,264 and 12,544",
+    "256 and 65,536"
+   ],
+   "answer": 0,
+   "explain": "Depthwise: 49 x 256 = 12,544. Full: 49 x 256 x 256 = 3,211,264."
+  },
+  {
+   "q": "Recitation 8: a 1 x 1 convolution is applied to a 64 x 64 x 192 input with 32 filters. What is the output size and how many weights (no biases)?",
+   "options": [
+    "64 x 64 x 32 and 6,144 weights",
+    "64 x 64 x 32 and 55,296 weights",
+    "62 x 62 x 32 and 6,144 weights",
+    "64 x 64 x 192 and 192 weights"
+   ],
+   "answer": 0,
+   "explain": "A 1 x 1 kernel has no spatial extent, so height and width stay 64. It spans all 192 channels: 192 weights per filter, 32 filters = 6,144. (A 3 x 3 conv would need 55,296.)"
+  },
+  {
+   "q": "Recitation 8: 64 -> 128 channels, 3 x 3 kernel. Which statement about the weight counts (no biases) is correct?",
+   "options": [
+    "Regular 73,728; grouped with g = 4: 18,432; depthwise separable: 8,768",
+    "Regular 73,728; grouped with g = 4: 73,728 / 2; depthwise separable: 576",
+    "Regular 8,768; depthwise separable 73,728",
+    "All three have 73,728"
+   ],
+   "answer": 0,
+   "explain": "Regular 9 x 64 x 128 = 73,728. Grouped with g groups: g times fewer: 73,728 / 4 = 18,432. Separable: depthwise 9 x 64 = 576 plus pointwise 64 x 128 = 8,192, in total 8,768."
+  },
+  {
+   "q": "You keep a pretrained network frozen and train only a linear classifier on its 4096-dim fc7 vectors. What is this?",
+   "options": [
+    "Finetuning",
+    "Linear probing",
+    "k-NN",
+    "Training from scratch"
+   ],
+   "answer": 1,
+   "explain": "Frozen network + trained linear classifier on the representation = linear probing. Finetuning would also update the network weights."
+  },
+  {
+   "q": "Derive the receptive field of L stacked conv layers with kernel size K and stride 1, and use it to explain why we add pooling to see larger regions of an image.",
+   "open": true,
+   "explain": "A neuron of layer 1 sees K pixels. A neuron of layer 2 sees K neighbouring layer-1 neurons which are shifted by one pixel, so it adds only K - 1 new pixels: K + (K - 1). Each further layer adds K - 1, so RF = 1 + L (K - 1); for K = 3 this is 2L + 1: two layers give 5. The growth is linear and slow (about 50 layers to see 101 pixels). Pooling 2 x 2 reduces the number of tokens by 4 and doubles the distance between tokens, so the following convolutions see twice as wide a region in each direction. (Like 2026 Moed B, Q8(c).)",
+   "exam": true
+  },
+  {
+   "q": "2026 Moed B Q8: RGB 32 x 32 x 3, conv with 16 filters, K = 3, padding 1, stride 1, one bias per filter, then max pool 2 x 2 stride 2. (a) shapes, (b) total parameters per layer, (c) receptive field of two stacked 3 x 3 stride-1 convs.",
+   "open": true,
+   "explain": "(a) Conv: (32 + 2 - 3)/1 + 1 = 32, 16 channels: 32 x 32 x 16. Max pool: (32 - 2)/2 + 1 = 16: 16 x 16 x 16. (b) Conv: each filter spans 3 input channels: 3 x 3 x 3 = 27 + 1 bias = 28; 16 x 28 = 448. Max pool: 0. Total 448. (c) 1 + 2 x 2 = 5, so 5 x 5 pixels. (2026 Moed B, Q8.)",
+   "exam": true
+  },
+  {
+   "q": "Compare an average, learned weights, a depthwise conv and a full conv for combining 2g + 1 = 3 neighbouring tokens with C channels: what does each mix, and how many weights does it have?",
+   "open": true,
+   "explain": "Average: fixed 1/3, nothing learned, 0 weights. Learned weights: one weight per position, shared by all channels: M weights. Depthwise: separate weights per channel, mixes only across tokens of the same channel: M C. Full conv: mixes tokens and channels, a C x C matrix per position: M C C. For a 7 x 7 window with C = 256: 12,544 for depthwise vs 3,211,264 for full, so depthwise scales to large neighbourhoods."
+  }
+ ],
+ "cheatsheet": [
+  "Receptive field = input pixels one neuron sees. L stacked K-wide stride-1 convs: 1 + L (K - 1); K = 3: 2L + 1 (5 for two layers).",
+  "Pooling 2x2 stride 2: height and width halved (4 times fewer tokens), channels unchanged, 0 parameters. Max keeps the largest; average the mean. Doubles the field of view.",
+  "Recitation 8 example: input rows (3,3,2,1,0), (0,0,1,3,1), (3,1,2,2,3), (2,0,0,2,2), (2,0,0,0,1), kernel rows (0,1,2), (2,2,0), (0,1,2), no padding: output (12,12,17), (10,17,19), (9,6,14). Padding 1 gives 5x5; stride 2 gives (12,17), (9,14). Window counts of a 5x5 input: no padding corner 1, centre 9; padding 1 corner 4, edge 6.",
+  "A filter = a collection of kernels, one per input channel (own weights); convolve each channel, SUM, add bias, ReLU: f(z) = max(0, sum_c K_c * z_c + b). Each filter gives one output channel. Convolution is shift-equivariant: the same kernel finds the feature anywhere.",
+  "VGG16: 5 blocks of [3x3 conv + ReLU] (2, 2, 3, 3, 3 = 13 convs), each followed by a 2x2 max pool; 224 -> 112 -> 56 -> 28 -> 14 -> 7, channels 64, 128, 256, 512, 512; then FC 4096, 4096, 1000.",
+  "Receptive field (1 row, 3-wide convs): step = pixels between tokens (starts 1). conv adds 2 x step; pool 2 adds 1 x step, then step doubles. Table: conv 3, conv 3, pool 2, conv 3, conv 3, pool 2 -> sees 3, 5, 6, 10, 14, 16. VGG16 on 224 pixels: 212 (13 convs without pooling: 27).",
+  "Averaging neighbours: x_bar_i[f] = sum_j e_j[f] x_(i+j)[f]. Average (0 weights), learned weights (M), depthwise (M C), full conv (M C C). Example x(i-1) = (2,6), x(i) = (4,3), x(i+1) = (9,0): average (5,3); learned (-1,0,1): (7,-6); depthwise (7,12); full conv (10,16).",
+  "7 x 7 window, C = 256: depthwise 49 x 256 = 12,544 weights; full conv 49 x 256 x 256 = 3,211,264.",
+  "Representation = layer before the classifier (VGG fc7, 4096 numbers). Linear probing: frozen net + linear classifier. kNN on features: L2 distance, nothing trained. Finetuning: initialise from pretrained weights and keep training. Foundation model: train a massive model on a huge general dataset, then finetune on the task (Exercise 4).",
+  "Recitation 8 weight counts (no biases), K x K kernel, C_in -> C_out: regular K^2 C_in C_out; grouped (g groups) K^2 (C_in / g) C_out; depthwise (g = C) K^2 C; separable K^2 C_in + C_in C_out (ratio 1/C_out + 1/K^2); 1x1: C_in C_out. Example 64 -> 128, K = 3: 73,728; 18,432 (g = 4); 8,768.",
+  "ResNet-18 (Recitation 8): 1 conv + 4 stages x 4 convs (3x3; 64, 128, 256, 512 channels; first conv of stages 2-4 has stride 2) + FC = 18 weighted layers; skip arcs per block, dashed = shape change (stride 2 + 1x1 projection). 1x1 conv: no spatial context, mixes channels, 64x64x192 -> 64x64x32 costs 192 x 32 = 6,144 weights.",
+  "2026 Moed B Q8: 32x32x3, 16 filters 3x3 pad 1 -> 32x32x16; max pool 2x2 s2 -> 16x16x16; parameters 16 (27 + 1) = 448, pool 0; RF of two 3x3 layers = 5 x 5."
+ ],
+ "exam_focus": [
+  "Moed B Q8 type: output shapes of conv (floor((n + 2P - K)/S) + 1, channels = filters) and pool (halved), parameters M (K x K x C + 1) with pooling 0, receptive field 1 + L (K - 1).",
+  "The receptive-field rule with pooling: conv adds 2 x step, pool adds 1 x step then the step doubles (3, 5, 6, 10, 14, 16; VGG16: 212 vs 27 without pooling).",
+  "Parameter counts for FC, per-token, conv and depthwise: depthwise M C vs full M C C (12,544 vs 3,211,264 for 7 x 7, C = 256).",
+  "Know the three ways to use a trained network: linear probing (frozen), nearest neighbours on features (nothing trained), finetuning (keep training); foundation models.",
+  "Receptive field of stacked 3x3 stride-1 convs: 1 + L (K - 1) = 2L + 1, so 5 for two layers (Moed B Q8c)."
+ ],
+ "exam_practice": [
+  "2026 Moed B, Question 8 (exams/IML_2026_Moed_B.pdf): CNN shapes, parameters, receptive field; official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed A, Question 5 (exams/IML_2026_Moed_A.pdf): 1D convolution and parameter count (video 16a); official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "2026 Moed A, Question 6c (exams/IML_2026_Moed_A.pdf): how many windowed-attention layers until x1 is influenced by x5 (the receptive-field idea; the rest of the question needs a later video); official answer: exams/IML_2026_Moed_A_Answer.pdf"
+ ],
+ "recitation_practice": [
+  "Lecture 7, slide 57: max pool and average pool the 4 x 4 slice yourself (answers [[6,8],[3,4]] and [[3.25,5.25],[2,2]]).",
+  "Recitation 8, slide 17: do all nine windows of the 5x5 convolution by hand (answer 12,12,17 / 10,17,19 / 9,6,14), then redo it with padding 1 (5x5 output) and with stride 2 (12,17 / 9,14).",
+  "Recitation 8, slide 19: for a 5x5 input and a 3x3 kernel, count how many windows contain each pixel, with and without padding 1.",
+  "Recitation 8, slides 26-27: max and average pool the 4x4 matrix (2,2,7,3 / 9,4,6,1 / 8,5,2,4 / 3,1,2,6) with a 2x2 window, stride 2 (max 9,7 / 8,6; average 4.25,4.25 / 4.25,3.5).",
+  "Self-check: a 3 x 3 conv with padding 1, stride 1, then 2 x 2 max pool, twice, on a 64 x 64 x 3 image with 8 then 16 filters: shapes and parameters (64x64x8, 32x32x8, 32x32x16, 16x16x16; 224 + 1168 = 1392).",
+  "Lecture 7, slide 59: extend the receptive-field table for VGG16 yourself and check the final 212 and the 27 without pooling.",
+  "Lecture 7, slide 61: recompute the three weightings with weights (1, 1, 1) for depthwise channel 1 and (0, 1, 0) for channel 2; then count weights for a 5 x 5 window and C = 64.",
+  "Lecture 7, slides 62-65: for a pretrained network and a small labelled dataset, write when you would use linear probing, nearest neighbours or finetuning (and the exercise 4 connection).",
+  "Recitation 8, slide 28: count the weighted layers of ResNet-18 from the figure (17 convs + 1 FC = 18) and say what the dashed arrows do and why the real network differs from the figure.",
+  "Recitation 8, slide 29: a 1 x 1 conv on 256 channels with 64 filters, then a 3 x 3 conv with 64 filters, then a 1 x 1 conv back to 256 (bottleneck): total weights 69,632 against 589,824 for one 3 x 3 conv 256 -> 256.",
+  "Recitation 8, slides 30-33: for C_in = 16, C_out = 32, K = 3: count regular, grouped (g = 4), depthwise separable weights (4,608; 1,152; 144 + 512 = 656) and the ratio.",
+  "Self-check: two conv layers 3 x 3 stride 1 then pool 2 x 2, then two more conv layers 3 x 3: receptive field (3, 5, 6, 10, 14)."
+ ],
+ "flashcards": [
+  {
+   "front": "What is the receptive field?",
+   "back": "The part of the input (pixels) that one neuron sees. Stride-1 K-wide convs: 1 + L (K - 1); K = 3: 2L + 1.",
+   "exam": true
+  },
+  {
+   "front": "Receptive field of two stacked 3 x 3 stride-1 convs?",
+   "back": "5 x 5 pixels (3 + 2). Three layers: 7 x 7. (2026 Moed B Q8c.)",
+   "exam": true
+  },
+  {
+   "front": "What does pooling 2 x 2, stride 2 do to shape and parameters?",
+   "back": "Height and width halve, channels unchanged, 0 parameters (fixed operation). 4 times fewer tokens.",
+   "exam": true
+  },
+  {
+   "front": "Why pool in a ConvNet?",
+   "back": "Shrinks the data gradually, and doubles the distance between tokens, so later convs see a much larger receptive field (feature pyramid).",
+   "exam": false
+  },
+  {
+   "front": "Max pool vs average pool on (1,1,5,6)?",
+   "back": "Max: 6. Average: (1 + 1 + 5 + 6)/4 = 3.25. Neither has weights; each channel is pooled separately.",
+   "exam": false
+  },
+  {
+   "front": "Recitation 8: 5x5 input, 3x3 kernel (0,1,2 / 2,2,0 / 0,1,2), rows of input 3,3,2,1,0 / 0,0,1,3,1 / 3,1,2,2,3 / 2,0,0,2,2 / 2,0,0,0,1. Output?",
+   "back": "3 x 3: (12, 12, 17), (10, 17, 19), (9, 6, 14). First window: 7 + 0 + 5 = 12.",
+   "exam": false
+  },
+  {
+   "front": "How many 3x3 windows contain a corner pixel, an edge pixel and an inner pixel of a 5x5 input?",
+   "back": "No padding: corner 1, centre 9 (edges 2 or 3, others up to 6). Padding 1: corner 4, edge 6, inner 9, and the output is 5x5.",
+   "exam": false
+  },
+  {
+   "front": "What is a filter in a multi-channel conv layer (Recitation 8)?",
+   "back": "A collection of kernels, one per input channel, each with its own weights. Convolve each channel, sum the results, add the bias, apply ReLU: one output channel. M filters: M output channels.",
+   "exam": false
+  },
+  {
+   "front": "Shift robustness: why do CNNs help over fully connected layers?",
+   "back": "An FC neuron is tied to fixed pixel positions: shifting the object makes different inputs fire. A conv slides the same kernel everywhere, so it finds the feature anywhere (the map shifts with the input: equivariance; pooling adds a little invariance).",
+   "exam": false
+  },
+  {
+   "front": "Letters in the lecturer's exam vs the 1D lecture slides?",
+   "back": "Exam: K = kernel size, M = number of filters, D or C = input channels. Lecture 1D: M = window, K = filters. Read the question.",
+   "exam": false
+  },
+  {
+   "front": "Describe VGG16 in one line.",
+   "back": "5 blocks of 3x3 conv + ReLU (2, 2, 3, 3, 3 = 13 convs), each block ending in a 2x2 max pool, then 3 FC layers; 224x224x3 in, 1000 class scores out; space 224 -> 7, channels 64 -> 512.",
+   "exam": false
+  },
+  {
+   "front": "Receptive-field rule with pooling?",
+   "back": "step = pixels between tokens. A conv adds 2 x step; a pool 2 adds 1 x step and then the step doubles.",
+   "exam": true
+  },
+  {
+   "front": "conv 3, conv 3, pool 2, conv 3, conv 3, pool 2: pixels seen?",
+   "back": "3, 5, 6, 10, 14, 16.",
+   "exam": true
+  },
+  {
+   "front": "How far does a token of VGG16 see, with and without pooling?",
+   "back": "212 pixels with the 5 pools; 1 + 2 x 13 = 27 without pooling.",
+   "exam": false
+  },
+  {
+   "front": "Why does pooling help the receptive field?",
+   "back": "It makes tokens stand for more pixels: the step doubles, so every later conv adds twice as much.",
+   "exam": false
+  },
+  {
+   "front": "What is a depthwise convolution?",
+   "back": "A learned weighted average of the neighbours with different weights per channel; mixes only across tokens of the same channel. M C weights (full conv: M C C).",
+   "exam": false
+  },
+  {
+   "front": "7x7 window, C = 256: depthwise vs full weights?",
+   "back": "Depthwise 49 x 256 = 12,544; full 49 x 256 x 256 = 3,211,264.",
+   "exam": false
+  },
+  {
+   "front": "Average, learned weights, depthwise, full conv: number of weights?",
+   "back": "0, M, M C, M C C (window M, channels C).",
+   "exam": false
+  },
+  {
+   "front": "What is the representation of an image in a trained CNN?",
+   "back": "The activations of an intermediate layer, usually the layer before the classifier (VGG fc7: 4096 numbers). Like F(x) in kNN but learned.",
+   "exam": false
+  },
+  {
+   "front": "What is linear probing?",
+   "back": "Keep the pretrained network frozen; train a linear classifier on its representation vectors.",
+   "exam": false
+  },
+  {
+   "front": "Nearest neighbours on learned features?",
+   "back": "k-NN with L2 distance on the deep feature vectors (e.g. 4096-dim); nothing is trained; same-category images land close.",
+   "exam": false
+  },
+  {
+   "front": "What is finetuning, and when does it help?",
+   "back": "Initialise a model with weights pretrained on another dataset and continue training them on the new data. Lower test risk, faster optimization, especially with little data.",
+   "exam": false
+  },
+  {
+   "front": "What is a foundation model?",
+   "back": "A massive model trained once on a huge general dataset, then finetuned for the desired task.",
+   "exam": false
+  },
+  {
+   "front": "2026 Moed B Q8: shapes, parameters, receptive field?",
+   "back": "32x32x16 after conv, 16x16x16 after max pool; 16 x (3x3x3 + 1) = 448, pool 0; RF 5x5.",
+   "exam": true
+  },
+  {
+   "front": "Does pooling have parameters? What does it do to channels?",
+   "back": "No parameters (fixed operation), channels unchanged; halves height and width (2x2, stride 2).",
+   "exam": true
+  },
+  {
+   "front": "Describe ResNet-18 (Recitation 8).",
+   "back": "3x3 convs in 4 stages (64, 128, 256, 512 channels), 2 residual blocks per stage (4 convs), first conv of stages 2-4 has stride 2 (the dashed shortcut: stride 2 + 1x1 projection), then average pool, FC, softmax. 1 + 16 + 1 = 18 weighted layers. (The real net starts with a 7x7 stride-2 conv + max pool.)",
+   "exam": false
+  },
+  {
+   "front": "What does a 1 x 1 convolution do, and what does it cost?",
+   "back": "It looks at one position and mixes all channels (a per-pixel fully connected layer): no spatial context, height and width unchanged. C_in x C_out weights, e.g. 64x64x192 -> 64x64x32 costs 192 x 32 = 6,144 (a 3x3 conv would cost 55,296).",
+   "exam": false
+  },
+  {
+   "front": "Weights of regular, grouped, depthwise and depthwise-separable convolution?",
+   "back": "Regular K^2 C_in C_out. Grouped (g groups) K^2 (C_in/g) C_out. Depthwise K^2 C (g = C, no channel mixing). Separable K^2 C_in + C_in C_out (depthwise then 1x1). Ratio of separable to regular: 1/C_out + 1/K^2.",
+   "exam": false
+  },
+  {
+   "front": "8 -> 8 channels, 3x3: regular, grouped (g = 2), depthwise, separable weights?",
+   "back": "576; 288; 72; 72 + 64 = 136.",
+   "exam": false
+  }
+ ]
+}

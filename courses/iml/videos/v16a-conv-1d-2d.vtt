@@ -1,0 +1,1319 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.324
+Welcome back to Introduction to Machine Learning.
+
+00:00:03.324 --> 00:00:08.005
+This is lecture seven, video sixteen, part a: convolutional networks.
+
+00:00:08.005 --> 00:00:17.843
+We see why fully connected layers break on large inputs, how tokens and a shared matrix fix it, the one-dimensional convolution, and then images.
+
+00:00:17.843 --> 00:00:21.370
+Along the way we solve the lecturer's Moed A question five.
+
+00:00:21.370 --> 00:00:25.848
+Part b covers pooling, receptive fields, VGG and trained networks.
+
+00:00:26.848 --> 00:00:28.379
+Here is today's question.
+
+00:00:28.379 --> 00:00:31.626
+A neural network from week six takes an input vector.
+
+00:00:31.626 --> 00:00:36.527
+What if the input has a million numbers, like a long recording or a big picture?
+
+00:00:36.527 --> 00:00:40.448
+A fully connected layer needs a million times a million weights.
+
+00:00:40.448 --> 00:00:47.676
+The answer: cut the input into tokens, look only at a token and its neighbours, and reuse the same weights everywhere.
+
+00:00:47.676 --> 00:00:49.024
+That is a convolution.
+
+00:00:49.724 --> 00:00:50.578
+Where are we?
+
+00:00:50.578 --> 00:00:52.681
+Still deep learning, week seven.
+
+00:00:52.681 --> 00:00:58.988
+Video fifteen showed why very deep networks are hard to train and how residual connections help.
+
+00:00:58.988 --> 00:01:05.887
+This video is about huge inputs: handling them with few weights, first in one dimension, then for images.
+
+00:01:05.887 --> 00:01:09.764
+Our patient gets a break: we use price series and pictures.
+
+00:01:10.464 --> 00:01:12.131
+What you need first.
+
+00:01:12.131 --> 00:01:20.884
+A fully connected layer maps a vector x with n numbers to a vector z with m numbers: z equals W x plus b.
+
+00:01:20.884 --> 00:01:26.636
+W has m rows and n columns, so m times n weights, and b has m biases.
+
+00:01:26.636 --> 00:01:30.971
+Each output is a dot product of one row of W with x.
+
+00:01:30.971 --> 00:01:40.224
+For example, the row one, zero, minus one, on x equals four, seven, two, gives four, plus zero, minus two: two.
+
+00:01:40.924 --> 00:01:46.910
+Second, counting parameters: the numbers the network learns, all weights and biases.
+
+00:01:46.910 --> 00:01:50.972
+A layer from n to m numbers has m times n plus m of them.
+
+00:01:50.972 --> 00:01:54.321
+From three numbers to two: six plus two, eight.
+
+00:01:54.321 --> 00:01:59.096
+After the linear step we apply the ReLU, the maximum of zero and z.
+
+00:01:59.096 --> 00:02:04.084
+The lecturer's exams ask you to count parameters by hand, so keep this habit.
+
+00:02:04.784 --> 00:02:07.186
+Let's try the straightforward approach.
+
+00:02:07.186 --> 00:02:12.484
+Take a time series, say a stock price every second: ten to the six numbers, a million.
+
+00:02:12.484 --> 00:02:16.673
+We want a network that maps it to another series of the same length.
+
+00:02:16.673 --> 00:02:21.786
+Think of a library with a million books where every reader must talk to every book.
+
+00:02:21.786 --> 00:02:27.392
+Option one: keep the dimension, so every layer maps a million numbers to a million numbers.
+
+00:02:28.092 --> 00:02:31.906
+The weight matrix W has a million rows and a million columns.
+
+00:02:31.906 --> 00:02:35.220
+That is ten to the twelve weights, a million million.
+
+00:02:35.920 --> 00:02:38.672
+Each weight is a number stored in four bytes.
+
+00:02:38.672 --> 00:02:43.504
+So one layer takes four times ten to the twelve bytes, which is four terabytes.
+
+00:02:44.204 --> 00:02:49.745
+Four terabytes for a single layer, when a good laptop has sixteen gigabytes.
+
+00:02:49.745 --> 00:02:51.932
+Very slow, and extreme memory.
+
+00:02:52.632 --> 00:02:59.874
+On top of that, so many weights need an enormous number of training examples, otherwise the network overfits.
+
+00:02:59.874 --> 00:03:01.070
+Option one is out.
+
+00:03:01.070 --> 00:03:02.664
+What about the opposite?
+
+00:03:03.364 --> 00:03:06.940
+Option two: make the output much smaller than the input.
+
+00:03:06.940 --> 00:03:13.708
+For example, the first layer compresses by a factor of one thousand, from a million numbers to a thousand.
+
+00:03:14.408 --> 00:03:18.725
+That needs a million times a thousand, ten to the nine weights.
+
+00:03:18.725 --> 00:03:20.096
+Large, but feasible.
+
+00:03:20.796 --> 00:03:24.957
+But a linear layer with so much compression loses too much information.
+
+00:03:24.957 --> 00:03:32.458
+A thousand numbers cannot describe a million, so many different inputs get the same output and the network cannot separate them.
+
+00:03:32.458 --> 00:03:35.916
+That is underfitting: the network is not expressive enough.
+
+00:03:36.616 --> 00:03:40.590
+Option one has too many weights, option two loses information.
+
+00:03:40.590 --> 00:03:42.256
+We need something smarter.
+
+00:03:42.956 --> 00:03:43.978
+Pause and think.
+
+00:03:43.978 --> 00:03:49.852
+A fully connected layer maps ten to the four inputs to ten to the four outputs, with biases.
+
+00:03:49.852 --> 00:03:51.129
+How many parameters?
+
+00:03:51.129 --> 00:03:57.834
+Two times ten to the four; ten to the eight; ten to the eight plus ten to the four; or ten to the twelve?
+
+00:03:57.834 --> 00:04:00.260
+Pause the video if you need more time.
+
+00:04:05.260 --> 00:04:06.270
+The answer is C.
+
+00:04:06.270 --> 00:04:14.099
+The weight matrix has ten to the four times ten to the four, which is ten to the eight weights, plus ten to the four biases.
+
+00:04:14.099 --> 00:04:19.528
+Notice how fast it grows: ten thousand numbers already give a hundred million weights.
+
+00:04:19.528 --> 00:04:22.180
+A million numbers gives ten to the twelve.
+
+00:04:22.880 --> 00:04:28.504
+The fix starts with a simple observation: do not treat the whole input as one vector.
+
+00:04:28.504 --> 00:04:31.548
+You read a book word by word, not all at once.
+
+00:04:31.548 --> 00:04:34.592
+Here is our time series, say prices over time.
+
+00:04:35.292 --> 00:04:37.915
+Split it into pieces, called tokens.
+
+00:04:37.915 --> 00:04:40.756
+For example, one token for each minute.
+
+00:04:40.756 --> 00:04:43.524
+A token is a small piece of the input.
+
+00:04:44.224 --> 00:04:49.453
+The features of a token are, for example, the list of prices in that minute.
+
+00:04:49.453 --> 00:04:52.480
+We call this vector x one, x two, and so on.
+
+00:04:53.180 --> 00:04:59.381
+In our example, ten to the six values are one thousand tokens, with one thousand values per token.
+
+00:04:59.381 --> 00:05:01.532
+The size of a token is our choice.
+
+00:05:02.232 --> 00:05:11.629
+Now, instead of one gigantic layer, apply the same small fully connected layer to every token separately: z i equals W times x i.
+
+00:05:11.629 --> 00:05:14.616
+The matrix W is the same for every token.
+
+00:05:15.316 --> 00:05:20.038
+W maps one thousand numbers to one thousand numbers: ten to the six weights.
+
+00:05:20.038 --> 00:05:25.132
+And we do it for one thousand tokens, which means ten to the nine multiplications.
+
+00:05:25.132 --> 00:05:28.363
+Ten to the six weights instead of ten to the twelve.
+
+00:05:28.363 --> 00:05:32.836
+That is a huge saving, and fewer parameters also means less overfitting.
+
+00:05:33.536 --> 00:05:34.998
+But there is a problem.
+
+00:05:34.998 --> 00:05:37.923
+Each output z i depends only on its own token.
+
+00:05:37.923 --> 00:05:45.172
+The minute before and after may matter, like a trend in the prices, or a sound that continues across the boundary.
+
+00:05:45.172 --> 00:05:50.195
+With independent tokens, the network cannot model relations between neighbours.
+
+00:05:50.195 --> 00:05:59.034
+This idea does not fit every problem: for a house, with rooms, area and so on, there is no order, so you look at all the features together.
+
+00:05:59.034 --> 00:06:04.184
+For audio or images, we can process parts, if we also look at their surroundings.
+
+00:06:04.884 --> 00:06:06.121
+So we add context.
+
+00:06:06.121 --> 00:06:08.594
+For each token i, we do four things.
+
+00:06:08.594 --> 00:06:12.992
+One: retrieve the other tokens relevant to token i, its context.
+
+00:06:12.992 --> 00:06:15.672
+Two: aggregate the context information.
+
+00:06:15.672 --> 00:06:19.039
+Three: add the information of the original token.
+
+00:06:19.039 --> 00:06:23.024
+Four: run a fully connected network on this joint feature.
+
+00:06:23.024 --> 00:06:30.926
+In this lecture, the context is the neighbours, combined by concatenation: writing the vectors one after the other.
+
+00:06:30.926 --> 00:06:33.468
+Other choices come in later lectures.
+
+00:06:34.168 --> 00:06:35.428
+Here is the picture.
+
+00:06:35.428 --> 00:06:36.248
+Seven tokens.
+
+00:06:36.248 --> 00:06:37.193
+Why neighbours?
+
+00:06:37.193 --> 00:06:43.936
+The nearest tokens are the most relevant, like the sentences just before and after the one you are reading.
+
+00:06:44.636 --> 00:06:49.616
+To process token four, we take it together with g tokens on each side.
+
+00:06:49.616 --> 00:06:54.454
+With g equal to one, that is token three, token four and token five.
+
+00:06:54.454 --> 00:06:58.580
+The window has M equals two g plus one tokens: here three.
+
+00:06:59.280 --> 00:07:04.293
+We concatenate the three vectors into one longer vector, and apply the matrix W.
+
+00:07:04.293 --> 00:07:12.816
+If each token has one thousand numbers, the concatenation has three thousand numbers, and W maps three thousand numbers to one thousand.
+
+00:07:13.516 --> 00:07:22.166
+In general, the hat on x i is the concatenation of x i minus g up to x i plus g, and z i equals W times x hat i.
+
+00:07:22.166 --> 00:07:24.560
+The same W is used for every i.
+
+00:07:24.560 --> 00:07:27.340
+This is already a convolution layer.
+
+00:07:28.040 --> 00:07:31.442
+Let's compute a tiny example from the lecture.
+
+00:07:31.442 --> 00:07:36.990
+Six tokens, each just one number: x equals one, two, zero, three, one, two.
+
+00:07:36.990 --> 00:07:44.534
+The shared weights are W equals one, zero, minus one: three weights, one for each token in the window.
+
+00:07:44.534 --> 00:07:49.712
+We slide the window along, and at each position compute a dot product.
+
+00:07:50.412 --> 00:07:55.164
+Window one is centred on token two: it holds one, two, zero.
+
+00:07:55.164 --> 00:08:01.025
+One times one, plus zero times two, plus minus one times zero, equals one.
+
+00:08:01.025 --> 00:08:02.292
+So z two is one.
+
+00:08:02.992 --> 00:08:04.634
+Slide by one token.
+
+00:08:04.634 --> 00:08:07.571
+The window holds two, zero, three.
+
+00:08:07.571 --> 00:08:12.496
+Two times one, plus zero, plus minus three, is minus one.
+
+00:08:13.196 --> 00:08:15.522
+Next: zero, three, one.
+
+00:08:15.522 --> 00:08:19.364
+Zero plus zero minus one is minus one.
+
+00:08:20.064 --> 00:08:22.624
+And the last window: three, one, two.
+
+00:08:22.624 --> 00:08:25.046
+Three times one, minus two, is one.
+
+00:08:25.046 --> 00:08:28.159
+The output is one, minus one, minus one, one.
+
+00:08:28.159 --> 00:08:32.795
+Tokens one and six miss a neighbour, so they get no output for now.
+
+00:08:32.795 --> 00:08:40.336
+The weights one, zero, minus one compute the left neighbour minus the right neighbour: a difference detector.
+
+00:08:40.336 --> 00:08:48.916
+Strictly, this operation is cross-correlation, because the filter is not flipped; deep learning calls it convolution anyway.
+
+00:08:48.916 --> 00:08:51.960
+We follow the lecture and the exam: no flip.
+
+00:08:52.660 --> 00:08:54.617
+Now the fully general version.
+
+00:08:54.617 --> 00:08:58.075
+A token usually has several numbers, called channels.
+
+00:08:58.075 --> 00:09:03.947
+In the lecture, each token has five channels, for example five measurements at one moment.
+
+00:09:03.947 --> 00:09:09.428
+We arrange the input as a matrix: a row for every token, a column for every channel.
+
+00:09:09.428 --> 00:09:14.452
+The first five numbers are token one, the next five are token two, and so on.
+
+00:09:15.152 --> 00:09:18.705
+Here is the matrix, with six tokens and five channels.
+
+00:09:18.705 --> 00:09:22.126
+Remember: channels are the numbers inside one token.
+
+00:09:22.126 --> 00:09:26.336
+The window will contain several tokens, with all their channels.
+
+00:09:27.036 --> 00:09:29.175
+Window one is tokens one to three.
+
+00:09:29.175 --> 00:09:32.823
+That is three tokens times five channels, fifteen numbers.
+
+00:09:32.823 --> 00:09:37.290
+A filter is a vector of fifteen weights, one for each of these numbers.
+
+00:09:37.290 --> 00:09:43.140
+The dot product of the filter with the window gives one number, the first cell of the output.
+
+00:09:43.840 --> 00:09:47.162
+Move the window by one token: tokens two to four.
+
+00:09:47.162 --> 00:09:50.823
+The filter is the same, with the same fifteen weights.
+
+00:09:50.823 --> 00:09:53.128
+It gives the second output number.
+
+00:09:53.828 --> 00:09:58.062
+Do this for all windows: one number per window, here four numbers.
+
+00:09:58.062 --> 00:10:00.500
+Together they form one output channel.
+
+00:10:01.200 --> 00:10:05.835
+A second filter, with its own fifteen weights, gives a second output channel.
+
+00:10:05.835 --> 00:10:08.424
+Each filter can detect a different pattern.
+
+00:10:09.124 --> 00:10:17.871
+With K filters, we get K output channels, and stacking the K filters as rows gives a matrix W with K rows and fifteen columns.
+
+00:10:17.871 --> 00:10:24.744
+This is exactly a fully connected layer from fifteen numbers to K numbers, applied on every window.
+
+00:10:24.744 --> 00:10:30.436
+The same W on every window means fifteen K weights, whatever the number of tokens.
+
+00:10:31.136 --> 00:10:33.558
+How many output positions are there?
+
+00:10:33.558 --> 00:10:34.634
+Let's derive it.
+
+00:10:34.634 --> 00:10:39.680
+We have N tokens, and a window of M tokens, with no padding and stride one.
+
+00:10:40.380 --> 00:10:43.021
+The first window starts at token one.
+
+00:10:43.021 --> 00:10:49.731
+The last window must still fit inside the input: it covers tokens N minus M plus one, up to N.
+
+00:10:49.731 --> 00:10:54.156
+So the start positions are one, two, up to N minus M plus one.
+
+00:10:54.856 --> 00:10:59.950
+There are N minus M plus one start positions, so N minus M plus one outputs.
+
+00:10:59.950 --> 00:11:05.179
+Check with the example: six minus three plus one is four outputs, as we found.
+
+00:11:05.179 --> 00:11:08.128
+With a window of three, that is N minus two.
+
+00:11:08.828 --> 00:11:10.569
+Here it is as a picture.
+
+00:11:10.569 --> 00:11:12.600
+Six tokens, window of three.
+
+00:11:12.600 --> 00:11:15.356
+Window one covers tokens one to three.
+
+00:11:16.056 --> 00:11:18.864
+Window two: tokens two to four.
+
+00:11:19.564 --> 00:11:22.516
+Window three: tokens three to five.
+
+00:11:23.216 --> 00:11:26.144
+Window four: tokens four to six.
+
+00:11:26.844 --> 00:11:31.038
+A fifth window would need token seven, which does not exist.
+
+00:11:31.038 --> 00:11:33.555
+So four outputs: N minus M plus one.
+
+00:11:33.555 --> 00:11:38.378
+Notice that we lost two tokens: the output is shorter than the input.
+
+00:11:38.378 --> 00:11:39.636
+Can we avoid that?
+
+00:11:40.336 --> 00:11:41.775
+Yes, with padding.
+
+00:11:41.775 --> 00:11:47.691
+Without it, the first and last tokens never sit in the middle of a window.
+
+00:11:47.691 --> 00:11:52.408
+Our example input is again one, two, zero, three, one, two.
+
+00:11:53.108 --> 00:11:56.191
+Padding means adding a zero token on each side.
+
+00:11:56.191 --> 00:11:58.422
+Think of a frame around a picture.
+
+00:11:58.422 --> 00:12:04.916
+On the lecture slide, the five zeros you see for five channels are one zero token, not five tokens.
+
+00:12:05.616 --> 00:12:13.473
+Now the input has N plus two tokens, and the output has N plus two minus M plus one, which for M equals three is N.
+
+00:12:13.473 --> 00:12:15.864
+The output is as long as the input.
+
+00:12:16.564 --> 00:12:21.178
+Another setting is the stride: how many tokens the window moves each time.
+
+00:12:21.178 --> 00:12:22.487
+Until now it was one.
+
+00:12:22.487 --> 00:12:27.226
+Think of walking in steps: a stride of two means taking two tiles at a time.
+
+00:12:27.226 --> 00:12:28.972
+Here is the lecture's slide.
+
+00:12:29.672 --> 00:12:33.368
+With stride two, the first window starts at token one.
+
+00:12:34.068 --> 00:12:37.980
+The next starts at token three, because we moved two tokens.
+
+00:12:38.680 --> 00:12:45.771
+Then token five, but a window starting there needs tokens five, six and seven, and there is no seventh token.
+
+00:12:45.771 --> 00:12:49.610
+So only two outputs, about half as many as with stride one.
+
+00:12:49.610 --> 00:12:51.952
+Stride is used to shrink the output.
+
+00:12:52.652 --> 00:12:57.710
+Now let's put padding and stride together, and derive the general formula.
+
+00:12:57.710 --> 00:13:03.452
+We pad with P zero tokens on each side, so the padded input has N plus two P tokens.
+
+00:13:04.152 --> 00:13:11.760
+The windows can start at token one, up to the last place where the window still fits: N plus two P minus M plus one.
+
+00:13:12.460 --> 00:13:23.668
+With stride S, we do not use every start, only one, one plus S, one plus two S, and so on, one plus k S for k equals zero, one, two.
+
+00:13:24.368 --> 00:13:29.231
+We need one plus k S to be at most N plus two P minus M plus one.
+
+00:13:29.231 --> 00:13:36.188
+Subtract one from both sides, divide by S, and we get k at most N plus two P minus M, over S.
+
+00:13:36.188 --> 00:13:43.520
+Since k is a whole number, the largest allowed k is the integer part, the floor, of that fraction.
+
+00:13:44.220 --> 00:13:50.283
+The values of k run from zero up to that floor, so there are floor plus one windows.
+
+00:13:50.283 --> 00:13:52.809
+This is the formula from the slide.
+
+00:13:52.809 --> 00:14:03.780
+Important for the exam: The lecturer uses this formula in Moed A and in Moed B, in the form n plus two P minus K, over S, plus one, where K is the kernel size.
+
+00:14:04.480 --> 00:14:10.164
+Check the formula on the lecture's examples, with N equal six and M equal three.
+
+00:14:10.164 --> 00:14:16.060
+No padding, stride one: floor of three over one is three, plus one is four outputs.
+
+00:14:16.060 --> 00:14:16.984
+That matches.
+
+00:14:17.684 --> 00:14:24.298
+One zero on each side: six plus two minus three is five, plus one is six outputs.
+
+00:14:24.298 --> 00:14:33.444
+The first window is zero, one, two: one times zero, plus zero times one, plus minus one times two, is minus two.
+
+00:14:33.444 --> 00:14:38.588
+The outputs are minus two, one, minus one, minus one, one, one.
+
+00:14:39.288 --> 00:14:46.746
+Stride two, no padding: three over two is one and a half, rounded down to one, plus one is two outputs.
+
+00:14:46.746 --> 00:14:52.104
+They are the windows starting at tokens one and three: one, and minus one.
+
+00:14:52.804 --> 00:14:57.476
+Here is the lecture's own slide with exactly these three variants of the example.
+
+00:14:57.476 --> 00:14:59.380
+Compare it with what we computed.
+
+00:15:00.080 --> 00:15:01.827
+Now the parameter count.
+
+00:15:01.827 --> 00:15:05.248
+A filter covers M tokens, each with C channels.
+
+00:15:05.248 --> 00:15:07.869
+So one filter has M times C weights.
+
+00:15:07.869 --> 00:15:13.256
+In the lecture example, three tokens times five channels, fifteen weights.
+
+00:15:13.956 --> 00:15:23.712
+Add one bias for each filter, because the output of a window is W x hat plus b, followed by a ReLU like in any fully connected layer.
+
+00:15:23.712 --> 00:15:25.692
+So M C plus one per filter.
+
+00:15:26.392 --> 00:15:29.896
+With K filters, the total is K times M C plus one.
+
+00:15:29.896 --> 00:15:32.769
+In the lecture example, fifteen K plus K.
+
+00:15:32.769 --> 00:15:36.063
+Notice what is missing: the number of tokens N.
+
+00:15:36.063 --> 00:15:41.810
+We reuse the same weights on every window, so the layer works on any input length.
+
+00:15:41.810 --> 00:15:43.912
+This is called weight sharing.
+
+00:15:44.612 --> 00:15:50.180
+For the lecture's series: window of three tokens, one thousand channels, one thousand filters.
+
+00:15:50.180 --> 00:15:55.807
+Three times one thousand times one thousand is three million weights, plus one thousand biases.
+
+00:15:55.807 --> 00:15:59.420
+Compare with ten to the twelve for the fully connected layer.
+
+00:16:00.120 --> 00:16:01.859
+Compare with our huge series.
+
+00:16:01.859 --> 00:16:11.273
+A filter has three tokens times one thousand channels, three thousand weights, and one thousand filters give three million weights, plus one thousand biases.
+
+00:16:11.273 --> 00:16:19.608
+Instead of ten to the twelve weights, four terabytes, that is about twelve megabytes, and it does not depend on how many tokens we feed in.
+
+00:16:20.308 --> 00:16:25.675
+That is three hundred thousand times fewer weights, and every output still sees its neighbours.
+
+00:16:25.675 --> 00:16:30.364
+Any linear layer in a network can be replaced by a convolution layer like this one.
+
+00:16:31.064 --> 00:16:32.217
+Pause and think.
+
+00:16:32.217 --> 00:16:41.372
+A convolution layer has C equals five input channels, a window of M equals three tokens, and K equals ten filters, with biases.
+
+00:16:41.372 --> 00:16:42.814
+How many parameters?
+
+00:16:42.814 --> 00:16:48.365
+A hundred and fifty; a hundred and sixty; fifty; or a hundred and sixty-five?
+
+00:16:48.365 --> 00:16:51.104
+Pause the video if you need more time.
+
+00:16:56.104 --> 00:16:57.230
+The answer is B.
+
+00:16:57.230 --> 00:17:02.439
+Each filter has three times five, fifteen weights, plus one bias, sixteen.
+
+00:17:02.439 --> 00:17:05.043
+Ten filters give a hundred and sixty.
+
+00:17:05.043 --> 00:17:06.943
+Choice A forgot the biases.
+
+00:17:06.943 --> 00:17:10.744
+And the number of tokens in the input does not matter.
+
+00:17:11.444 --> 00:17:18.188
+Time for the exam workshop: The lecturer's twenty twenty-six Moed A, question five, six points.
+
+00:17:18.188 --> 00:17:22.710
+Important for the exam: it is exactly what we just learned.
+
+00:17:22.710 --> 00:17:27.155
+Part a: the input is x equals two, zero, three, one, four.
+
+00:17:27.155 --> 00:17:34.052
+The filter is w equals one, minus one: kernel size two, stride one, padding zero, no bias.
+
+00:17:34.052 --> 00:17:38.267
+Compute the output, showing the steps for each element.
+
+00:17:38.267 --> 00:17:50.070
+Part b: a one-dimensional layer with D equals sixty-four input channels, M equals twenty filters, kernel size K equals five, and a single bias per filter.
+
+00:17:50.070 --> 00:17:52.292
+How many parameters in total?
+
+00:17:52.992 --> 00:17:54.105
+First, the plan.
+
+00:17:54.105 --> 00:18:06.353
+Careful with the letters: in the lecture, M is the window and K the number of filters, but in this exam K is the kernel size, M the number of filters, and D the input channels.
+
+00:18:06.353 --> 00:18:08.231
+Always read the definition.
+
+00:18:08.231 --> 00:18:16.860
+For part a, find the output length first: five plus zero minus two, over one, plus one, equals four, then four dot products.
+
+00:18:16.860 --> 00:18:24.445
+For part b, a filter has kernel size times input channels weights plus one bias, times the number of filters.
+
+00:18:24.445 --> 00:18:30.360
+State your assumptions: the official answer accepts other clearly stated conventions.
+
+00:18:31.060 --> 00:18:35.375
+Part a, window one: the input entries two and zero.
+
+00:18:35.375 --> 00:18:39.858
+Two times one, plus zero times minus one, equals two.
+
+00:18:39.858 --> 00:18:41.212
+So y one is two.
+
+00:18:41.912 --> 00:18:44.216
+Window two: zero and three.
+
+00:18:44.216 --> 00:18:49.592
+Zero times one, plus three times minus one, equals minus three.
+
+00:18:50.292 --> 00:18:52.809
+Window three: three and one.
+
+00:18:52.809 --> 00:18:55.236
+Three minus one equals two.
+
+00:18:55.936 --> 00:18:57.927
+Window four: one and four.
+
+00:18:57.927 --> 00:19:00.531
+One minus four equals minus three.
+
+00:19:00.531 --> 00:19:04.972
+The answer is y equals two, minus three, two, minus three.
+
+00:19:04.972 --> 00:19:18.450
+The official solution also accepts the padded version: with zero padding on both sides the length is six, and the output is minus two, two, minus three, two, minus three, four.
+
+00:19:18.450 --> 00:19:27.640
+Check: the first window is zero, two, so zero times one minus two is minus two, and the last is four, zero, giving four.
+
+00:19:28.340 --> 00:19:28.794
+Part b.
+
+00:19:28.794 --> 00:19:34.689
+Each filter looks at all the input channels, and learns a separate kernel for each channel.
+
+00:19:34.689 --> 00:19:41.492
+So one filter has kernel size five, times sixty-four channels, equal to three hundred and twenty weights.
+
+00:19:42.192 --> 00:19:47.304
+Add the single bias of the filter: three hundred and twenty-one parameters per filter.
+
+00:19:48.004 --> 00:19:55.026
+Multiply by the twenty filters: three hundred and twenty-one times twenty is six thousand four hundred and twenty.
+
+00:19:55.026 --> 00:19:56.751
+That is the official answer.
+
+00:19:56.751 --> 00:20:06.484
+Check it another way: five times sixty-four times twenty is six thousand four hundred weights, plus twenty biases, gives six thousand four hundred and twenty.
+
+00:20:07.184 --> 00:20:19.673
+The official answer also accepts a bias for every input channel inside each filter: three hundred and twenty plus sixty-four is three hundred and eighty-four, times twenty is seven thousand six hundred and eighty.
+
+00:20:19.673 --> 00:20:24.363
+Either way, the number of parameters does not depend on the length of the input.
+
+00:20:24.363 --> 00:20:25.712
+That is weight sharing.
+
+00:20:26.412 --> 00:20:28.271
+Here is the lecture's slide.
+
+00:20:28.271 --> 00:20:32.453
+Images are two-dimensional, but the idea is the same as before.
+
+00:20:32.453 --> 00:20:35.639
+We tokenize the image: we split it into patches.
+
+00:20:35.639 --> 00:20:40.551
+On the slide, an apple picture is cut into a four by four grid of patches.
+
+00:20:40.551 --> 00:20:47.388
+The smallest possible patch is a single pixel, and a pixel has three colours, which are three channels.
+
+00:20:48.088 --> 00:20:51.106
+Think of a picture as a mosaic of small tiles.
+
+00:20:51.106 --> 00:20:54.846
+Here an image is cut into a four by four grid of patches.
+
+00:20:54.846 --> 00:21:00.160
+Earlier, our tokens sat in a row, so each token had a left and a right neighbour.
+
+00:21:00.860 --> 00:21:05.276
+Each patch is one token, and its features are the colours of its pixels.
+
+00:21:05.276 --> 00:21:13.556
+For example, if you cut a four hundred by four hundred image into patches of one hundred by one hundred pixels, you get sixteen tokens.
+
+00:21:14.256 --> 00:21:16.887
+The smallest patch is a single pixel.
+
+00:21:16.887 --> 00:21:20.513
+It has three numbers: how much red, green and blue.
+
+00:21:20.513 --> 00:21:23.500
+So a pixel is a token with three channels.
+
+00:21:23.500 --> 00:21:27.624
+Convolutional networks usually work with pixels as tokens.
+
+00:21:28.324 --> 00:21:31.882
+Same as before, a token is a vector of channels.
+
+00:21:31.882 --> 00:21:38.777
+What is new: in an image, a token has neighbours on four sides, left, right, above and below.
+
+00:21:38.777 --> 00:21:41.668
+So the context becomes two-dimensional.
+
+00:21:42.368 --> 00:21:44.533
+So what is the context of a token?
+
+00:21:44.533 --> 00:21:47.908
+The nearest tokens: its neighbours in all directions.
+
+00:21:47.908 --> 00:21:53.448
+With a window size M equal to three, we take the three by three block around the token.
+
+00:21:53.448 --> 00:21:56.504
+That is nine tokens, including the token itself.
+
+00:21:57.204 --> 00:22:02.647
+Just like in one dimension, we concatenate them, writing the vectors one after the other.
+
+00:22:02.647 --> 00:22:06.866
+The lecture uses the order of the numbers one to nine in the picture.
+
+00:22:06.866 --> 00:22:12.003
+Here f is the C channels of one token, and t of i, j is the long vector of all nine.
+
+00:22:12.003 --> 00:22:18.180
+Note the lecture's index i runs horizontally and j vertically, the opposite of the matrix convention.
+
+00:22:18.880 --> 00:22:28.361
+Then, for each token, we run a fully connected layer on this long vector: the new token is the maximum of zero and W times t plus b.
+
+00:22:28.361 --> 00:22:33.102
+W has K rows and nine C columns, and the new token has K channels.
+
+00:22:33.102 --> 00:22:35.760
+The same W is used at every position.
+
+00:22:35.760 --> 00:22:38.920
+This is a two-dimensional convolution layer.
+
+00:22:39.620 --> 00:22:40.732
+Plug in numbers.
+
+00:22:40.732 --> 00:22:45.043
+For a colour image, C is three, so t has twenty-seven numbers.
+
+00:22:45.043 --> 00:22:54.360
+With K equal to sixteen new channels, W is sixteen by twenty-seven, which is four hundred and thirty-two weights, plus sixteen biases.
+
+00:22:54.360 --> 00:22:58.532
+Remember the number twenty-seven: it comes back in the exam.
+
+00:22:59.232 --> 00:23:02.274
+Here is the lecture's slide: the same formula.
+
+00:23:02.274 --> 00:23:07.365
+Concatenate the nine neighbours, multiply by W, add the bias, apply the ReLU.
+
+00:23:07.365 --> 00:23:15.763
+Splitting the image into separate, non-overlapping patches is a special case: a convolution whose stride equals the patch size.
+
+00:23:15.763 --> 00:23:18.408
+The stride can be one, or anything else.
+
+00:23:19.108 --> 00:23:24.832
+Now the same layer from a second point of view: a filter sliding over the image.
+
+00:23:24.832 --> 00:23:28.337
+This slide comes from the Stanford course CS231n.
+
+00:23:28.337 --> 00:23:33.632
+A colour image is thirty-two pixels high, thirty-two wide, and three deep.
+
+00:23:33.632 --> 00:23:38.783
+CS231n says depth; we say channels: the three colour numbers of a pixel.
+
+00:23:38.783 --> 00:23:41.788
+Each pixel is a token with three channels.
+
+00:23:42.488 --> 00:23:44.364
+Here is the image as a block.
+
+00:23:44.364 --> 00:23:47.534
+Height thirty-two, width thirty-two, depth three.
+
+00:23:47.534 --> 00:23:52.904
+Imagine a stack of three coloured sheets, one for red, one for green, one for blue.
+
+00:23:53.604 --> 00:23:55.183
+Now take a small filter.
+
+00:23:55.183 --> 00:23:59.590
+It is five pixels high, five wide, and as deep as the image: three.
+
+00:23:59.590 --> 00:24:02.879
+Filters always extend the full depth of the input.
+
+00:24:02.879 --> 00:24:08.076
+Same as in one dimension, where the window took all the channels of its tokens.
+
+00:24:08.776 --> 00:24:11.339
+How many weights does this filter have?
+
+00:24:11.339 --> 00:24:17.714
+It covers five by five, twenty-five pixels, and each pixel has three channels with a weight each.
+
+00:24:17.714 --> 00:24:22.972
+So five times five times three is seventy-five weights: one row of the matrix W.
+
+00:24:22.972 --> 00:24:28.361
+In one dimension, a window of three tokens with five channels had fifteen weights.
+
+00:24:28.361 --> 00:24:30.136
+Now the window is a square.
+
+00:24:30.836 --> 00:24:35.541
+Put the filter on a chunk of the image of size five by five by three.
+
+00:24:35.541 --> 00:24:41.815
+Multiply entry by entry, and add everything: that is a seventy-five dimensional dot product.
+
+00:24:41.815 --> 00:24:42.838
+Add the bias b.
+
+00:24:42.838 --> 00:24:46.521
+The result is one single number, w transpose x plus b.
+
+00:24:46.521 --> 00:24:51.908
+Then slide the filter to the next position, with the same seventy-five weights.
+
+00:24:52.608 --> 00:24:54.700
+Let's do this with small numbers.
+
+00:24:54.700 --> 00:24:58.947
+This example is not on the slide: I added it to show the mechanics.
+
+00:24:58.947 --> 00:25:05.919
+A four by four image with one channel, and a three by three filter with ones, zeros and minus ones in columns.
+
+00:25:05.919 --> 00:25:11.814
+It compares the left column of a window with the right column, so it detects a vertical edge.
+
+00:25:11.814 --> 00:25:13.272
+No padding, stride one.
+
+00:25:13.972 --> 00:25:17.405
+Window one is the top-left three by three block.
+
+00:25:17.405 --> 00:25:21.125
+Multiply each pixel by the weight above it, and add.
+
+00:25:21.125 --> 00:25:25.131
+The left column is one, three, zero, which adds to four.
+
+00:25:25.131 --> 00:25:30.495
+The right column is zero, two, one, which adds to three, with a minus sign.
+
+00:25:30.495 --> 00:25:32.212
+Four minus three is one.
+
+00:25:32.912 --> 00:25:35.334
+Slide one step to the right.
+
+00:25:35.334 --> 00:25:41.214
+The block now holds two, zero, one; one, two, zero; two, one, three.
+
+00:25:41.214 --> 00:25:45.971
+The left column adds to five, the right column to four.
+
+00:25:45.971 --> 00:25:47.960
+Five minus four is one.
+
+00:25:48.660 --> 00:25:51.865
+Now go down one row and back to the left.
+
+00:25:51.865 --> 00:25:54.991
+Left column three, zero, one gives four.
+
+00:25:54.991 --> 00:25:57.961
+Right column two, one, two gives five.
+
+00:25:57.961 --> 00:26:00.228
+Four minus five is minus one.
+
+00:26:00.928 --> 00:26:04.590
+And the last window, one step to the right again.
+
+00:26:04.590 --> 00:26:07.504
+Left column one, two, zero gives three.
+
+00:26:07.504 --> 00:26:10.568
+Right column zero, three, one gives four.
+
+00:26:10.568 --> 00:26:12.810
+Three minus four is minus one.
+
+00:26:12.810 --> 00:26:17.743
+The output is a two by two matrix: one, one, minus one, minus one.
+
+00:26:17.743 --> 00:26:22.301
+Four minus three plus one is two positions in each direction.
+
+00:26:22.301 --> 00:26:25.216
+Same filter at every position, no flip.
+
+00:26:25.916 --> 00:26:27.730
+Now back to the colour image.
+
+00:26:27.730 --> 00:26:34.361
+We slide the five by five by three filter over all spatial locations, and compute one dot product at each.
+
+00:26:34.361 --> 00:26:40.679
+The result, on the slide, is a twenty-eight by twenty-eight map of numbers, called an activation map.
+
+00:26:40.679 --> 00:26:43.181
+An activation map is one output channel.
+
+00:26:43.181 --> 00:26:45.308
+Where does twenty-eight come from?
+
+00:26:46.008 --> 00:26:49.575
+Look along one row of the image: thirty-two pixels.
+
+00:26:49.575 --> 00:26:52.512
+A filter five pixels wide slides along it.
+
+00:26:53.212 --> 00:26:56.500
+The first position covers pixels one to five.
+
+00:26:57.200 --> 00:27:01.800
+The last position that still fits covers pixels twenty-eight to thirty-two.
+
+00:27:01.800 --> 00:27:05.480
+So the filter starts at pixels one, two, up to twenty-eight.
+
+00:27:06.180 --> 00:27:10.433
+That is thirty-two minus five plus one, twenty-eight positions per row.
+
+00:27:10.433 --> 00:27:14.925
+The same holds for the columns, so the map is twenty-eight by twenty-eight.
+
+00:27:14.925 --> 00:27:20.556
+This is exactly the one-dimensional formula from before, applied to each direction separately.
+
+00:27:21.256 --> 00:27:24.001
+Let's write the output size for images.
+
+00:27:24.001 --> 00:27:27.802
+The rows behave exactly like the one-dimensional case.
+
+00:27:27.802 --> 00:27:39.064
+With H pixels of height, a kernel of size K, P zeros on each side, and stride S, the number of positions is the floor of H plus two P minus K, over S, plus one.
+
+00:27:39.064 --> 00:27:45.328
+Note the letters: in this video I use the letters of the lecturer's exam, K for the kernel size.
+
+00:27:46.028 --> 00:27:51.353
+The columns follow the same rule, independently: the same formula with the width W.
+
+00:27:51.353 --> 00:27:55.652
+With a square image and a square kernel, the two numbers are equal.
+
+00:27:56.352 --> 00:27:57.936
+Check with the lecture.
+
+00:27:57.936 --> 00:28:03.582
+Thirty-two plus zero minus five is twenty-seven, over one, plus one: twenty-eight.
+
+00:28:03.582 --> 00:28:06.336
+The map is twenty-eight by twenty-eight.
+
+00:28:07.036 --> 00:28:15.153
+And if we pad with two zeros on each side: thirty-two plus four minus five is thirty-one, plus one is thirty-two.
+
+00:28:15.153 --> 00:28:16.374
+The size is kept.
+
+00:28:16.374 --> 00:28:27.292
+In general, for an odd kernel size K and stride one, padding K minus one over two keeps the size: one for a three by three kernel, two for five by five.
+
+00:28:27.992 --> 00:28:33.216
+A second filter, drawn in green on the slide, has its own seventy-five weights.
+
+00:28:33.216 --> 00:28:37.316
+It gives a second twenty-eight by twenty-eight activation map.
+
+00:28:37.316 --> 00:28:40.755
+Using a second filter means using a second row of W.
+
+00:28:40.755 --> 00:28:46.376
+Each filter can detect a different pattern: one an edge, another a colour, and so on.
+
+00:28:47.076 --> 00:28:51.516
+Here are our two filters and their two maps, stacked one behind the other.
+
+00:28:52.216 --> 00:28:55.322
+With six filters, we get six activation maps.
+
+00:28:55.322 --> 00:29:00.983
+Stack them, and we obtain a new image of size twenty-eight by twenty-eight by six.
+
+00:29:00.983 --> 00:29:01.881
+Six channels.
+
+00:29:01.881 --> 00:29:05.056
+This new image is the input to the next layer.
+
+00:29:05.756 --> 00:29:07.572
+Here is the lecture's slide.
+
+00:29:07.572 --> 00:29:16.004
+Six filters of size five by five give six activation maps, which we stack into a new image of twenty-eight by twenty-eight by six.
+
+00:29:16.704 --> 00:29:20.797
+Now the parameter count, which the lecturer asks in both exams.
+
+00:29:20.797 --> 00:29:25.036
+One filter covers K by K pixels, and all C input channels.
+
+00:29:25.036 --> 00:29:27.668
+So it has K times K times C weights.
+
+00:29:27.668 --> 00:29:32.784
+For the lecture's filter: five times five times three is seventy-five.
+
+00:29:33.484 --> 00:29:37.287
+Each filter also has one bias, added to its dot product.
+
+00:29:37.287 --> 00:29:42.244
+So K squared C plus one per filter: seventy-six for the lecture's filter.
+
+00:29:42.944 --> 00:29:46.788
+With M filters, the total is M times K squared C plus one.
+
+00:29:46.788 --> 00:29:50.896
+Notice that the image height and width are not in the formula.
+
+00:29:50.896 --> 00:29:56.264
+The same filters are used at every position: weight sharing, as in one dimension.
+
+00:29:56.964 --> 00:30:01.506
+For the lecture: six filters, kernel five, three input channels.
+
+00:30:01.506 --> 00:30:11.724
+Six times seventy-five plus one, is six times seventy-six, four hundred and fifty-six parameters: four hundred and fifty weights and six biases.
+
+00:30:12.424 --> 00:30:13.466
+Pause and think.
+
+00:30:13.466 --> 00:30:23.426
+A convolution layer on a thirty-two by thirty-two by three image has ten filters of size three by three, no padding, stride one, and one bias per filter.
+
+00:30:23.426 --> 00:30:26.942
+What are the output size and the number of parameters?
+
+00:30:26.942 --> 00:30:29.416
+Pause the video if you need more time.
+
+00:30:34.416 --> 00:30:35.529
+The answer is A.
+
+00:30:35.529 --> 00:30:39.843
+Height and width: thirty-two minus three, plus one, is thirty.
+
+00:30:39.843 --> 00:30:42.626
+The depth is the number of filters, ten.
+
+00:30:42.626 --> 00:30:50.210
+Parameters: each filter has three times three times three, twenty-seven weights, plus one bias, twenty-eight.
+
+00:30:50.210 --> 00:30:52.715
+Times ten is two hundred and eighty.
+
+00:30:52.715 --> 00:30:58.560
+Answer B forgot the biases, and answer C ignored the missing border without padding.
+
+00:30:59.260 --> 00:31:04.530
+A convolutional network, a ConvNet, is a sequence of convolution layers interspersed with activation functions.
+
+00:31:04.530 --> 00:31:09.325
+After each convolution, we apply the ReLU, the maximum of zero and the number, to every output entry.
+
+00:31:09.325 --> 00:31:17.064
+On the slide, a thirty-two by thirty-two by three image goes through six five by five by three filters and a ReLU, and becomes twenty-eight by twenty-eight by six.
+
+00:31:17.064 --> 00:31:21.100
+A fully connected network needs a non-linearity between layers, and so does this one.
+
+00:31:21.800 --> 00:31:23.604
+Let's stack a second layer.
+
+00:31:23.604 --> 00:31:25.208
+We start from our image.
+
+00:31:25.908 --> 00:31:33.948
+Layer one: six filters of size five by five by three, then ReLU, gives twenty-eight by twenty-eight by six.
+
+00:31:34.648 --> 00:31:40.504
+Its parameters, as we counted: six times seventy-six, four hundred and fifty-six.
+
+00:31:41.204 --> 00:31:48.628
+Layer two takes this new image, which has six channels, and applies, say, ten filters of size five by five.
+
+00:31:48.628 --> 00:31:54.872
+Careful: its filters must extend the full depth of the input, which is now six, not three.
+
+00:31:54.872 --> 00:31:59.798
+So a filter has five times five times six, a hundred and fifty weights.
+
+00:31:59.798 --> 00:32:05.834
+No padding, so the size shrinks again: twenty-eight minus five plus one is twenty-four.
+
+00:32:05.834 --> 00:32:09.164
+The output is twenty-four by twenty-four by ten.
+
+00:32:09.864 --> 00:32:19.251
+Parameters of layer two: ten filters, each with a hundred and fifty weights and one bias, so ten times a hundred and fifty-one, fifteen hundred and ten.
+
+00:32:19.251 --> 00:32:23.512
+The total for both layers is one thousand nine hundred and sixty-six.
+
+00:32:23.512 --> 00:32:31.416
+The number of input channels of each layer is the number of output channels of the previous one: that rule makes the shapes fit.
+
+00:32:32.116 --> 00:32:33.202
+Common mix-ups.
+
+00:32:33.202 --> 00:32:36.097
+One: the letters change between sources.
+
+00:32:36.097 --> 00:32:40.441
+In the lecture, M is the window and K the number of filters.
+
+00:32:40.441 --> 00:32:47.245
+In the lecturer's exam, K is the kernel size, M the number of filters, and D or C the input channels.
+
+00:32:47.245 --> 00:32:48.548
+Read the question.
+
+00:32:48.548 --> 00:32:53.471
+Two: parameters do not depend on the input length or the image size.
+
+00:32:53.471 --> 00:32:58.032
+Three: a filter spans all the input channels, and has one bias.
+
+00:32:58.032 --> 00:33:01.000
+Four: without padding the output shrinks.
+
+00:33:01.000 --> 00:33:03.316
+Five: no flipping of the filter.
+
+00:33:04.016 --> 00:33:05.120
+Let's summarize.
+
+00:33:05.120 --> 00:33:10.226
+A fully connected layer on a million inputs has ten to the twelve weights.
+
+00:33:10.226 --> 00:33:16.435
+So we split the input into tokens and use the same matrix W on every window of neighbours.
+
+00:33:16.435 --> 00:33:28.854
+A filter has window times channels weights, the output length is the floor of N plus two P minus M, over S, plus one, and the parameters are K times M C plus one, independent of N.
+
+00:33:28.854 --> 00:33:37.203
+In the lecturer's Moed A question five: two, minus three, two, minus three, and six thousand four hundred and twenty parameters.
+
+00:33:37.203 --> 00:33:50.312
+For images, a pixel is a token with C channels, a K by K by C filter gives one activation map, and the parameters are M times K squared C plus one: four hundred and fifty-six in the lecture.
+
+00:33:51.012 --> 00:33:55.812
+Before video sixteen b, close your notes and answer these from memory.
+
+00:33:55.812 --> 00:34:03.698
+One: why does a fully connected layer on a million inputs not work, and what do tokens and the shared matrix W fix?
+
+00:34:03.698 --> 00:34:21.938
+Two: the output length for N equal ten, M equal three, P equal one, S equal two, which is five; and the parameters of a one-dimensional layer with sixteen input channels, a window of five, and thirty-two filters with biases: two thousand five hundred and ninety-two.
+
+00:34:21.938 --> 00:34:26.943
+Three: why does a five by five by three filter have seventy-five weights?
+
+00:34:26.943 --> 00:34:36.818
+And a sixty-four by sixty-four by three image through eight filters, three by three, padding one, stride one, with biases: shape and parameters?
+
+00:34:36.818 --> 00:34:41.892
+Sixty-four, sixty-four, eight, and two hundred and twenty-four parameters.
+

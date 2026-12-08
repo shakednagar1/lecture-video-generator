@@ -1,0 +1,3645 @@
+{
+ "id": "v07-decision-trees",
+ "number": 7,
+ "lecture": 3,
+ "lecture_title": "VC dimension and decision trees",
+ "title": "Decision trees: entropy, Gini and depth",
+ "subtitle": "Axis-aligned rules and trees, greedy learning, why accuracy is too greedy, surprise and entropy, growing a tree by hand, the Gini impurity, reading a real tree, depth, Exercise 2, and the lecturer's tree-versus-kNN exam question",
+ "source": "Week 3, slides 39-57, plus Gini, class strength and exam practice from Recitation 4, Exercise 2 and the exams",
+ "recitation": "Recitation 4, slides 27-42; Exercise 2, Part 6",
+ "duration": 3278.9,
+ "chapters": [
+  {
+   "title": "Welcome and recap",
+   "start": 0.0
+  },
+  {
+   "title": "Rectangles and trees",
+   "start": 110.72
+  },
+  {
+   "title": "Learning a tree greedily",
+   "start": 462.65
+  },
+  {
+   "title": "Surprise and entropy",
+   "start": 816.52
+  },
+  {
+   "title": "The entropy split score",
+   "start": 1172.38
+  },
+  {
+   "title": "Growing a tree by hand",
+   "start": 1585.92
+  },
+  {
+   "title": "Leaves and the algorithm",
+   "start": 1939.76
+  },
+  {
+   "title": "Gini and reading a tree",
+   "start": 2126.56
+  },
+  {
+   "title": "Depth and Exercise 2",
+   "start": 2651.23
+  },
+  {
+   "title": "Exam workshop and wrap-up",
+   "start": 2905.22
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   2.85,
+   "Welcome to Introduction to Machine Learning."
+  ],
+  [
+   2.85,
+   6.15,
+   "This is lecture three, video seven: decision trees."
+  ],
+  [
+   6.15,
+   9.44,
+   "How does a doctor decide whether a patient is sick?"
+  ],
+  [
+   9.44,
+   11.19,
+   "She does not run a formula."
+  ],
+  [
+   11.19,
+   15.65,
+   "She asks a few simple questions, one after another: is there a fever?"
+  ],
+  [
+   15.65,
+   17.59,
+   "Is the patient coughing a lot?"
+  ],
+  [
+   17.59,
+   24.77,
+   "Can a computer learn that chain of questions from examples, and how does it choose which question to ask first?"
+  ],
+  [
+   24.77,
+   30.98,
+   "In this video we build the whole answer: trees, entropy, Gini, depth, and the lecturer's exam question."
+  ],
+  [
+   31.98,
+   33.48,
+   "Three quick reminders."
+  ],
+  [
+   33.48,
+   39.8,
+   "First, the patients: each has a body temperature and a label, zero for healthy, one for sick."
+  ],
+  [
+   39.8,
+   48.36,
+   "A decision stump is one question about one feature with one threshold: is the temperature below thirty seven point seven five?"
+  ],
+  [
+   48.36,
+   50.6,
+   "Yes means healthy, no means sick."
+  ],
+  [
+   50.6,
+   55.15,
+   "We chose the threshold by accuracy, the fraction labeled correctly."
+  ],
+  [
+   55.15,
+   59.16,
+   "That is ERM: pick the rule with the smallest training loss."
+  ],
+  [
+   59.16,
+   62.9,
+   "Today we ask whether accuracy is always the best score."
+  ],
+  [
+   62.9,
+   64.19,
+   "Spoiler: it is not."
+  ],
+  [
+   64.89,
+   66.16,
+   "Second, proportions."
+  ],
+  [
+   66.16,
+   72.98,
+   "A group of eight training samples, six sick and two healthy, has proportions three quarters and one quarter."
+  ],
+  [
+   72.98,
+   79.04,
+   "That pair is the empirical label distribution of the group, the distribution we see in the data."
+  ],
+  [
+   79.04,
+   82.77,
+   "The majority label is the class with the larger proportion."
+  ],
+  [
+   83.47,
+   86.76,
+   "Third, logarithms, because entropy uses them."
+  ],
+  [
+   86.76,
+   94.29,
+   "Log base two of a number asks how many times I double one to reach it: for eight, three; for one, zero."
+  ],
+  [
+   94.29,
+   100.66,
+   "Two rules: minus log of p is log of one over p, and the log of a ratio is a difference."
+  ],
+  [
+   100.66,
+   107.75,
+   "So log of four over three is two minus one point five eight five, about zero point four one five."
+  ],
+  [
+   107.75,
+   110.02,
+   "We will meet this number again."
+  ],
+  [
+   110.72,
+   114.43,
+   "The core idea, with an everyday analogy: twenty questions."
+  ],
+  [
+   114.43,
+   117.31,
+   "Each yes or no answer cuts the possibilities."
+  ],
+  [
+   117.31,
+   119.36,
+   "A doctor asks: is there a fever?"
+  ],
+  [
+   119.36,
+   123.4,
+   "If yes, coughing, then breathing, until she reaches a decision."
+  ],
+  [
+   123.4,
+   129.86,
+   "A decision tree is a written down game of twenty questions, each about one feature and one threshold."
+  ],
+  [
+   129.86,
+   135.05,
+   "The computer will learn both the questions and their order from labeled examples."
+  ],
+  [
+   135.75,
+   137.47,
+   "Now the precise definition."
+  ],
+  [
+   137.47,
+   141.8,
+   "The hypothesis class of this lecture is axis-aligned decision rules."
+  ],
+  [
+   141.8,
+   150.02,
+   "We cut the feature space into M non overlapping boxes with sides parallel to the axes, which is why they are called axis aligned."
+  ],
+  [
+   150.02,
+   157.15,
+   "Every sample falls in exactly one box, so the boxes form a partition of the space, and each box carries a label."
+  ],
+  [
+   157.15,
+   160.98,
+   "To classify a new sample, find its box and output its label."
+  ],
+  [
+   161.68,
+   163.55,
+   "Here is the lecture's picture."
+  ],
+  [
+   163.55,
+   171.46,
+   "Dashed lines cut a plane into boxes, and a tree on the right describes the cuts: the root asks about x, the next nodes about y."
+  ],
+  [
+   171.46,
+   174.33,
+   "Here each of the eight points has its own box."
+  ],
+  [
+   174.33,
+   181.81,
+   "The slide is a little messy, so keep the message: a tree carves the plane into boxes, and every sample lands in one box."
+  ],
+  [
+   182.51,
+   184.52,
+   "Let's build one on real numbers."
+  ],
+  [
+   184.52,
+   188.48,
+   "These are nine patients, the very same ones we use again later."
+  ],
+  [
+   188.48,
+   193.06,
+   "Horizontally the temperature, vertically the number of coughs per minute."
+  ],
+  [
+   193.06,
+   195.76,
+   "Cyan dots are sick, pink rings are healthy."
+  ],
+  [
+   196.46,
+   199.81,
+   "The first question: is the temperature below thirty eight?"
+  ],
+  [
+   199.81,
+   201.09,
+   "It is a vertical line."
+  ],
+  [
+   201.09,
+   206.17,
+   "Everything on the left goes to the yes branch, everything on the right to the no branch."
+  ],
+  [
+   206.17,
+   209.47,
+   "That is a decision stump, and it is the root of the tree."
+  ],
+  [
+   210.17,
+   215.46,
+   "On the right side, we ask a second question: are there fewer than ten coughs per minute?"
+  ],
+  [
+   215.46,
+   218.83,
+   "It is a horizontal line, but only inside the right half."
+  ],
+  [
+   218.83,
+   221.77,
+   "This second question lives on the no branch only."
+  ],
+  [
+   221.77,
+   227.3,
+   "That is the difference from a plain list of stumps: the questions depend on earlier answers."
+  ],
+  [
+   228.0,
+   230.12,
+   "Finally, each box gets a label."
+  ],
+  [
+   230.12,
+   232.17,
+   "Left of thirty eight: healthy."
+  ],
+  [
+   232.17,
+   235.38,
+   "Right of thirty eight with few coughs: healthy."
+  ],
+  [
+   235.38,
+   238.45,
+   "Right of thirty eight with many coughs: sick."
+  ],
+  [
+   238.45,
+   240.22,
+   "Three boxes, three leaves."
+  ],
+  [
+   240.22,
+   246.44,
+   "This is the tree of lecture slide forty one, and it classifies all nine patients correctly."
+  ],
+  [
+   247.14,
+   252.03,
+   "To use the tree on a new patient, start at the root and follow the answers."
+  ],
+  [
+   252.03,
+   258.35,
+   "A patient with thirty nine point two degrees and fourteen coughs: temperature below thirty eight?"
+  ],
+  [
+   258.35,
+   258.55,
+   "No."
+  ],
+  [
+   258.55,
+   259.66,
+   "Coughs below ten?"
+  ],
+  [
+   259.66,
+   259.86,
+   "No."
+  ],
+  [
+   259.86,
+   261.09,
+   "The leaf says sick."
+  ],
+  [
+   261.09,
+   271.92,
+   "Important for the exam: prediction follows ONE path from the root to a leaf, with one comparison per node, so it takes at most as many steps as the depth of the tree."
+  ],
+  [
+   271.92,
+   273.94,
+   "This is why trees predict fast."
+  ],
+  [
+   274.64,
+   278.71,
+   "The recitation describes the same thing as a partition story."
+  ],
+  [
+   278.71,
+   281.37,
+   "Start with one big box: the whole space."
+  ],
+  [
+   281.37,
+   290.17,
+   "Pick an axis i and a value t, and cut the box into two: the points where feature i is above t, and the points where it is at most t."
+  ],
+  [
+   290.17,
+   292.3,
+   "Then repeat inside each new box."
+  ],
+  [
+   292.3,
+   298.5,
+   "A box we stop cutting becomes a leaf, and predicts the majority label of its training points."
+  ],
+  [
+   299.2,
+   301.56,
+   "Which partitions can a tree produce?"
+  ],
+  [
+   301.56,
+   305.69,
+   "The recitation calls this partition of the unit square invalid."
+  ],
+  [
+   305.69,
+   312.05,
+   "Look at the top half after the first full cut: we need a first cut that spans the entire top box."
+  ],
+  [
+   312.05,
+   319.32,
+   "The horizontal line at point six stops at point seven, and the vertical line at point seven stops at point six."
+  ],
+  [
+   319.32,
+   321.35,
+   "No cut goes all the way across."
+  ],
+  [
+   322.05,
+   333.45,
+   "The tell tale sign is this region: the area to the right of the vertical line, between point four and point six, joins with the area to the right of point seven above point six."
+  ],
+  [
+   333.45,
+   334.41,
+   "It is L shaped."
+  ],
+  [
+   334.41,
+   339.18,
+   "A tree only makes rectangles, because every cut splits a whole box in two."
+  ],
+  [
+   339.18,
+   345.81,
+   "Whenever you see lines that stop halfway, or a pinwheel pattern, the partition cannot come from a tree."
+  ],
+  [
+   346.51,
+   347.15,
+   "Why boxes?"
+  ],
+  [
+   347.15,
+   353.17,
+   "Every hypothesis class has an inductive bias: an assumption about what a good rule looks like."
+  ],
+  [
+   353.17,
+   356.75,
+   "Without one, as No Free Lunch told us, we learn nothing."
+  ],
+  [
+   356.75,
+   365.9,
+   "Axis aligned rules assume that a sensible decision is a sequence of thresholds on single features, like a doctor looking at fever and coughing."
+  ],
+  [
+   365.9,
+   369.48,
+   "When the truth looks like that, a tree fits beautifully."
+  ],
+  [
+   370.18,
+   384.03,
+   "But when the true boundary is a diagonal, say sick whenever the temperature plus the coughs is large, the bias is poor: a diagonal can only be approximated by a staircase of many small boxes, a deep tree that may overfit."
+  ],
+  [
+   384.03,
+   389.16,
+   "Trees are great when features act on their own, and weaker for slanted boundaries."
+  ],
+  [
+   389.86,
+   391.18,
+   "A bit of vocabulary."
+  ],
+  [
+   391.18,
+   397.82,
+   "A tree is built from nodes connected by edges, and here every node has two children, so it is binary."
+  ],
+  [
+   397.82,
+   401.24,
+   "The top node is the root, where every sample starts."
+  ],
+  [
+   401.24,
+   406.1,
+   "A node that asks a question is an internal node, and it is just one stump."
+  ],
+  [
+   406.1,
+   410.31,
+   "A node with no children is a leaf: it holds a label for its box."
+  ],
+  [
+   411.01,
+   416.65,
+   "The depth D of the tree is the number of questions on the longest path from root to leaf."
+  ],
+  [
+   416.65,
+   424.31,
+   "With two children per node, a tree of depth D has at most two to the power of D leaves: depth three, at most eight boxes."
+  ],
+  [
+   424.31,
+   430.64,
+   "Every axis aligned rule can be implemented as such a tree, so trees and AA rules are the same class."
+  ],
+  [
+   431.34,
+   432.37,
+   "Pause and think."
+  ],
+  [
+   432.37,
+   436.48,
+   "A tree has depth four, and every internal node has two children."
+  ],
+  [
+   436.48,
+   438.79,
+   "At most how many leaves can it have?"
+  ],
+  [
+   438.79,
+   441.23,
+   "Pause the video if you need more time."
+  ],
+  [
+   446.23,
+   448.09,
+   "The answer is C, sixteen."
+  ],
+  [
+   448.09,
+   453.68,
+   "Each new level doubles the number of boxes: one, two, four, eight, sixteen."
+  ],
+  [
+   453.68,
+   457.26,
+   "In general at most two to the power of D leaves."
+  ],
+  [
+   457.26,
+   461.95,
+   "A tree can also have fewer leaves, if some branches stop early."
+  ],
+  [
+   462.65,
+   464.16,
+   "How do we learn a tree?"
+  ],
+  [
+   464.16,
+   468.93,
+   "We would love ERM: look at all trees and pick the smallest training loss."
+  ],
+  [
+   468.93,
+   475.07,
+   "But there are infinitely many trees, and finding the exact best is computationally infeasible."
+  ],
+  [
+   475.07,
+   482.79,
+   "So we use a greedy method: like driving to a new city without a map, always taking the turn that looks best right now."
+  ],
+  [
+   482.79,
+   486.25,
+   "It is fast and usually good, but not guaranteed best."
+  ],
+  [
+   486.25,
+   489.39,
+   "The greedy idea here: learn one stump at a time."
+  ],
+  [
+   490.09,
+   491.99,
+   "Here is the learning procedure."
+  ],
+  [
+   491.99,
+   497.95,
+   "We start at a node with a group of training samples; at the root, that is the whole training set."
+  ],
+  [
+   497.95,
+   504.58,
+   "Step one: choose a decision rule, a feature and a threshold, and split the samples between the two children."
+  ],
+  [
+   504.58,
+   511.76,
+   "Step two: if we stop, the child becomes a leaf and predicts the majority label; otherwise it gets the same treatment."
+  ],
+  [
+   511.76,
+   515.38,
+   "The whole question is: how do we choose the rule at a node?"
+  ],
+  [
+   516.08,
+   518.71,
+   "First idea: choose the rule by accuracy."
+  ],
+  [
+   518.71,
+   527.92,
+   "Loop over all features, and over all thresholds, and keep the rule with the best accuracy, where each child predicts its own majority label."
+  ],
+  [
+   527.92,
+   534.23,
+   "Let's try it on the eight patients of video six, sorted by temperature: four healthy, four sick."
+  ],
+  [
+   534.23,
+   541.52,
+   "For now, temperature is our only feature, but the same loop would also run over coughs, age, height, and so on."
+  ],
+  [
+   542.22,
+   550.9,
+   "Threshold thirty six: the left child is empty and the right child holds all eight patients, four and four, so four of eight."
+  ],
+  [
+   550.9,
+   562.44,
+   "Thirty six point five: the left child has one healthy patient, one out of one, and the right child seven patients with four sick, four of seven: total five of eight."
+  ],
+  [
+   562.44,
+   567.2,
+   "Keep going: at thirty seven, six; at thirty seven point five, seven."
+  ],
+  [
+   567.2,
+   576.78,
+   "At thirty eight, the left child is four healthy, four of four, and the right is four sick, four of four: eight of eight, a perfect split."
+  ],
+  [
+   577.48,
+   580.15,
+   "Past thirty eight the accuracy drops again."
+  ],
+  [
+   580.15,
+   589.39,
+   "At thirty eight point five, the left child has four healthy and one sick, so four out of five, the right child is three out of three: seven in total."
+  ],
+  [
+   589.39,
+   592.49,
+   "The table is a hill with its peak at thirty eight."
+  ],
+  [
+   592.49,
+   599.25,
+   "We check only thresholds at training values, because a threshold between two neighbours gives the same split."
+  ],
+  [
+   599.95,
+   603.37,
+   "Important for the exam: the cost of the learning loop."
+  ],
+  [
+   603.37,
+   615.98,
+   "At every node we go over all the features, and for each feature over all candidate thresholds, and score each split: with the data sorted once per feature, about d times n times the number of leaves."
+  ],
+  [
+   615.98,
+   617.81,
+   "Training a tree is expensive."
+  ],
+  [
+   617.81,
+   622.69,
+   "Prediction follows one path from the root to a leaf, one comparison per node."
+  ],
+  [
+   622.69,
+   628.14,
+   "kNN is the opposite: training just stores the data, and all the work is at prediction."
+  ],
+  [
+   628.14,
+   634.34,
+   "The lecturer asked exactly this in his twenty twenty six Moed A, question two, which we solve at the end."
+  ],
+  [
+   635.04,
+   637.52,
+   "But accuracy is sometimes too greedy."
+  ],
+  [
+   637.52,
+   639.52,
+   "Here is the lecture's example."
+  ],
+  [
+   639.52,
+   648.61,
+   "Fifteen samples: twelve happy faces, which are the positive class, and three frowns, the negative class, sitting together in the middle."
+  ],
+  [
+   648.61,
+   654.42,
+   "We are looking for a horizontal split, and there are two candidates, line A and line B."
+  ],
+  [
+   654.42,
+   655.49,
+   "Which is better?"
+  ],
+  [
+   656.19,
+   657.48,
+   "Line A is high."
+  ],
+  [
+   657.48,
+   662.22,
+   "Above it, ten faces: seven positive and three negative."
+  ],
+  [
+   662.22,
+   665.24,
+   "Below it, five faces, all positive."
+  ],
+  [
+   665.94,
+   667.16,
+   "Line B is lower."
+  ],
+  [
+   667.16,
+   671.75,
+   "Above it fourteen faces: eleven positive and three negative."
+  ],
+  [
+   671.75,
+   674.2,
+   "Below it just one positive face."
+  ],
+  [
+   674.9,
+   676.3,
+   "Now measure accuracy."
+  ],
+  [
+   676.3,
+   680.92,
+   "Both sides of A predict positive, which is the majority on each side."
+  ],
+  [
+   680.92,
+   684.67,
+   "That gives seven plus five, twelve right out of fifteen."
+  ],
+  [
+   684.67,
+   688.55,
+   "For B: eleven plus one, again twelve right out of fifteen."
+  ],
+  [
+   688.55,
+   688.95,
+   "A tie."
+  ],
+  [
+   688.95,
+   700.19,
+   "In fact, in every split of this picture the majority on both sides is positive, so accuracy gives twelve fifteenths every time and cannot tell any split from any other."
+  ],
+  [
+   700.89,
+   702.82,
+   "And yet, A is clearly better."
+  ],
+  [
+   702.82,
+   708.82,
+   "It carved out a large pure region: five faces that are all positive and need no more work."
+  ],
+  [
+   708.82,
+   715.95,
+   "The other node, seven tenths positive, is still mixed and needs more splits, but the pure part is finished."
+  ],
+  [
+   715.95,
+   718.08,
+   "B only peeled off a single face."
+  ],
+  [
+   718.08,
+   725.14,
+   "Accuracy is blind to this progress, because it only looks at the majority, never at how mixed the node is."
+  ],
+  [
+   725.14,
+   727.34,
+   "We need a score that sees purity."
+  ],
+  [
+   728.04,
+   730.79,
+   "The fix starts with a change of viewpoint."
+  ],
+  [
+   730.79,
+   741.27,
+   "Instead of returning one label, let each node return the probability of each class: simply count the training examples of each class and report the proportions."
+  ],
+  [
+   741.27,
+   745.72,
+   "Above A the node says: seven tenths positive, three tenths negative."
+  ],
+  [
+   745.72,
+   749.32,
+   "Below A it says: one, zero, a hundred percent positive."
+  ],
+  [
+   749.32,
+   753.12,
+   "This vector is more informative than a bare majority vote."
+  ],
+  [
+   753.82,
+   757.27,
+   "Think of what we want from a good split: no surprises."
+  ],
+  [
+   757.27,
+   762.58,
+   "If a node says one, zero, and we meet a positive face, we are not surprised at all."
+  ],
+  [
+   762.58,
+   770.37,
+   "If a node says seven tenths, three tenths, a positive face is a little surprising, and a negative face is more surprising."
+  ],
+  [
+   770.37,
+   774.27,
+   "So the question is: how do we measure surprise with a number?"
+  ],
+  [
+   774.27,
+   776.0,
+   "That is information theory."
+  ],
+  [
+   776.7,
+   777.72,
+   "Pause and think."
+  ],
+  [
+   777.72,
+   783.2,
+   "Take the eight patient table, and the rule: temperature below thirty eight point five."
+  ],
+  [
+   783.2,
+   785.94,
+   "Each child predicts its own majority label."
+  ],
+  [
+   785.94,
+   787.28,
+   "What is the accuracy?"
+  ],
+  [
+   787.28,
+   789.7,
+   "Pause the video if you need more time."
+  ],
+  [
+   794.7,
+   796.79,
+   "The answer is C, seven eighths."
+  ],
+  [
+   796.79,
+   805.6,
+   "The left child holds the five patients below thirty eight point five: four healthy and one sick, majority healthy, so four correct."
+  ],
+  [
+   805.6,
+   809.3,
+   "The right child holds three sick patients, all correct."
+  ],
+  [
+   809.3,
+   811.86,
+   "Four plus three is seven out of eight."
+  ],
+  [
+   811.86,
+   815.82,
+   "The best threshold is thirty eight with eight out of eight."
+  ],
+  [
+   816.52,
+   817.98,
+   "Let's measure surprise."
+  ],
+  [
+   817.98,
+   820.39,
+   "An everyday analogy: a weather report."
+  ],
+  [
+   820.39,
+   825.9,
+   "If it says the sun will rise tomorrow, you learn nothing, you are not surprised at all."
+  ],
+  [
+   825.9,
+   831.09,
+   "If it says it will snow in the desert, you are very surprised, and it is big news."
+  ],
+  [
+   831.09,
+   833.94,
+   "The rarer the event, the bigger the surprise."
+  ],
+  [
+   833.94,
+   836.73,
+   "Surprise should be zero for a certain event."
+  ],
+  [
+   837.43,
+   838.28,
+   "Some events."
+  ],
+  [
+   838.28,
+   843.0,
+   "A fair coin lands heads, probability one half: one bit of surprise."
+  ],
+  [
+   843.0,
+   846.52,
+   "A face of a four sided die, one quarter: two bits."
+  ],
+  [
+   846.52,
+   848.91,
+   "One card out of eight: three bits."
+  ],
+  [
+   848.91,
+   855.89,
+   "Each time the probability halves, the surprise grows by one bit, the unit when we use log base two."
+  ],
+  [
+   855.89,
+   863.07,
+   "A very rare event has a huge surprise: as the probability goes to zero, the surprise goes to infinity."
+  ],
+  [
+   863.07,
+   865.46,
+   "Now let's write this as a formula."
+  ],
+  [
+   866.16,
+   871.72,
+   "The surprise, or information, of an event with probability p is the log of one over p."
+  ],
+  [
+   871.72,
+   873.92,
+   "Base two gives the answer in bits."
+  ],
+  [
+   873.92,
+   878.84,
+   "Any other base would just rescale the numbers, and rank splits the same way."
+  ],
+  [
+   879.54,
+   885.8,
+   "For a fair coin, p equals one half, one over p is two, and the log of two is one bit."
+  ],
+  [
+   886.5,
+   890.47,
+   "For p equal one eighth, the log of eight is three bits."
+  ],
+  [
+   890.47,
+   895.38,
+   "For a sure event, p equals one, the log of one is zero: no surprise."
+  ],
+  [
+   895.38,
+   901.6,
+   "And as p shrinks to zero, one over p grows without limit, so the surprise is infinite."
+  ],
+  [
+   902.3,
+   905.99,
+   "A node has C classes with proportions p one up to p C."
+  ],
+  [
+   905.99,
+   912.36,
+   "Each class brings its own surprise, log of one over p c, and it happens with probability p c."
+  ],
+  [
+   912.36,
+   918.25,
+   "The average surprise is the sum over c from one to C of p c times log of one over p c."
+  ],
+  [
+   918.25,
+   921.47,
+   "This average is called the entropy of the node."
+  ],
+  [
+   922.17,
+   930.37,
+   "Using the rule that log of one over p is minus log of p, we get the usual form: minus the sum of p c times log of p c."
+  ],
+  [
+   930.37,
+   932.87,
+   "That is the entropy, written H of p."
+  ],
+  [
+   932.87,
+   938.64,
+   "It was introduced by Claude Shannon in nineteen forty eight to measure uncertainty."
+  ],
+  [
+   939.34,
+   940.13,
+   "Now numbers."
+  ],
+  [
+   940.13,
+   945.79,
+   "The node with six sick and two healthy has proportions three quarters and one quarter."
+  ],
+  [
+   945.79,
+   951.38,
+   "Plug in: three quarters times log of four thirds, plus one quarter times log of four."
+  ],
+  [
+   952.08,
+   960.65,
+   "The log of four thirds is the number we computed earlier, zero point four one five, and the log of four is exactly two."
+  ],
+  [
+   960.65,
+   967.35,
+   "So: zero point seven five times zero point four one five, plus zero point two five times two."
+  ],
+  [
+   968.05,
+   974.2,
+   "That is zero point three one one, plus zero point five, equals zero point eight one one bits."
+  ],
+  [
+   974.2,
+   978.3,
+   "This is the entropy of the node with six sick and two healthy."
+  ],
+  [
+   979.0,
+   982.01,
+   "Entropy as a measure of how mixed a node is."
+  ],
+  [
+   982.01,
+   989.81,
+   "A pure node, eight sick and nobody else: one class with probability one, entropy zero bits, nothing is surprising."
+  ],
+  [
+   989.81,
+   993.64,
+   "Six sick and two healthy: zero point eight one one bits."
+  ],
+  [
+   993.64,
+   1001.03,
+   "Four sick and four healthy, a perfect fifty fifty mix: one bit, the most surprising a two class node can be."
+  ],
+  [
+   1001.03,
+   1004.8,
+   "Pure means entropy zero, a fifty fifty mix the highest."
+  ],
+  [
+   1004.8,
+   1009.38,
+   "We want splits whose children are as pure as possible: low entropy."
+  ],
+  [
+   1010.08,
+   1012.05,
+   "Where is the entropy largest?"
+  ],
+  [
+   1012.05,
+   1016.67,
+   "When all classes are equally likely: every proportion is one over C."
+  ],
+  [
+   1016.67,
+   1018.5,
+   "Plug that into the formula."
+  ],
+  [
+   1019.2,
+   1023.29,
+   "There are C identical terms, and C times one over C is one."
+  ],
+  [
+   1023.29,
+   1026.13,
+   "Then minus log of one over C is log of C."
+  ],
+  [
+   1026.13,
+   1032.22,
+   "So the largest possible entropy is log of C: one bit for two classes, two bits for four."
+  ],
+  [
+   1032.22,
+   1036.51,
+   "The recitation states that equal proportions give the maximum."
+  ],
+  [
+   1037.21,
+   1045.42,
+   "With two classes the worst case is one bit, with four classes two bits: the more classes, the more there can be to be surprised about."
+  ],
+  [
+   1046.12,
+   1047.92,
+   "And the smallest entropy?"
+  ],
+  [
+   1047.92,
+   1054.2,
+   "A pure node, where one class j has probability one: minus one times log of one is zero."
+  ],
+  [
+   1054.2,
+   1060.7,
+   "The other classes have probability zero, and by convention zero times log of zero is zero."
+  ],
+  [
+   1060.7,
+   1064.31,
+   "So the entropy always lies between zero and log C."
+  ],
+  [
+   1065.01,
+   1070.79,
+   "The entropy of a two class node as a function of p, the fraction of positive samples."
+  ],
+  [
+   1070.79,
+   1082.55,
+   "At one half it is one bit; at three quarters, zero point eight one one, our worked example; at twelve fifteenths, the fifteen faces, zero point seven two two, computed next."
+  ],
+  [
+   1082.55,
+   1086.49,
+   "At p zero or one the node is pure and the entropy is zero."
+  ],
+  [
+   1086.49,
+   1093.42,
+   "The curve is an arch, symmetric, since swapping the two classes does not change how mixed the node is."
+  ],
+  [
+   1094.12,
+   1098.18,
+   "A numerical check on the fifteen faces of the failure example."
+  ],
+  [
+   1098.18,
+   1104.2,
+   "Twelve positive and three negative: the proportions are zero point eight and zero point two."
+  ],
+  [
+   1104.9,
+   1111.96,
+   "The entropy is zero point eight times log of one point two five, plus zero point two times log of five."
+  ],
+  [
+   1111.96,
+   1118.74,
+   "That is zero point two five eight, plus zero point four six four, so zero point seven two two bits."
+  ],
+  [
+   1118.74,
+   1127.99,
+   "Remember this: it is the value on the entropy curve, and it is the same number the slide shows in base ten as zero point two one seven."
+  ],
+  [
+   1128.69,
+   1129.8,
+   "Pause and think."
+  ],
+  [
+   1129.8,
+   1132.99,
+   "A node has one sick and three healthy samples."
+  ],
+  [
+   1132.99,
+   1134.93,
+   "What is its entropy in bits?"
+  ],
+  [
+   1134.93,
+   1142.0,
+   "You may use: log base two of four is two, and log base two of four thirds is zero point four one five."
+  ],
+  [
+   1142.0,
+   1144.63,
+   "Pause the video if you need more time."
+  ],
+  [
+   1149.63,
+   1152.44,
+   "The answer is B, zero point eight one one."
+  ],
+  [
+   1152.44,
+   1155.84,
+   "The proportions are one quarter and three quarters."
+  ],
+  [
+   1155.84,
+   1163.4,
+   "One quarter times log of four is a half, and three quarters times log of four thirds is zero point three one one."
+  ],
+  [
+   1163.4,
+   1171.68,
+   "Together zero point eight one one bits, the same as the six sick, two healthy node: entropy depends only on the proportions."
+  ],
+  [
+   1172.38,
+   1174.57,
+   "Now we connect entropy to learning."
+  ],
+  [
+   1174.57,
+   1178.87,
+   "Accuracy only sees the majority, so we want a score that sees purity."
+  ],
+  [
+   1178.87,
+   1187.22,
+   "The idea: let every leaf predict its class proportions, and ask how surprised the model is by the true labels of the training samples."
+  ],
+  [
+   1187.22,
+   1193.89,
+   "The total surprise is a loss we can minimize, and it is exactly the weighted average entropy of the leaves."
+  ],
+  [
+   1193.89,
+   1196.19,
+   "That is why entropy appears in trees."
+  ],
+  [
+   1196.89,
+   1200.13,
+   "Now we connect surprise to a loss we can minimize."
+  ],
+  [
+   1200.13,
+   1204.15,
+   "A hypothesis h can be scored on N training points in two ways."
+  ],
+  [
+   1204.15,
+   1209.99,
+   "First, the error rate: the fraction of points where the prediction differs from the label."
+  ],
+  [
+   1209.99,
+   1214.0,
+   "That is one minus the accuracy, the score we have used so far."
+  ],
+  [
+   1214.7,
+   1218.06,
+   "Second, the log loss, also called maximum likelihood."
+  ],
+  [
+   1218.06,
+   1221.09,
+   "The model gives a probability p h to each label."
+  ],
+  [
+   1221.09,
+   1228.43,
+   "For every training point, take the surprise of the true label: log of one over the probability the model gave to it."
+  ],
+  [
+   1228.43,
+   1230.26,
+   "Then average over the points."
+  ],
+  [
+   1230.26,
+   1235.13,
+   "A model that gave probability one to every true label has no surprise at all."
+  ],
+  [
+   1235.83,
+   1242.34,
+   "Now let every leaf of the tree predict its own empirical label distribution, its class proportions."
+  ],
+  [
+   1242.34,
+   1244.44,
+   "Look at the samples of one leaf."
+  ],
+  [
+   1244.44,
+   1251.94,
+   "A fraction p c of them have label c, and each of those samples contributes the same surprise, log of one over p c."
+  ],
+  [
+   1251.94,
+   1260.62,
+   "So the leaf's total surprise is the number of samples in the leaf, n leaf, times the sum over classes of p c times log one over p c."
+  ],
+  [
+   1261.32,
+   1264.25,
+   "And that sum is exactly the entropy of the leaf."
+  ],
+  [
+   1264.25,
+   1268.64,
+   "So the surprise of one leaf equals n leaf times the entropy of the leaf."
+  ],
+  [
+   1269.34,
+   1279.06,
+   "Add up all the leaves and divide by N: the log loss of the tree is the weighted average of the leaf entropies, each leaf weighted by the fraction of samples it holds."
+  ],
+  [
+   1279.06,
+   1285.56,
+   "That is the split criterion of the next slide: minimizing the log loss means making the weighted entropy small."
+  ],
+  [
+   1286.26,
+   1289.82,
+   "Here is the entropy based decision rule in a single line."
+  ],
+  [
+   1289.82,
+   1304.82,
+   "For a split of n samples into a left child with n L samples and a right child with n R samples, the score is the weighted average entropy: n L over n times the entropy of the left child, plus n R over n times the entropy of the right child."
+  ],
+  [
+   1305.52,
+   1308.72,
+   "Important for the exam: the criterion is a recipe."
+  ],
+  [
+   1308.72,
+   1315.71,
+   "Loop over all dimensions and all thresholds, compute this weighted entropy for each, and pick the lowest one."
+  ],
+  [
+   1315.71,
+   1327.07,
+   "In the lecturer's Moed A question two, the official answer describes tree training as going over all features of every sample and computing the entropy, or the accuracy, of each split."
+  ],
+  [
+   1327.07,
+   1330.98,
+   "Lower is better: zero means both children are perfectly pure."
+  ],
+  [
+   1331.68,
+   1332.44,
+   "Why weighted?"
+  ],
+  [
+   1332.44,
+   1337.79,
+   "Because a child with one sample should not count as much as a child with a hundred samples."
+  ],
+  [
+   1337.79,
+   1341.43,
+   "A pure child of one sample is easy to get, but it says little."
+  ],
+  [
+   1341.43,
+   1346.25,
+   "The weights are exactly the fractions that came out of the derivation we just did."
+  ],
+  [
+   1346.95,
+   1351.4,
+   "Time to try the new score on the example that defeated accuracy."
+  ],
+  [
+   1351.4,
+   1356.13,
+   "Remember: accuracy gave a tie, twelve fifteenths, to splits A and B."
+  ],
+  [
+   1356.13,
+   1361.07,
+   "We will score three things: not splitting at all, split A, and split B."
+  ],
+  [
+   1361.07,
+   1363.36,
+   "The lowest weighted entropy wins."
+  ],
+  [
+   1364.06,
+   1368.54,
+   "Back to the fifteen faces, with base ten logs, as the slide does."
+  ],
+  [
+   1368.54,
+   1372.26,
+   "Before any split: three frowns and twelve happy faces."
+  ],
+  [
+   1372.26,
+   1387.06,
+   "The score is one fifteenth times three log of fifteen over three, plus twelve log of fifteen over twelve, which is zero point two one seven: the entropy we computed, zero point seven two two bits, in base ten units."
+  ],
+  [
+   1387.76,
+   1388.42,
+   "Split A."
+  ],
+  [
+   1388.42,
+   1392.24,
+   "Above A, ten faces: three frowns, seven happy."
+  ],
+  [
+   1392.24,
+   1397.63,
+   "Below A, five happy faces: a pure region, and log of one is zero."
+  ],
+  [
+   1397.63,
+   1406.26,
+   "One fifteenth times three log of ten thirds, plus seven log of ten sevenths: zero point one seven seven."
+  ],
+  [
+   1406.96,
+   1407.68,
+   "Split B."
+  ],
+  [
+   1407.68,
+   1412.35,
+   "Above B, fourteen faces: three frowns, eleven happy."
+  ],
+  [
+   1412.35,
+   1414.51,
+   "Below B, one happy face."
+  ],
+  [
+   1414.51,
+   1417.57,
+   "That gives zero point two one one."
+  ],
+  [
+   1418.27,
+   1419.39,
+   "Lower is better."
+  ],
+  [
+   1419.39,
+   1426.77,
+   "A gives zero point one seven seven, B zero point two one one, and doing nothing zero point two one seven."
+  ],
+  [
+   1426.77,
+   1430.99,
+   "Entropy picks A, as our eyes said, while accuracy saw a tie."
+  ],
+  [
+   1430.99,
+   1443.01,
+   "In bits the numbers are zero point five eight eight, zero point seven zero zero and zero point seven two two: multiply by log base two of ten, about three point three two."
+  ],
+  [
+   1443.71,
+   1447.27,
+   "The recitation writes the same criterion as an algorithm."
+  ],
+  [
+   1447.27,
+   1453.7,
+   "Loop over each feature j and each sample x, using its value as the threshold, and split the box in two."
+  ],
+  [
+   1453.7,
+   1457.38,
+   "Compute the entropy of each box and their weighted average."
+  ],
+  [
+   1457.38,
+   1463.62,
+   "Keep the split if it beats the best so far and is strictly lower than the entropy of the parent box."
+  ],
+  [
+   1463.62,
+   1465.12,
+   "Why that last condition?"
+  ],
+  [
+   1465.82,
+   1475.35,
+   "Look at four points with the classic XOR pattern: the points at zero zero and one one are healthy, the points at zero one and one zero are sick."
+  ],
+  [
+   1475.35,
+   1478.66,
+   "The parent has two of each, so one bit of entropy."
+  ],
+  [
+   1479.36,
+   1482.36,
+   "Try the split on the first feature at one half."
+  ],
+  [
+   1482.36,
+   1486.43,
+   "Each child holds one healthy and one sick patient: one bit each."
+  ],
+  [
+   1486.43,
+   1491.21,
+   "The weighted score is half times one plus half times one, which is one bit."
+  ],
+  [
+   1491.21,
+   1494.14,
+   "The same happens for every other single split."
+  ],
+  [
+   1494.84,
+   1500.35,
+   "One is not smaller than one, so no split improves the parent, and the algorithm stops."
+  ],
+  [
+   1500.35,
+   1503.17,
+   "The extra condition prevents useless splits."
+  ],
+  [
+   1503.17,
+   1514.26,
+   "It also shows a weakness of greedy learning: a depth two tree would solve XOR perfectly, but the greedy criterion cannot see it, because no single question helps on its own."
+  ],
+  [
+   1514.96,
+   1517.35,
+   "The recitation adds rules of thumb."
+  ],
+  [
+   1517.35,
+   1525.83,
+   "Entropy based trees often generalize better, especially on noisy data, while accuracy can work well on small clean datasets."
+  ],
+  [
+   1525.83,
+   1528.49,
+   "These are rules of thumb, not theorems."
+  ],
+  [
+   1528.49,
+   1535.6,
+   "The solid argument is the lecture's fifteen faces: entropy sees purity, accuracy only sees the majority."
+  ],
+  [
+   1535.6,
+   1540.52,
+   "And the criterion is a hyperparameter, to be chosen on a validation set."
+  ],
+  [
+   1541.22,
+   1542.25,
+   "Pause and think."
+  ],
+  [
+   1542.25,
+   1544.38,
+   "A node with ten samples is split."
+  ],
+  [
+   1544.38,
+   1548.25,
+   "The left child has four healthy samples, all the same class."
+  ],
+  [
+   1548.25,
+   1551.41,
+   "The right child has three healthy and three sick."
+  ],
+  [
+   1551.41,
+   1553.79,
+   "What is the weighted entropy in bits?"
+  ],
+  [
+   1553.79,
+   1556.24,
+   "Pause the video if you need more time."
+  ],
+  [
+   1561.24,
+   1563.58,
+   "The answer is B, zero point six."
+  ],
+  [
+   1563.58,
+   1567.75,
+   "The left child is pure, entropy zero, weight four tenths."
+  ],
+  [
+   1567.75,
+   1573.09,
+   "The right child is a fifty fifty mix, entropy one bit, weight six tenths."
+  ],
+  [
+   1573.09,
+   1578.71,
+   "Zero point four times zero, plus zero point six times one, is zero point six."
+  ],
+  [
+   1578.71,
+   1585.22,
+   "The pure child contributes nothing, and the mixed child counts in proportion to its size."
+  ],
+  [
+   1585.92,
+   1589.73,
+   "Now the lecture's big worked example: growing a tree by hand."
+  ],
+  [
+   1589.73,
+   1593.61,
+   "Nine patients, described by temperature and coughs per minute."
+  ],
+  [
+   1593.61,
+   1595.8,
+   "Six are healthy and three are sick."
+  ],
+  [
+   1595.8,
+   1601.99,
+   "The coordinates are read off the lecture's plot, so treat them as accurate to the plot's precision."
+  ],
+  [
+   1601.99,
+   1607.42,
+   "We will split greedily with the entropy criterion, exactly as the pseudo-code will say."
+  ],
+  [
+   1608.12,
+   1610.85,
+   "Step zero: how mixed is the whole group?"
+  ],
+  [
+   1610.85,
+   1616.02,
+   "Six healthy and three sick, so the proportions are two thirds and one third."
+  ],
+  [
+   1616.72,
+   1622.5,
+   "The entropy is two thirds times log of three halves, plus one third times log of three."
+  ],
+  [
+   1623.2,
+   1632.79,
+   "The log of three halves is the log of three minus the log of two, which is one point five eight five minus one, so zero point five eight five."
+  ],
+  [
+   1632.79,
+   1635.9,
+   "The log of three is one point five eight five."
+  ],
+  [
+   1636.6,
+   1644.74,
+   "So the entropy of the root is zero point three nine zero plus zero point five two eight, equals zero point nine one eight bits."
+  ],
+  [
+   1644.74,
+   1649.61,
+   "That is the number to beat: we want a split whose weighted entropy is lower."
+  ],
+  [
+   1650.31,
+   1651.6,
+   "Now try candidates."
+  ],
+  [
+   1651.6,
+   1654.74,
+   "Candidate one: temperature below thirty eight."
+  ],
+  [
+   1654.74,
+   1666.0,
+   "The left child gets the patients at thirty six point five, thirty seven, thirty seven point two and thirty seven point five: four patients, all healthy, a pure node."
+  ],
+  [
+   1666.0,
+   1674.19,
+   "The right child gets the other five: two healthy, at thirty eight point five and thirty nine point five, and three sick."
+  ],
+  [
+   1674.89,
+   1681.43,
+   "The right child has two healthy and three sick, so the proportions are two fifths and three fifths."
+  ],
+  [
+   1681.43,
+   1687.7,
+   "Its entropy is two fifths times log of five halves, plus three fifths times log of five thirds."
+  ],
+  [
+   1688.4,
+   1696.14,
+   "The log of five halves is one point three two two, and the log of five thirds is zero point seven three seven."
+  ],
+  [
+   1696.14,
+   1707.17,
+   "Zero point four times one point three two two is zero point five two nine, and zero point six times zero point seven three seven is zero point four four two."
+  ],
+  [
+   1707.17,
+   1710.05,
+   "Together: zero point nine seven one bits."
+  ],
+  [
+   1710.05,
+   1713.15,
+   "Nearly a fifty fifty mix, so nearly one bit."
+  ],
+  [
+   1713.85,
+   1719.0,
+   "The left child is pure: entropy zero, and it holds four of the nine patients."
+  ],
+  [
+   1719.0,
+   1724.21,
+   "The right child has entropy zero point nine seven one, and holds five of nine."
+  ],
+  [
+   1724.21,
+   1733.17,
+   "The weighted entropy is four ninths times zero, plus five ninths times zero point nine seven one, which is zero point five three nine."
+  ],
+  [
+   1733.17,
+   1735.98,
+   "It dropped from zero point nine one eight."
+  ],
+  [
+   1736.68,
+   1739.73,
+   "Candidate two: coughs per minute below ten."
+  ],
+  [
+   1739.73,
+   1746.05,
+   "The left child holds three patients, with eight, three and six coughs: all healthy, pure."
+  ],
+  [
+   1746.05,
+   1754.15,
+   "The right child holds the other six: three healthy, with fourteen, thirteen and twenty two coughs, and three sick."
+  ],
+  [
+   1754.15,
+   1756.0,
+   "A perfect fifty fifty mix."
+  ],
+  [
+   1756.7,
+   1761.47,
+   "The left child has entropy zero, the right child has entropy one bit."
+  ],
+  [
+   1761.47,
+   1764.03,
+   "Weights: three ninths and six ninths."
+  ],
+  [
+   1764.03,
+   1771.58,
+   "The weighted entropy is three ninths times zero plus six ninths times one, which is zero point six six seven."
+  ],
+  [
+   1772.28,
+   1772.79,
+   "Compare."
+  ],
+  [
+   1772.79,
+   1775.3,
+   "The root has zero point nine one eight."
+  ],
+  [
+   1775.3,
+   1782.57,
+   "Coughs below ten gives zero point six six seven, temperature below thirty eight gives zero point five three nine."
+  ],
+  [
+   1782.57,
+   1786.49,
+   "Lower is better, so we choose temperature below thirty eight."
+  ],
+  [
+   1786.49,
+   1796.59,
+   "The lecture only shows these two candidates, but I checked every threshold on both features, and zero point five three nine really is the smallest available."
+  ],
+  [
+   1797.29,
+   1798.17,
+   "Let's draw it."
+  ],
+  [
+   1798.17,
+   1801.52,
+   "The root asks: is the temperature below thirty eight?"
+  ],
+  [
+   1801.52,
+   1808.6,
+   "The left child holds four healthy patients, so it is pure: we stop, and it becomes a leaf that predicts healthy."
+  ],
+  [
+   1808.6,
+   1810.37,
+   "Nothing more to learn there."
+  ],
+  [
+   1811.07,
+   1814.72,
+   "The right child is still mixed: two healthy, three sick."
+  ],
+  [
+   1814.72,
+   1818.12,
+   "We repeat the procedure on just these five patients."
+  ],
+  [
+   1818.12,
+   1829.99,
+   "Try coughs below ten: the left side gets the two healthy patients, with three and six coughs, and the right side gets the three sick patients, with fifteen, twelve and twenty coughs."
+  ],
+  [
+   1829.99,
+   1833.65,
+   "Both children are pure, so the weighted entropy is zero."
+  ],
+  [
+   1833.65,
+   1836.84,
+   "Nothing can beat zero, so this is the best split."
+  ],
+  [
+   1837.54,
+   1839.13,
+   "Now every leaf is pure."
+  ],
+  [
+   1839.13,
+   1842.98,
+   "The final tree: temperature below thirty eight, healthy."
+  ],
+  [
+   1842.98,
+   1846.21,
+   "Otherwise coughs below ten, healthy, else sick."
+  ],
+  [
+   1846.21,
+   1853.1,
+   "It is the same tree as the lecture's slide forty one, and it classifies all nine patients correctly."
+  ],
+  [
+   1853.8,
+   1863.77,
+   "Watch the weighted entropy along the way: zero point nine one eight at the root, zero point five three nine after the first split, and zero after the second."
+  ],
+  [
+   1863.77,
+   1869.23,
+   "Each greedy step makes the leaves purer, which is exactly what the criterion asks for."
+  ],
+  [
+   1869.93,
+   1872.02,
+   "When do we stop growing a branch?"
+  ],
+  [
+   1872.02,
+   1883.45,
+   "The lecture gives three reasons: the node is pure, the maximum depth is reached, or too few samples are left; the recitation's algorithm has the first two as its steps one and two."
+  ],
+  [
+   1883.45,
+   1888.71,
+   "And a fourth: when no split beats the entropy of the parent, as in the XOR example."
+  ],
+  [
+   1888.71,
+   1892.58,
+   "In all cases the node becomes a leaf with the majority label."
+  ],
+  [
+   1893.28,
+   1894.35,
+   "Pause and think."
+  ],
+  [
+   1894.35,
+   1897.74,
+   "A node contains one healthy and four sick patients."
+  ],
+  [
+   1897.74,
+   1899.61,
+   "What is its entropy in bits?"
+  ],
+  [
+   1899.61,
+   1907.79,
+   "You may use: log base two of five is two point three two two, and log base two of five fourths is zero point three two two."
+  ],
+  [
+   1907.79,
+   1910.32,
+   "Pause the video if you need more time."
+  ],
+  [
+   1915.32,
+   1918.18,
+   "The answer is B, zero point seven two two."
+  ],
+  [
+   1918.18,
+   1931.24,
+   "The proportions are one fifth and four fifths: one fifth times two point three two two is zero point four six four, and four fifths times zero point three two two is zero point two five eight."
+  ],
+  [
+   1931.24,
+   1939.06,
+   "Together zero point seven two two, the same as the fifteen faces, because twelve against three is also four to one."
+  ],
+  [
+   1939.76,
+   1942.1,
+   "Now the details, starting with leaves."
+  ],
+  [
+   1942.1,
+   1945.54,
+   "A sample that reaches a leaf gets the leaf's prediction."
+  ],
+  [
+   1945.54,
+   1950.58,
+   "In the hard version, it is the majority label of the training samples in the leaf."
+  ],
+  [
+   1950.58,
+   1954.76,
+   "In the probabilistic version, it is the vector of class proportions."
+  ],
+  [
+   1954.76,
+   1957.83,
+   "A pure leaf predicts with certainty, one and zero."
+  ],
+  [
+   1957.83,
+   1962.75,
+   "A leaf with two healthy and one sick predicts healthy, or two thirds, one third."
+  ],
+  [
+   1963.45,
+   1965.96,
+   "Practical details from slide fifty six."
+  ],
+  [
+   1965.96,
+   1971.55,
+   "We must choose the depth, or the number of leaves, and the number of children per node."
+  ],
+  [
+   1971.55,
+   1974.44,
+   "We choose the criterion: accuracy or entropy."
+  ],
+  [
+   1974.44,
+   1985.69,
+   "We do not check every real threshold, only the values in the training data, one cut per sample for each feature, since a threshold between two neighbours gives the same split."
+  ],
+  [
+   1985.69,
+   1990.64,
+   "So a node with n samples and d features has about n times d candidate splits."
+  ],
+  [
+   1991.34,
+   1999.72,
+   "Slide fifty seven gives the pseudo-code for training one node: a recursive function that builds a node and calls itself for the children."
+  ],
+  [
+   1999.72,
+   2004.6,
+   "Its inputs are the training samples that reached the node and the current depth."
+  ],
+  [
+   2004.6,
+   2013.28,
+   "First the base case: if we reached the maximum depth, or the samples are pure, this node is a leaf, with the majority label, and we return it."
+  ],
+  [
+   2013.98,
+   2026.65,
+   "Otherwise, the decision function loops over all dimensions and thresholds and returns the best split under our criterion, accuracy or entropy: the dimension, the threshold, and the samples of the children."
+  ],
+  [
+   2026.65,
+   2028.5,
+   "We store the rule in the node."
+  ],
+  [
+   2028.5,
+   2035.8,
+   "Then the recursion: build each child by calling the same function on its own samples, with the depth increased by one."
+  ],
+  [
+   2035.8,
+   2039.01,
+   "Since the depth grows and is capped, it always ends."
+  ],
+  [
+   2039.71,
+   2043.42,
+   "The recitation writes the same algorithm in six steps."
+  ],
+  [
+   2043.42,
+   2046.24,
+   "One: if all samples agree, return a leaf."
+  ],
+  [
+   2046.24,
+   2050.77,
+   "Two: if a limit was reached, return a leaf with the majority vote."
+  ],
+  [
+   2050.77,
+   2055.79,
+   "Three: otherwise ask the criterion for the feature j and threshold theta."
+  ],
+  [
+   2055.79,
+   2063.14,
+   "Four and five: build one tree on the samples with x j above theta, and one on those with x j at most theta."
+  ],
+  [
+   2063.14,
+   2065.89,
+   "Six: return the node with both subtrees."
+  ],
+  [
+   2065.89,
+   2069.81,
+   "Careful: the left branch in the drawing is the no branch."
+  ],
+  [
+   2070.51,
+   2073.23,
+   "Let's trace the code on our patients."
+  ],
+  [
+   2073.23,
+   2083.98,
+   "First call, depth zero: nine patients, not pure, so the decision function picks temperature below thirty eight, giving four and five patient sets."
+  ],
+  [
+   2083.98,
+   2088.47,
+   "The first child call: four patients, pure, so a healthy leaf."
+  ],
+  [
+   2088.47,
+   2095.02,
+   "The second child call, depth one: five patients, mixed, so it splits on coughs below ten."
+  ],
+  [
+   2095.02,
+   2097.81,
+   "Two more calls, both pure: two leaves."
+  ],
+  [
+   2097.81,
+   2099.21,
+   "Done: three leaves."
+  ],
+  [
+   2099.91,
+   2102.77,
+   "Edge cases the slide's code does not handle."
+  ],
+  [
+   2102.77,
+   2107.05,
+   "A split that sends no samples to one child is useless, so skip it."
+  ],
+  [
+   2107.05,
+   2113.47,
+   "If no split improves on the parent's entropy, the recitation's extra condition stops the recursion."
+  ],
+  [
+   2113.47,
+   2122.48,
+   "And remember the cost: every node loops over all features and thresholds, so training is expensive, while prediction follows a single path."
+  ],
+  [
+   2122.48,
+   2125.86,
+   "The result is greedy, not necessarily the best tree."
+  ],
+  [
+   2126.56,
+   2130.8,
+   "Entropy needs logarithms, and logarithms are slowish to compute."
+  ],
+  [
+   2130.8,
+   2138.24,
+   "The recitation presents a second criterion, the Gini impurity, which does the same job with only multiplication."
+  ],
+  [
+   2138.24,
+   2144.01,
+   "Here is its curve for two classes, as a function of the fraction p of positive samples."
+  ],
+  [
+   2144.01,
+   2151.52,
+   "It is zero at both ends, where the node is pure, and highest in the middle: zero point five at a fifty fifty mix."
+  ],
+  [
+   2152.22,
+   2154.65,
+   "And here, in cyan, is the entropy."
+  ],
+  [
+   2154.65,
+   2157.23,
+   "The shapes are nearly the same arch."
+  ],
+  [
+   2157.23,
+   2160.88,
+   "Gini is about half as tall, and needs no logarithm."
+  ],
+  [
+   2160.88,
+   2166.11,
+   "So in practice both pick very similar splits, and Gini is usually faster."
+  ],
+  [
+   2166.11,
+   2173.34,
+   "The recitation says exactly this: often similar to entropy, usually faster because there are no logs."
+  ],
+  [
+   2174.04,
+   2175.81,
+   "The recitation's definition."
+  ],
+  [
+   2175.81,
+   2182.8,
+   "For a box B, take the proportion of each class k, square it, add the squares, and subtract the total from one."
+  ],
+  [
+   2182.8,
+   2189.59,
+   "Meaning: pick two samples from the box at random; the Gini impurity is the chance that their labels differ."
+  ],
+  [
+   2190.29,
+   2195.87,
+   "A pure node: one class has proportion one, so the Gini is one minus one, zero."
+  ],
+  [
+   2195.87,
+   2203.25,
+   "A fifty fifty mix: one half squared is one quarter, two of them make one half, so the Gini is one half."
+  ],
+  [
+   2203.25,
+   2207.18,
+   "For two classes, the Gini ranges from zero to one half."
+  ],
+  [
+   2207.88,
+   2218.35,
+   "Our familiar node, six sick and two healthy: proportions three quarters and one quarter, squares nine sixteenths and one sixteenth, adding to ten sixteenths."
+  ],
+  [
+   2218.35,
+   2222.09,
+   "One minus ten sixteenths is zero point three seven five."
+  ],
+  [
+   2222.09,
+   2227.42,
+   "The entropy was zero point eight one one bits: different numbers, same ordering."
+  ],
+  [
+   2228.12,
+   2235.89,
+   "With C equally likely classes, each proportion is one over C, and C squares of one over C squared add up to one over C."
+  ],
+  [
+   2235.89,
+   2241.97,
+   "So the largest Gini is one minus one over C: a half for two classes, three quarters for four."
+  ],
+  [
+   2241.97,
+   2245.95,
+   "Like entropy, it is largest when everything is mixed equally."
+  ],
+  [
+   2246.65,
+   2249.12,
+   "Compare the two on nodes we know."
+  ],
+  [
+   2249.12,
+   2250.62,
+   "Pure: zero for both."
+  ],
+  [
+   2250.62,
+   2256.91,
+   "Six against two: entropy zero point eight one one, Gini zero point three seven five."
+  ],
+  [
+   2256.91,
+   2259.83,
+   "Four against four: one bit, and a half."
+  ],
+  [
+   2259.83,
+   2266.72,
+   "The fifteen faces, twelve against three: zero point seven two two, and zero point three two."
+  ],
+  [
+   2266.72,
+   2273.98,
+   "The node above split A, seven against three: zero point eight eight one, and zero point four two."
+  ],
+  [
+   2273.98,
+   2277.57,
+   "Same ordering: pure lowest, fifty fifty highest."
+  ],
+  [
+   2277.57,
+   2279.29,
+   "Only the scale differs."
+  ],
+  [
+   2279.99,
+   2288.09,
+   "For splitting, we use the same recipe as for entropy: the weighted average of the two children's impurities, and the lowest wins."
+  ],
+  [
+   2288.09,
+   2289.98,
+   "Let's rerun the fifteen faces."
+  ],
+  [
+   2290.68,
+   2295.41,
+   "Before any split: proportions zero point eight and zero point two."
+  ],
+  [
+   2295.41,
+   2301.21,
+   "One minus zero point six four minus zero point zero four is zero point three two."
+  ],
+  [
+   2301.91,
+   2302.49,
+   "Split A."
+  ],
+  [
+   2302.49,
+   2314.84,
+   "Above A the proportions are zero point seven and zero point three, so the Gini is one minus zero point four nine minus zero point zero nine, which is zero point four two."
+  ],
+  [
+   2314.84,
+   2316.0,
+   "Below A is pure."
+  ],
+  [
+   2316.0,
+   2321.95,
+   "Weighted: ten fifteenths times zero point four two, which is zero point two eight."
+  ],
+  [
+   2322.65,
+   2323.25,
+   "Split B."
+  ],
+  [
+   2323.25,
+   2326.96,
+   "Above B: eleven fourteenths and three fourteenths."
+  ],
+  [
+   2326.96,
+   2335.5,
+   "The squares are zero point six one seven and zero point zero four six, so the Gini is zero point three three seven."
+  ],
+  [
+   2335.5,
+   2339.89,
+   "Weighted by fourteen fifteenths: zero point three one four."
+  ],
+  [
+   2339.89,
+   2345.31,
+   "Zero point two eight is lower, so Gini also picks A, just as entropy did."
+  ],
+  [
+   2346.01,
+   2347.43,
+   "On the nine patients."
+  ],
+  [
+   2347.43,
+   2350.83,
+   "The root has proportions two thirds and one third."
+  ],
+  [
+   2350.83,
+   2359.59,
+   "The squares are four ninths and one ninth, so the Gini is one minus five ninths, which is four ninths, zero point four four four."
+  ],
+  [
+   2360.29,
+   2364.88,
+   "Temperature below thirty eight: the left child is pure, Gini zero."
+  ],
+  [
+   2364.88,
+   2374.96,
+   "The right child has proportions two fifths and three fifths, so one minus zero point one six minus zero point three six is zero point four eight."
+  ],
+  [
+   2374.96,
+   2378.44,
+   "Weighted by five ninths: zero point two six seven."
+  ],
+  [
+   2379.14,
+   2381.88,
+   "Coughs below ten: the left child is pure."
+  ],
+  [
+   2381.88,
+   2385.97,
+   "The right child is three against three, Gini zero point five."
+  ],
+  [
+   2385.97,
+   2389.53,
+   "Weighted by six ninths: zero point three three three."
+  ],
+  [
+   2389.53,
+   2396.63,
+   "Temperature below thirty eight wins again, with zero point two six seven, the same choice as with entropy."
+  ],
+  [
+   2397.33,
+   2398.36,
+   "Pause and think."
+  ],
+  [
+   2398.36,
+   2403.16,
+   "What is the Gini impurity of a node with three healthy and one sick sample?"
+  ],
+  [
+   2403.16,
+   2406.56,
+   "Gini is one minus the sum of the squared proportions."
+  ],
+  [
+   2406.56,
+   2409.0,
+   "Pause the video if you need more time."
+  ],
+  [
+   2414.0,
+   2417.07,
+   "The answer is C, zero point three seven five."
+  ],
+  [
+   2417.07,
+   2420.56,
+   "The proportions are three quarters and one quarter."
+  ],
+  [
+   2420.56,
+   2426.17,
+   "The squares are nine sixteenths and one sixteenth, which add up to ten sixteenths."
+  ],
+  [
+   2426.17,
+   2430.0,
+   "One minus ten sixteenths is zero point three seven five."
+  ],
+  [
+   2430.0,
+   2437.11,
+   "It is the same as the six against two node, because Gini, like entropy, depends only on the proportions."
+  ],
+  [
+   2437.81,
+   2439.55,
+   "Now let's read a real tree."
+  ],
+  [
+   2439.55,
+   2450.48,
+   "The recitation trains a tree with scikit-learn on four hundred points in the unit square: two hundred fifty three of class zero and one hundred forty seven of class one."
+  ],
+  [
+   2450.48,
+   2458.56,
+   "The library prints for each node the question, the gini value, the number of samples, and the class counts, class zero first."
+  ],
+  [
+   2458.56,
+   2461.92,
+   "The root asks: is x one at most zero point four one?"
+  ],
+  [
+   2461.92,
+   2467.81,
+   "Gini zero point four six, samples four hundred, counts two fifty three and one forty seven."
+  ],
+  [
+   2468.51,
+   2479.97,
+   "The true branch, x one at most zero point four one, leads to a leaf with one hundred eighty two samples, all class zero: counts one eighty two and zero, gini zero."
+  ],
+  [
+   2479.97,
+   2480.82,
+   "A pure leaf."
+  ],
+  [
+   2480.82,
+   2492.0,
+   "The other branch has two hundred eighteen samples: seventy one of class zero and one forty seven of class one, gini zero point four four, so it is still mixed."
+  ],
+  [
+   2492.7,
+   2495.94,
+   "That node asks: is x two at most zero point six?"
+  ],
+  [
+   2495.94,
+   2500.99,
+   "The answer false leads to a pure leaf of ninety two samples, all class one."
+  ],
+  [
+   2500.99,
+   2511.3,
+   "The answer true leads to a node with one hundred twenty six samples: seventy one against fifty five, gini zero point four nine, almost a fifty fifty mix."
+  ],
+  [
+   2512.0,
+   2515.18,
+   "That node asks: is x two at most zero point four?"
+  ],
+  [
+   2515.18,
+   2519.4,
+   "The no branch is a pure leaf of forty four samples of class zero."
+  ],
+  [
+   2519.4,
+   2527.82,
+   "The yes branch is a leaf of eighty two samples: twenty seven of class zero and fifty five of class one, gini zero point four four."
+  ],
+  [
+   2527.82,
+   2538.07,
+   "It is impure because the tree reached its depth limit of three, so it predicts the majority, class one, and misclassifies the twenty seven class zero samples."
+  ],
+  [
+   2538.07,
+   2541.83,
+   "That does not mean the tree is wrong: it means we stopped."
+  ],
+  [
+   2541.83,
+   2546.11,
+   "Pure leaves, with gini zero, make no mistakes on the training set."
+  ],
+  [
+   2546.81,
+   2548.81,
+   "We can check the printed gini."
+  ],
+  [
+   2548.81,
+   2561.09,
+   "The root has two hundred fifty three of class zero and one forty seven of class one, out of four hundred: proportions zero point six three two five and zero point three six seven five."
+  ],
+  [
+   2561.79,
+   2567.17,
+   "The squares are zero point four zero zero and zero point one three five."
+  ],
+  [
+   2567.17,
+   2574.48,
+   "One minus zero point five three five is zero point four six five: the slide's zero point four six."
+  ],
+  [
+   2575.18,
+   2591.5,
+   "The node with two hundred eighteen samples: seventy one over two eighteen is zero point three two six, one forty seven over two eighteen is zero point six seven four, and the gini is zero point four three nine, printed as zero point four four."
+  ],
+  [
+   2591.5,
+   2596.33,
+   "The counts add up too: one eighty two plus two eighteen is four hundred."
+  ],
+  [
+   2597.03,
+   2599.52,
+   "Here is the same tree as a picture."
+  ],
+  [
+   2599.52,
+   2608.63,
+   "The first cut is the vertical line at zero point four one: everything to its left is class zero, one hundred eighty two samples."
+  ],
+  [
+   2608.63,
+   2614.04,
+   "To its right, two horizontal cuts, at zero point six and at zero point four."
+  ],
+  [
+   2614.04,
+   2616.32,
+   "Above zero point six: class one."
+  ],
+  [
+   2616.32,
+   2620.24,
+   "Between zero point four and zero point six: class zero."
+  ],
+  [
+   2620.24,
+   2624.44,
+   "Below zero point four: the impure box, predicted class one."
+  ],
+  [
+   2624.44,
+   2626.57,
+   "Four boxes, one for each leaf."
+  ],
+  [
+   2627.27,
+   2629.69,
+   "Now let the tree grow one more level."
+  ],
+  [
+   2629.69,
+   2640.27,
+   "The impure leaf with twenty seven and fifty five is cut by x one at most zero point six into two pure leaves: twenty seven of class zero, fifty five of class one."
+  ],
+  [
+   2640.27,
+   2643.67,
+   "All leaves are pure, and the training error is zero."
+  ],
+  [
+   2643.67,
+   2648.31,
+   "Remember this: a deep enough tree can always reach zero training error."
+  ],
+  [
+   2648.31,
+   2649.48,
+   "Is that good news?"
+  ],
+  [
+   2649.48,
+   2650.53,
+   "Not necessarily."
+  ],
+  [
+   2651.23,
+   2653.09,
+   "Now the question of strength."
+  ],
+  [
+   2653.09,
+   2656.68,
+   "Decision trees are an extremely strong hypothesis class."
+  ],
+  [
+   2656.68,
+   2661.81,
+   "Unlimited, each training sample can sit in its own box and be labeled correctly."
+  ],
+  [
+   2661.81,
+   2669.38,
+   "That is the class of M boxes from the lecture: infinite VC dimension, so by the fundamental theorem not PAC learnable."
+  ],
+  [
+   2669.38,
+   2677.53,
+   "In general a tree with at most L leaves can shatter any L distinct points, so the VC dimension grows with the number of leaves."
+  ],
+  [
+   2677.53,
+   2679.84,
+   "Power without limits is overfitting."
+  ],
+  [
+   2680.54,
+   2684.27,
+   "The recitation shows it on the same data with noise added."
+  ],
+  [
+   2684.27,
+   2688.27,
+   "An unlimited tree carves a tiny box around every single point."
+  ],
+  [
+   2688.27,
+   2695.54,
+   "Every training point is correct, but the boundary is wildly complicated, and it follows the noise, not the truth."
+  ],
+  [
+   2695.54,
+   2696.83,
+   "That is overfitting."
+  ],
+  [
+   2697.53,
+   2698.73,
+   "Now limit the depth."
+  ],
+  [
+   2698.73,
+   2700.59,
+   "The tree makes just a few cuts."
+  ],
+  [
+   2700.59,
+   2708.43,
+   "A few training points are misclassified, but the shape matches the real distribution much better, so it will do better on new data."
+  ],
+  [
+   2708.43,
+   2713.76,
+   "We control the strength of the class with hyperparameters, and the depth is the main one."
+  ],
+  [
+   2714.46,
+   2716.44,
+   "The typical picture, schematic."
+  ],
+  [
+   2716.44,
+   2725.44,
+   "As the maximum depth grows, the training error keeps falling to zero; the validation error falls at first, then rises as the tree fits noise."
+  ],
+  [
+   2725.44,
+   2728.06,
+   "Too shallow underfits, too deep overfits."
+  ],
+  [
+   2728.06,
+   2734.9,
+   "So we choose the depth on a validation set: train a tree for each depth and compare by validation accuracy."
+  ],
+  [
+   2734.9,
+   2739.69,
+   "Even if the tree was built with entropy, validation just measures accuracy."
+  ],
+  [
+   2739.69,
+   2744.1,
+   "The depth is a hyperparameter, not learned by the training procedure."
+  ],
+  [
+   2744.8,
+   2749.58,
+   "The recitation lists the hyperparameters that control the hypothesis class."
+  ],
+  [
+   2749.58,
+   2750.47,
+   "The criterion."
+  ],
+  [
+   2750.47,
+   2751.62,
+   "The maximum depth."
+  ],
+  [
+   2751.62,
+   2753.72,
+   "The maximum number of leaf nodes."
+  ],
+  [
+   2753.72,
+   2758.83,
+   "The minimum leaf size, and the minimum number of samples needed to split a node."
+  ],
+  [
+   2758.83,
+   2762.27,
+   "And the maximum number of features tried at each node."
+  ],
+  [
+   2762.27,
+   2767.18,
+   "Every one of these restricts the class, making the tree less able to overfit."
+  ],
+  [
+   2767.18,
+   2769.73,
+   "They are all chosen on a validation set."
+  ],
+  [
+   2770.43,
+   2771.46,
+   "Pause and think."
+  ],
+  [
+   2771.46,
+   2778.42,
+   "A decision tree reaches zero percent training error with a very deep tree, but its validation error is high."
+  ],
+  [
+   2778.42,
+   2779.77,
+   "What is the best fix?"
+  ],
+  [
+   2779.77,
+   2782.22,
+   "Pause the video if you need more time."
+  ],
+  [
+   2787.22,
+   2788.25,
+   "The answer is A."
+  ],
+  [
+   2788.25,
+   2789.94,
+   "A very deep tree overfits."
+  ],
+  [
+   2789.94,
+   2795.46,
+   "Limit the depth, or the number of leaves, and choose the limit on the validation set."
+  ],
+  [
+   2795.46,
+   2802.02,
+   "Never choose it with the training error, because the training error only goes down as the tree grows."
+  ],
+  [
+   2802.02,
+   2808.84,
+   "Careful: this is the opposite direction from kNN, where a larger k means a smoother, less flexible model."
+  ],
+  [
+   2809.54,
+   2811.48,
+   "Exercise two has a trees part."
+  ],
+  [
+   2811.48,
+   2820.13,
+   "The data are about thirty thousand US cities, with longitude and latitude as features and the state as the label, about fifty classes."
+  ],
+  [
+   2820.13,
+   2829.31,
+   "You train twenty four trees, eight maximum depths times three maximum leaf counts, and keep each one's training, validation and test accuracy."
+  ],
+  [
+   2829.31,
+   2834.93,
+   "Question one asks for the tree with the best validation accuracy and its test accuracy."
+  ],
+  [
+   2834.93,
+   2845.13,
+   "Question two asks whether it generalizes, and whether the validation set is enough to choose when several trees are nearly tied: validation accuracy is noisy."
+  ],
+  [
+   2845.83,
+   2850.63,
+   "Question three: there are fifty states, and each leaf predicts one state."
+  ],
+  [
+   2850.63,
+   2853.52,
+   "Can fifty leaf nodes reach perfect accuracy?"
+  ],
+  [
+   2853.52,
+   2855.5,
+   "A state is rarely a rectangle."
+  ],
+  [
+   2855.5,
+   2857.93,
+   "Here is a state with slanted borders."
+  ],
+  [
+   2858.63,
+   2864.95,
+   "A tree can only cover it with a stack of axis aligned rectangles, so one state needs several leaves."
+  ],
+  [
+   2864.95,
+   2868.88,
+   "States with slanted borders, holes or enclaves need even more."
+  ],
+  [
+   2868.88,
+   2873.05,
+   "So fifty leaves are not enough: you need more leaves than classes."
+  ],
+  [
+   2873.05,
+   2877.23,
+   "This is the poor inductive bias for diagonals that we met earlier."
+  ],
+  [
+   2877.93,
+   2880.98,
+   "Questions four to six: how trees see the world."
+  ],
+  [
+   2880.98,
+   2886.58,
+   "Colour the map with the predictions: each class is a union of axis aligned rectangles."
+  ],
+  [
+   2886.58,
+   2891.78,
+   "With only fifty leaves you get fewer rectangles and a coarser map: underfitting."
+  ],
+  [
+   2891.78,
+   2897.24,
+   "With depth limited to six, the tree has at most two to the sixth, sixty four leaves."
+  ],
+  [
+   2897.24,
+   2904.52,
+   "Question seven, the random forest, and question eight, the XGBoost bonus, belong to the next video on ensembles."
+  ],
+  [
+   2905.22,
+   2906.78,
+   "Now the exam workshop."
+  ],
+  [
+   2906.78,
+   2912.69,
+   "Important for the exam: The lecturer's twenty twenty six Moed A, question two, six points."
+  ],
+  [
+   2912.69,
+   2915.46,
+   "A dataset of N examples of dimension d."
+  ],
+  [
+   2915.46,
+   2924.92,
+   "For a natural number k, choose between a decision tree with maximum depth k and kNN with parameter k, using naive brute force search."
+  ],
+  [
+   2924.92,
+   2928.48,
+   "For parts a and b, N and d are much larger than k."
+  ],
+  [
+   2928.48,
+   2931.47,
+   "Part a: which has the lower training time?"
+  ],
+  [
+   2931.47,
+   2935.74,
+   "Part b: which has the lower prediction time for a new point?"
+  ],
+  [
+   2935.74,
+   2941.99,
+   "Part c: if we increase k significantly, how does the risk of overfitting change in each?"
+  ],
+  [
+   2941.99,
+   2942.56,
+   "Justify."
+  ],
+  [
+   2943.26,
+   2944.56,
+   "Part a, two points."
+  ],
+  [
+   2944.56,
+   2946.87,
+   "Which has the lower training time?"
+  ],
+  [
+   2946.87,
+   2947.14,
+   "kNN."
+  ],
+  [
+   2947.14,
+   2950.81,
+   "Its training is just storing the data: no computation."
+  ],
+  [
+   2950.81,
+   2961.48,
+   "The tree must build many nodes, and at every node go over all the features of every sample, and compute the entropy, or the accuracy, of each possible split."
+  ],
+  [
+   2961.48,
+   2964.26,
+   "That is exactly the loop from this video."
+  ],
+  [
+   2964.96,
+   2966.32,
+   "Part b, two points."
+  ],
+  [
+   2966.32,
+   2967.88,
+   "Which predicts faster?"
+  ],
+  [
+   2967.88,
+   2968.52,
+   "The tree."
+  ],
+  [
+   2968.52,
+   2975.36,
+   "A new sample passes through at most k nodes, one feature comparison in each, and ends at a leaf."
+  ],
+  [
+   2975.36,
+   2983.55,
+   "kNN must compute the distance to all N data points, which costs order N times d, then pick the k smallest and vote."
+  ],
+  [
+   2983.55,
+   2989.04,
+   "The official answer says: in any implementation, much more than k operations."
+  ],
+  [
+   2989.74,
+   2995.33,
+   "Part c, two points, and this is the trap: the same letter k means opposite things."
+  ],
+  [
+   2995.33,
+   3004.32,
+   "For the tree, k is the depth: a bigger k is a more expressive tree that fits the training set easily, so a high risk of overfitting."
+  ],
+  [
+   3004.32,
+   3015.3,
+   "For kNN, k is the number of neighbours: a bigger k means a less expressive, less sensitive model, higher bias and lower variance, so a lower risk of overfitting."
+  ],
+  [
+   3016.0,
+   3020.34,
+   "Here is the official answer, in Hebrew, matching what we just said."
+  ],
+  [
+   3020.34,
+   3035.56,
+   "The grading is two points per part, so one decisive sentence plus the reason is enough: kNN, because it only stores the data; the tree, because it needs at most k comparisons; and for part c, opposite directions with the justification."
+  ],
+  [
+   3036.26,
+   3037.39,
+   "How to write it."
+  ],
+  [
+   3037.39,
+   3041.16,
+   "One decisive sentence for each part, then the reason."
+  ],
+  [
+   3041.16,
+   3043.94,
+   "A: kNN, since training is just storing."
+  ],
+  [
+   3043.94,
+   3048.35,
+   "B: the tree, at most k comparisons versus N times d distances."
+  ],
+  [
+   3048.35,
+   3055.46,
+   "C: the tree overfits more with a bigger k, kNN overfits less, and mention bias and variance for kNN."
+  ],
+  [
+   3055.46,
+   3061.65,
+   "A clear sentence on why the two k's act in opposite ways shows you understood the trap."
+  ],
+  [
+   3062.35,
+   3074.58,
+   "A secondary exam, to practise: twenty twenty two Moed A, question one, the worst case time to train a tree on m points in d dimensions with maximum depth D, and to predict."
+  ],
+  [
+   3074.58,
+   3083.76,
+   "At one node with n samples, for every feature, sort the values, n log n, and scan the thresholds: the best split costs d n log n."
+  ],
+  [
+   3083.76,
+   3090.37,
+   "A level partitions the m samples, so it costs d m log m, and D levels give order D d m log m."
+  ],
+  [
+   3090.37,
+   3094.43,
+   "Prediction is one path, one comparison per node: order D."
+  ],
+  [
+   3094.43,
+   3097.77,
+   "This is our solution; there is no official one."
+  ],
+  [
+   3098.47,
+   3102.43,
+   "Another secondary one: twenty twenty two Moed A, question four."
+  ],
+  [
+   3102.43,
+   3107.52,
+   "A tree is deterministic given the data, so q trees on the same data are one tree."
+  ],
+  [
+   3107.52,
+   3117.9,
+   "Rescaling each feature by a positive number does not change the best splits, because a threshold just moves with the scale, so the rescaled trees equal the original."
+  ],
+  [
+   3117.9,
+   3122.61,
+   "Rotating the data changes the axes, so those trees differ and voting helps."
+  ],
+  [
+   3122.61,
+   3130.34,
+   "So the rotated version is better and the other two are equal: trees are invariant to positive rescaling of single features."
+  ],
+  [
+   3131.04,
+   3131.85,
+   "And two more."
+  ],
+  [
+   3131.85,
+   3140.63,
+   "Twenty nineteen Moed A, question eight, on cost complexity pruning: the objective is the training error plus alpha times the number of leaves."
+  ],
+  [
+   3140.63,
+   3151.65,
+   "With alpha zero we keep the full tree, and a deeper tree can only fit the training data better, so the statement that holds only with equality is the one that is sometimes false."
+  ],
+  [
+   3151.65,
+   3164.08,
+   "Twenty eighteen Moed A, question five: a tree with ten leaves can isolate each of eight distinct points, so it shatters any eight points, while a boosted vote of oblique half spaces is not such a tree."
+  ],
+  [
+   3164.08,
+   3166.06,
+   "Our solutions; no official ones."
+  ],
+  [
+   3166.76,
+   3167.75,
+   "Common mix-ups."
+  ],
+  [
+   3167.75,
+   3174.54,
+   "A tie in accuracy does not mean equal quality: for entropy and Gini, lower weighted impurity is better."
+  ],
+  [
+   3174.54,
+   3181.39,
+   "Entropy is zero for a pure node, highest for a fifty fifty mix, and each child is weighted by its share."
+  ],
+  [
+   3181.39,
+   3188.51,
+   "A tree makes only rectangles, depth D means at most two to the power of D leaves, and greedy is not optimal."
+  ],
+  [
+   3188.51,
+   3195.76,
+   "A leaf predicts its majority label: a printed leaf with counts twenty seven and fifty five predicts class one."
+  ],
+  [
+   3195.76,
+   3202.28,
+   "The same letter k acts in opposite ways: a deeper tree overfits more, more neighbours overfit less."
+  ],
+  [
+   3202.28,
+   3205.71,
+   "Choose depth on validation, never on training error."
+  ],
+  [
+   3206.41,
+   3207.48,
+   "Let's summarize."
+  ],
+  [
+   3207.48,
+   3217.2,
+   "Axis aligned rules are boxes, and a tree is nested stumps trained greedily, with the majority label at the leaves; the bias is poor for diagonals."
+  ],
+  [
+   3217.2,
+   3220.13,
+   "Accuracy can tie splits of different purity."
+  ],
+  [
+   3220.13,
+   3234.57,
+   "Surprise is log of one over p, entropy is the average surprise, and the split score is the weighted entropy of the children: on the nine patients, zero point nine one eight, then zero point five three nine, then zero."
+  ],
+  [
+   3234.57,
+   3237.63,
+   "Gini picks the same splits without logarithms."
+  ],
+  [
+   3237.63,
+   3242.36,
+   "Unlimited trees overfit, so we limit depth and choose it on validation."
+  ],
+  [
+   3242.36,
+   3250.55,
+   "And the lecturer's question: kNN trains faster, the tree predicts faster, and a bigger k overfits more for the tree, less for kNN."
+  ],
+  [
+   3251.25,
+   3253.93,
+   "Before video eight, answer from memory."
+  ],
+  [
+   3253.93,
+   3265.39,
+   "One: why does accuracy tie A and B in the fifteen faces, which does entropy choose, and what are the entropy and the weighted split score for six sick and two healthy?"
+  ],
+  [
+   3265.39,
+   3269.16,
+   "Two: write the training function and the Gini impurity."
+  ],
+  [
+   3269.16,
+   3275.27,
+   "Three: solve the lecturer's question two, name the trap, and say why an unlimited tree overfits."
+  ],
+  [
+   3275.27,
+   3278.22,
+   "Next: bagging, boosting and random forests."
+  ]
+ ],
+ "file": "videos/v07-decision-trees.mp4",
+ "captions": "videos/v07-decision-trees.vtt",
+ "questions": [
+  {
+   "q": "Which model has the lower TRAINING time: a decision tree with maximum depth k, or kNN with parameter k (brute force)?",
+   "options": [
+    "kNN: training is just storing the data",
+    "The tree: it only needs to store k thresholds",
+    "They are equal",
+    "It depends on k only"
+   ],
+   "answer": 0,
+   "exam": true,
+   "explain": "kNN does no work at training time. A tree must, at every node, loop over all features and all candidate thresholds and score each split. (Like 2026 Moed A, Q2a.)"
+  },
+  {
+   "q": "In the lecture's 15 faces example (12 happy, 3 frowns), why does accuracy give the same score, 12/15, to split A and split B?",
+   "options": [
+    "The majority label is happy on both sides of both splits",
+    "Both splits have the same number of faces below the line",
+    "Accuracy ignores the frowns",
+    "Both splits are perfectly pure"
+   ],
+   "answer": 0,
+   "explain": "Every child predicts its majority, which is 'happy', so each split gets exactly the 12 happy faces right. Accuracy cannot see that A isolated a pure region of 5 faces."
+  },
+  {
+   "q": "What is the entropy, in bits, of a node with 1 sick and 3 healthy samples? (log2 4 = 2, log2(4/3) = 0.415)",
+   "options": [
+    "0",
+    "0.811",
+    "1",
+    "2"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "p = (1/4, 3/4): H = 1/4 x 2 + 3/4 x 0.415 = 0.5 + 0.311 = 0.811 bits."
+  },
+  {
+   "q": "Open question: explain why greedy learning does not guarantee the best tree, and why we use it anyway.",
+   "open": true,
+   "explain": "The best tree overall would require trying all trees (infinitely many): infeasible. The greedy method picks the best single stump at the current node and never revisits it, so an early choice can be suboptimal (for example XOR-like data, where no single question helps, but two together would). We use it because it is fast and works well in practice."
+  },
+  {
+   "q": "A node with 8 samples is split into a left child with 2 samples (1 healthy, 1 sick) and a right child with 6 samples (all sick). What is the weighted entropy of the split, in bits?",
+   "options": [
+    "0",
+    "0.25",
+    "0.5",
+    "1"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "Left: a 50-50 mix, H = 1 bit, weight 2/8. Right: pure, H = 0, weight 6/8. Score = 2/8 x 1 + 6/8 x 0 = 0.25 bits."
+  },
+  {
+   "q": "In the lecture's nine-patient example (6 healthy, 3 sick), which first split does the entropy criterion choose, and why?",
+   "options": [
+    "Temperature < 38: weighted entropy 0.539, lower than 0.667 for coughs < 10",
+    "Coughs < 10: weighted entropy 0.667, lower than 0.539",
+    "Either: they tie",
+    "None: the root is already the best"
+   ],
+   "answer": 0,
+   "exam": true,
+   "explain": "Temperature < 38 gives 4/9 x 0 + 5/9 x 0.971 = 0.539; coughs < 10 gives 3/9 x 0 + 6/9 x 1 = 0.667. Lower is better."
+  },
+  {
+   "q": "On the 15 faces (12 happy, 3 frowns), the entropy criterion gives (base 10) 0.217 before, 0.177 after A, 0.211 after B. Which split does it choose?",
+   "options": [
+    "A, the lowest weighted entropy",
+    "B, the highest",
+    "Neither: no split helps",
+    "It ties them, like accuracy"
+   ],
+   "answer": 0,
+   "exam": true,
+   "explain": "A lowers the score the most because it isolates a pure region of 5 faces; B only peels off one face. Accuracy tied them at 12/15."
+  },
+  {
+   "q": "Open question: four patients have temperatures 36 (healthy), 37 (healthy), 38 (sick), 39 (sick). Run the first greedy step with the entropy criterion on the threshold between 37 and 38, and say what the tree looks like.",
+   "open": true,
+   "explain": "Root: 2 healthy, 2 sick, H = 1 bit. Threshold 37.5: left = {36, 37}, both healthy, H = 0; right = {38, 39}, both sick, H = 0. Weighted score = 2/4 x 0 + 2/4 x 0 = 0 < 1, the best possible. The tree is the stump 'temperature < 37.5: healthy, else sick', and both children are pure leaves."
+  },
+  {
+   "q": "What is the Gini impurity of a node with 3 healthy and 1 sick sample?",
+   "options": [
+    "0",
+    "0.25",
+    "0.375",
+    "0.5"
+   ],
+   "answer": 2,
+   "explain": "p = (3/4, 1/4): Gini = 1 - (9/16 + 1/16) = 0.375. The 6 vs 2 node gives the same value."
+  },
+  {
+   "q": "In a printed tree, a leaf shows gini = 0.44, samples = 82, value = [27, 55]. What does it predict, and how many of its training samples does it misclassify?",
+   "options": [
+    "Class 1; 27 mistakes",
+    "Class 0; 55 mistakes",
+    "Class 1; 0 mistakes",
+    "Class 0; 27 mistakes"
+   ],
+   "answer": 0,
+   "explain": "value = [class 0 count, class 1 count]. The majority is class 1 (55), so the 27 class-0 samples are misclassified."
+  },
+  {
+   "q": "A very deep tree has 0% training error but a high validation error. What should you do?",
+   "options": [
+    "Limit the depth or the number of leaves, and choose the limit on the validation set",
+    "Make the tree deeper",
+    "Choose the depth with the lowest training error",
+    "Use the test set to choose the depth"
+   ],
+   "answer": 0,
+   "explain": "A deep tree overfits. Limit the class (depth, leaves, min leaf size). Choose on validation data: training error only falls with depth, and the test set must stay untouched."
+  },
+  {
+   "q": "N examples in R^d, N much larger than k and d much larger than k. Which has lower PREDICTION time: a decision tree of maximum depth k or brute-force kNN with parameter k?",
+   "options": [
+    "The tree: at most k comparisons, versus about N x d operations for kNN",
+    "kNN: it needs only k operations",
+    "They are equal",
+    "kNN, because it needs no training"
+   ],
+   "answer": 0,
+   "exam": true,
+   "explain": "A tree sample follows one path of at most k nodes. kNN computes distances to all N points (order N x d), then selects the k smallest. (2026 Moed A, Q2b.)"
+  },
+  {
+   "q": "You increase k a lot. How does the risk of overfitting change for a decision tree of max depth k, and for kNN with k neighbours?",
+   "options": [
+    "Tree: up (more expressive). kNN: down (smoother, higher bias, lower variance)",
+    "Both go up",
+    "Both go down",
+    "Tree: down. kNN: up"
+   ],
+   "answer": 0,
+   "exam": true,
+   "explain": "The same letter k has opposite effects: a deeper tree fits the training set more easily; more neighbours smooth the prediction. (2026 Moed A, Q2c.)"
+  },
+  {
+   "q": "Open question: solve 2026 Moed A, Question 2 in your own words: training time, prediction time, and what happens to overfitting when k grows, for a depth-k tree and for kNN.",
+   "open": true,
+   "exam": true,
+   "explain": "(a) kNN trains faster: it only stores the data; the tree must at every node loop over all features of every sample and compute the entropy (or accuracy) of each split. (b) The tree predicts faster: at most k comparisons, versus about N x d operations for kNN's distances plus selecting the k smallest. (c) Tree: overfitting risk rises with k (more expressive, fits the training set). kNN: it falls with k (more neighbours, less expressive, higher bias, lower variance). (2026 Moed A, Q2.)"
+  }
+ ],
+ "cheatsheet": [
+  "Axis-aligned (AA) rule: M non-overlapping boxes with sides parallel to the axes, each with a label. A decision tree = a sequence of stumps; every AA rule is a tree.",
+  "Tree: root, internal nodes (one stump each), leaves (a label). Depth D with 2 children each: at most 2^D leaves. Predict = follow ONE path, at most D comparisons.",
+  "Greedy learning: at each node, loop over all features and all thresholds (values seen in training), pick the best stump, split, recurse. Leaf = majority label (or the class-proportion vector). Not guaranteed optimal.",
+  "Accuracy rule: each child predicts its own majority. Too greedy: the 15 faces (12 +, 3 -) give 12/15 for both splits A and B.",
+  "Surprise of an event with probability p: log2(1/p) bits. p = 1 gives 0, p = 1/2 gives 1, p = 1/8 gives 3, p -> 0 gives infinity.",
+  "Entropy H(p) = sum_c p_c log2(1/p_c) = -sum_c p_c log2 p_c = average surprise. Pure node 0, equal proportions log2 C (1 bit for 2 classes). 6 vs 2: 0.811. 12 vs 3: 0.722.",
+  "Split score = (n_L/n) H(L) + (n_R/n) H(R). Loop over all features and all thresholds (values seen in training); take the LOWEST. Pure child: 0.",
+  "9 patients (6 healthy, 3 sick): root H = 0.918. temperature < 38: 4/9 x 0 + 5/9 x 0.971 = 0.539. coughs < 10: 3/9 x 0 + 6/9 x 1 = 0.667. Choose temperature < 38.",
+  "Stop and make a leaf when: node pure, max depth D, too few samples, no split beats the parent. Leaf = majority label (or the vector of proportions).",
+  "train_node(S, depth): if depth == depth_max or pure(S): leaf = majority(S). Else (dim, thr, children) = decision_function(S); recurse on each child with depth + 1.",
+  "Gini(B) = 1 - sum_k p_k^2. Pure 0; 50-50 (two classes) 0.5; C equal classes 1 - 1/C. 6 vs 2: 0.375. 12 vs 3: 0.32. Interpretation: chance that two random samples from the node have different labels.",
+  "Gini vs entropy: same arch shape, usually the same splits; Gini has no logarithm so it is faster. Entropy max = log2 C, Gini max = 1 - 1/C.",
+  "Class strength: an unlimited tree puts every sample in its own box (0 training error, infinite VC, not PAC learnable). A tree with at most L leaves shatters any L distinct points.",
+  "Tree vs kNN (2026 Moed A Q2): kNN trains faster (just stores); the tree predicts faster (at most k comparisons vs N x d); bigger k: tree overfits MORE, kNN overfits LESS."
+ ],
+ "exam_focus": [
+  "Entropy: compute it for a node from counts (0.811 for 6 vs 2, 1 for 50-50, 0 for pure) and say what it measures.",
+  "Why accuracy is too greedy (15 faces) and what the tree-growing loop does at a node (features x thresholds, pick the best, recurse).",
+  "What a tree can and cannot represent: unions of axis-aligned boxes, at most 2^D leaves, poor fit for diagonals.",
+  "Compute the weighted entropy of a split from counts (children weighted by size), compare two splits, and pick the lower score.",
+  "Run the greedy procedure on a tiny dataset: root entropy, score candidate splits, split, stop at pure leaves, draw the final tree.",
+  "Explain why entropy beats accuracy (the 15 faces) and why the tree is greedy and costly to train but cheap to evaluate.",
+  "Tree vs kNN: training time (kNN faster), prediction time (tree faster), and the opposite effect of k on overfitting. Know the reasons, not just the verdicts.",
+  "Impurity computations: Gini and entropy of a node from counts, weighted score of a split, choosing the lower one.",
+  "Why deep trees overfit, how depth and leaves are chosen (validation), and what a tree can and cannot represent (rectangles, 2^d leaves, shattering L points with L leaves)."
+ ],
+ "exam_practice": [
+  "2026 Moed A, Question 2: decision tree of depth k vs kNN with parameter k: training time, prediction time, overfitting (exams/IML_2026_Moed_A.pdf, page 3); official answer: exams/IML_2026_Moed_A_Answer.pdf, page 2 (top). All three parts are solved in this video.",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2022 Moed A, Question 1 (Column 1): training and prediction complexity of CART (exams/67577_2022_2_1_1.pdf).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2022 Moed A, Question 6 (Column 1): does the order of the training examples matter? CART gives the same tree for any order, since it only depends on the set of samples (exams/67577_2022_2_1_1.pdf).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2022 Moed A, Question 4 (Column 1): majority vote of trees on rotated or rescaled features (exams/67577_2022_2_1_1.pdf). Answer 3.",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2019 Moed A, Question 8: cost-complexity pruning (exams/67577_2019_2_1_1.pdf). Answer (a).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2018 Moed A, Question 5: boosted stumps, halfspaces and trees with at most 10 leaves (exams/67577_2018_2_1_1.pdf). Answer A."
+ ],
+ "recitation_practice": [
+  "Recitation 4, slide 32: explain why the partition shown is NOT a valid decision tree partition (find the L-shaped region).",
+  "Lecture 3, slide 44: redo the accuracy table for the 8 patients and check that the best threshold gives 8/8.",
+  "Lecture 3, slides 45-50: for the 15 faces, compute the entropy of the whole node (0.722 bits) and of a node with 7 positives and 3 negatives (0.881 bits).",
+  "Recitation 4, slide 34: show that equal proportions give entropy log n and a pure node gives 0.",
+  "Lecture 3, slides 52-54 (the worked examples): redo the 15-face entropy numbers and the nine-patient tree from scratch.",
+  "Recitation 4, slide 37: trace the entropy criterion algorithm on the XOR points and show it refuses to split.",
+  "Recitation 4, slide 36: write the training algorithm of a tree from memory (steps 1 to 6).",
+  "Recitation 4, slide 33: for the 10 points on the slide (3 blue, 7 red), list the candidate splits (one per sample, per axis) and compute the weighted entropy of one of them.",
+  "Recitation 4, slides 30-31: read the printed depth-3 and depth-4 trees, and verify two of the gini values by hand (root 0.46, node of 218 samples 0.44).",
+  "Recitation 4, slide 38: compute the Gini impurity and the Gini split score for the 9-patient example and the 15 faces, and compare with entropy.",
+  "Recitation 4, slides 39-42: explain with a picture why an unlimited tree overfits noisy data and how the hyperparameters fix it.",
+  "Exercise 2, Section 6.2, Q3-Q6: why 50 leaves are not enough for 50 states, what the colouring of a tree looks like (unions of rectangles), and what limiting leaves or depth does.",
+  "Exercise 3, 6.4 Q3-Q4: decision tree depth 2 vs depth 10, capacity, underfitting vs overfitting compared with logistic regression"
+ ],
+ "flashcards": [
+  {
+   "front": "What is an axis-aligned decision rule?",
+   "back": "A partition of the feature space into M non-overlapping boxes with sides parallel to the axes, each with a label. Every such rule can be written as a decision tree.",
+   "exam": false
+  },
+  {
+   "front": "For which boundaries do axis-aligned rules have a good / poor inductive bias?",
+   "back": "Good for boxy boundaries (thresholds on single features). Poor for diagonal boundaries: a staircase of many boxes is needed.",
+   "exam": false
+  },
+  {
+   "front": "Why can no decision tree produce an L-shaped region or a pinwheel partition?",
+   "back": "Each cut splits a whole current box in two, along one axis and across the entire box. Cuts that stop halfway are not allowed.",
+   "exam": false
+  },
+  {
+   "front": "What does greedy tree learning do at a node?",
+   "back": "Loop over all features and all thresholds (values seen in training), score each split, take the best one, split, and recurse on the children. Leaf = majority label.",
+   "exam": true
+  },
+  {
+   "front": "Why is accuracy 'too greedy' as a split criterion?",
+   "back": "It only counts the majority in each child, so it ties splits of very different purity (15 faces: 12/15 for both A and B). It cannot see progress towards pure nodes.",
+   "exam": false
+  },
+  {
+   "front": "What does a node output in the probabilistic version?",
+   "back": "The empirical label distribution: the vector of class proportions, e.g. (7/10, 3/10) above A and (1, 0) below A.",
+   "exam": false
+  },
+  {
+   "front": "Surprise of an event with probability p?",
+   "back": "log2(1/p) bits. p = 1 gives 0, p = 1/2 gives 1 bit, p = 1/8 gives 3 bits, p near 0 gives a huge surprise (infinite at 0).",
+   "exam": false
+  },
+  {
+   "front": "Entropy formula and its range?",
+   "back": "H(p) = -sum_c p_c log2 p_c = average surprise. 0 for a pure node, log2 C for equal proportions (1 bit for two classes).",
+   "exam": true
+  },
+  {
+   "front": "Entropy of a node with 6 sick and 2 healthy?",
+   "back": "3/4 x log2(4/3) + 1/4 x log2 4 = 0.311 + 0.5 = 0.811 bits.",
+   "exam": true
+  },
+  {
+   "front": "Does the base of the logarithm matter for choosing a split?",
+   "back": "No: it only rescales the entropy (bits for base 2, base 10 on slide 52); the ranking of splits is unchanged.",
+   "exam": false
+  },
+  {
+   "front": "Why does the log loss of a tree equal the weighted average entropy of its leaves?",
+   "back": "A leaf with n samples predicting its proportions p_c gives each sample of class c surprise log(1/p_c), so the leaf's total is n x sum_c p_c log(1/p_c) = n x H(leaf). Sum over leaves, divide by N.",
+   "exam": false
+  },
+  {
+   "front": "The entropy-based split score?",
+   "back": "(n_L/n) H(L) + (n_R/n) H(R): the weighted average entropy of the two children. Loop over all features and thresholds, take the lowest.",
+   "exam": true
+  },
+  {
+   "front": "15 faces: before / after A / after B (base 10)?",
+   "back": "0.217 / 0.177 / 0.211. Entropy picks A. Accuracy gave 12/15 to both.",
+   "exam": false
+  },
+  {
+   "front": "Entropy of the root of the 9-patient example (6 healthy, 3 sick)?",
+   "back": "0.918 bits = 2/3 x 0.585 + 1/3 x 1.585 = 0.390 + 0.528.",
+   "exam": false
+  },
+  {
+   "front": "9 patients: weighted entropy of 'temperature < 38' and of 'coughs < 10'?",
+   "back": "Temperature < 38: 4/9 x 0 + 5/9 x 0.971 = 0.539. Coughs < 10: 3/9 x 0 + 6/9 x 1 = 0.667. Lower wins: temperature < 38.",
+   "exam": true
+  },
+  {
+   "front": "Final tree of the 9-patient example?",
+   "back": "Temperature < 38: healthy. Else coughs < 10: healthy, else sick. 3 pure leaves, weighted entropy 0.918 -> 0.539 -> 0.",
+   "exam": false
+  },
+  {
+   "front": "Entropy of the right child (2 healthy, 3 sick)?",
+   "back": "0.4 x log2 2.5 + 0.6 x log2(5/3) = 0.4 x 1.322 + 0.6 x 0.737 = 0.971 bits.",
+   "exam": false
+  },
+  {
+   "front": "When do we stop splitting a node?",
+   "back": "The node is pure, the max depth is reached, too few samples remain, or no split beats the parent's entropy. Then make a leaf with the majority label.",
+   "exam": false
+  },
+  {
+   "front": "Why must a split have H_split < H(parent) in the recitation's algorithm?",
+   "back": "A useless split (like XOR: 1 bit versus 1 bit) must not be taken. The condition makes the algorithm stop when no single question helps.",
+   "exam": false
+  },
+  {
+   "front": "What does a leaf predict?",
+   "back": "The majority label of its training samples, or the vector of class proportions (the empirical label distribution).",
+   "exam": false
+  },
+  {
+   "front": "Write train_node(S, depth) in words.",
+   "back": "If depth == depth_max or S is pure: leaf with majority(S). Else: (dim, threshold, child sets) = decision_function(S); store them; children = train_node(child set, depth + 1).",
+   "exam": false
+  },
+  {
+   "front": "Does the order of the training examples change a CART tree? (2022 Moed A Q6)",
+   "back": "No. CART depends only on the set of samples (ties between equal splits are broken by feature or threshold order). SGD-trained networks do depend on the order.",
+   "exam": false
+  },
+  {
+   "front": "Gini impurity of a node?",
+   "back": "Gini(B) = 1 - sum_k p_k^2. Pure 0, 50-50 two classes 0.5, C equal classes 1 - 1/C. The chance that two random samples from the node have different labels.",
+   "exam": true
+  },
+  {
+   "front": "Gini of 6 sick and 2 healthy? Of 12 vs 3?",
+   "back": "6 vs 2: 1 - (9/16 + 1/16) = 0.375. 12 vs 3: 1 - (0.64 + 0.04) = 0.32.",
+   "exam": false
+  },
+  {
+   "front": "Gini versus entropy: how do they compare?",
+   "back": "Same arch shape (0 for pure, max for equal mixes) and usually the same splits. Gini has no logs, so it is faster. Entropy max log2 C, Gini max 1 - 1/C.",
+   "exam": false
+  },
+  {
+   "front": "Gini split score on the 9 patients?",
+   "back": "Root 0.444. Temperature < 38: 5/9 x 0.48 = 0.267. Coughs < 10: 6/9 x 0.5 = 0.333. Same winner as entropy: temperature < 38.",
+   "exam": false
+  },
+  {
+   "front": "How do you read 'gini = 0.44, samples = 82, value = [27, 55]' in a printed tree?",
+   "back": "82 samples reach the node: 27 of class 0 and 55 of class 1. The impurity is 0.44. It predicts the majority, class 1; the 27 are training mistakes.",
+   "exam": false
+  },
+  {
+   "front": "Why is an unlimited decision tree 'too strong'?",
+   "back": "Each sample can sit in its own box: 0 training error, infinite VC dimension, not PAC learnable; it follows the noise (overfitting).",
+   "exam": false
+  },
+  {
+   "front": "Name the hyperparameters that restrict a decision tree.",
+   "back": "criterion, max depth, max leaf nodes, min leaf size, min split size, max features. Chosen on a validation set.",
+   "exam": false
+  },
+  {
+   "front": "2026 Moed A Q2a/b: training and prediction time, tree vs kNN?",
+   "back": "Training: kNN is faster (just stores data); the tree loops over features x samples x thresholds at every node. Prediction: the tree is faster (at most k comparisons vs about N x d).",
+   "exam": true
+  },
+  {
+   "front": "2026 Moed A Q2c: bigger k, overfitting?",
+   "back": "Tree (depth k): risk UP, more expressive. kNN (k neighbours): risk DOWN, higher bias and lower variance. Same letter, opposite effects.",
+   "exam": true
+  },
+  {
+   "front": "Why can 50 leaves not classify 50 US states (Exercise 2, Q3)?",
+   "back": "Each leaf is one axis-aligned rectangle; slanted or non-convex states, and enclaves, need several rectangles each.",
+   "exam": false
+  },
+  {
+   "front": "Is a tree invariant to rescaling a single feature by a positive constant? (2022 Moed A Q4)",
+   "back": "Yes: x_j <= theta becomes c x_j <= c theta, so the same tree results. Rotations change the axes and the tree.",
+   "exam": false
+  }
+ ]
+}

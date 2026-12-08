@@ -1,0 +1,1388 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.833
+Welcome back.
+
+00:00:00.833 --> 00:00:03.715
+This is video eighteen: calculation practice.
+
+00:00:03.715 --> 00:00:12.617
+A calculator is allowed in the lecturer's exams, and the numbers are small, so a lot of marks come from calculating cleanly and writing the steps.
+
+00:00:12.617 --> 00:00:21.840
+Here are fourteen new problems in the style of the lecturer's exams and the older ones, in two sittings: problems one to seven, then eight to fourteen.
+
+00:00:22.840 --> 00:00:24.250
+How to use this video.
+
+00:00:24.250 --> 00:00:27.390
+For each problem, I show the statement and pause.
+
+00:00:27.390 --> 00:00:31.684
+Please try it on paper: exams are won by practice, not by watching.
+
+00:00:31.684 --> 00:00:34.888
+Then I show the full solution, one line at a time.
+
+00:00:34.888 --> 00:00:37.836
+Every number was computed twice by a computer.
+
+00:00:37.836 --> 00:00:46.039
+Habits that earn marks: write the formula first, then plug in the numbers, then the result, so a small slip costs only a little.
+
+00:00:46.039 --> 00:00:52.704
+State your assumptions, for example that the logarithm is natural, or that you round the sample size up.
+
+00:00:52.704 --> 00:00:54.114
+Round only at the end.
+
+00:00:54.114 --> 00:00:57.831
+And finish with one sentence saying what the number means.
+
+00:00:57.831 --> 00:00:58.600
+Let's begin.
+
+00:00:59.300 --> 00:01:02.074
+Problem one, risk, ERM, bias and estimation error.
+
+00:01:02.074 --> 00:01:07.956
+Three prophets with true risks zero point one two, zero point two five and zero point four, unknown to us.
+
+00:01:07.956 --> 00:01:11.341
+On ten training games they made three, two and five mistakes.
+
+00:01:11.341 --> 00:01:13.006
+Which prophet does ERM choose?
+
+00:01:13.006 --> 00:01:17.945
+What are the bias, the estimation error and the generalization gap of the chosen prophet?
+
+00:01:17.945 --> 00:01:21.551
+Does ERM fail for epsilon zero point one, or zero point one five?
+
+00:01:21.551 --> 00:01:23.660
+What would more training games change?
+
+00:01:31.660 --> 00:01:32.172
+Part a.
+
+00:01:32.172 --> 00:01:38.903
+The empirical risk is mistakes over n: zero point three, zero point two and zero point five.
+
+00:01:38.903 --> 00:01:42.195
+ERM chooses the smallest, the second prophet.
+
+00:01:42.195 --> 00:01:49.804
+Notice that it is not the truly best prophet, which is the first one, with true risk zero point one two.
+
+00:01:50.504 --> 00:01:51.001
+Part b.
+
+00:01:51.001 --> 00:01:59.309
+The bias, also called the approximation error, is the true risk of the best prophet in the class: zero point one two.
+
+00:01:59.309 --> 00:02:02.576
+It depends only on the class, not on the data.
+
+00:02:03.276 --> 00:02:13.488
+The estimation error is how much worse the chosen prophet is than the best one: zero point two five minus zero point one two, which is zero point one three.
+
+00:02:13.488 --> 00:02:16.172
+It comes from choosing with limited data.
+
+00:02:16.172 --> 00:02:20.820
+Total true risk equals bias plus estimation error: zero point two five.
+
+00:02:21.520 --> 00:02:31.829
+The generalization gap is the true risk minus the empirical risk of the chosen prophet: zero point two five minus zero point two, which is zero point zero five.
+
+00:02:31.829 --> 00:02:35.244
+We look better on the training games than in reality.
+
+00:02:35.244 --> 00:02:37.048
+That is what overfitting is.
+
+00:02:37.748 --> 00:02:38.224
+Part c.
+
+00:02:38.224 --> 00:02:42.102
+ERM fails if the estimation error is larger than epsilon.
+
+00:02:42.102 --> 00:02:47.409
+For epsilon zero point one, zero point one three is larger, so this run fails.
+
+00:02:47.409 --> 00:02:50.402
+For epsilon zero point one five it succeeds.
+
+00:02:50.402 --> 00:03:01.219
+Part d: with many more games, the empirical risks would be close to the true risks, so ERM would pick the first prophet and the estimation error would be zero.
+
+00:03:01.219 --> 00:03:06.050
+More data means less overfitting; more prophets means more overfitting.
+
+00:03:06.050 --> 00:03:18.908
+Important for the exam: The lecturer's Moed A question three is the same idea, with a regularization strength instead of prophets: too much freedom gives high variance, too little gives high bias.
+
+00:03:19.608 --> 00:03:21.844
+Problem two, a PAC sample size.
+
+00:03:21.844 --> 00:03:24.946
+A finite class has five hundred hypotheses.
+
+00:03:24.946 --> 00:03:37.280
+How many examples does the bound two times the natural log of two m over delta, over epsilon squared, need, for epsilon zero point zero five and delta zero point zero one?
+
+00:03:37.280 --> 00:03:40.598
+What if epsilon is halved, or m grows tenfold?
+
+00:03:40.598 --> 00:03:46.080
+And what does the realizable bound, log of m over delta, over epsilon, give?
+
+00:03:54.080 --> 00:04:00.628
+The bound is n at least two times the natural log of two m over delta, all over epsilon squared.
+
+00:04:00.628 --> 00:04:03.152
+This is the formula from lecture one.
+
+00:04:03.152 --> 00:04:04.448
+The log is natural.
+
+00:04:05.148 --> 00:04:07.128
+First the part inside the log.
+
+00:04:07.128 --> 00:04:12.804
+Two m is one thousand, and dividing by zero point zero one gives one hundred thousand.
+
+00:04:13.504 --> 00:04:20.968
+The natural log of one hundred thousand is five times the natural log of ten, which is eleven point five one three.
+
+00:04:21.668 --> 00:04:25.014
+Epsilon squared is zero point zero zero two five.
+
+00:04:25.014 --> 00:04:34.916
+So n is at least twenty three point oh two six, divided by zero point zero zero two five, which is nine thousand two hundred and ten point three.
+
+00:04:35.616 --> 00:04:43.392
+Examples come in whole numbers, and the bound is a minimum, so we round up: nine thousand two hundred and eleven examples.
+
+00:04:44.092 --> 00:04:44.531
+Part b.
+
+00:04:44.531 --> 00:04:50.181
+The bound has epsilon squared in the denominator, so halving epsilon multiplies n by four.
+
+00:04:50.181 --> 00:05:00.412
+Nine thousand two hundred and ten times four is about thirty six thousand eight hundred and forty one, so thirty six thousand eight hundred and forty two examples.
+
+00:05:01.112 --> 00:05:03.143
+Now ten times more hypotheses.
+
+00:05:03.143 --> 00:05:12.893
+The log term grows from eleven point five to thirteen point eight, so n grows from nine thousand two hundred to eleven thousand and fifty three.
+
+00:05:12.893 --> 00:05:18.512
+Only a little: m sits inside a logarithm, so a huge class costs few extra examples.
+
+00:05:19.212 --> 00:05:21.070
+Part c, the realizable case.
+
+00:05:21.070 --> 00:05:33.281
+M over delta is fifty thousand, its natural log is ten point eight two, divided by zero point zero five gives two hundred and sixteen point four, so two hundred and seventeen examples.
+
+00:05:33.281 --> 00:05:39.851
+Compare with nine thousand: knowing that a perfect hypothesis exists saves a factor of about forty.
+
+00:05:39.851 --> 00:05:46.553
+Important for the exam: the dependence is log m, one over epsilon squared, and log of one over delta.
+
+00:05:46.553 --> 00:05:50.004
+Write that sentence if a question asks how n scales.
+
+00:05:50.704 --> 00:05:53.071
+Problem three, a new VC dimension.
+
+00:05:53.071 --> 00:05:55.020
+The domain is the real line.
+
+00:05:55.020 --> 00:06:03.721
+For every t at least zero, the hypothesis h t says plus one if the absolute value of x is at most t, and minus one otherwise.
+
+00:06:03.721 --> 00:06:06.435
+What is the VC dimension of this class?
+
+00:06:06.435 --> 00:06:11.656
+Explain both directions: a set that is shattered, and why no larger set is.
+
+00:06:12.356 --> 00:06:13.448
+First a picture.
+
+00:06:13.448 --> 00:06:19.524
+The class is a symmetric interval around zero, with one free parameter, the half width t.
+
+00:06:19.524 --> 00:06:21.504
+Take one point, x equals one.
+
+00:06:21.504 --> 00:06:24.644
+We want to know if we can produce both labels.
+
+00:06:25.344 --> 00:06:29.851
+If t is at least one, the point is inside the interval and gets plus one.
+
+00:06:29.851 --> 00:06:33.062
+If t is below one, it is outside and gets minus one.
+
+00:06:33.062 --> 00:06:38.928
+Both labels work, so the set with one point is shattered, and the VC dimension is at least one.
+
+00:06:39.628 --> 00:06:40.836
+Now any two points.
+
+00:06:40.836 --> 00:06:47.387
+Say their absolute values satisfy the absolute value of x one is less than the absolute value of x two.
+
+00:06:47.387 --> 00:06:55.018
+If the points have the same absolute value, they always get the same label, so two such points are not even a candidate.
+
+00:06:55.018 --> 00:07:03.604
+With different absolute values, the pattern near point plus one, far point minus one is fine: choose t between the two absolute values.
+
+00:07:04.304 --> 00:07:08.914
+But the pattern near point minus one, far point plus one is impossible.
+
+00:07:08.914 --> 00:07:14.757
+If the far point is inside the interval from minus t to t, the nearer point is inside too.
+
+00:07:14.757 --> 00:07:17.030
+So that labeling is never produced.
+
+00:07:17.030 --> 00:07:21.834
+This works for every pair of points, so no set of two points is shattered.
+
+00:07:21.834 --> 00:07:23.912
+The VC dimension is exactly one.
+
+00:07:24.612 --> 00:07:25.623
+How to write it.
+
+00:07:25.623 --> 00:07:26.761
+The answer is one.
+
+00:07:26.761 --> 00:07:32.829
+Lower bound: one point, with t equal two giving plus one, and t equal one half giving minus one.
+
+00:07:32.829 --> 00:07:40.161
+Upper bound: for any two points, label the one with the larger absolute value plus one and the nearer one minus one.
+
+00:07:40.161 --> 00:07:46.293
+This is impossible, because the larger absolute value being inside forces the smaller one inside.
+
+00:07:46.293 --> 00:07:54.510
+Compare with a free interval a to b, which has VC dimension two: pinning the interval to the origin removes one degree of freedom.
+
+00:07:54.510 --> 00:07:59.124
+This is the style of the lecturer's unit squares question, with a shorter proof.
+
+00:07:59.824 --> 00:08:03.575
+Problem four, k nearest neighbours with a small table.
+
+00:08:03.575 --> 00:08:13.576
+Six training points: A at one one plus, B at two four minus, C at four one plus, D at five six minus, E at three six minus, F at seven one plus.
+
+00:08:13.576 --> 00:08:15.521
+The query is at three three.
+
+00:08:15.521 --> 00:08:21.077
+Find the distance to every point, and the class for k equal one, three and five.
+
+00:08:21.077 --> 00:08:22.675
+How would you choose k?
+
+00:08:22.675 --> 00:08:27.328
+And what if the second feature is in millimetres instead of metres?
+
+00:08:36.328 --> 00:08:37.681
+Here is the picture.
+
+00:08:37.681 --> 00:08:44.584
+Cyan plus signs are class plus, pink minus signs are class minus, and the orange diamond is the query.
+
+00:08:45.284 --> 00:08:45.753
+Part a.
+
+00:08:45.753 --> 00:08:54.056
+We use squared distances, because the order of the distances does not change when we square them, and we avoid square roots.
+
+00:08:54.056 --> 00:08:57.069
+For A: two squared plus two squared is eight.
+
+00:08:57.069 --> 00:08:59.948
+For B: one squared plus one squared is two.
+
+00:09:00.648 --> 00:09:04.160
+For C: one squared plus two squared is five.
+
+00:09:04.160 --> 00:09:07.272
+For E: zero plus three squared is nine.
+
+00:09:07.972 --> 00:09:11.047
+For D: four plus nine is thirteen.
+
+00:09:11.047 --> 00:09:14.212
+For F: sixteen plus four is twenty.
+
+00:09:14.912 --> 00:09:22.168
+Sorted from nearest: B with two, C with five, A with eight, E with nine, D with thirteen, F with twenty.
+
+00:09:22.168 --> 00:09:26.912
+The real distances are the square roots, but we only need the order.
+
+00:09:27.612 --> 00:09:32.187
+Part b, k equal one: the nearest point is B, which is minus.
+
+00:09:32.187 --> 00:09:34.932
+So one nearest neighbour says minus.
+
+00:09:35.632 --> 00:09:40.496
+k equal three: the three nearest are B minus, C plus and A plus.
+
+00:09:40.496 --> 00:09:44.296
+Two plus against one minus, so the vote says plus.
+
+00:09:44.996 --> 00:09:47.935
+k equal five: add E minus and D minus.
+
+00:09:47.935 --> 00:09:52.652
+Now we have two plus and three minus, so the vote says minus.
+
+00:09:53.352 --> 00:09:59.706
+So k equal one gives minus, k equal three gives plus, and k equal five gives minus.
+
+00:09:59.706 --> 00:10:01.849
+The prediction flips with k.
+
+00:10:01.849 --> 00:10:05.064
+This is exactly why k is a hyperparameter.
+
+00:10:05.764 --> 00:10:06.228
+Part c.
+
+00:10:06.228 --> 00:10:15.774
+Treat k as a hyperparameter: try several values on a validation set, keep the one with the lowest validation error, and touch the test set once.
+
+00:10:15.774 --> 00:10:21.608
+Small k is sensitive to noise and overfits: with k equal one the training error is zero.
+
+00:10:21.608 --> 00:10:26.513
+Large k is smoother, and k equal to N always predicts the global majority.
+
+00:10:26.513 --> 00:10:26.977
+Part d.
+
+00:10:26.977 --> 00:10:35.264
+Millimetres multiply that feature by one thousand, so it dominates the distance and the other feature is practically ignored.
+
+00:10:35.264 --> 00:10:37.981
+The fix is to rescale the features first.
+
+00:10:37.981 --> 00:10:48.124
+Important for the exam: The lecturer's Moed A question two asks how the overfitting risk moves with k, and the answer is the opposite direction from tree depth.
+
+00:10:48.824 --> 00:10:52.728
+Problem five, anomaly detection by nearest neighbours.
+
+00:10:52.728 --> 00:10:56.920
+Clean data on a line: two, three, five, nine, ten, eleven.
+
+00:10:56.920 --> 00:11:04.221
+The score of a query is its average distance to the two nearest points, and it is flagged above four.
+
+00:11:04.221 --> 00:11:07.330
+Score the queries six, fourteen and twenty.
+
+00:11:07.330 --> 00:11:12.896
+Then: what changes with K equal one, and why must the training data be clean?
+
+00:11:20.896 --> 00:11:21.684
+Query six.
+
+00:11:21.684 --> 00:11:27.117
+Its distances to the data are four, three, one, three, four and five.
+
+00:11:27.117 --> 00:11:34.599
+The two smallest are one, to the point five, and three, tied between the points three and nine.
+
+00:11:34.599 --> 00:11:37.434
+The average of one and three is two.
+
+00:11:37.434 --> 00:11:41.056
+The score is two, below the threshold: normal.
+
+00:11:41.756 --> 00:11:42.921
+Query fourteen.
+
+00:11:42.921 --> 00:11:47.658
+The distances are twelve, eleven, nine, five, four and three.
+
+00:11:47.658 --> 00:11:52.006
+The two smallest are three, to eleven, and four, to ten.
+
+00:11:52.006 --> 00:11:54.491
+The average is three and a half.
+
+00:11:54.491 --> 00:11:59.228
+That is below four: still normal, but close to the threshold.
+
+00:11:59.928 --> 00:12:00.894
+Query twenty.
+
+00:12:00.894 --> 00:12:05.202
+The nearest are eleven and ten, at distances nine and ten.
+
+00:12:05.202 --> 00:12:07.504
+The average is nine and a half.
+
+00:12:07.504 --> 00:12:10.104
+That is far above four: an anomaly.
+
+00:12:10.804 --> 00:12:12.807
+So only query twenty is flagged.
+
+00:12:12.807 --> 00:12:15.185
+Notice that the threshold is a choice.
+
+00:12:15.185 --> 00:12:25.324
+In practice you take the scores of normal data, and put the threshold at a high percentile, for example the ninety ninth, to allow about one percent false alarms.
+
+00:12:26.024 --> 00:12:26.716
+Follow-ups.
+
+00:12:26.716 --> 00:12:34.394
+With K equal one, we use only the nearest distance: the scores are one, three and nine, and the decision is the same here.
+
+00:12:34.394 --> 00:12:43.079
+The training data must be clean: if an anomaly sits inside it, points near it look normal, because their nearest neighbour is the anomaly.
+
+00:12:43.079 --> 00:12:48.617
+The method depends heavily on the representation, meaning the features and the distance.
+
+00:12:48.617 --> 00:12:54.344
+And when you score a point that already belongs to the data, exclude its own zero distance.
+
+00:12:55.044 --> 00:12:58.977
+Problem six, one K-means iteration in two dimensions.
+
+00:12:58.977 --> 00:13:04.245
+Six points: one one, two one, four three, five four, one two, six five.
+
+00:13:04.245 --> 00:13:08.623
+K equals two, with initial centroids one one and five four.
+
+00:13:08.623 --> 00:13:18.492
+Assign each point, compute the new centroids, compute the objective before and after, and decide whether the algorithm has converged.
+
+00:13:27.492 --> 00:13:31.908
+Here are the points, in grey, and the two initial centroids as diamonds.
+
+00:13:32.608 --> 00:13:33.170
+Part a.
+
+00:13:33.170 --> 00:13:37.586
+For every point, the squared distance to each centroid.
+
+00:13:37.586 --> 00:13:41.761
+Point one one: zero and twenty five, so cluster one.
+
+00:13:41.761 --> 00:13:44.892
+Two one: one and eighteen, cluster one.
+
+00:13:44.892 --> 00:13:48.264
+Four three: thirteen and two, cluster two.
+
+00:13:48.264 --> 00:13:51.877
+Five four: twenty five and zero, cluster two.
+
+00:13:51.877 --> 00:13:54.847
+One two: one and twenty, cluster one.
+
+00:13:54.847 --> 00:13:58.139
+Six five: forty one and two, cluster two.
+
+00:13:58.139 --> 00:14:06.328
+So cluster one is one one, two one and one two, and cluster two is four three, five four and six five.
+
+00:14:07.028 --> 00:14:08.530
+Part b, in the picture.
+
+00:14:08.530 --> 00:14:10.814
+The two clusters are cyan and pink.
+
+00:14:10.814 --> 00:14:21.260
+The update moves each centroid to the mean of its points: the cyan centroid moves from one one to four thirds, four thirds, and the pink one stays at five four.
+
+00:14:21.960 --> 00:14:22.457
+Part b.
+
+00:14:22.457 --> 00:14:26.785
+The update step sets each centroid to the mean of its points.
+
+00:14:26.785 --> 00:14:36.363
+Cluster one: the x coordinates are one, two and one, which sum to four; the y coordinates are one, one and two, which also sum to four.
+
+00:14:36.363 --> 00:14:41.400
+Divide by three: four thirds, four thirds, about one point three three.
+
+00:14:42.100 --> 00:14:48.031
+Cluster two: the x coordinates sum to fifteen and the y coordinates sum to twelve.
+
+00:14:48.031 --> 00:14:51.503
+Divided by three, the new centroid is five four.
+
+00:14:51.503 --> 00:14:52.660
+It did not move.
+
+00:14:53.360 --> 00:14:53.880
+Part c.
+
+00:14:53.880 --> 00:15:00.494
+The objective before the update is the sum of the squared distances to the old centroids.
+
+00:15:00.494 --> 00:15:03.615
+Cluster one contributes zero, one and one.
+
+00:15:03.615 --> 00:15:06.737
+Cluster two contributes two, zero and two.
+
+00:15:06.737 --> 00:15:08.000
+The total is six.
+
+00:15:08.700 --> 00:15:18.239
+After the update, the cluster one distances to four thirds, four thirds are two ninths, five ninths and five ninths, which sum to four thirds.
+
+00:15:18.239 --> 00:15:21.531
+Add four for cluster two: five point three three.
+
+00:15:21.531 --> 00:15:24.420
+The objective went down, as it always does.
+
+00:15:25.120 --> 00:15:25.560
+Part d.
+
+00:15:25.560 --> 00:15:30.905
+If we repeat the assignment with the new centroids, every point stays in its cluster.
+
+00:15:30.905 --> 00:15:36.627
+Then the means would not change either, so the algorithm has converged after this one step.
+
+00:15:36.627 --> 00:15:43.544
+Remember: K-means never increases the objective, but it can stop at a local minimum that depends on the start.
+
+00:15:43.544 --> 00:15:48.952
+Important for the exam: The lecturer's Moed B question one is exactly this, in one dimension.
+
+00:15:49.652 --> 00:15:52.264
+Problem seven, the entropy of a split.
+
+00:15:52.264 --> 00:15:55.771
+A node has six positive and four negative examples.
+
+00:15:55.771 --> 00:16:00.583
+Split A: left four plus and one minus, right two plus and three minus.
+
+00:16:00.583 --> 00:16:04.571
+Split B: left three plus, right three plus and four minus.
+
+00:16:04.571 --> 00:16:13.371
+Compute the entropy of the node, the weighted entropy and information gain of each split, and the accuracy with majority leaves.
+
+00:16:13.371 --> 00:16:16.052
+Which split does each criterion prefer?
+
+00:16:25.052 --> 00:16:32.063
+Entropy is minus the sum, over classes, of the fraction of the class times the log base two of that fraction.
+
+00:16:32.063 --> 00:16:37.916
+It measures average surprise in bits: zero for a pure node, one bit for a fifty fifty node.
+
+00:16:38.616 --> 00:16:43.198
+The node has six out of ten positive and four out of ten negative.
+
+00:16:43.198 --> 00:16:46.392
+We plug in zero point six and zero point four.
+
+00:16:47.092 --> 00:16:56.192
+The log base two of zero point six is minus zero point seven three seven, and for zero point four it is minus one point three two two.
+
+00:16:56.192 --> 00:17:03.934
+So the entropy is zero point four four two plus zero point five two nine, which is zero point nine seven one bits.
+
+00:17:03.934 --> 00:17:05.836
+Close to the maximum of one.
+
+00:17:06.536 --> 00:17:07.042
+Part b.
+
+00:17:07.042 --> 00:17:08.779
+Here are the two splits.
+
+00:17:08.779 --> 00:17:11.456
+We compute the entropy of each child.
+
+00:17:12.156 --> 00:17:18.225
+Split A: the left child has four plus out of five, entropy zero point seven two two.
+
+00:17:18.225 --> 00:17:23.355
+The right child has two out of five, entropy zero point nine seven one.
+
+00:17:23.355 --> 00:17:26.679
+Split B: the left child is pure, entropy zero.
+
+00:17:26.679 --> 00:17:32.604
+The right child has three plus and four minus, entropy zero point nine eight five.
+
+00:17:33.304 --> 00:17:36.922
+Now weight each child by its share of the examples.
+
+00:17:36.922 --> 00:17:45.861
+Split A: a half times zero point seven two two, plus a half times zero point nine seven one, equals zero point eight four six.
+
+00:17:45.861 --> 00:17:54.232
+Split B: three tenths times zero, plus seven tenths times zero point nine eight five, equals zero point six nine zero.
+
+00:17:54.932 --> 00:17:59.973
+The information gain is the node entropy minus the weighted entropy.
+
+00:17:59.973 --> 00:18:02.790
+Split A: zero point one two five bits.
+
+00:18:02.790 --> 00:18:05.681
+Split B: zero point two eight one bits.
+
+00:18:05.681 --> 00:18:11.760
+Part c, accuracy: split A gets four plus three, which is seven correct out of ten.
+
+00:18:11.760 --> 00:18:15.615
+Split B gets three plus four, also seven out of ten.
+
+00:18:15.615 --> 00:18:17.468
+The accuracies are equal.
+
+00:18:18.168 --> 00:18:26.124
+So accuracy cannot tell the splits apart, but entropy can: it rewards the pure left child of split B, and the tree picks split B.
+
+00:18:26.124 --> 00:18:32.291
+Important for the exam: the criterion is the lowest weighted entropy, equivalently the highest gain.
+
+00:18:32.291 --> 00:18:43.824
+A common slip is to average the child entropies without weighting by size: that would give B a wrong score of zero point four nine, and make the pure child look more important than it is.
+
+00:18:44.524 --> 00:18:46.577
+Problem eight, a majority vote.
+
+00:18:46.577 --> 00:18:54.791
+Five binary classifiers are each wrong with probability zero point three on any example, and their mistakes are independent.
+
+00:18:54.791 --> 00:18:59.031
+Part a: what is the probability that the majority vote is wrong?
+
+00:18:59.031 --> 00:19:06.383
+Part b: compare with three and seven classifiers, and with five classifiers that always make the same mistakes.
+
+00:19:06.383 --> 00:19:11.020
+Part c: what happens if each is wrong with probability zero point six?
+
+00:19:19.020 --> 00:19:24.325
+The vote is wrong exactly when at least three of the five classifiers are wrong.
+
+00:19:24.325 --> 00:19:29.961
+So we add the probabilities of exactly three, exactly four and exactly five mistakes.
+
+00:19:29.961 --> 00:19:33.276
+With independence, this is a binomial calculation.
+
+00:19:33.976 --> 00:19:41.845
+Exactly three wrong: ten ways to choose which three, times zero point three cubed, times zero point seven squared.
+
+00:19:41.845 --> 00:19:49.576
+That is ten times zero point zero two seven times zero point four nine, which is zero point one three two three.
+
+00:19:50.276 --> 00:20:00.342
+Exactly four wrong: five ways, times zero point three to the fourth, times zero point seven, which is zero point zero two eight three five.
+
+00:20:00.342 --> 00:20:07.004
+All five wrong: zero point three to the fifth, which is zero point zero zero two four three.
+
+00:20:07.704 --> 00:20:15.248
+Adding them gives zero point one six three one, about sixteen percent, compared with thirty percent for one classifier.
+
+00:20:15.248 --> 00:20:16.896
+The vote halves the error.
+
+00:20:17.596 --> 00:20:18.119
+Part b.
+
+00:20:18.119 --> 00:20:21.707
+Do the same sum for three and seven classifiers.
+
+00:20:21.707 --> 00:20:29.854
+Three give zero point two one six, five give zero point one six three, and seven give zero point one two six.
+
+00:20:29.854 --> 00:20:32.620
+More independent voters, lower error.
+
+00:20:33.320 --> 00:20:37.675
+But if all five always make the same mistakes, the votes are copies.
+
+00:20:37.675 --> 00:20:43.119
+Then the vote is wrong whenever one is wrong: error zero point three, no gain at all.
+
+00:20:43.119 --> 00:20:48.435
+This is the lecture's point: an ensemble helps only if the errors are uncorrelated.
+
+00:20:48.435 --> 00:20:55.544
+That is why random forests use bootstrap samples and random feature subsets, as in the lecturer's Moed B question six.
+
+00:20:56.244 --> 00:20:56.688
+Part c.
+
+00:20:56.688 --> 00:21:06.844
+With error zero point six, the same sum gives zero point six eight three: the vote is worse than a single voter, because voting amplifies the majority tendency.
+
+00:21:06.844 --> 00:21:13.573
+So an ensemble helps only if each voter is better than chance and the errors are not perfectly correlated.
+
+00:21:13.573 --> 00:21:24.300
+The lecture lists three cases where an ensemble does not help: a perfect prophet already exists, the prophets have no predictive power, or they are perfectly correlated.
+
+00:21:25.000 --> 00:21:28.007
+Problem nine, two steps of gradient descent.
+
+00:21:28.007 --> 00:21:33.679
+The function is w one minus three, squared, plus two times w two plus one, squared.
+
+00:21:33.679 --> 00:21:37.301
+Start at zero zero with learning rate zero point one.
+
+00:21:37.301 --> 00:21:41.674
+Compute the gradient, do two steps, and give the loss each time.
+
+00:21:41.674 --> 00:21:43.109
+Where is the minimum?
+
+00:21:43.109 --> 00:21:46.936
+For which learning rates does gradient descent converge?
+
+00:21:54.936 --> 00:21:58.278
+Here is the loss as a set of ellipses around the minimum.
+
+00:21:58.278 --> 00:22:03.672
+We start at the origin, where the loss is three squared plus two times one, which is eleven.
+
+00:22:04.372 --> 00:22:05.717
+First the gradient.
+
+00:22:05.717 --> 00:22:10.533
+The derivative with respect to w one is two times w one minus three.
+
+00:22:10.533 --> 00:22:17.260
+For w two the square has a factor two in front, so the derivative is four times w two plus one.
+
+00:22:17.960 --> 00:22:21.331
+At the origin the gradient is minus six, four.
+
+00:22:21.331 --> 00:22:34.522
+The update is w minus alpha times the gradient: zero minus zero point one times minus six is plus zero point six, and zero minus zero point one times four is minus zero point four.
+
+00:22:34.522 --> 00:22:38.552
+The new point is zero point six, minus zero point four.
+
+00:22:39.252 --> 00:22:46.771
+The loss at the new point is two point four squared plus two times zero point six squared, which is six point four eight.
+
+00:22:46.771 --> 00:22:48.324
+It went down from eleven.
+
+00:22:49.024 --> 00:22:49.633
+Step two.
+
+00:22:49.633 --> 00:22:54.502
+The gradient at the new point is minus four point eight, two point four.
+
+00:22:54.502 --> 00:23:06.472
+The update gives zero point six plus zero point four eight, which is one point oh eight, and minus zero point four minus zero point two four, which is minus zero point six four.
+
+00:23:07.172 --> 00:23:15.951
+The loss is now one point nine two squared plus two times zero point three six squared, which is three point nine four five six.
+
+00:23:15.951 --> 00:23:24.524
+The loss goes eleven, six point four eight, three point nine four five six: decreasing, as it should for a small enough step.
+
+00:23:25.224 --> 00:23:25.743
+Part b.
+
+00:23:25.743 --> 00:23:31.081
+The gradient is zero when w one equals three and w two equals minus one.
+
+00:23:31.081 --> 00:23:35.381
+Both squares are zero there, so the minimum value is zero.
+
+00:23:35.381 --> 00:23:39.384
+The function is convex, so this is the global minimum.
+
+00:23:40.084 --> 00:23:40.552
+Part c.
+
+00:23:40.552 --> 00:23:43.156
+Look at the update for each coordinate.
+
+00:23:43.156 --> 00:23:52.908
+The distance of w one to three is multiplied by one minus two alpha at every step, and the distance of w two to minus one by one minus four alpha.
+
+00:23:52.908 --> 00:24:05.932
+Check with alpha equal zero point one: the factors are zero point eight and zero point six, and indeed w one minus three went from minus three to minus two point four to minus one point nine two.
+
+00:24:06.632 --> 00:24:12.306
+Gradient descent converges when both factors are smaller than one in absolute value.
+
+00:24:12.306 --> 00:24:21.424
+The steeper direction is the stricter one: one minus four alpha between minus one and one means alpha between zero and zero point five.
+
+00:24:21.424 --> 00:24:27.705
+With alpha equal zero point six, the factor is minus one point four and the iterates blow up.
+
+00:24:27.705 --> 00:24:33.176
+Alpha equal zero point five makes the w two factor minus one: it bounces forever.
+
+00:24:33.876 --> 00:24:38.484
+Problem ten, ridge regression with the closed form on tiny data.
+
+00:24:38.484 --> 00:24:44.028
+X has rows one zero, zero one and one one, and the labels are one, two, four.
+
+00:24:44.028 --> 00:24:50.508
+The objective is the squared norm of X w minus y, plus lambda times the squared norm of w.
+
+00:24:50.508 --> 00:24:52.956
+Compute w for lambda zero and one.
+
+00:24:52.956 --> 00:24:55.044
+What happens as lambda grows?
+
+00:24:55.044 --> 00:25:00.732
+Why can X transpose X plus lambda I be inverted even when X transpose X cannot?
+
+00:25:09.732 --> 00:25:11.089
+Here are X and y.
+
+00:25:11.089 --> 00:25:16.596
+The closed form needs two products: X transpose X, and X transpose y.
+
+00:25:17.296 --> 00:25:21.479
+X transpose X multiplies each column of X by each column.
+
+00:25:21.479 --> 00:25:25.736
+The first column is one zero one, with squared length two.
+
+00:25:25.736 --> 00:25:28.819
+The dot product of the two columns is one.
+
+00:25:28.819 --> 00:25:31.534
+So X transpose X is two one, one two.
+
+00:25:31.534 --> 00:25:38.800
+X transpose y is one plus zero plus four, which is five, and zero plus two plus four, which is six.
+
+00:25:39.500 --> 00:25:42.939
+Lambda equal zero is ordinary least squares.
+
+00:25:42.939 --> 00:25:51.927
+The inverse of a two by two matrix with entries a b, c d is one over the determinant, times d, minus b, minus c, a.
+
+00:25:51.927 --> 00:25:55.132
+The determinant is four minus one, three.
+
+00:25:55.132 --> 00:26:03.260
+So w is one third times two times five minus six, and minus five plus twelve: four thirds, seven thirds.
+
+00:26:03.960 --> 00:26:08.971
+Lambda equal one: add one to the diagonal, giving three one, one three.
+
+00:26:08.971 --> 00:26:12.501
+The determinant is nine minus one, which is eight.
+
+00:26:12.501 --> 00:26:21.676
+So w is one eighth times three times five minus six, and minus five plus three times six, which is nine eighths, thirteen eighths.
+
+00:26:21.676 --> 00:26:24.288
+Both weights are smaller than before.
+
+00:26:24.988 --> 00:26:27.346
+Where does the closed form come from?
+
+00:26:27.346 --> 00:26:31.871
+In the lecturer's Moed B question eleven, this derivation is worth six points.
+
+00:26:31.871 --> 00:26:34.420
+Write the squared norms as dot products.
+
+00:26:35.120 --> 00:26:36.505
+Take the gradient.
+
+00:26:36.505 --> 00:26:44.741
+The derivative of the first term is two X transpose times X w minus y, and of the second term two lambda w.
+
+00:26:44.741 --> 00:26:45.896
+Set it to zero.
+
+00:26:46.596 --> 00:26:50.384
+Divide by two and move X transpose y to the right.
+
+00:26:50.384 --> 00:26:51.671
+Now factor w out.
+
+00:26:51.671 --> 00:26:59.777
+Do not forget the identity matrix I: lambda w is lambda I times w, and you cannot add a number to a matrix.
+
+00:26:59.777 --> 00:27:02.580
+A missing I is the typical lost mark.
+
+00:27:03.280 --> 00:27:07.391
+Multiply both sides by the inverse of the matrix in brackets.
+
+00:27:07.391 --> 00:27:09.009
+This is the closed form.
+
+00:27:09.009 --> 00:27:24.376
+Part c: X transpose X is positive semidefinite, so adding lambda I with lambda above zero makes every eigenvalue at least lambda, hence positive, so the matrix is always invertible, even if there are more features than examples.
+
+00:27:25.076 --> 00:27:25.537
+Part b.
+
+00:27:25.537 --> 00:27:28.826
+Here are the results for several values of lambda.
+
+00:27:28.826 --> 00:27:36.524
+At lambda equal zero, the weights are four thirds and seven thirds, and the training error is zero point three three.
+
+00:27:37.224 --> 00:27:46.296
+At lambda equal one, the weights shrink to one point one two five and one point six two five, and the training error rises to one point seven two.
+
+00:27:46.996 --> 00:27:56.462
+At lambda equal five, the weights are about zero point six and zero point seven seven, and the training error is eight point five six.
+
+00:27:56.462 --> 00:27:59.500
+As lambda goes to infinity, w goes to zero.
+
+00:28:00.200 --> 00:28:07.754
+So more regularization means smaller weights and a larger training error, never exactly zero weights with L two.
+
+00:28:07.754 --> 00:28:17.196
+This is Moed A question three: a large lambda gives a smooth, simple function with high bias, a tiny lambda a wiggly one with high variance.
+
+00:28:17.196 --> 00:28:19.489
+Choose lambda on a validation set.
+
+00:28:19.489 --> 00:28:34.664
+Important for the exam: Moed B also asks why the closed form is a problem with millions of features: inverting a d by d matrix costs d cubed time and d squared memory, so SGD with cost d per step is the practical alternative.
+
+00:28:35.364 --> 00:28:39.009
+Problem eleven, a probability and a loss from a score.
+
+00:28:39.009 --> 00:28:47.786
+Logistic regression with weights zero point eight and minus one point five, bias zero point five; a patient with x equal two, one.
+
+00:28:47.786 --> 00:28:55.144
+Compute the score and the probability of class one, with sigma of z equal one over one plus e to the minus z.
+
+00:28:55.144 --> 00:28:59.802
+Give the binary cross-entropy if the label is one, and if it is zero.
+
+00:28:59.802 --> 00:29:07.903
+Then three logits, two, zero point five and minus one: the softmax probabilities, and the loss if the true class is two.
+
+00:29:07.903 --> 00:29:11.076
+Can accuracy be computed from the logits alone?
+
+00:29:20.076 --> 00:29:20.609
+Part a.
+
+00:29:20.609 --> 00:29:32.412
+The score is the dot product plus the bias: zero point eight times two is one point six, minus one point five, plus zero point five, equals zero point six.
+
+00:29:33.112 --> 00:29:37.772
+The probability is one over one plus e to the minus zero point six.
+
+00:29:37.772 --> 00:29:48.206
+E to the minus zero point six is zero point five four eight eight, so p is one over one point five four eight eight, which is zero point six four six.
+
+00:29:48.206 --> 00:29:49.945
+About sixty five percent.
+
+00:29:49.945 --> 00:29:53.632
+As the score is positive, the predicted class is one.
+
+00:29:54.332 --> 00:29:54.806
+Part b.
+
+00:29:54.806 --> 00:30:00.557
+The binary cross entropy is minus the log of the probability given to the true class.
+
+00:30:00.557 --> 00:30:08.204
+If the true label is one, that is minus the log of zero point six four six, which is zero point four three seven.
+
+00:30:08.904 --> 00:30:20.695
+If the true label is zero, the probability given to the true class is one minus p, which is zero point three five four, and the loss is minus its log, one point oh three seven.
+
+00:30:20.695 --> 00:30:23.911
+The same prediction costs more when it is wrong.
+
+00:30:23.911 --> 00:30:29.472
+Check against the formula minus y log p minus one minus y times log of one minus p.
+
+00:30:30.172 --> 00:30:36.954
+In the picture: the score zero point six sits to the right of zero, so the probability is above one half.
+
+00:30:36.954 --> 00:30:40.636
+The loss table on the right shows the two possible costs.
+
+00:30:41.336 --> 00:30:41.915
+Part c.
+
+00:30:41.915 --> 00:30:46.054
+Softmax turns the three logits into probabilities.
+
+00:30:46.054 --> 00:30:50.192
+First the logits: two, zero point five, minus one.
+
+00:30:50.892 --> 00:31:01.742
+Exponentiate each: e squared is seven point three eight nine, e to the half is one point six four nine, and e to the minus one is zero point three six eight.
+
+00:31:01.742 --> 00:31:04.092
+The sum is nine point four oh six.
+
+00:31:04.792 --> 00:31:12.001
+Divide by the sum: zero point seven eight six, zero point one seven five and zero point zero three nine.
+
+00:31:12.001 --> 00:31:13.318
+They add up to one.
+
+00:31:13.318 --> 00:31:21.358
+If the true class is two, the loss is minus the log of zero point one seven five, which is one point seven four one.
+
+00:31:21.358 --> 00:31:24.547
+Can we compute accuracy from the logits alone?
+
+00:31:24.547 --> 00:31:32.449
+Yes: softmax is monotonic, so the largest logit gives the largest probability, and accuracy only needs the argmax.
+
+00:31:32.449 --> 00:31:35.776
+This is the lecturer's Moed B question seven, part two.
+
+00:31:36.476 --> 00:31:39.611
+Problem twelve, precision, recall and F one.
+
+00:31:39.611 --> 00:31:42.034
+One thousand patients, sixty sick.
+
+00:31:42.034 --> 00:31:45.882
+The classifier flags fifty, forty of them really sick.
+
+00:31:45.882 --> 00:31:51.368
+Fill the confusion matrix, and compute accuracy, precision, recall and F one.
+
+00:31:51.368 --> 00:31:55.644
+Then lower the threshold: ninety flagged, fifty really sick.
+
+00:31:55.644 --> 00:31:59.207
+Recompute, and say how precision and recall moved.
+
+00:31:59.207 --> 00:32:04.052
+And a model that says healthy for everyone: its accuracy and recall?
+
+00:32:13.052 --> 00:32:13.603
+Part a.
+
+00:32:13.603 --> 00:32:15.254
+Forty true positives.
+
+00:32:15.254 --> 00:32:18.243
+Flagged fifty, so ten false positives.
+
+00:32:18.243 --> 00:32:21.861
+Sixty sick, so twenty missed: false negatives.
+
+00:32:21.861 --> 00:32:26.108
+The rest, nine hundred and thirty, are true negatives.
+
+00:32:26.808 --> 00:32:32.885
+Precision is true positives over everything flagged: forty over fifty, zero point eight.
+
+00:32:32.885 --> 00:32:36.960
+Of the patients we flagged, eighty percent are really sick.
+
+00:32:37.660 --> 00:32:44.074
+Recall is true positives over everything sick: forty over sixty, zero point six six seven.
+
+00:32:44.074 --> 00:32:46.996
+We found two thirds of the sick patients.
+
+00:32:47.696 --> 00:32:56.706
+F one is the harmonic mean: two times zero point eight times zero point six six seven, over the sum, which is zero point seven two seven.
+
+00:32:56.706 --> 00:32:59.600
+It is pulled towards the smaller of the two.
+
+00:33:00.300 --> 00:33:08.601
+Accuracy is true positives plus true negatives over everything: nine hundred and seventy over one thousand, ninety seven percent.
+
+00:33:08.601 --> 00:33:12.012
+It looks great, but twenty sick patients were missed.
+
+00:33:12.712 --> 00:33:13.220
+Part b.
+
+00:33:13.220 --> 00:33:21.930
+With the lower threshold: fifty true positives, forty false positives, ten false negatives, nine hundred true negatives.
+
+00:33:21.930 --> 00:33:26.503
+Precision drops to fifty over ninety, zero point five five six.
+
+00:33:26.503 --> 00:33:31.075
+Recall rises to fifty over sixty, zero point eight three three.
+
+00:33:31.075 --> 00:33:36.664
+F one is zero point six six seven, and accuracy drops to ninety five percent.
+
+00:33:37.364 --> 00:33:43.226
+So a lower threshold moves recall up and precision down, as in the lecturer's Moed B question ten.
+
+00:33:43.226 --> 00:33:55.080
+Part c: the model that always says healthy has nine hundred and forty correct out of one thousand, ninety four percent accuracy, but zero true positives, so recall zero and F one zero.
+
+00:33:55.080 --> 00:34:05.516
+Important for the exam: this is why accuracy fails with a rare disease, and why for a fatal and contagious disease we maximize recall at the expense of precision.
+
+00:34:06.216 --> 00:34:09.980
+Problem thirteen, a small backpropagation graph.
+
+00:34:09.980 --> 00:34:21.506
+Inputs x one equals two, x two equals minus one; weights w one equals one, w two equals two; bias b equals one; v equals three; label y equals one.
+
+00:34:21.506 --> 00:34:32.012
+The score z is w one x one plus w two x two plus b, h is ReLU of z, o is v times h, and the loss is one half times o minus y, squared.
+
+00:34:32.012 --> 00:34:38.520
+Do the forward pass and all the gradients, and say what happens if z were negative.
+
+00:34:48.520 --> 00:34:50.208
+Forward pass, in green.
+
+00:34:50.208 --> 00:34:56.961
+The products are w one times x one, which is two, and w two times x two, which is minus two.
+
+00:34:56.961 --> 00:34:58.283
+Their sum is zero.
+
+00:34:58.283 --> 00:35:00.778
+Adding the bias gives z equal one.
+
+00:35:00.778 --> 00:35:02.834
+ReLU keeps it: h equals one.
+
+00:35:02.834 --> 00:35:11.128
+Then o is three times one, which is three, and the loss is one half times three minus one, squared, which is two.
+
+00:35:11.828 --> 00:35:14.986
+Backward pass, starting from the loss, in red.
+
+00:35:14.986 --> 00:35:21.578
+The derivative of one half times o minus y squared with respect to o is o minus y, which is two.
+
+00:35:21.578 --> 00:35:29.748
+Then o equals v times h, a multiply gate: the gradient for v is the upstream two times the other input h, which is two.
+
+00:35:29.748 --> 00:35:35.996
+The gradient for h is the upstream two times the other input v, which is three, giving six.
+
+00:35:36.696 --> 00:35:38.177
+Now through the ReLU.
+
+00:35:38.177 --> 00:35:44.594
+Its local derivative is one when z is positive, so the six passes through: dL by dz is six.
+
+00:35:44.594 --> 00:35:48.614
+The plus nodes copy the upstream gradient to both inputs.
+
+00:35:48.614 --> 00:35:53.832
+So the gradient for the bias b is six, and the gradient of the sum is six.
+
+00:35:54.532 --> 00:35:58.537
+The sum node copies again: six goes to each of the two products.
+
+00:35:58.537 --> 00:36:04.732
+Here a plus gate sends the same gradient to both of its inputs, as in the lecturer's Moed A question four.
+
+00:36:05.432 --> 00:36:08.992
+Finally the multiply gates, which swap the inputs.
+
+00:36:08.992 --> 00:36:18.461
+For w one times x one: the gradient for w one is six times x one, which is twelve, and for x one it is six times w one, which is six.
+
+00:36:18.461 --> 00:36:28.500
+For w two times x two: the gradient for w two is six times minus one, which is minus six, and for x two it is six times two, which is twelve.
+
+00:36:28.500 --> 00:36:33.484
+A numeric check with a tiny nudge of each input gives the same values.
+
+00:36:33.484 --> 00:36:41.672
+Important for the exam: plus gates copy, multiply gates swap inputs, and the ReLU passes the gradient or blocks it.
+
+00:36:42.372 --> 00:36:42.875
+Part c.
+
+00:36:42.875 --> 00:36:56.602
+If z were negative, the ReLU outputs zero and its derivative is zero, so the gradient is blocked: dL by dz is zero, and w one, w two, b, x one and x two all get zero gradient on this example.
+
+00:36:56.602 --> 00:37:00.123
+Even the gradient for v is zero, since h is zero.
+
+00:37:00.123 --> 00:37:21.180
+The rules: a plus gate copies the upstream gradient to every input, a multiply gate gives each input the upstream gradient times the other input, a ReLU passes the gradient when its input is positive and blocks it otherwise, and a one over x gate has local derivative minus one over x squared.
+
+00:37:21.880 --> 00:37:25.638
+Problem fourteen, convolution shapes and parameters.
+
+00:37:25.638 --> 00:37:30.046
+The input is an RGB image, sixty four by sixty four by three.
+
+00:37:30.046 --> 00:37:37.056
+Layer one: thirty two filters, kernel five by five, padding two, stride one, one bias per filter.
+
+00:37:37.056 --> 00:37:40.453
+Layer two: max pooling, two by two, stride two.
+
+00:37:40.453 --> 00:37:47.824
+Layer three: sixty four filters, kernel three by three, padding zero, stride two, one bias per filter.
+
+00:37:47.824 --> 00:38:00.616
+Give the output shape after each layer, the learned parameters, and the receptive field of two stacked stride one convolutions with kernels five and three, ignoring the pooling.
+
+00:38:10.616 --> 00:38:11.108
+Part a.
+
+00:38:11.108 --> 00:38:17.300
+The output size of a convolution is the floor of n plus two P minus K, over S, plus one.
+
+00:38:17.300 --> 00:38:22.295
+N is the input size, P the padding, K the kernel size and S the stride.
+
+00:38:22.295 --> 00:38:26.024
+The number of channels becomes the number of filters.
+
+00:38:26.724 --> 00:38:32.475
+Layer one: sixty four plus four minus five is sixty three, plus one is sixty four.
+
+00:38:32.475 --> 00:38:42.084
+Padding two with kernel five keeps the size, and the thirty two filters give thirty two channels: sixty four by sixty four by thirty two.
+
+00:38:42.784 --> 00:38:48.135
+Layer two, the pooling: sixty four minus two, over two, plus one is thirty two.
+
+00:38:48.135 --> 00:38:54.232
+Height and width are halved and the channels stay: thirty two by thirty two by thirty two.
+
+00:38:54.932 --> 00:39:04.702
+Layer three: thirty two minus three is twenty nine, divided by two is fourteen point five, rounded down to fourteen, plus one is fifteen.
+
+00:39:04.702 --> 00:39:07.982
+The shape is fifteen by fifteen by sixty four.
+
+00:39:07.982 --> 00:39:12.332
+Notice the floor: the last column of the input is never used.
+
+00:39:13.032 --> 00:39:15.528
+Here is the whole pipeline with its shapes.
+
+00:39:16.228 --> 00:39:16.708
+Part b.
+
+00:39:16.708 --> 00:39:19.521
+Each filter spans all the input channels.
+
+00:39:19.521 --> 00:39:27.616
+So one filter of layer one has five times five times three weights, which is seventy five, plus one bias, seventy six.
+
+00:39:27.616 --> 00:39:32.212
+Times thirty two filters: two thousand four hundred and thirty two.
+
+00:39:32.912 --> 00:39:35.730
+Max pooling has no learned parameters.
+
+00:39:35.730 --> 00:39:37.510
+It is a fixed operation.
+
+00:39:37.510 --> 00:39:40.328
+Say so explicitly; it is worth a mark.
+
+00:39:41.028 --> 00:39:53.367
+Layer three: now the input has thirty two channels, so one filter has three times three times thirty two weights, which is two hundred and eighty eight, plus one bias, two hundred and eighty nine.
+
+00:39:53.367 --> 00:39:57.900
+Times sixty four filters: eighteen thousand four hundred and ninety six.
+
+00:39:58.600 --> 00:40:02.078
+The total is twenty thousand nine hundred and twenty eight.
+
+00:40:02.078 --> 00:40:07.384
+It does not depend on the image size, because the same filters slide over the whole image.
+
+00:40:08.084 --> 00:40:08.541
+Part c.
+
+00:40:08.541 --> 00:40:15.197
+For stacked stride one convolutions, each layer adds its kernel size minus one to the receptive field.
+
+00:40:15.197 --> 00:40:21.591
+One plus four plus two is seven: one neuron at the output sees seven by seven pixels of the input.
+
+00:40:21.591 --> 00:40:26.420
+The lecturer's Moed B asks this with two kernels of size three, which gives five.
+
+00:40:27.120 --> 00:40:28.247
+What to remember.
+
+00:40:28.247 --> 00:40:41.838
+Learning theory: ERM picks the lowest empirical risk; the PAC bounds with epsilon squared and epsilon, always round up; the VC dimension needs one shattered set and a failing labeling for every bigger set.
+
+00:40:41.838 --> 00:40:55.561
+Distance methods: kNN with squared distances, the anomaly score as the mean of the K smallest distances, K-means assigns to the nearest and updates by the mean, and a split is scored by the weighted entropy.
+
+00:40:55.561 --> 00:41:02.721
+Then the vote error as a binomial sum, gradient descent, and the ridge closed form with its identity matrix.
+
+00:41:02.721 --> 00:41:13.793
+The probability is the sigmoid of the score, BCE is minus the log of the probability of the true class, and softmax keeps the argmax; then precision, recall and F one.
+
+00:41:13.793 --> 00:41:18.301
+In backprop, plus copies, multiply swaps, the ReLU passes or blocks.
+
+00:41:18.301 --> 00:41:22.080
+And the convolution size formula and the parameter count.
+
+00:41:22.780 --> 00:41:26.578
+Before you move on, close your notes and answer from memory.
+
+00:41:26.578 --> 00:41:37.971
+One: write the two PAC bounds and say what happens to n when epsilon is halved; then state the VC dimension of the class absolute value of x at most t, and the impossible labeling.
+
+00:41:37.971 --> 00:41:47.465
+Two: write the ridge closed form and derive it in four lines; and in the K-means update, say what you compute and why the objective does not increase.
+
+00:41:47.465 --> 00:42:01.263
+Three: invent a convolution layer and compute its output size and parameter count; then make up a two by two confusion matrix, compute precision, recall and F one, lower the threshold, and predict which way each moves.
+
+00:42:01.263 --> 00:42:07.339
+After that, try the real exam questions listed with this video, starting with the lecturer's two exams.
+
+00:42:07.339 --> 00:42:07.972
+Good luck.
+

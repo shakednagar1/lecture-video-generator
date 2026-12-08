@@ -1,0 +1,2365 @@
+{
+ "id": "v12-svm-margin-hinge",
+ "number": 12,
+ "lecture": "5-6",
+ "lecture_title": "Support vector machines",
+ "title": "Support vector machines: the margin, hard SVM, soft SVM and the hinge loss",
+ "subtitle": "The widest safety band, the margin 2 over the norm of w, hard SVM and support vectors, soft SVM, the hinge loss and its gradient, and the lecturer's exam question on hard SVM versus logistic regression",
+ "source": "Week 5, slides 24-29; Week 6, slide 4 (repeat); Recitation 6, slides 22-32",
+ "recitation": "Recitation 6, slides 22-32",
+ "duration": 2028.3,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 76.16
+  },
+  {
+   "title": "The margin idea",
+   "start": 202.24
+  },
+  {
+   "title": "Deriving the margin",
+   "start": 393.19
+  },
+  {
+   "title": "Hard SVM",
+   "start": 752.92
+  },
+  {
+   "title": "Soft SVM and hinge loss",
+   "start": 1142.66
+  },
+  {
+   "title": "Lambda and the gradient",
+   "start": 1367.48
+  },
+  {
+   "title": "Hinge versus logistic",
+   "start": 1628.61
+  },
+  {
+   "title": "Exam workshop",
+   "start": 1693.69
+  },
+  {
+   "title": "Mix-ups and summary",
+   "start": 1880.02
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.82,
+   "Welcome back."
+  ],
+  [
+   0.82,
+   5.15,
+   "This is lectures five and six, video twelve: support vector machines."
+  ],
+  [
+   5.15,
+   26.18,
+   "You will learn how to choose the best line among many, how to compute the width of the safety band between the classes, why only a few points decide the answer, how hard SVM works, what to do when the data cannot be separated, the hinge loss and its gradient, and how to answer the lecturer's question on hard SVM against logistic regression."
+  ],
+  [
+   27.18,
+   28.2,
+   "Here is the hook."
+  ],
+  [
+   28.2,
+   33.57,
+   "Two lines both separate healthy from sick patients with zero mistakes on the training set."
+  ],
+  [
+   33.57,
+   35.07,
+   "They are different lines."
+  ],
+  [
+   35.07,
+   37.88,
+   "Which would you trust with a brand new patient?"
+  ],
+  [
+   37.88,
+   42.65,
+   "Last time logistic regression measured the quality of a line with a probability."
+  ],
+  [
+   42.65,
+   48.21,
+   "Today the best line is the one that stays as far as possible from the patients on both sides."
+  ],
+  [
+   49.21,
+   50.27,
+   "Where are we?"
+  ],
+  [
+   50.27,
+   51.91,
+   "In the linear block."
+  ],
+  [
+   51.91,
+   59.02,
+   "Last video was logistic regression: a score, a sigmoid, cross-entropy, softmax and SGD."
+  ],
+  [
+   59.02,
+   70.88,
+   "This video is the second linear classifier, the support vector machine, SVM, from week five with a short repeat in week six, plus recitation six."
+  ],
+  [
+   70.88,
+   75.46,
+   "After it comes week six: precision, recall, ROC and AUC."
+  ],
+  [
+   76.16,
+   78.45,
+   "Five things from earlier videos."
+  ],
+  [
+   78.45,
+   87.46,
+   "One: the linear score z equals w dot x plus b; the hyperplane is where z is zero, and the sign of z says which side we are on."
+  ],
+  [
+   87.46,
+   94.32,
+   "Two: the distance of a point to the hyperplane is the absolute score divided by the length of w."
+  ],
+  [
+   94.32,
+   99.46,
+   "Three: multiplying w and b by the same number gives the same hyperplane."
+  ],
+  [
+   99.46,
+   104.47,
+   "Four: for SVM the labels are plus one and minus one, not one and zero."
+  ],
+  [
+   104.47,
+   111.97,
+   "Five: a loss per example, the risk as an average, gradient descent, and L2 regularization from video ten."
+  ],
+  [
+   112.67,
+   117.41,
+   "A line in the plane is the set where the score w dot x plus b is zero."
+  ],
+  [
+   117.41,
+   123.77,
+   "The score is positive on one side, class plus one, and negative on the other, class minus one."
+  ],
+  [
+   123.77,
+   129.04,
+   "The vector w is perpendicular to the line and points toward the positive side."
+  ],
+  [
+   129.04,
+   134.93,
+   "The score is not yet a distance: to get the true distance we divide by the length of w."
+  ],
+  [
+   134.93,
+   136.22,
+   "Check with numbers."
+  ],
+  [
+   136.92,
+   141.2,
+   "On one side the score is positive, and on the other it is negative."
+  ],
+  [
+   141.2,
+   144.08,
+   "The predicted class is the sign of the score."
+  ],
+  [
+   144.08,
+   149.59,
+   "In SVM we call the positive side class plus one and the negative side class minus one."
+  ],
+  [
+   150.29,
+   153.19,
+   "The vector w is perpendicular to the line."
+  ],
+  [
+   153.19,
+   155.6,
+   "It points toward the positive side."
+  ],
+  [
+   155.6,
+   159.26,
+   "Remember this arrow, it will show up again and again."
+  ],
+  [
+   159.96,
+   165.39,
+   "Take the line three x one plus four x two minus five equals zero."
+  ],
+  [
+   165.39,
+   168.81,
+   "So w is three, four, and b is minus five."
+  ],
+  [
+   168.81,
+   170.81,
+   "The point x is two, one."
+  ],
+  [
+   171.51,
+   176.83,
+   "The score is three times two, plus four times one, minus five, which is five."
+  ],
+  [
+   176.83,
+   181.31,
+   "The length of w is the square root of twenty-five, which is five."
+  ],
+  [
+   181.31,
+   194.43,
+   "So the true distance is five over five, which is one, and the nearest point on the line is x minus one times the unit vector zero point six, zero point eight: one point four, zero point two."
+  ],
+  [
+   194.43,
+   195.67,
+   "Its score is zero."
+  ],
+  [
+   195.67,
+   201.54,
+   "Doubling w and b leaves the line and the distance unchanged, while the score doubles."
+  ],
+  [
+   202.24,
+   203.24,
+   "Now the analogy."
+  ],
+  [
+   203.24,
+   207.46,
+   "Two villages, cyan houses on one side and pink houses on the other."
+  ],
+  [
+   207.46,
+   209.85,
+   "You want to build a road between them."
+  ],
+  [
+   209.85,
+   216.78,
+   "A sensible planner builds the road in the middle and makes it as wide as possible, without touching any house."
+  ],
+  [
+   217.48,
+   219.58,
+   "That is the support vector machine."
+  ],
+  [
+   219.58,
+   222.76,
+   "The centre line of the road is our decision boundary."
+  ],
+  [
+   222.76,
+   231.35,
+   "The wider the empty road, the farther every house is from the boundary, so even if the map is a little wrong, nobody ends up on the wrong side."
+  ],
+  [
+   232.05,
+   235.54,
+   "Recitation six makes the same point with three lines."
+  ],
+  [
+   235.54,
+   238.51,
+   "Each one separates the two classes perfectly."
+  ],
+  [
+   238.51,
+   243.91,
+   "Under empirical risk minimization, they are all equally good: zero training error."
+  ],
+  [
+   243.91,
+   245.62,
+   "But are they really equal?"
+  ],
+  [
+   245.62,
+   247.01,
+   "Who would you choose?"
+  ],
+  [
+   247.01,
+   248.59,
+   "We need a new criterion."
+  ],
+  [
+   249.29,
+   251.44,
+   "The new criterion is the empty band."
+  ],
+  [
+   251.44,
+   258.93,
+   "For each line, we move it to the middle of the gap in its own direction and measure how wide the empty band around it can be."
+  ],
+  [
+   258.93,
+   260.42,
+   "Look at the three widths."
+  ],
+  [
+   261.12,
+   263.77,
+   "The middle line has by far the widest band."
+  ],
+  [
+   263.77,
+   266.04,
+   "That is the one the hard SVM chooses."
+  ],
+  [
+   266.04,
+   272.07,
+   "The lines tilted to either side have narrower bands, because they come close to one of the clouds."
+  ],
+  [
+   272.77,
+   275.87,
+   "Now the precise definitions, from recitation six."
+  ],
+  [
+   275.87,
+   282.39,
+   "The distance between a hyperplane and a point x is the length of the shortest path from x to the plane."
+  ],
+  [
+   282.39,
+   288.46,
+   "Computed with the score, it is the absolute value of w dot x plus b, divided by the length of w."
+  ],
+  [
+   288.46,
+   291.56,
+   "That is the formula we just checked with numbers."
+  ],
+  [
+   292.26,
+   295.44,
+   "Every training point has its own distance to the line."
+  ],
+  [
+   295.44,
+   297.2,
+   "These are the dashed segments."
+  ],
+  [
+   297.9,
+   305.03,
+   "The margin of the hyperplane on the data set is the smallest of all these distances: the distance to the closest point."
+  ],
+  [
+   305.03,
+   310.89,
+   "The points that achieve this minimum, here the three circled ones, are called the support vectors."
+  ],
+  [
+   310.89,
+   315.86,
+   "Important for the exam: the SVM solution is determined only by its support vectors."
+  ],
+  [
+   315.86,
+   318.38,
+   "We will use that fact in the lecturer's question."
+  ],
+  [
+   319.08,
+   321.5,
+   "Why is a large margin a good idea?"
+  ],
+  [
+   321.5,
+   322.79,
+   "Think about noise."
+  ],
+  [
+   322.79,
+   324.64,
+   "We have this training set."
+  ],
+  [
+   325.34,
+   328.22,
+   "A narrow-margin line hugs the training points."
+  ],
+  [
+   328.22,
+   330.29,
+   "It is very close to some of them."
+  ],
+  [
+   330.99,
+   335.86,
+   "The widest-margin line stays as far as possible from every training point."
+  ],
+  [
+   336.56,
+   344.69,
+   "A new patient arrives, similar to the training patients but not identical, so he can lie a little closer to the line than any of them."
+  ],
+  [
+   344.69,
+   348.39,
+   "The narrow line gets him wrong; the wide line gets him right."
+  ],
+  [
+   348.39,
+   354.94,
+   "The closest example has to move the most to change sides, so the separator is furthest from making an error."
+  ],
+  [
+   355.64,
+   357.75,
+   "Compare with logistic regression."
+  ],
+  [
+   357.75,
+   365.43,
+   "It is never satisfied: it keeps pushing every example further to the right side, because its loss is never exactly zero."
+  ],
+  [
+   365.43,
+   373.99,
+   "A point that is already far gets a probability near one, and pushing it farther changes the loss only a tiny bit, but it still counts."
+  ],
+  [
+   373.99,
+   378.08,
+   "It may even prefer five very far points and one very near point."
+  ],
+  [
+   378.78,
+   381.84,
+   "The SVM does not care how far the far points are."
+  ],
+  [
+   381.84,
+   385.2,
+   "It cares that the closest ones are as far as possible."
+  ],
+  [
+   385.2,
+   387.94,
+   "The other examples are not penalised at all."
+  ],
+  [
+   387.94,
+   392.49,
+   "That means the two methods do not necessarily end up with the same plane."
+  ],
+  [
+   393.19,
+   395.66,
+   "Let us put the idea into formulas."
+  ],
+  [
+   395.66,
+   400.82,
+   "For labels plus one and minus one, we ask for two parallel hyperplanes."
+  ],
+  [
+   400.82,
+   405.83,
+   "P one: every point of class plus one has w dot x plus b at least one."
+  ],
+  [
+   405.83,
+   411.28,
+   "P two: every point of class minus one has w dot x plus b at most minus one."
+  ],
+  [
+   411.98,
+   416.0,
+   "The dashed lines are where the score equals plus one and minus one."
+  ],
+  [
+   416.0,
+   419.18,
+   "Nothing may be strictly inside the band between them."
+  ],
+  [
+   419.18,
+   423.86,
+   "The closest points sit exactly on a dashed line: they are the support vectors."
+  ],
+  [
+   424.56,
+   426.72,
+   "In the middle, the score is zero."
+  ],
+  [
+   426.72,
+   428.68,
+   "That is the decision boundary."
+  ],
+  [
+   428.68,
+   436.12,
+   "Important note from the lecture: the two outer hyperplanes are used only in training, to find the best separation."
+  ],
+  [
+   436.12,
+   441.6,
+   "To classify a new example, we use only the middle plane: the sign of w dot x plus b."
+  ],
+  [
+   442.3,
+   447.6,
+   "All three lines are perpendicular to w, and w points toward class plus one."
+  ],
+  [
+   447.6,
+   452.34,
+   "Our goal: find the pair of hyperplanes with the largest separation."
+  ],
+  [
+   452.34,
+   456.44,
+   "So the first job is: how wide is this band, in terms of w?"
+  ],
+  [
+   457.14,
+   460.64,
+   "Why plus and minus one, and not plus and minus five?"
+  ],
+  [
+   460.64,
+   461.04,
+   "Scale."
+  ],
+  [
+   461.04,
+   466.69,
+   "Take this temperature example with a single feature, w one and b minus thirty-eight."
+  ],
+  [
+   466.69,
+   475.98,
+   "The plane is at temperature thirty-eight, and the dashed lines, where the score is plus or minus one, are at thirty-seven and thirty-nine."
+  ],
+  [
+   476.68,
+   477.94,
+   "Now double w and b."
+  ],
+  [
+   477.94,
+   486.35,
+   "The decision point is still thirty-eight, but the dashed lines move in, to thirty-seven and a half and thirty-eight and a half."
+  ],
+  [
+   486.35,
+   490.79,
+   "Halve them, and the dashed lines move out, to thirty-six and forty."
+  ],
+  [
+   491.49,
+   494.34,
+   "So the number one is just a choice of scale."
+  ],
+  [
+   494.34,
+   502.29,
+   "Since w is not normalized, we are free to scale w and b until the closest points have a score of exactly plus or minus one."
+  ],
+  [
+   502.29,
+   503.78,
+   "That is the convention."
+  ],
+  [
+   504.48,
+   506.71,
+   "Start with the two outer hyperplanes."
+  ],
+  [
+   506.71,
+   511.24,
+   "P one is where the score is one, and P two is where the score is minus one."
+  ],
+  [
+   511.24,
+   513.29,
+   "We want the distance between them."
+  ],
+  [
+   513.99,
+   521.42,
+   "The shortest path between two parallel planes runs along their common perpendicular, the direction of w."
+  ],
+  [
+   521.42,
+   525.99,
+   "So we walk along w hat, the unit vector w divided by its length."
+  ],
+  [
+   525.99,
+   532.49,
+   "A point on this line is lambda times w hat, and w dotted with w hat equals the length of w."
+  ],
+  [
+   533.19,
+   535.43,
+   "Where does this line cross P one?"
+  ],
+  [
+   535.43,
+   539.16,
+   "Plug lambda one times w hat into the equation of P one."
+  ],
+  [
+   539.16,
+   544.73,
+   "The score becomes lambda one times the length of w, plus b, and it must equal one."
+  ],
+  [
+   544.73,
+   548.53,
+   "Same for P two with lambda two, and it equals minus one."
+  ],
+  [
+   549.23,
+   552.26,
+   "Subtract the second equation from the first."
+  ],
+  [
+   552.26,
+   556.68,
+   "The b terms cancel, and on the right one minus minus one is two."
+  ],
+  [
+   556.68,
+   561.23,
+   "So lambda one minus lambda two, times the length of w, equals two."
+  ],
+  [
+   561.93,
+   565.95,
+   "The crossing points are lambda one w hat and lambda two w hat."
+  ],
+  [
+   565.95,
+   572.88,
+   "Since w hat has length one, the distance between them is the absolute value of lambda one minus lambda two."
+  ],
+  [
+   572.88,
+   580.27,
+   "Dividing the previous line by the length of w gives lambda one minus lambda two equal to two over the length of w."
+  ],
+  [
+   580.27,
+   585.9,
+   "So the distance between the planes, the width of the band, is two over the length of w."
+  ],
+  [
+   586.6,
+   590.78,
+   "Before the numbers, one source of confusion that you must settle now."
+  ],
+  [
+   590.78,
+   592.97,
+   "There are two margins in our course."
+  ],
+  [
+   592.97,
+   594.0,
+   "Look at the band."
+  ],
+  [
+   594.7,
+   598.68,
+   "From the middle line to a dashed line is one over the length of w."
+  ],
+  [
+   598.68,
+   605.91,
+   "You can check it with the distance formula: a point on P one has score one, so its distance is one over the length of w."
+  ],
+  [
+   605.91,
+   609.65,
+   "Recitation six calls this one over the length of w the margin."
+  ],
+  [
+   610.35,
+   615.75,
+   "The whole empty street, from one dashed line to the other, is two over the length of w."
+  ],
+  [
+   615.75,
+   619.03,
+   "This is the width that lecture five calls the margin."
+  ],
+  [
+   619.03,
+   620.96,
+   "It is just twice the half band."
+  ],
+  [
+   621.66,
+   623.32,
+   "So there is no conflict."
+  ],
+  [
+   623.32,
+   625.88,
+   "Full band equals two times half band."
+  ],
+  [
+   625.88,
+   629.96,
+   "Either way, maximizing it means minimizing the length of w."
+  ],
+  [
+   629.96,
+   634.26,
+   "On an exam, write which of the two you mean, and you are safe."
+  ],
+  [
+   634.96,
+   635.53,
+   "Numbers."
+  ],
+  [
+   635.53,
+   647.22,
+   "For the line three x one plus four x two minus five, the length of w is five, so the full band is two fifths, zero point four, and the half band is zero point two."
+  ],
+  [
+   647.22,
+   655.04,
+   "If we halve w, to one and a half, two, the length is two and a half and the band doubles to zero point eight."
+  ],
+  [
+   655.74,
+   658.54,
+   "If we double w, the band is cut in half."
+  ],
+  [
+   658.54,
+   663.09,
+   "So a wide band means a small w, and a long w means a narrow band."
+  ],
+  [
+   663.09,
+   670.72,
+   "That is the key link between geometry and the algorithm: to get the widest band, we minimize the length of w."
+  ],
+  [
+   671.42,
+   674.89,
+   "A small but real source of mistakes: the sign of b."
+  ],
+  [
+   674.89,
+   680.61,
+   "Look at the line three x one plus four x two minus five, with b equal to minus five."
+  ],
+  [
+   681.31,
+   697.66,
+   "With the score w dot x plus b, which this video uses, the score at the origin is b, minus five, so the origin is on the negative side, and the line is at distance minus b over the length of w from the origin: five over five, which is one."
+  ],
+  [
+   698.36,
+   709.88,
+   "The figure on the lecture slide uses w dot x minus b, the Wikipedia convention: then the offset is plus b over the length of w, the same picture with the opposite sign of b."
+  ],
+  [
+   709.88,
+   712.74,
+   "The slide text and its own figure disagree."
+  ],
+  [
+   712.74,
+   715.2,
+   "Just pick one convention and keep it."
+  ],
+  [
+   715.9,
+   716.99,
+   "Pause and think."
+  ],
+  [
+   716.99,
+   723.17,
+   "Two SVMs on the same data, in both the closest points have score exactly plus or minus one."
+  ],
+  [
+   723.17,
+   727.32,
+   "W is three, four for the first and six, eight for the second."
+  ],
+  [
+   727.32,
+   728.68,
+   "Which band is wider?"
+  ],
+  [
+   728.68,
+   730.65,
+   "Use two over the length of w."
+  ],
+  [
+   730.65,
+   733.23,
+   "Pause the video if you need more time."
+  ],
+  [
+   738.23,
+   744.34,
+   "The length of three, four is five, so the full band is two fifths, zero point four."
+  ],
+  [
+   744.34,
+   748.98,
+   "The length of six, eight is ten, so the band is zero point two."
+  ],
+  [
+   748.98,
+   751.56,
+   "The smaller w gives the wider band."
+  ],
+  [
+   751.56,
+   752.22,
+   "Answer C."
+  ],
+  [
+   752.92,
+   754.76,
+   "Now we can state the problem."
+  ],
+  [
+   754.76,
+   760.67,
+   "We want the widest band, with every training point correctly classified and outside the band."
+  ],
+  [
+   760.67,
+   768.35,
+   "Recitation six writes the same wish as: maximize the margin, subject to y times the score being positive for every point."
+  ],
+  [
+   768.35,
+   773.49,
+   "That is hard to solve directly, so we turn it into an equivalent, easier problem."
+  ],
+  [
+   774.19,
+   778.95,
+   "Maximizing two over the length of w is the same as minimizing the length of w."
+  ],
+  [
+   778.95,
+   783.4,
+   "We use the squared length because it is smoother and easier to work with."
+  ],
+  [
+   783.4,
+   787.92,
+   "And all the conditions are written with one inequality per training point."
+  ],
+  [
+   787.92,
+   788.95,
+   "This is hard SVM."
+  ],
+  [
+   789.65,
+   791.94,
+   "Why one formula for both classes?"
+  ],
+  [
+   791.94,
+   797.55,
+   "For a positive point, y is one, and the condition says the score is at least one."
+  ],
+  [
+   797.55,
+   808.08,
+   "For a negative point, y is minus one, so multiplying by y flips the inequality: minus the score is at least one, meaning the score is at most minus one."
+  ],
+  [
+   808.08,
+   809.74,
+   "Exactly P one and P two."
+  ],
+  [
+   810.44,
+   812.56,
+   "What to remember about hard SVM."
+  ],
+  [
+   812.56,
+   817.6,
+   "The objective is the squared length of w, the same as maximizing the margin."
+  ],
+  [
+   817.6,
+   824.1,
+   "The constraints say every point has y times its score at least one, so nothing is inside the band."
+  ],
+  [
+   824.1,
+   830.8,
+   "It is solved by quadratic programming, which the lecturer said explicitly is not part of this course."
+  ],
+  [
+   830.8,
+   833.66,
+   "To predict, use the sign of w dot x plus b."
+  ],
+  [
+   833.66,
+   836.84,
+   "It works only if the data is linearly separable."
+  ],
+  [
+   837.54,
+   843.33,
+   "Recitation six asks: how is minimizing the length of w the same as maximizing the margin?"
+  ],
+  [
+   843.33,
+   845.29,
+   "Let us see with four patients."
+  ],
+  [
+   845.29,
+   849.52,
+   "Temperatures thirty-five and thirty-seven are healthy, minus one."
+  ],
+  [
+   849.52,
+   852.45,
+   "Thirty-nine and forty-one are sick, plus one."
+  ],
+  [
+   852.45,
+   856.55,
+   "The best decision point is thirty-eight, the middle of the gap."
+  ],
+  [
+   857.25,
+   865.45,
+   "If we choose w equal one and b equal minus thirty-eight, the score is plus one at thirty-nine and minus one at thirty-seven."
+  ],
+  [
+   865.45,
+   871.73,
+   "The band, between thirty-seven and thirty-nine, is two wide, which is two over the length of w."
+  ],
+  [
+   871.73,
+   873.71,
+   "And all four constraints hold."
+  ],
+  [
+   874.41,
+   879.11,
+   "The closest points, thirty-seven and thirty-nine, touch the dashed lines."
+  ],
+  [
+   879.11,
+   880.98,
+   "They are the support vectors."
+  ],
+  [
+   880.98,
+   885.74,
+   "The points at thirty-five and forty-one are far out and have no influence."
+  ],
+  [
+   886.44,
+   888.12,
+   "Let us solve it by hand."
+  ],
+  [
+   888.12,
+   890.0,
+   "Write the four constraints."
+  ],
+  [
+   890.0,
+   899.01,
+   "For the sick patients at thirty-nine and forty-one: thirty-nine w plus b is at least one, and forty-one w plus b is at least one."
+  ],
+  [
+   899.01,
+   909.62,
+   "For the healthy patients at thirty-seven and thirty-five: minus thirty-seven w minus b is at least one, and minus thirty-five w minus b is at least one."
+  ],
+  [
+   910.32,
+   915.06,
+   "The other two follow from these two, so look at the closest points."
+  ],
+  [
+   915.06,
+   921.07,
+   "Add thirty-nine w plus b at least one, and minus thirty-seven w minus b at least one."
+  ],
+  [
+   921.07,
+   926.02,
+   "The b cancels, and we get two w is at least two, so w is at least one."
+  ],
+  [
+   926.72,
+   929.76,
+   "We want w squared as small as possible."
+  ],
+  [
+   929.76,
+   932.1,
+   "The smallest allowed w is one."
+  ],
+  [
+   932.8,
+   937.81,
+   "With w equal one, thirty-nine plus b is one, so b is minus thirty-eight."
+  ],
+  [
+   937.81,
+   945.12,
+   "Check the others: at thirty-seven the score is minus one, at thirty-five minus three, at forty-one three."
+  ],
+  [
+   945.12,
+   948.47,
+   "All constraints hold, and two of them are tight."
+  ],
+  [
+   949.17,
+   957.54,
+   "The answer: w is one, b is minus thirty-eight, the band is two wide, and the support vectors are thirty-seven and thirty-nine."
+  ],
+  [
+   957.54,
+   965.06,
+   "Notice that this is the same w and b that the lecture used for the fever example: temperature minus thirty-eight."
+  ],
+  [
+   965.76,
+   967.71,
+   "The equivalence in one table."
+  ],
+  [
+   967.71,
+   975.86,
+   "If w is too small, like zero point five, the closest points get a score of only zero point five and the constraints fail."
+  ],
+  [
+   975.86,
+   980.51,
+   "If w is two, everything is allowed but the band is needlessly narrow."
+  ],
+  [
+   980.51,
+   985.36,
+   "Only w equal one touches the closest points with a score of exactly one."
+  ],
+  [
+   985.36,
+   1000.05,
+   "In general, any separating w and b can be rescaled so that the smallest y times score equals one; then the geometric margin is one over the length of w, so maximizing it means minimizing the length of w, or its square."
+  ],
+  [
+   1000.75,
+   1005.52,
+   "Back to recitation six, slide twenty-nine: which function will hard SVM choose?"
+  ],
+  [
+   1005.52,
+   1010.41,
+   "Of the three candidate lines, the one with the widest empty band, the middle one."
+  ],
+  [
+   1010.41,
+   1019.04,
+   "A quadratic program computes this for a general data set; in the exam you only need to explain the principle and read the band off the picture."
+  ],
+  [
+   1019.74,
+   1023.59,
+   "Now the most testable property of hard SVM: it is stable."
+  ],
+  [
+   1023.59,
+   1029.0,
+   "Here is the solution on our data: the line, the band, and three support vectors."
+  ],
+  [
+   1029.7,
+   1034.12,
+   "We add eight more points, all outside the band, on the correct sides."
+  ],
+  [
+   1034.12,
+   1034.95,
+   "Look closely."
+  ],
+  [
+   1034.95,
+   1039.49,
+   "The line, the band, and the three support vectors are exactly the same."
+  ],
+  [
+   1039.49,
+   1045.56,
+   "The new points satisfy their constraints with room to spare, so they do not change the optimum."
+  ],
+  [
+   1045.56,
+   1051.64,
+   "Important for the exam: adding points outside the margin does not change the hard SVM solution."
+  ],
+  [
+   1052.34,
+   1054.36,
+   "We can check it with numbers."
+  ],
+  [
+   1054.36,
+   1057.16,
+   "Before and after, w and b are identical."
+  ],
+  [
+   1057.16,
+   1062.81,
+   "The solution depends only on the support vectors, the points on the dashed lines."
+  ],
+  [
+   1062.81,
+   1070.7,
+   "Recitation six shows the same with sixty and one hundred and twenty points: same line, same three circled points."
+  ],
+  [
+   1071.4,
+   1076.84,
+   "But if we add a new point close to the line, inside or near the band, things do change."
+  ],
+  [
+   1076.84,
+   1082.03,
+   "The line moves, the band gets narrower, and the new point becomes a support vector."
+  ],
+  [
+   1082.03,
+   1086.66,
+   "So stable does not mean untouchable: only points near the boundary matter."
+  ],
+  [
+   1087.36,
+   1088.09,
+   "One limit."
+  ],
+  [
+   1088.09,
+   1092.13,
+   "Hard SVM assumes the classes can be separated by a line."
+  ],
+  [
+   1092.13,
+   1093.8,
+   "Here is our data again."
+  ],
+  [
+   1094.5,
+   1099.73,
+   "Now one sick patient lands inside the healthy cloud, a measurement error, say."
+  ],
+  [
+   1099.73,
+   1101.95,
+   "No line can separate the classes."
+  ],
+  [
+   1101.95,
+   1107.19,
+   "No w and b satisfy all the constraints, so the problem has no solution at all."
+  ],
+  [
+   1107.19,
+   1109.87,
+   "One bad example ruins the whole problem."
+  ],
+  [
+   1109.87,
+   1112.09,
+   "We need a more forgiving version."
+  ],
+  [
+   1112.79,
+   1113.79,
+   "Pause and think."
+  ],
+  [
+   1113.79,
+   1118.14,
+   "We add one new correctly classified point to a hard SVM training set."
+  ],
+  [
+   1118.14,
+   1121.53,
+   "Which kind of point could change the learned boundary?"
+  ],
+  [
+   1121.53,
+   1123.92,
+   "Pause the video if you need more time."
+  ],
+  [
+   1128.92,
+   1136.48,
+   "Only the point that lies on the margin line, or inside the band, can matter, because it can become a support vector."
+  ],
+  [
+   1136.48,
+   1141.37,
+   "A point far from the boundary has slack in its constraint and does nothing."
+  ],
+  [
+   1141.37,
+   1141.96,
+   "Answer B."
+  ],
+  [
+   1142.66,
+   1144.72,
+   "Soft SVM is the forgiving version."
+  ],
+  [
+   1144.72,
+   1151.16,
+   "Think of the road again, but now some houses are allowed to stand on the road, as long as they pay a fine."
+  ],
+  [
+   1151.16,
+   1157.06,
+   "The fine grows the deeper into the road, or the farther across the centre line, the house stands."
+  ],
+  [
+   1157.76,
+   1160.21,
+   "The soft SVM loss has two parts."
+  ],
+  [
+   1160.21,
+   1164.73,
+   "The first is lambda over two times the squared length of w."
+  ],
+  [
+   1164.73,
+   1169.56,
+   "It is a regularizer: it keeps w small, which means a wide band."
+  ],
+  [
+   1170.26,
+   1178.75,
+   "The second part is the average over the n training points of the hinge loss: the maximum of zero and one minus y times the score."
+  ],
+  [
+   1178.75,
+   1185.07,
+   "A point on the correct side, outside the band, has y times score at least one, so it costs zero."
+  ],
+  [
+   1185.07,
+   1190.93,
+   "A point inside the band, or on the wrong side, pays a cost that grows with the violation."
+  ],
+  [
+   1191.63,
+   1197.7,
+   "The two parts compete: the first wants a wide band, the second few and small violations."
+  ],
+  [
+   1197.7,
+   1202.94,
+   "Lambda sets the balance, and we choose it on a validation set, as for ridge."
+  ],
+  [
+   1202.94,
+   1206.87,
+   "Soft SVM also works when the data is perfectly separable."
+  ],
+  [
+   1207.57,
+   1210.47,
+   "Here is soft SVM on data that is not separable."
+  ],
+  [
+   1210.47,
+   1213.99,
+   "We got this line by running gradient descent on the loss."
+  ],
+  [
+   1213.99,
+   1216.03,
+   "The red points are the violators."
+  ],
+  [
+   1216.03,
+   1222.08,
+   "Some are inside the band on the correct side, and one is on the wrong side of the line altogether."
+  ],
+  [
+   1222.08,
+   1224.49,
+   "The table shows how much each one pays."
+  ],
+  [
+   1225.19,
+   1229.79,
+   "The line is now allowed to make mistakes, but each mistake has a price."
+  ],
+  [
+   1229.79,
+   1234.27,
+   "Recitation six draws this violation as an arrow called xi, the slack."
+  ],
+  [
+   1234.27,
+   1238.42,
+   "In the slide's words, the cost is proportional to the violation."
+  ],
+  [
+   1238.42,
+   1241.08,
+   "We will see exactly how much in a moment."
+  ],
+  [
+   1241.78,
+   1244.7,
+   "The second term has a name: the hinge loss."
+  ],
+  [
+   1244.7,
+   1246.54,
+   "Let s be y times the score."
+  ],
+  [
+   1246.54,
+   1250.22,
+   "The hinge loss is the maximum of zero and one minus s."
+  ],
+  [
+   1250.22,
+   1251.72,
+   "Here it is as a curve."
+  ],
+  [
+   1251.72,
+   1259.34,
+   "It is flat at zero from s equal one onward, and then it grows as a straight line to the left, like a door hinge."
+  ],
+  [
+   1260.04,
+   1262.47,
+   "Four cases, from recitation six."
+  ],
+  [
+   1262.47,
+   1268.22,
+   "One: the point is correct and outside the margin, s at least one, loss zero."
+  ],
+  [
+   1268.22,
+   1274.73,
+   "Two: correct but inside the margin, s between zero and one, loss between zero and one."
+  ],
+  [
+   1274.73,
+   1281.99,
+   "Three: wrong side but inside the margin, s between minus one and zero, loss between one and two."
+  ],
+  [
+   1281.99,
+   1287.6,
+   "Four: wrong and beyond the margin, s at most minus one, loss at least two."
+  ],
+  [
+   1288.3,
+   1290.09,
+   "Two examples on the curve."
+  ],
+  [
+   1290.09,
+   1295.96,
+   "A correct point inside the margin, with s equal zero point four, pays zero point six."
+  ],
+  [
+   1295.96,
+   1300.72,
+   "A wrong point with s equal minus zero point five pays one point five."
+  ],
+  [
+   1300.72,
+   1306.1,
+   "The loss is smooth to understand: the deeper the violation, the more it costs."
+  ],
+  [
+   1306.8,
+   1312.98,
+   "Now with the numbers of our running example: w equals three, four, and b minus five."
+  ],
+  [
+   1312.98,
+   1315.49,
+   "The point two, one has score five."
+  ],
+  [
+   1315.49,
+   1323.21,
+   "If its label is plus one, then s is five, and the hinge is max of zero and one minus five, which is zero."
+  ],
+  [
+   1323.21,
+   1326.89,
+   "No cost: it is correct and far outside the margin."
+  ],
+  [
+   1327.59,
+   1334.9,
+   "The same point with the label minus one: s is minus five, and the hinge is one plus five, which is six."
+  ],
+  [
+   1334.9,
+   1337.1,
+   "Very costly, it is badly wrong."
+  ],
+  [
+   1337.6,
+   1344.34,
+   "A point with score zero point four and label plus one is on the correct side, but inside the margin."
+  ],
+  [
+   1344.34,
+   1348.59,
+   "Its cost is one minus zero point four, which is zero point six."
+  ],
+  [
+   1349.29,
+   1356.35,
+   "A point with score minus zero point five and label plus one is wrong, inside the margin, cost one point five."
+  ],
+  [
+   1356.35,
+   1366.78,
+   "The hinge cost is measured in score units; the slide says the violating distance, but the geometric distance would be this divided by the length of w, five here."
+  ],
+  [
+   1367.48,
+   1368.74,
+   "What does lambda do?"
+  ],
+  [
+   1368.74,
+   1372.12,
+   "Here is the same data with a small and a large lambda."
+  ],
+  [
+   1372.82,
+   1381.93,
+   "With a large lambda the penalty on the length of w dominates, so w is small and the band is wide, tolerating many points inside it."
+  ],
+  [
+   1381.93,
+   1390.48,
+   "With a small lambda the violations dominate, so the band is narrow and the model tries hard to place every point correctly."
+  ],
+  [
+   1390.48,
+   1393.89,
+   "Large lambda: simple model, risk of underfitting."
+  ],
+  [
+   1393.89,
+   1396.95,
+   "Small lambda: flexible, risk of overfitting."
+  ],
+  [
+   1396.95,
+   1399.53,
+   "The same story as ridge in video ten."
+  ],
+  [
+   1400.23,
+   1402.15,
+   "How do we minimize this loss?"
+  ],
+  [
+   1402.15,
+   1404.74,
+   "With gradient descent, from video nine."
+  ],
+  [
+   1404.74,
+   1407.33,
+   "We need the gradient with respect to w."
+  ],
+  [
+   1407.33,
+   1409.52,
+   "Take the two parts one at a time."
+  ],
+  [
+   1410.22,
+   1415.69,
+   "The gradient of lambda over two, times the squared length of w, is lambda times w."
+  ],
+  [
+   1415.69,
+   1418.83,
+   "That is the same weight-decay term as in ridge."
+  ],
+  [
+   1419.53,
+   1421.93,
+   "For one point there are two cases."
+  ],
+  [
+   1421.93,
+   1432.42,
+   "If s is below one, the point violates the margin: the hinge is one minus y times w dot x plus b, a straight line in w, with gradient minus y times x."
+  ],
+  [
+   1432.42,
+   1436.65,
+   "If s is above one, the hinge is zero and so is the gradient."
+  ],
+  [
+   1436.65,
+   1442.77,
+   "At exactly s equal one there is a kink, so we pick one of the two sides: a subgradient."
+  ],
+  [
+   1442.77,
+   1446.36,
+   "The lecture slide writes less than or equal to one."
+  ],
+  [
+   1447.06,
+   1454.71,
+   "Put it together: lambda w plus the average of minus y x, where the indicator is one only for the margin-violating points."
+  ],
+  [
+   1454.71,
+   1458.43,
+   "Only violators contribute to the data part of the gradient."
+  ],
+  [
+   1458.43,
+   1464.06,
+   "The correct points outside the band do nothing, exactly like for the support vector idea."
+  ],
+  [
+   1464.76,
+   1469.3,
+   "For the bias the same idea works, and there is no regularizer on b."
+  ],
+  [
+   1469.3,
+   1474.6,
+   "The slide gives only the gradient for w, but this one follows in the same way."
+  ],
+  [
+   1475.3,
+   1477.93,
+   "Let us do one gradient step by hand."
+  ],
+  [
+   1477.93,
+   1484.96,
+   "Take w equal three, four, b minus five, lambda zero point one, and learning rate zero point one."
+  ],
+  [
+   1484.96,
+   1495.22,
+   "Three training points: two, one with label plus one; one, one with label minus one; and one point five, zero point five with label plus one."
+  ],
+  [
+   1495.92,
+   1500.26,
+   "Scores: for the first, six plus four minus five is five."
+  ],
+  [
+   1500.26,
+   1504.14,
+   "For the second, three plus four minus five is two."
+  ],
+  [
+   1504.14,
+   1509.5,
+   "For the third, four point five plus two minus five is one point five."
+  ],
+  [
+   1509.5,
+   1513.84,
+   "Multiply by the labels: five, minus two, one point five."
+  ],
+  [
+   1514.54,
+   1524.11,
+   "The hinge losses: zero, because five is at least one; one minus minus two, which is three; and zero, because one point five is at least one."
+  ],
+  [
+   1524.11,
+   1528.97,
+   "Only the second point violates the margin, and it is on the wrong side."
+  ],
+  [
+   1529.67,
+   1532.15,
+   "The gradient with respect to w."
+  ],
+  [
+   1532.15,
+   1538.07,
+   "The regularizer part is lambda times w: zero point three, zero point four."
+  ],
+  [
+   1538.07,
+   1548.3,
+   "The violator contributes minus y times x, which is minus minus one times one, one, so it is one, one, divided by n equals three."
+  ],
+  [
+   1548.3,
+   1553.26,
+   "Add: zero point six three three, zero point seven three three."
+  ],
+  [
+   1553.96,
+   1567.37,
+   "The update: w minus learning rate times the gradient: three minus zero point zero six three, and four minus zero point zero seven three, giving two point nine three seven, three point nine two seven."
+  ],
+  [
+   1567.37,
+   1573.84,
+   "The bias gradient is one third, so b moves from minus five to minus five point zero three three."
+  ],
+  [
+   1573.84,
+   1585.77,
+   "The violator's score falls from two to about one point eight three, so its y times score moves from minus two to about minus one point eight three: a slightly smaller violation."
+  ],
+  [
+   1585.77,
+   1588.4,
+   "The first and third points did nothing."
+  ],
+  [
+   1589.1,
+   1591.44,
+   "Putting it into an algorithm."
+  ],
+  [
+   1591.44,
+   1594.19,
+   "Step one: start from some w and b."
+  ],
+  [
+   1594.49,
+   1599.7,
+   "Step two: find the violators, the points whose y times score is below one."
+  ],
+  [
+   1600.0,
+   1606.12,
+   "Step three: the gradient is lambda w plus the average of minus y x over the violators."
+  ],
+  [
+   1606.42,
+   1611.29,
+   "Step four: take the step, subtracting the learning rate times the gradient."
+  ],
+  [
+   1611.59,
+   1612.82,
+   "Step five: repeat."
+  ],
+  [
+   1612.82,
+   1619.47,
+   "As in video eleven, you can use a mini-batch or a single random example instead of the full data."
+  ],
+  [
+   1619.47,
+   1621.19,
+   "Notice the term lambda w."
+  ],
+  [
+   1621.19,
+   1627.91,
+   "It shrinks w a little at every step: this is weight decay, the same effect as in ridge regression."
+  ],
+  [
+   1628.61,
+   1630.38,
+   "Let us compare the losses."
+  ],
+  [
+   1630.38,
+   1635.07,
+   "The 0-1 loss is the real error: one for a mistake and zero otherwise."
+  ],
+  [
+   1635.07,
+   1641.4,
+   "It is flat almost everywhere, so its gradient is zero: gradient descent cannot learn from it."
+  ],
+  [
+   1641.4,
+   1643.85,
+   "That is why we use surrogate losses."
+  ],
+  [
+   1644.55,
+   1648.36,
+   "The hinge loss is a convex upper bound of the 0-1 loss."
+  ],
+  [
+   1648.36,
+   1653.43,
+   "It is exactly zero when s is at least one, and a straight line otherwise."
+  ],
+  [
+   1654.13,
+   1665.02,
+   "The logistic loss, minus the log of the probability of the true class, is also a smooth upper bound, but it decreases forever: it gets close to zero but never reaches it."
+  ],
+  [
+   1665.72,
+   1668.48,
+   "In numbers, with the natural logarithm."
+  ],
+  [
+   1668.48,
+   1680.13,
+   "At s equal one, logistic loss is zero point three one three; at s equal five, zero point zero zero six seven; at s equal ten, about four times ten to the minus five."
+  ],
+  [
+   1680.13,
+   1687.83,
+   "Its pull on w, sigma of minus s, is tiny but never zero, while the hinge gives exactly zero from s equal one."
+  ],
+  [
+   1687.83,
+   1692.99,
+   "This difference is the story behind the next question, from the lecturer's exam."
+  ],
+  [
+   1693.69,
+   1698.6,
+   "Important for the exam: The lecturer's 2026 Moed A, question eight, six points."
+  ],
+  [
+   1698.6,
+   1706.04,
+   "A doctor trained two linear classifiers, logistic regression and hard SVM, on temperature and blood pressure."
+  ],
+  [
+   1706.04,
+   1717.31,
+   "Part a, three points: a new patient with extreme measurements, very far from the decision boundary and deep inside one class, is added and both models are retrained."
+  ],
+  [
+   1717.31,
+   1724.06,
+   "Which model does not change at all, or negligibly, and which probably shifts its boundary slightly?"
+  ],
+  [
+   1724.06,
+   1728.7,
+   "Part b is about accuracy on rare diseases, solved in video thirteen."
+  ],
+  [
+   1729.4,
+   1732.45,
+   "Let us solve part a with our own experiment."
+  ],
+  [
+   1732.45,
+   1735.85,
+   "Before: both models trained on the original data."
+  ],
+  [
+   1735.85,
+   1738.69,
+   "The green line is the SVM, with its band."
+  ],
+  [
+   1739.39,
+   1744.03,
+   "Now the new patient: far from the boundary, deep inside class plus one."
+  ],
+  [
+   1744.03,
+   1748.08,
+   "He has a very large positive score and is on the correct side."
+  ],
+  [
+   1748.78,
+   1749.97,
+   "We retrain both."
+  ],
+  [
+   1749.97,
+   1754.29,
+   "The SVM is unchanged: same w, same b, down to every digit."
+  ],
+  [
+   1754.29,
+   1763.89,
+   "The logistic regression moved only slightly, by about two hundredths: so little that the two lines almost overlap on the picture."
+  ],
+  [
+   1763.89,
+   1766.35,
+   "That matches the official answer."
+  ],
+  [
+   1767.05,
+   1769.76,
+   "Here is the model answer, in four lines."
+  ],
+  [
+   1769.76,
+   1771.45,
+   "Hard SVM does not change."
+  ],
+  [
+   1771.45,
+   1778.16,
+   "Its boundary is determined only by the support vectors, the points nearest the line, on the margin."
+  ],
+  [
+   1778.86,
+   1783.57,
+   "A far point, correctly classified, has y times its score far above one."
+  ],
+  [
+   1783.57,
+   1789.35,
+   "Its constraint has slack, its hinge loss is zero, and it never enters the optimization."
+  ],
+  [
+   1790.05,
+   1794.34,
+   "Logistic regression maximizes the likelihood over all the data."
+  ],
+  [
+   1794.34,
+   1799.72,
+   "Even a far point contributes to the gradient: a little, but never exactly zero."
+  ],
+  [
+   1800.42,
+   1803.37,
+   "The weight of that point is sigma of minus s."
+  ],
+  [
+   1803.37,
+   1805.01,
+   "It is tiny, but not zero."
+  ],
+  [
+   1805.01,
+   1811.1,
+   "So the logistic boundary may be pulled slightly toward the point, to increase its confidence."
+  ],
+  [
+   1811.1,
+   1814.32,
+   "That is the official wording: may shift slightly."
+  ],
+  [
+   1815.02,
+   1816.58,
+   "How to write the answer."
+  ],
+  [
+   1816.58,
+   1821.78,
+   "State the result: hard SVM does not change, logistic regression shifts slightly."
+  ],
+  [
+   1821.78,
+   1833.93,
+   "Give the reason: for the SVM only the support vectors matter, and a far, correctly classified point has hinge loss zero; for logistic regression every point has a tiny but nonzero weight."
+  ],
+  [
+   1833.93,
+   1844.01,
+   "For full marks add the caveat: this holds for a point outside the margin on the correct side, since a far point on the wrong side would change both models."
+  ],
+  [
+   1844.71,
+   1846.61,
+   "The hinge loss also appears in older exams as a loss choice question."
+  ],
+  [
+   1846.61,
+   1848.99,
+   "2018 Moed A, question four: Yossi trains a linear classifier with subgradient descent."
+  ],
+  [
+   1848.99,
+   1852.17,
+   "Option A is, after a sign change, the average of max of zero and five minus y times w dot x over two: a hinge loss."
+  ],
+  [
+   1852.17,
+   1855.87,
+   "The 0-1 loss and the squared error of the sign are flat almost everywhere, so their gradient is zero, and option C has the wrong sign."
+  ],
+  [
+   1856.57,
+   1868.79,
+   "In 2019 Moed A, question ten, the exponential of one minus y times w dot x is a convex upper bound of the 0-1 loss that decreases with the margin, so it is the right choice."
+  ],
+  [
+   1868.79,
+   1876.28,
+   "The rule is: pick the loss that decreases as the margin increases, is convex, and has useful subgradients."
+  ],
+  [
+   1876.28,
+   1879.32,
+   "These are our solutions, not official ones."
+  ],
+  [
+   1880.02,
+   1881.04,
+   "Common mix-ups."
+  ],
+  [
+   1881.04,
+   1893.15,
+   "One: the margin is two over the length of w for the full band and one over the length of w for the half band, so say which; a score of one on the dashed line is not distance one."
+  ],
+  [
+   1893.15,
+   1899.55,
+   "Two: support vectors are only the points on the dashed lines, and a big w means a narrow band."
+  ],
+  [
+   1899.55,
+   1903.63,
+   "Three: SVM and logistic regression do not necessarily agree."
+  ],
+  [
+   1903.63,
+   1909.76,
+   "Four: the hinge loss is in score units, and non-zero for correct points inside the margin."
+  ],
+  [
+   1909.76,
+   1915.68,
+   "Five: only violators enter the data part of the gradient, and lambda w is always there."
+  ],
+  [
+   1915.68,
+   1922.96,
+   "Six: a large lambda means a wide band and underfitting, and a far correct point costs the SVM exactly zero."
+  ],
+  [
+   1923.66,
+   1924.19,
+   "Summary."
+  ],
+  [
+   1924.19,
+   1935.83,
+   "The support vector machine picks the line with the widest empty band, two over the length of w wide, so we minimize the squared length of w with every point outside the band."
+  ],
+  [
+   1935.83,
+   1941.85,
+   "That is hard SVM, it needs separable data, and only the support vectors decide the answer."
+  ],
+  [
+   1941.85,
+   1948.27,
+   "Soft SVM adds the hinge loss, so a point may enter the band or even cross the line, but it pays."
+  ],
+  [
+   1948.27,
+   1961.39,
+   "The loss is lambda over two times the squared length of w, plus the average hinge, and its gradient is lambda w plus the average of minus y x over the violating points, solved by gradient descent."
+  ],
+  [
+   1961.39,
+   1964.53,
+   "Lambda balances a wide band against violations."
+  ],
+  [
+   1964.53,
+   1972.42,
+   "And in the lecturer's question, a far correct point leaves hard SVM exactly unchanged but moves logistic regression a little."
+  ],
+  [
+   1973.12,
+   1976.14,
+   "Before video thirteen, answer from memory."
+  ],
+  [
+   1976.14,
+   1986.33,
+   "One: derive the band width two over the length of w in four lines, write the hard SVM problem, and explain why a far point does not change it."
+  ],
+  [
+   1986.33,
+   1998.46,
+   "Two: with healthy temperatures thirty-five and thirty-seven and sick ones thirty-nine and forty-one, solve hard SVM by hand, with the answer w one, b minus thirty-eight."
+  ],
+  [
+   1998.46,
+   2002.91,
+   "Then write the soft SVM loss and say what a large lambda does."
+  ],
+  [
+   2002.91,
+   2015.98,
+   "Three: with w equal three, four, b minus five, the point one, one and label minus one, the score is two, s is minus two, the loss is three, and the gradient contribution is one, one."
+  ],
+  [
+   2015.98,
+   2022.08,
+   "And why does a far point not change hard SVM but slightly change logistic regression?"
+  ],
+  [
+   2022.08,
+   2027.6,
+   "Next video: how to judge a classifier, with precision, recall and ROC curves."
+  ]
+ ],
+ "file": "videos/v12-svm-margin-hinge.mp4",
+ "captions": "videos/v12-svm-margin-hinge.vtt",
+ "questions": [
+  {
+   "q": "For a hard SVM with the score w.x + b, what is the width of the empty band between the two dashed lines w.x + b = +1 and w.x + b = -1?",
+   "options": [
+    "1 / ||w||",
+    "2 / ||w||",
+    "2 ||w||",
+    "||w||^2"
+   ],
+   "answer": 1,
+   "explain": "Walk along w/||w|| from one plane to the other: (lambda1 - lambda2)||w|| = 2, so the distance is 2/||w||. The distance from the middle line to one dashed line (the half band, \"margin\" in Recitation 6) is 1/||w||.",
+   "exam": true
+  },
+  {
+   "q": "w = (6, 8) and b = 2 define the hyperplane of a hard SVM whose closest points have score exactly +1 and -1. What is the full width of the band?",
+   "options": [
+    "0.2",
+    "0.4",
+    "5",
+    "10"
+   ],
+   "answer": 0,
+   "explain": "||w|| = sqrt(36 + 64) = 10, so 2/||w|| = 0.2. (The half band is 0.1.)"
+  },
+  {
+   "q": "In hard SVM, which training points can change the solution if you delete them?",
+   "options": [
+    "All points equally",
+    "Only the support vectors (points on the dashed lines)",
+    "Only points on the wrong side",
+    "Only the closest point to the origin"
+   ],
+   "answer": 1,
+   "explain": "Only support vectors determine the solution. Removing or adding points outside the margin leaves it unchanged (Recitation 6, slide 30). (Like 2022 Moed B, Q5 item 7: removing all non-support vectors from a hard SVM changes neither bias nor variance.)",
+   "exam": true
+  },
+  {
+   "q": "Temperatures 35 and 37 are healthy (y = -1), 39 and 41 are sick (y = +1). What does hard SVM give?",
+   "options": [
+    "w = 1, b = -38, band width 2, support vectors 37 and 39",
+    "w = 0.5, b = -19, band width 4, support vectors 35 and 41",
+    "w = 2, b = -76, band width 1, support vectors 37 and 39",
+    "w = 1, b = -36, band width 2, support vectors 35 and 37"
+   ],
+   "answer": 0,
+   "explain": "The closest points 37 and 39 must satisfy 39w + b >= 1 and -(37w + b) >= 1. Adding gives 2w >= 2, so the smallest w is 1, then b = -38. Band = 2/||w|| = 2. w = 0.5 violates the constraints, w = 2 is allowed but not minimal."
+  },
+  {
+   "q": "Which statement about SVM and logistic regression is correct?",
+   "options": [
+    "They always return exactly the same line",
+    "Logistic regression keeps pulling on far, correctly classified points a little; hard SVM ignores them",
+    "Hard SVM uses every point equally in its solution",
+    "Logistic regression needs separable data, hard SVM does not"
+   ],
+   "answer": 1,
+   "explain": "The logistic loss is never exactly 0, so every point has a small weight. Hard SVM depends only on the support vectors. They do not necessarily agree. (Like 2026 Moed A, Q8a.)",
+   "exam": true
+  },
+  {
+   "q": "A far-away, correctly classified patient is added to the training set and a hard SVM is retrained. What happens to its line?",
+   "options": [
+    "It changes a lot",
+    "It is unchanged: the point is not a support vector",
+    "It always rotates slightly",
+    "The SVM can no longer be trained"
+   ],
+   "answer": 1,
+   "explain": "The new point has plenty of slack in its constraint y(w.x + b) >= 1, so the same (w, b) is still optimal. (Part of 2026 Moed A, Q8a.)",
+   "exam": true
+  },
+  {
+   "q": "w = (3, 4), b = -5. The point (2, 1) has label y = -1. What is its hinge loss?",
+   "options": [
+    "0",
+    "1",
+    "4",
+    "6"
+   ],
+   "answer": 3,
+   "explain": "Score = 3*2 + 4*1 - 5 = 5, s = y * score = -5, hinge = max(0, 1 - (-5)) = 6. With label +1 the same point would have s = 5 and loss 0."
+  },
+  {
+   "q": "A point has s = y(w.x + b) = -1.5. Which case is it, and what can you say about its hinge loss?",
+   "options": [
+    "Correct, outside the margin: loss 0",
+    "Correct, inside the margin: loss between 0 and 1",
+    "Wrong, inside the margin: loss between 1 and 2",
+    "Wrong, beyond the margin: loss at least 2 (here 2.5)"
+   ],
+   "answer": 3,
+   "explain": "s <= -1 means wrong side and beyond the margin edge. The loss is 1 - s = 2.5, which is at least 2. (Recitation 6, slide 32.)",
+   "exam": true
+  },
+  {
+   "q": "Which training points contribute to the data part of the soft-SVM gradient (not the lambda w term)?",
+   "options": [
+    "All points",
+    "Only the points with y(w.x+b) below 1 (margin violators)",
+    "Only misclassified points",
+    "Only points with y(w.x+b) above 1"
+   ],
+   "answer": 1,
+   "explain": "The hinge is flat (zero gradient) when s > 1, and a straight line with gradient -y x when s < 1. At s = 1 there is a kink: we pick a subgradient. Correct points inside the margin also contribute, not only misclassified ones.",
+   "exam": true
+  },
+  {
+   "q": "What happens to the soft-SVM solution as lambda grows large?",
+   "options": [
+    "The band gets narrower and fewer violations are tolerated",
+    "The band gets wider and more violations are tolerated (simpler model, underfitting risk)",
+    "Nothing, lambda only affects the bias",
+    "The loss becomes the 0-1 loss"
+   ],
+   "answer": 1,
+   "explain": "lambda/2 ||w||^2 dominates, so ||w|| shrinks and the band 2/||w|| widens; violations become cheaper. Same bias-variance story as ridge.",
+   "exam": true
+  },
+  {
+   "q": "Which loss is suitable for subgradient descent on a linear classifier? (a) average of max(0, 5 - y<w,x>/2) (b) average 0-1 loss (c) average of max(0, 5 + y<w,x>/2).",
+   "options": [
+    "(a) only",
+    "(b) only",
+    "(c) only",
+    "(a) and (c)"
+   ],
+   "answer": 0,
+   "explain": "(Like 2018 Moed A, Q4, our solution.) (a) is a hinge: convex, decreasing in the margin. (b) is piecewise constant (zero gradient). (c) has the wrong sign: it penalises a large positive margin.",
+   "exam": true
+  },
+  {
+   "q": "Derive the width of the band between w.x + b = 1 and w.x + b = -1, and state which of 1/||w|| and 2/||w|| is the margin.",
+   "open": true,
+   "explain": "Take z = lambda w/||w||. On P1: lambda1||w|| + b = 1. On P2: lambda2||w|| + b = -1. Subtract: (lambda1 - lambda2)||w|| = 2, so the distance is |lambda1 - lambda2| = 2/||w||. The full band is 2/||w||; the distance from the middle line to a support vector is 1/||w|| (Recitation 6 calls that the margin). Always say which you mean.",
+   "exam": true
+  },
+  {
+   "q": "In three or four sentences: why does adding a correctly classified point far outside the band not change the hard-SVM solution, and why is hard SVM not always usable?",
+   "open": true,
+   "explain": "The hard-SVM problem is: minimise ||w||^2 subject to y_i(w.x_i + b) >= 1. A far, correct point already satisfies its constraint with slack, so the old optimum is still feasible and still optimal: only the support vectors (constraints with equality) decide. But hard SVM requires linearly separable data: if one noisy example lies inside the other class, no (w, b) satisfies all the constraints and there is no solution at all.",
+   "exam": true
+  },
+  {
+   "q": "Write the soft-SVM loss, say what each of its two terms does, and what changing lambda does.",
+   "open": true,
+   "explain": "L(w,b) = lambda/2 ||w||^2 + (1/n) sum_i max(0, 1 - y_i(w.x_i + b)). The first term (like ridge) keeps w small, which means a wide band 2/||w||. The second is the average hinge loss: 0 for points correctly classified outside the band, growing with the violation otherwise. Large lambda: wide band, many violations tolerated, simpler model (underfit). Small lambda: narrow band, few violations, flexible model (overfit risk). Soft SVM also works on separable data.",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Score z = w.x + b; distance of x to the plane = |z|/||w||; (w, b) and (cw, cb) give the same plane. Labels y = +1 or -1.",
+  "Hard SVM: min ||w||^2 subject to y_i (w.x_i + b) >= 1 for all i. Needs separable data. Quadratic programming: not in the course.",
+  "Outer planes w.x + b = +1 and -1: band width (full margin) = 2/||w||; centre-to-edge (half margin, recitation 6) = 1/||w||. Wide band = small ||w||.",
+  "Derivation: z = lambda w/||w||; lambda1||w|| + b = 1, lambda2||w|| + b = -1; subtract: (lambda1 - lambda2)||w|| = 2.",
+  "Support vectors = points exactly on the dashed lines (score +1 or -1). Only they determine hard SVM; add/remove far points: no change. Predict with sign(w.x + b) only.",
+  "Why +-1: scaling (w, b) moves the dashed lines but not the plane; we scale until the closest points have score exactly +-1.",
+  "SVM vs logistic regression: SVM cares only about the closest points; logistic regression is pulled a little by every point.",
+  "Soft SVM: L = lambda/2 ||w||^2 + (1/n) sum max(0, 1 - y_i (w.x_i + b)). First term: wide band. Second: hinge loss for violations. Labels +1/-1.",
+  "Hinge in score units, s = y(w.x+b): s >= 1 -> 0; 0<s<1 -> (0,1); -1<s<0 -> (1,2); s <= -1 -> >= 2. (Geometric distance = divide by ||w||.)",
+  "Gradient: grad_w L = lambda w + (1/n) sum -y_i x_i 1[y_i(w.x_i+b) <= 1]; grad_b = (1/n) sum -y_i 1[...]. Hinge kink at s = 1: subgradient. Update w <- w - alpha grad.",
+  "Large lambda: wide band, more violations, underfit. Small lambda: narrow band, few violations, overfit risk.",
+  "0-1 loss: flat, zero gradient. Hinge and logistic are convex surrogates (upper bounds). Good surrogate: convex, decreasing in the margin.",
+  "Older exams (2018A Q4, 2018B Q4, 2019A Q10): which loss for subgradient descent: hinge-like or exp(1 - y<w,x>); not 0-1, not wrong sign.",
+  "Solved by GD or SGD (as video 11). Quadratic programming for hard SVM: not in the course."
+ ],
+ "exam_focus": [
+  "Hard SVM: only the support vectors determine the solution. A far, correctly classified point does not change it (slack constraint, hinge loss 0), while logistic regression shifts slightly (2026 Moed A, Q8a).",
+  "Margin: full band 2/||w|| (lecture 5), half band 1/||w|| (recitation 6). Derive 2/||w|| from the two planes w.x+b = +1 and -1, and know that a wide band means a small ||w||.",
+  "Write hard SVM: min ||w||^2 subject to y_i(w.x_i+b) >= 1 for all i, say what each part means, and say when it has no solution (data not separable).",
+  "Write soft SVM (lambda/2 ||w||^2 + average hinge), compute a hinge loss from a score and a label, know the four cases and the role of lambda (large: wide band, underfit; small: narrow band, overfit).",
+  "Gradient of soft SVM: lambda w plus the average of -y x over the margin violators (subgradient at the kink). Older exams ask which loss suits subgradient descent: hinge or exponential, never the 0-1 loss."
+ ],
+ "exam_practice": [
+  "2026 Moed A, Question 8a: logistic regression versus hard SVM when a far-away patient is added (exams/IML_2026_Moed_A.pdf, page 12); official answer: exams/IML_2026_Moed_A_Answer.pdf, page 7. It is solved in this video.",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2022 Moed B, Question 5, item 7: effect on bias and variance of removing all non-support vectors in hard SVM; our answer: no change in both (exams/67577_2022_2_2_1.pdf, page 6).",
+  "Secondary (older exam, no official solution; the key is ambiguous, see notes/exams_older.md): 2018 Moed B, Question 8: hard SVM needs separable data, so it fits only if the data is realizable by the feature map (exams/67577_2018_2_2_1.pdf, page 3).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2018 Moed A, Question 4: which loss to use for subgradient descent, answer A, a hinge with margin 10 (exams/67577_2018_2_1_1.pdf, page 2).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2018 Moed B, Question 4: loss for the Perceptron via subgradient descent with batch size 1, answer (a) max(0, -y<w,x>); the hinge (c) is the distractor (exams/67577_2018_2_2_1.pdf, page 2).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2019 Moed A, Question 10: loss for subgradient descent, answer (d) exp(1 - y<w,x>) (exams/67577_2019_2_1_1.pdf, page 3).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2022 Moed A, Question 6, items 5 and 6: can soft-SVM give a different rule after the training examples are permuted (we say no, if run to convergence; exams/67577_2022_2_1_1.pdf, page 5)."
+ ],
+ "recitation_practice": [
+  "Recitation 6, slides 22-23: properties of a hyperplane. Show that (w, b) and (lambda w, lambda b) give the same plane, and compute the signed distance of a point.",
+  "Recitation 6, slides 24-29: for three separating lines, read the band widths and say which one hard SVM picks (slide 29 asks the question without writing the answer).",
+  "Recitation 6, slide 28 (hidden-slide proof): prove that the distance from H+ to H is 1/||w||, and reconcile it with 2/||w|| of lecture 5, slide 25.",
+  "Recitation 6, slide 30: explain with the support vectors why the solution for N = 60 and N = 120 points is the same line.",
+  "Recitation 6, slide 31: soft SVM. Explain in words what the slack arrows xi_i and xi_j measure.",
+  "Recitation 6, slide 32: fill in the four hinge cases (correct/wrong, inside/outside the margin) with a numeric example for w = (3, 4), b = -5.",
+  "Lecture 5, slides 27-28: for w = (3,4), b = -5, lambda = 0.1 and points (2,1,+1), (1,1,-1), (1.5,0.5,+1) compute scores, hinge losses and the full gradient. Answer: (0.633, 0.733).",
+  "Lecture 5, slide 29 checklist: say why gradient descent cannot run on the 0-1 loss, and compare the hinge and logistic losses for s = 1, 5, 10."
+ ],
+ "flashcards": [
+  {
+   "front": "Width of the SVM band between w.x+b = +1 and w.x+b = -1?",
+   "back": "2/||w||. Derivation: z = lambda w/||w||, lambda1||w||+b = 1, lambda2||w||+b = -1, subtract: (lambda1-lambda2)||w|| = 2. Half band (centre to edge) = 1/||w|| (Recitation 6 calls it the margin).",
+   "exam": true
+  },
+  {
+   "front": "State the hard-SVM optimisation problem.",
+   "back": "min over w,b of ||w||^2 subject to y_i (w.x_i + b) >= 1 for all i. Equivalent to maximising the margin. Needs linearly separable data. Solved by quadratic programming (not in the course).",
+   "exam": true
+  },
+  {
+   "front": "What are support vectors?",
+   "back": "The training points exactly on the band edges (y(w.x+b) = 1). Only they determine the hard-SVM solution; points outside the band can be added or removed with no change.",
+   "exam": true
+  },
+  {
+   "front": "2026 Moed A Q8a: a far-away point is added. Which of hard SVM and logistic regression changes?",
+   "back": "Hard SVM: no change (the point is not a support vector, hinge loss 0). Logistic regression: shifts slightly (loss never exactly 0, gradient weight sigma(-s) tiny but positive).",
+   "exam": true
+  },
+  {
+   "front": "Distance of a point to the hyperplane, and why divide by ||w||?",
+   "back": "|w.x + b| / ||w||. The score grows if you scale w; dividing by ||w|| removes the scale. Example: w = (3,4), b = -5, x = (2,1): score 5, distance 1.",
+   "exam": false
+  },
+  {
+   "front": "A wide band means a ... w?",
+   "back": "Small ||w||. Band = 2/||w||: w = (3,4) gives 0.4, w = (6,8) gives 0.2.",
+   "exam": true
+  },
+  {
+   "front": "Why plus and minus 1 in w.x+b = +-1?",
+   "back": "Only a choice of scale: multiplying (w, b) by c leaves the plane fixed but moves the lines where the score is +-1. We scale until the closest points have score +-1.",
+   "exam": false
+  },
+  {
+   "front": "Hard SVM on temperatures 35, 37 (healthy) and 39, 41 (sick)?",
+   "back": "Constraints 39w+b >= 1 and -(37w+b) >= 1 give w >= 1, so w = 1, b = -38, band 2, support vectors 37 and 39.",
+   "exam": false
+  },
+  {
+   "front": "Which points does a hard SVM use to classify a new example?",
+   "back": "Only the middle plane: sign(w.x + b). The outer planes w.x+b = +-1 are used only in training.",
+   "exam": false
+  },
+  {
+   "front": "When does hard SVM have no solution?",
+   "back": "When the data is not linearly separable: no (w, b) satisfies y_i(w.x_i + b) >= 1 for every i; one bad example ruins it. Soft SVM fixes this.",
+   "exam": false
+  },
+  {
+   "front": "Soft-SVM loss?",
+   "back": "L(w,b) = lambda/2 ||w||^2 + (1/n) sum max(0, 1 - y_i(w.x_i + b)). First term: wide band. Second: hinge loss for violations. lambda balances them.",
+   "exam": true
+  },
+  {
+   "front": "Hinge loss: four cases in terms of s = y(w.x+b)?",
+   "back": "s >= 1: 0. 0 < s < 1: between 0 and 1 (correct, inside margin). -1 < s < 0: between 1 and 2 (wrong, inside margin). s <= -1: at least 2.",
+   "exam": true
+  },
+  {
+   "front": "Gradient of the soft-SVM loss wrt w?",
+   "back": "lambda w + (1/n) sum over i of (-y_i x_i) times the indicator 1[y_i(w.x_i+b) <= 1]. Only margin violators contribute. Subgradient at the kink s = 1. grad_b = (1/n) sum -y_i 1[...].",
+   "exam": true
+  },
+  {
+   "front": "Effect of a large lambda in soft SVM?",
+   "back": "Small ||w||, wide band, more violations tolerated: simpler model, risk of underfitting. Small lambda: narrow band, few violations, risk of overfitting.",
+   "exam": true
+  },
+  {
+   "front": "Worked hinge numbers for w = (3,4), b = -5?",
+   "back": "||w|| = 5, band 2/5 = 0.4. Point (2,1), score 5: y=+1 gives hinge 0; y=-1 gives 6. Score 0.4 with y=+1 gives 0.6. Score -0.5 with y=+1 gives 1.5.",
+   "exam": false
+  },
+  {
+   "front": "One gradient step, w = (3,4), b = -5, lambda = alpha = 0.1, points (2,1,+1), (1,1,-1), (1.5,0.5,+1)?",
+   "back": "Scores 5, 2, 1.5; y*score 5, -2, 1.5; only point 2 violates. grad_w = (0.3,0.4) + (1/3)(1,1) = (0.633, 0.733); w = (2.937, 3.927); b = -5.033.",
+   "exam": false
+  },
+  {
+   "front": "Hinge versus logistic loss for a far correct point?",
+   "back": "Hinge: exactly 0 from s = 1 on (no gradient). Logistic: ln(1 + e^-s) shrinks but never reaches 0 (s = 10: 4.5e-5), so it keeps a tiny pull.",
+   "exam": true
+  },
+  {
+   "front": "Why can gradient descent not use the 0-1 loss?",
+   "back": "It is flat almost everywhere: the gradient is zero, so no step is possible. Use a surrogate: hinge or logistic.",
+   "exam": false
+  },
+  {
+   "front": "Which of these is a good loss for subgradient descent: 0-1, hinge, exp(1 - y<w,x>)?",
+   "back": "Hinge and exp(1 - y<w,x>): convex, decrease with the margin, useful subgradients. The 0-1 loss is flat almost everywhere (zero gradient). (Older exams: 2018A Q4, 2019A Q10.)",
+   "exam": true
+  },
+  {
+   "front": "Is soft SVM only for non-separable data?",
+   "back": "No. It also works when the data is separable; lambda then trades a wider band for a few tolerated violations.",
+   "exam": false
+  }
+ ]
+}

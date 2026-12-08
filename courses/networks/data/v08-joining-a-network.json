@@ -1,0 +1,2741 @@
+{
+ "id": "v08-joining-a-network",
+ "number": 8,
+ "lecture": 4,
+ "lecture_title": "IP",
+ "title": "Joining a network: IP addresses, subnets, DHCP, ARP",
+ "subtitle": "How your laptop gets an address, how networks are cut into subnets, and how a packet crosses a router",
+ "source": "Lecture 4, slides 4-26, 69-73",
+ "recitation": "Recitation 6 (Layer 3)",
+ "duration": 2402.7,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "The network layer",
+   "start": 158.61
+  },
+  {
+   "title": "Subnets and CIDR",
+   "start": 329.63
+  },
+  {
+   "title": "Address blocks",
+   "start": 616.22
+  },
+  {
+   "title": "Inside an IP packet",
+   "start": 901.52
+  },
+  {
+   "title": "DHCP: getting an address",
+   "start": 1070.01
+  },
+  {
+   "title": "ARP and crossing a router",
+   "start": 1551.1
+  },
+  {
+   "title": "Exam: the message table",
+   "start": 1905.8
+  },
+  {
+   "title": "Summary",
+   "start": 2257.64
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.86,
+   "Welcome back."
+  ],
+  [
+   0.86,
+   4.56,
+   "This is video eight, in lecture four: joining a network."
+  ],
+  [
+   4.56,
+   7.8,
+   "Your laptop has just connected to a WiFi network."
+  ],
+  [
+   7.8,
+   14.34,
+   "It has no address, it doesn't know who else is on the network, and it doesn't know how to leave it."
+  ],
+  [
+   14.34,
+   17.72,
+   "So how does it join, and how does it start talking?"
+  ],
+  [
+   17.72,
+   19.83,
+   "That is what this video answers."
+  ],
+  [
+   19.83,
+   27.43,
+   "We start at the network layer: IP addresses, subnets, and the protocols DHCP and ARP that glue everything together."
+  ],
+  [
+   28.43,
+   29.74,
+   "Here is where we are."
+  ],
+  [
+   29.74,
+   37.05,
+   "Videos five to seven stayed inside a single local network: how devices share a wire, and how switches forward frames."
+  ],
+  [
+   37.05,
+   38.05,
+   "Now we leave it."
+  ],
+  [
+   38.05,
+   40.48,
+   "This is layer three, the network layer."
+  ],
+  [
+   40.48,
+   47.97,
+   "Back in our running story, your laptop is about to reach the router that connects your network to the rest of the world."
+  ],
+  [
+   47.97,
+   54.15,
+   "To do that, it needs an address, it needs to find the router, and the packet must cross the router."
+  ],
+  [
+   54.15,
+   56.46,
+   "The next video then deals with names."
+  ],
+  [
+   57.16,
+   59.33,
+   "Let's quickly recall what we need."
+  ],
+  [
+   59.33,
+   60.22,
+   "First, layers."
+  ],
+  [
+   60.22,
+   65.17,
+   "Each layer wraps the data of the layer above, like envelopes inside envelopes."
+  ],
+  [
+   65.17,
+   67.59,
+   "This wrapping is called encapsulation."
+  ],
+  [
+   67.59,
+   72.42,
+   "Second, a MAC address is a forty-eight bit label burned into a network card."
+  ],
+  [
+   72.42,
+   76.17,
+   "It is flat: it tells you nothing about where the device is."
+  ],
+  [
+   76.17,
+   81.57,
+   "A layer two message is called a frame, and it carries a source and a destination MAC."
+  ],
+  [
+   81.57,
+   85.96,
+   "A broadcast is a message addressed to everybody on the local network."
+  ],
+  [
+   85.96,
+   91.17,
+   "And a router is a device with several legs, each plugged into a different network."
+  ],
+  [
+   91.87,
+   94.62,
+   "One more thing before we start: binary."
+  ],
+  [
+   94.62,
+   99.49,
+   "An IP address is made of numbers written in binary, so let's refresh."
+  ],
+  [
+   99.49,
+   105.13,
+   "A group of eight bits can hold a number from zero to two hundred and fifty-five."
+  ],
+  [
+   105.13,
+   114.43,
+   "Each bit position is worth a power of two: one hundred and twenty-eight, sixty-four, thirty-two, sixteen, eight, four, two, and one."
+  ],
+  [
+   115.13,
+   120.0,
+   "To read a group, add up the positions that hold a one."
+  ],
+  [
+   120.0,
+   125.24,
+   "Take the bits one, one, zero, zero, one, zero, zero, zero."
+  ],
+  [
+   125.94,
+   130.14,
+   "The ones sit at one hundred and twenty-eight, sixty-four, and eight."
+  ],
+  [
+   130.14,
+   135.15,
+   "Add them: one hundred and twenty-eight plus sixty-four plus eight is two hundred."
+  ],
+  [
+   135.15,
+   142.64,
+   "So that group is the number two hundred, the first part of the address two hundred dot twenty-three dot sixteen dot zero."
+  ],
+  [
+   143.34,
+   147.98,
+   "An IPv4 address is simply four such groups, so thirty-two bits in total."
+  ],
+  [
+   147.98,
+   151.98,
+   "We write it in dotted decimal: four numbers separated by dots."
+  ],
+  [
+   151.98,
+   157.91,
+   "The address two hundred and twenty-three dot one dot one dot one is the binary you see here."
+  ],
+  [
+   158.61,
+   164.19,
+   "The lecture starts with a riddle: why can't the Internet simply be one giant local network?"
+  ],
+  [
+   164.19,
+   169.35,
+   "The slide doesn't answer it, so here is our own reasoning, built on the last videos."
+  ],
+  [
+   169.35,
+   173.03,
+   "A switch would need a table entry for every device on Earth."
+  ],
+  [
+   173.03,
+   178.12,
+   "A frame to an unknown destination is flooded, so billions of devices would hear it."
+  ],
+  [
+   178.12,
+   182.97,
+   "MAC addresses are flat, so you can't say 'everything over there goes this way'."
+  ],
+  [
+   182.97,
+   186.71,
+   "And broadcasts and a single spanning tree simply don't scale."
+  ],
+  [
+   186.71,
+   189.35,
+   "We need a layer above that is hierarchical."
+  ],
+  [
+   190.05,
+   191.96,
+   "Here is the everyday analogy."
+  ],
+  [
+   191.96,
+   197.44,
+   "Your national ID number is flat: it tells the postman nothing about where you live."
+  ],
+  [
+   197.44,
+   202.25,
+   "Your postal address is hierarchical: country, city, street, house number."
+  ],
+  [
+   202.25,
+   208.25,
+   "A sorting office only needs to look at the first part to know which way to send the letter."
+  ],
+  [
+   208.25,
+   210.62,
+   "A MAC address is like the ID number."
+  ],
+  [
+   210.62,
+   218.47,
+   "An IP address is like the postal address: the first part says which network, the last part says which device inside it."
+  ],
+  [
+   219.17,
+   222.73,
+   "This is the lecture's picture of the network layer."
+  ],
+  [
+   222.73,
+   230.89,
+   "It lives in every host and every router, sitting just above the link layer and below transport, which is TCP and UDP."
+  ],
+  [
+   230.89,
+   232.22,
+   "It has three parts."
+  ],
+  [
+   232.22,
+   239.2,
+   "The IP protocol defines addressing conventions, the format of a packet, and how packets are handled."
+  ],
+  [
+   239.2,
+   246.31,
+   "The routing protocols, named RIP, OSPF and BGP, work out the best paths and fill the forwarding table."
+  ],
+  [
+   246.31,
+   250.29,
+   "And ICMP reports errors and lets routers signal problems."
+  ],
+  [
+   250.29,
+   252.38,
+   "Routing comes in later videos."
+  ],
+  [
+   252.38,
+   256.15,
+   "This video is about IP addressing and getting started."
+  ],
+  [
+   256.85,
+   258.77,
+   "Now the first key definition."
+  ],
+  [
+   258.77,
+   262.95,
+   "An IP address, in version four, is a thirty-two bit identifier."
+  ],
+  [
+   262.95,
+   265.86,
+   "But notice what it identifies: an interface."
+  ],
+  [
+   265.86,
+   271.03,
+   "An interface is the connection between a host or a router and a physical link."
+  ],
+  [
+   271.03,
+   275.07,
+   "So the address belongs to the connection, not to the machine."
+  ],
+  [
+   275.07,
+   277.78,
+   "A host usually has one or two interfaces."
+  ],
+  [
+   277.78,
+   283.41,
+   "A router has several, so it has several IP addresses, one on each network it touches."
+  ],
+  [
+   283.41,
+   285.53,
+   "This is a classic beginner trap."
+  ],
+  [
+   286.23,
+   288.44,
+   "Let's look at the lecture's example."
+  ],
+  [
+   288.44,
+   291.21,
+   "A router sits in the middle with three links."
+  ],
+  [
+   291.21,
+   294.59,
+   "On each link is a small local network with a few hosts."
+  ],
+  [
+   294.59,
+   296.86,
+   "The router is plugged into all three."
+  ],
+  [
+   297.56,
+   298.66,
+   "Now the addresses."
+  ],
+  [
+   298.66,
+   304.25,
+   "The hosts on the left have two twenty-three dot one dot one dot one, dot two, and dot three."
+  ],
+  [
+   304.25,
+   307.17,
+   "The router's interface on that link is dot four."
+  ],
+  [
+   307.17,
+   314.22,
+   "On the right network, the hosts start with two twenty-three dot one dot two, and the router's interface is dot nine."
+  ],
+  [
+   314.22,
+   320.91,
+   "On the bottom, the hosts are two twenty-three dot one dot three, and the router interface is dot twenty-seven."
+  ],
+  [
+   320.91,
+   324.98,
+   "Three links, three interfaces, three addresses for the same router."
+  ],
+  [
+   324.98,
+   328.93,
+   "Notice that hosts on the same link share the first three numbers."
+  ],
+  [
+   329.63,
+   330.51,
+   "Next: subnets."
+  ],
+  [
+   330.51,
+   332.4,
+   "Think of houses on one street."
+  ],
+  [
+   332.4,
+   336.36,
+   "They all share the street name and differ only by house number."
+  ],
+  [
+   336.36,
+   343.59,
+   "Devices on the same subnet are the same: they share the first bits of their IP address and differ in the last bits."
+  ],
+  [
+   343.59,
+   347.99,
+   "The shared first bits are called the subnet part, the high-order bits."
+  ],
+  [
+   347.99,
+   353.27,
+   "The remaining last bits are the host part, which picks one device inside the subnet."
+  ],
+  [
+   353.97,
+   365.01,
+   "The precise definition: a subnet is a group of device interfaces that can physically reach each other without an intervening router, and that share the same subnet part of the IP address."
+  ],
+  [
+   365.01,
+   373.58,
+   "In the lecture's picture, the network consists of three subnets: the left group with its router interface, the right group, and the bottom group."
+  ],
+  [
+   373.58,
+   375.52,
+   "Each is shaded in its own colour."
+  ],
+  [
+   376.22,
+   378.06,
+   "How long is the subnet part?"
+  ],
+  [
+   378.06,
+   380.88,
+   "Early Internet designs fixed it in advance."
+  ],
+  [
+   380.88,
+   386.99,
+   "Today we use CIDR, Classless Inter-Domain Routing, where the subnet part can have any length."
+  ],
+  [
+   386.99,
+   392.57,
+   "We write the address, a slash, and a number x: the number of bits in the subnet part."
+  ],
+  [
+   392.57,
+   398.54,
+   "Here is the example: two hundred dot twenty-three dot sixteen dot zero, slash twenty-three."
+  ],
+  [
+   398.54,
+   401.23,
+   "Underneath is the same address in binary."
+  ],
+  [
+   401.93,
+   407.07,
+   "Slash twenty-three means the first twenty-three bits are the subnet part, in blue."
+  ],
+  [
+   407.07,
+   410.46,
+   "The remaining nine bits, in orange, are the host part."
+  ],
+  [
+   410.46,
+   413.4,
+   "All devices of this subnet share the blue bits."
+  ],
+  [
+   414.1,
+   422.25,
+   "The host part has nine bits, so the subnet has two to the nine, which is five hundred and twelve addresses."
+  ],
+  [
+   422.25,
+   428.64,
+   "Remember: a bigger number after the slash means a longer prefix and fewer addresses."
+  ],
+  [
+   428.64,
+   436.94,
+   "The subnet mask writes the prefix as ones: twenty-three ones, then zeros, which is 255 dot 255 dot 254 dot 0."
+  ],
+  [
+   436.94,
+   442.11,
+   "The mask idea is useful; the slide itself only shows slash notation."
+  ],
+  [
+   442.81,
+   445.97,
+   "Here is a worked example from the Week Seven recap."
+  ],
+  [
+   445.97,
+   452.73,
+   "A host has address one ninety-two dot one sixty-eight dot twelve dot one hundred and ten, slash twenty-seven."
+  ],
+  [
+   452.73,
+   457.31,
+   "What are the network address, the broadcast address, and the usable hosts?"
+  ],
+  [
+   457.31,
+   458.99,
+   "Think about the bits first."
+  ],
+  [
+   459.69,
+   464.18,
+   "Slash twenty-seven means twenty-seven network bits and five host bits."
+  ],
+  [
+   464.18,
+   468.55,
+   "Five host bits give two to the five, thirty-two addresses per block."
+  ],
+  [
+   468.55,
+   475.23,
+   "The blocks start at multiples of thirty-two: zero, thirty-two, sixty-four, ninety-six, one twenty-eight."
+  ],
+  [
+   475.23,
+   479.92,
+   "The number one hundred and ten falls in the block starting at ninety-six."
+  ],
+  [
+   480.62,
+   484.42,
+   "So the network address is dot ninety-six, slash twenty-seven."
+  ],
+  [
+   484.42,
+   489.28,
+   "The last address in the block, dot one twenty-seven, is the broadcast address."
+  ],
+  [
+   489.28,
+   492.84,
+   "The usable hosts run from ninety-seven to one twenty-six."
+  ],
+  [
+   492.84,
+   497.95,
+   "The address dot one twenty-nine is in the next block, so it is not in this subnet."
+  ],
+  [
+   497.95,
+   501.62,
+   "A host sends to it through its default gateway, the router."
+  ],
+  [
+   501.62,
+   505.05,
+   "This local-versus-gateway decision matters in the exam."
+  ],
+  [
+   505.75,
+   508.34,
+   "How do you find the subnets in a picture?"
+  ],
+  [
+   508.34,
+   510.04,
+   "The lecture gives a recipe."
+  ],
+  [
+   510.04,
+   514.08,
+   "Detach every router interface, so the router leaves the picture."
+  ],
+  [
+   514.08,
+   518.88,
+   "You are left with islands of isolated networks, and each island is a subnet."
+  ],
+  [
+   518.88,
+   529.29,
+   "Here we get three islands: two twenty-three dot one dot one dot zero slash twenty-four, dot two dot zero slash twenty-four, and dot three dot zero slash twenty-four."
+  ],
+  [
+   529.29,
+   534.02,
+   "The mask is slash twenty-four: the first three numbers are the subnet part."
+  ],
+  [
+   534.72,
+   536.52,
+   "Now the lecture's challenge."
+  ],
+  [
+   536.52,
+   539.54,
+   "Here are three routers connected in a triangle."
+  ],
+  [
+   539.54,
+   543.08,
+   "Some links have hosts; others connect just two routers."
+  ],
+  [
+   543.08,
+   544.82,
+   "How many subnets are there?"
+  ],
+  [
+   544.82,
+   549.31,
+   "Apply the recipe: detach every router interface and count the islands."
+  ],
+  [
+   549.31,
+   551.5,
+   "Give it a try, then I'll tell you."
+  ],
+  [
+   552.2,
+   559.77,
+   "The slide has no answer written on it, so what I'm about to say comes from applying the recipe, not from the lecture."
+  ],
+  [
+   559.77,
+   563.0,
+   "After detaching the interfaces we get six islands."
+  ],
+  [
+   563.0,
+   569.47,
+   "Three are the host networks, with hosts at two twenty-three dot one dot one, dot two, and dot three."
+  ],
+  [
+   569.47,
+   575.54,
+   "The other three are the links between pairs of routers, at dot nine, dot seven, and dot eight."
+  ],
+  [
+   575.54,
+   580.26,
+   "A link between two routers is a subnet as well, even with no hosts on it."
+  ],
+  [
+   580.26,
+   581.82,
+   "Three plus three is six."
+  ],
+  [
+   582.52,
+   583.57,
+   "Pause and think."
+  ],
+  [
+   583.57,
+   589.54,
+   "A router is connected to three LANs and has two more links, each leading to another router."
+  ],
+  [
+   589.54,
+   592.49,
+   "Using the recipe, how many subnets are there?"
+  ],
+  [
+   592.49,
+   596.1,
+   "Three, five, six, or it depends on the number of hosts?"
+  ],
+  [
+   596.1,
+   598.6,
+   "Pause the video if you need more time."
+  ],
+  [
+   603.6,
+   604.91,
+   "The answer is five."
+  ],
+  [
+   604.91,
+   611.53,
+   "Detach the interfaces: every LAN is an island, and every router-to-router link is an island too."
+  ],
+  [
+   611.53,
+   613.11,
+   "Three plus two is five."
+  ],
+  [
+   613.11,
+   615.52,
+   "The number of hosts doesn't matter."
+  ],
+  [
+   616.22,
+   618.86,
+   "Now why do we bother with prefixes at all?"
+  ],
+  [
+   618.86,
+   620.24,
+   "Think of mail sorting."
+  ],
+  [
+   620.24,
+   624.51,
+   "A sorting office doesn't keep a list of every street in the country."
+  ],
+  [
+   624.51,
+   627.96,
+   "It has a rule: everything for Haifa goes on this truck."
+  ],
+  [
+   627.96,
+   630.78,
+   "One short rule covers thousands of addresses."
+  ],
+  [
+   630.78,
+   633.79,
+   "The Internet does exactly this with IP prefixes."
+  ],
+  [
+   633.79,
+   639.5,
+   "It is called route aggregation, and it is possible only because addresses are hierarchical."
+  ],
+  [
+   640.2,
+   642.21,
+   "Here is the lecture's example."
+  ],
+  [
+   642.21,
+   648.03,
+   "An ISP, an Internet service provider, called Fly-By-Night connects eight organizations."
+  ],
+  [
+   648.03,
+   661.01,
+   "Organization zero has two hundred dot twenty-three dot sixteen dot zero slash twenty-three, organization one has dot eighteen, then dot twenty, and so on, up to organization seven at dot thirty."
+  ],
+  [
+   661.71,
+   666.06,
+   "Does the rest of the Internet need eight separate entries for them?"
+  ],
+  [
+   666.06,
+   666.26,
+   "No."
+  ],
+  [
+   666.26,
+   674.56,
+   "The ISP advertises one summary: send me anything beginning with two hundred dot twenty-three dot sixteen dot zero, slash twenty."
+  ],
+  [
+   674.56,
+   678.91,
+   "The slash twenty prefix covers all eight slash twenty-three blocks."
+  ],
+  [
+   678.91,
+   680.66,
+   "One entry instead of eight."
+  ],
+  [
+   680.66,
+   682.35,
+   "That is route aggregation."
+  ],
+  [
+   683.05,
+   692.85,
+   "A second provider, ISPs-R-Us, advertises its own block: send me anything beginning with one ninety-nine dot thirty-one, slash sixteen."
+  ],
+  [
+   692.85,
+   695.2,
+   "Different prefixes, no conflict."
+  ],
+  [
+   695.9,
+   702.49,
+   "Now suppose organization one leaves Fly-By-Night and connects to ISPs-R-Us, keeping its addresses."
+  ],
+  [
+   702.49,
+   709.28,
+   "ISPs-R-Us now also advertises two hundred dot twenty-three dot eighteen dot zero, slash twenty-three."
+  ],
+  [
+   709.28,
+   712.44,
+   "Fly-By-Night still advertises the slash twenty."
+  ],
+  [
+   712.44,
+   715.67,
+   "Which route does a packet for dot eighteen take?"
+  ],
+  [
+   715.67,
+   718.76,
+   "The more specific one: the longer prefix wins."
+  ],
+  [
+   718.76,
+   723.74,
+   "The lecture doesn't name this rule, but it is called longest-prefix match."
+  ],
+  [
+   724.44,
+   726.02,
+   "Let's check with numbers."
+  ],
+  [
+   726.02,
+   736.93,
+   "A packet for two hundred dot twenty-three dot eighteen dot five matches both routes: twenty bits match the slash twenty, and twenty-three bits match the slash twenty-three."
+  ],
+  [
+   736.93,
+   741.94,
+   "The slash twenty-three is longer, so it wins, and the packet goes to ISPs-R-Us."
+  ],
+  [
+   741.94,
+   747.71,
+   "A packet for dot twenty dot five matches only the slash twenty, so it goes to Fly-By-Night."
+  ],
+  [
+   747.71,
+   751.89,
+   "That is why a specific exception can punch a hole in an aggregate."
+  ],
+  [
+   752.59,
+   754.66,
+   "So who hands out the addresses?"
+  ],
+  [
+   754.66,
+   760.27,
+   "The top authority is ICANN, the Internet Corporation for Assigned Names and Numbers."
+  ],
+  [
+   760.27,
+   770.07,
+   "It allocates blocks of IP addresses, it manages the Domain Name System, which is our next video, and it assigns domain names and resolves disputes."
+  ],
+  [
+   770.07,
+   773.14,
+   "An ISP gets its block of addresses from ICANN."
+  ],
+  [
+   773.14,
+   779.62,
+   "A network, in turn, gets the subnet part of its addresses as a slice of its provider ISP's block."
+  ],
+  [
+   780.32,
+   783.03,
+   "Here is how the slicing looks in binary."
+  ],
+  [
+   783.03,
+   788.19,
+   "The ISP owns two hundred dot twenty-three dot sixteen dot zero slash twenty."
+  ],
+  [
+   788.19,
+   791.04,
+   "The first twenty bits, in blue, are fixed."
+  ],
+  [
+   791.04,
+   797.82,
+   "To create the first organization, take the next three bits, in pink, and set them to zero zero zero."
+  ],
+  [
+   797.82,
+   801.96,
+   "That gives slash twenty-three, the same address as the ISP's."
+  ],
+  [
+   802.66,
+   808.83,
+   "Organization one uses pink bits zero zero one, which makes the third number eighteen."
+  ],
+  [
+   808.83,
+   812.02,
+   "Organization two uses zero one zero: twenty."
+  ],
+  [
+   812.72,
+   817.39,
+   "And so on, until organization seven with one one one, which gives thirty."
+  ],
+  [
+   817.39,
+   824.93,
+   "Three bits can make eight different combinations, so a slash twenty cuts into exactly eight slash twenty-three blocks."
+  ],
+  [
+   824.93,
+   830.29,
+   "In general, adding k bits to a prefix cuts a block into two to the k smaller blocks."
+  ],
+  [
+   830.99,
+   833.48,
+   "Some real examples from the lecture."
+  ],
+  [
+   833.48,
+   840.58,
+   "Some organizations hold a slash eight: that is two to the twenty-four, about sixteen million addresses."
+  ],
+  [
+   840.58,
+   847.14,
+   "IBM has nine dot zero dot zero dot zero slash eight, Apple has seventeen, and MIT has eighteen."
+  ],
+  [
+   847.14,
+   854.87,
+   "The Hebrew University holds two slash sixteens, one thirty-two dot sixty-four and one thirty-two dot sixty-five."
+  ],
+  [
+   854.87,
+   859.49,
+   "Each has sixty-five thousand five hundred and thirty-six addresses."
+  ],
+  [
+   859.49,
+   863.01,
+   "Other Israeli universities appear on the slide too."
+  ],
+  [
+   863.01,
+   870.18,
+   "Note that as the Internet grew, thirty-two bits became too few, a story that comes back with IPv6 later."
+  ],
+  [
+   870.88,
+   872.02,
+   "Pause and think."
+  ],
+  [
+   872.02,
+   877.44,
+   "An ISP owns two hundred dot twenty-three dot sixteen dot zero, slash twenty."
+  ],
+  [
+   877.44,
+   881.07,
+   "How many slash twenty-three blocks can it hand out?"
+  ],
+  [
+   881.07,
+   883.49,
+   "Two, four, eight, or twenty-three?"
+  ],
+  [
+   883.49,
+   886.2,
+   "Pause the video if you need more time."
+  ],
+  [
+   891.2,
+   892.41,
+   "The answer is eight."
+  ],
+  [
+   892.41,
+   900.82,
+   "Going from slash twenty to slash twenty-three adds three bits, and three bits give two to the three, which is eight different combinations."
+  ],
+  [
+   901.52,
+   903.56,
+   "Now let's open an IP packet."
+  ],
+  [
+   903.56,
+   910.11,
+   "Think of a paper envelope: it carries the sender, the receiver, and handling instructions."
+  ],
+  [
+   910.11,
+   913.31,
+   "The IPv4 header is the envelope of a packet."
+  ],
+  [
+   913.31,
+   921.18,
+   "A packet, also called a datagram, is the header plus the data inside, which is usually a TCP or UDP segment."
+  ],
+  [
+   921.88,
+   925.31,
+   "Here is the layout, thirty-two bits wide, row by row."
+  ],
+  [
+   925.31,
+   932.31,
+   "The first row has the version, the header length, the type of service, and the total length of the datagram."
+  ],
+  [
+   932.31,
+   936.4,
+   "The second row has an identifier, flags, and a fragment offset."
+  ],
+  [
+   936.4,
+   941.13,
+   "The third has the time to live, the upper layer, and the header checksum."
+  ],
+  [
+   941.13,
+   946.84,
+   "Then the source address, the destination address, optional fields, and finally the data."
+  ],
+  [
+   947.54,
+   949.48,
+   "Two fields matter most for us."
+  ],
+  [
+   949.48,
+   952.52,
+   "The source IP address says who sent the packet."
+  ],
+  [
+   952.52,
+   955.76,
+   "The destination IP address says who should get it."
+  ],
+  [
+   955.76,
+   957.31,
+   "Each is thirty-two bits."
+  ],
+  [
+   957.31,
+   963.14,
+   "Remember this: routers read the destination address to decide where to forward the packet."
+  ],
+  [
+   963.84,
+   967.94,
+   "Time to live is the maximum number of hops the packet may still make."
+  ],
+  [
+   967.94,
+   969.73,
+   "Every router lowers it by one."
+  ],
+  [
+   969.73,
+   976.98,
+   "This is not on the slide in detail, but the standard reason is: if the count reaches zero, the router discards the packet."
+  ],
+  [
+   976.98,
+   980.85,
+   "It stops packets from circling forever if the network has a loop."
+  ],
+  [
+   981.55,
+   987.57,
+   "The upper layer field says which protocol sits above IP and should get the payload."
+  ],
+  [
+   987.57,
+   991.56,
+   "Six means TCP, seventeen means UDP, and one means ICMP."
+  ],
+  [
+   991.56,
+   995.83,
+   "This is the field that does demultiplexing at the IP layer."
+  ],
+  [
+   996.53,
+   997.69,
+   "The rest, briefly."
+  ],
+  [
+   997.69,
+   999.75,
+   "Version is the IP version, four."
+  ],
+  [
+   999.75,
+   1007.41,
+   "Header length says how long the header is; the slide says bytes, though in the real protocol it counts four-byte words."
+  ],
+  [
+   1007.41,
+   1012.75,
+   "Type of service describes the type of data, and total length is the whole datagram."
+  ],
+  [
+   1012.75,
+   1019.89,
+   "Identifier, flags, and fragment offset are used to split a large datagram into pieces and put it back together."
+  ],
+  [
+   1019.89,
+   1022.02,
+   "The checksum protects the header."
+  ],
+  [
+   1022.02,
+   1028.26,
+   "Options are rarely used: a timestamp, a record of the route taken, or a list of routers to visit."
+  ],
+  [
+   1028.96,
+   1034.39,
+   "Demultiplexing means: a packet arrives, and the receiver must decide who gets it."
+  ],
+  [
+   1034.39,
+   1036.27,
+   "This happens at every layer."
+  ],
+  [
+   1036.27,
+   1040.36,
+   "Between layer two and layer three, Ethernet has a type field."
+  ],
+  [
+   1040.36,
+   1042.98,
+   "Almost everything that arrives says IP."
+  ],
+  [
+   1043.68,
+   1053.49,
+   "Inside IP, the upper layer field decides: six goes to the process that handles TCP, seventeen to UDP, one to ICMP."
+  ],
+  [
+   1054.19,
+   1057.93,
+   "And between layer four and the application, ports do the job."
+  ],
+  [
+   1057.93,
+   1064.05,
+   "There are two to the sixteen possible ports, and most are user-defined and can be changed on demand."
+  ],
+  [
+   1064.05,
+   1069.31,
+   "So a frame travels through three small lookups before the right program gets its data."
+  ],
+  [
+   1070.01,
+   1075.81,
+   "The lecture now gives a roadmap with three protocols that fill in the blanks."
+  ],
+  [
+   1075.81,
+   1078.89,
+   "DHCP answers: how do I get an IP address?"
+  ],
+  [
+   1078.89,
+   1083.26,
+   "ARP answers: given an IP address, what is the MAC address?"
+  ],
+  [
+   1083.26,
+   1088.83,
+   "And DNS answers: how do I find the destination's IP address from its name?"
+  ],
+  [
+   1088.83,
+   1092.21,
+   "We do DHCP now, then ARP, and DNS next video."
+  ],
+  [
+   1092.91,
+   1098.41,
+   "The lecture asks a riddle: how do you get an IP address without having an IP address?"
+  ],
+  [
+   1098.41,
+   1103.83,
+   "To ask for an address you must send a message, and a message needs a source address."
+  ],
+  [
+   1103.83,
+   1105.84,
+   "It's a chicken and egg problem."
+  ],
+  [
+   1105.84,
+   1111.01,
+   "DHCP solves it with a trick: the new host uses a placeholder, and it broadcasts."
+  ],
+  [
+   1111.71,
+   1113.97,
+   "The analogy is a hotel front desk."
+  ],
+  [
+   1113.97,
+   1116.57,
+   "When you arrive, you don't pick a room."
+  ],
+  [
+   1116.57,
+   1120.09,
+   "You ask at the desk and get a key for a limited stay."
+  ],
+  [
+   1120.09,
+   1124.49,
+   "DHCP, the Dynamic Host Configuration Protocol, works the same way."
+  ],
+  [
+   1124.49,
+   1134.4,
+   "The other option is that the system administrator writes the address into a configuration file by hand, which the lecture shows for Windows and Unix."
+  ],
+  [
+   1134.4,
+   1138.13,
+   "DHCP does it dynamically, so it is called plug-and-play."
+  ],
+  [
+   1138.83,
+   1140.6,
+   "The goals, from the lecture."
+  ],
+  [
+   1140.6,
+   1145.6,
+   "A host dynamically obtains its address from a server when it joins the network."
+  ],
+  [
+   1145.6,
+   1147.06,
+   "It can renew its lease."
+  ],
+  [
+   1147.06,
+   1152.12,
+   "Addresses are reused: you only hold one while you are connected and switched on."
+  ],
+  [
+   1152.12,
+   1155.85,
+   "And it supports mobile users who keep joining new networks."
+  ],
+  [
+   1155.85,
+   1160.91,
+   "So an address is leased for a limited time and must be renewed, as in the hotel."
+  ],
+  [
+   1161.61,
+   1163.66,
+   "Here is the lecture's scenario."
+  ],
+  [
+   1163.66,
+   1165.78,
+   "A laptop arrives at the network."
+  ],
+  [
+   1165.78,
+   1168.69,
+   "A DHCP server sits on the right-hand subnet."
+  ],
+  [
+   1168.69,
+   1177.16,
+   "The newcomer needs an address in this network, but it knows nothing: not the server's address, not even whether a server exists."
+  ],
+  [
+   1177.86,
+   1178.76,
+   "So it shouts."
+  ],
+  [
+   1178.76,
+   1180.76,
+   "Message one is DHCP discover."
+  ],
+  [
+   1180.76,
+   1195.72,
+   "The client has no address, so its source is zero dot zero dot zero dot zero, and the destination is the broadcast address, two fifty-five dot two fifty-five dot two fifty-five dot two fifty-five, which means everyone."
+  ],
+  [
+   1195.72,
+   1203.44,
+   "The numbers after the colons are UDP ports: the client uses port sixty-eight, the server listens on sixty-seven."
+  ],
+  [
+   1203.44,
+   1206.75,
+   "The your-address field, yiaddr, is zero for now."
+  ],
+  [
+   1206.75,
+   1213.58,
+   "The transaction ID, here six hundred and fifty-four, lets the client match answers to its question."
+  ],
+  [
+   1214.28,
+   1216.3,
+   "Message two is the DHCP offer."
+  ],
+  [
+   1216.3,
+   1223.57,
+   "The server, at two twenty-three dot one dot two dot five, answers from port sixty-seven to port sixty-eight."
+  ],
+  [
+   1223.57,
+   1234.0,
+   "It offers an address in the your-address field: two twenty-three dot one dot two dot four, with a lifetime of three thousand six hundred seconds, one hour."
+  ],
+  [
+   1234.0,
+   1236.62,
+   "The same transaction ID, six five four."
+  ],
+  [
+   1236.62,
+   1242.55,
+   "The destination is still the broadcast address, because the client still has no address."
+  ],
+  [
+   1243.25,
+   1245.56,
+   "Message three is the DHCP request."
+  ],
+  [
+   1245.56,
+   1253.33,
+   "The client says: yes, I'll take two twenty-three dot one dot two dot four, for three thousand six hundred seconds."
+  ],
+  [
+   1253.33,
+   1254.28,
+   "Why ask again?"
+  ],
+  [
+   1254.28,
+   1257.55,
+   "Because more than one server might have replied."
+  ],
+  [
+   1257.55,
+   1262.93,
+   "The request is also broadcast, so every server learns which offer was accepted."
+  ],
+  [
+   1263.63,
+   1267.4,
+   "Message four is the DHCP ACK, short for acknowledgement."
+  ],
+  [
+   1267.4,
+   1270.5,
+   "The server confirms the address and the lease."
+  ],
+  [
+   1270.5,
+   1275.49,
+   "Now the client owns two twenty-three dot one dot two dot four for an hour."
+  ],
+  [
+   1275.49,
+   1281.63,
+   "The lecture marks discover and offer as optional, so the essential pair is request and ACK."
+  ],
+  [
+   1281.63,
+   1284.46,
+   "And in the exam, all four messages appear."
+  ],
+  [
+   1285.16,
+   1287.62,
+   "Let me collect the facts to remember."
+  ],
+  [
+   1287.62,
+   1295.33,
+   "A client with no address uses zero dot zero dot zero dot zero as source and broadcasts to two fifty-five everywhere."
+  ],
+  [
+   1295.33,
+   1299.71,
+   "The server port is sixty-seven and the client port is sixty-eight."
+  ],
+  [
+   1299.71,
+   1302.9,
+   "Yiaddr is the address being offered or assigned."
+  ],
+  [
+   1302.9,
+   1306.09,
+   "The transaction ID matches answers to questions."
+  ],
+  [
+   1306.09,
+   1308.75,
+   "The lifetime is the lease, here an hour."
+  ],
+  [
+   1308.75,
+   1316.98,
+   "Important for the exam: in the first-message table that appears in Question 1 of every exam, you write these four DHCP rows."
+  ],
+  [
+   1317.68,
+   1319.68,
+   "DHCP gives more than an address."
+  ],
+  [
+   1319.68,
+   1333.19,
+   "The ACK can also carry the address of the first-hop router, the default gateway, the name and address of the DNS server, and the network mask, which says which part of the address is the network and which is the host."
+  ],
+  [
+   1333.19,
+   1341.66,
+   "This is important: it is exactly how your laptop learns where to send anything that leaves the local network, and whom to ask for names."
+  ],
+  [
+   1342.36,
+   1345.47,
+   "Here is the lecture's example, step by step."
+  ],
+  [
+   1345.47,
+   1352.7,
+   "A laptop connects and needs its IP address, its first-hop router, and the DNS server, so it uses DHCP."
+  ],
+  [
+   1352.7,
+   1356.38,
+   "The request is built in layers, from the inside out."
+  ],
+  [
+   1357.08,
+   1361.52,
+   "Start with the DHCP message itself: for instance a discover."
+  ],
+  [
+   1362.22,
+   1368.43,
+   "It is wrapped in a UDP segment, with source port sixty-eight and destination port sixty-seven."
+  ],
+  [
+   1369.13,
+   1380.92,
+   "That is wrapped in an IP datagram, with source zero dot zero dot zero dot zero and destination two fifty-five dot two fifty-five dot two fifty-five dot two fifty-five."
+  ],
+  [
+   1381.62,
+   1391.73,
+   "And that is wrapped in an Ethernet frame, whose destination is all F's: the layer two broadcast address, written F F dash F F dash and so on."
+  ],
+  [
+   1391.73,
+   1397.61,
+   "Every device on the LAN receives it, including the router running the DHCP server."
+  ],
+  [
+   1397.61,
+   1402.7,
+   "The router then unwraps in the opposite order: Ethernet, IP, UDP, DHCP."
+  ],
+  [
+   1402.7,
+   1406.5,
+   "Each layer's field decides who gets the content next."
+  ],
+  [
+   1407.2,
+   1409.33,
+   "The server then builds the ACK."
+  ],
+  [
+   1409.33,
+   1417.14,
+   "It contains the client's address, the address of its first-hop router, and the name and address of the DNS server."
+  ],
+  [
+   1417.14,
+   1424.96,
+   "The server wraps this in UDP, IP and Ethernet, and the frame goes back to the client, which unwraps it up to DHCP."
+  ],
+  [
+   1424.96,
+   1429.69,
+   "Now the laptop knows its own address, its router, and the DNS server."
+  ],
+  [
+   1429.69,
+   1431.47,
+   "It has joined the network."
+  ],
+  [
+   1432.17,
+   1433.3,
+   "Pause and think."
+  ],
+  [
+   1433.3,
+   1435.63,
+   "A new laptop sends DHCP discover."
+  ],
+  [
+   1435.63,
+   1440.14,
+   "What are the source and destination IP addresses of that packet?"
+  ],
+  [
+   1440.14,
+   1442.82,
+   "Pause the video if you need more time."
+  ],
+  [
+   1447.82,
+   1448.89,
+   "The answer is B."
+  ],
+  [
+   1448.89,
+   1463.74,
+   "The laptop has no address yet, so it uses zero dot zero dot zero dot zero as source, and it broadcasts to two fifty-five dot two fifty-five dot two fifty-five dot two fifty-five because it doesn't know where the server is."
+  ],
+  [
+   1464.44,
+   1467.62,
+   "There is one complication from Recitation six."
+  ],
+  [
+   1467.62,
+   1470.18,
+   "A router does not forward broadcasts."
+  ],
+  [
+   1470.18,
+   1473.84,
+   "So what if the DHCP server is on a different network?"
+  ],
+  [
+   1473.84,
+   1476.96,
+   "The router R0 is configured as a relay agent."
+  ],
+  [
+   1476.96,
+   1485.95,
+   "It picks up the client's broadcast and forwards it to the server as a unicast, and forwards the server's reply back to the client."
+  ],
+  [
+   1485.95,
+   1492.11,
+   "Several past exams state explicitly that R0 is a DHCP relay agent, so you must know this."
+  ],
+  [
+   1492.81,
+   1493.99,
+   "Look at the table."
+  ],
+  [
+   1493.99,
+   1501.88,
+   "First, the client's discover goes out as a broadcast from the client's MAC, with source zero dot zero dot zero dot zero."
+  ],
+  [
+   1502.58,
+   1510.47,
+   "The relay, R0, forwards it to the server as a unicast, from R0's own address on the server side to the server's address."
+  ],
+  [
+   1510.47,
+   1517.04,
+   "It adds a field called GIADDR, the gateway address, here two twenty-three dot one dot one dot three."
+  ],
+  [
+   1517.04,
+   1520.65,
+   "It tells the server which subnet the client belongs to."
+  ],
+  [
+   1521.35,
+   1527.83,
+   "The server picks an address from the pool of that client's subnet, and sends the offer to the relay in unicast."
+  ],
+  [
+   1528.53,
+   1533.42,
+   "And the relay sends the offer to the client as a broadcast on the client's side."
+  ],
+  [
+   1533.42,
+   1535.86,
+   "Request and ACK follow the same pattern."
+  ],
+  [
+   1535.86,
+   1543.01,
+   "So, on the client's LAN, you hear a broadcast discover and a broadcast offer, now coming from the router's interface."
+  ],
+  [
+   1543.01,
+   1550.4,
+   "If the server had a pool only for its own subnet, the arrangement wouldn't work: it needs a pool for the client's subnet."
+  ],
+  [
+   1551.1,
+   1553.7,
+   "Now ARP, the Address Resolution Protocol."
+  ],
+  [
+   1553.7,
+   1559.54,
+   "The analogy: you know your friend's name, but to deliver a package you need the door number."
+  ],
+  [
+   1559.54,
+   1567.6,
+   "Once you have an IP address, you still need the MAC address of the destination on the local link, because frames travel by MAC."
+  ],
+  [
+   1567.6,
+   1571.16,
+   "ARP finds the MAC address that belongs to an IP address."
+  ],
+  [
+   1571.86,
+   1578.0,
+   "The question the lecture asks: how do I find the MAC address of B, knowing B's IP address?"
+  ],
+  [
+   1578.0,
+   1581.96,
+   "Every node on the LAN, host or router, keeps an ARP table."
+  ],
+  [
+   1581.96,
+   1586.46,
+   "Each entry holds an IP address, a MAC address, and a time to live."
+  ],
+  [
+   1586.46,
+   1589.53,
+   "The time to live is typically twenty minutes."
+  ],
+  [
+   1589.53,
+   1594.52,
+   "Here is a LAN with four hosts, each with an IP address and a MAC address."
+  ],
+  [
+   1595.22,
+   1606.04,
+   "When the first host wants to send to dot fourteen and has no entry in its table, it broadcasts: who has IP address one thirty-seven dot one ninety-six dot seven dot fourteen?"
+  ],
+  [
+   1606.04,
+   1609.83,
+   "Everyone on the LAN hears it, but only the owner will answer."
+  ],
+  [
+   1610.53,
+   1619.93,
+   "The owner replies directly to the asker, in unicast: that's me, and my MAC address is fifty-eight dash twenty-three dash D seven, and so on."
+  ],
+  [
+   1619.93,
+   1625.1,
+   "The lecture's own example uses a generic address and the same kind of answer."
+  ],
+  [
+   1625.8,
+   1631.46,
+   "The asker caches the result in its ARP table, with a time to live of about twenty minutes."
+  ],
+  [
+   1631.46,
+   1633.66,
+   "Next time it can skip the question."
+  ],
+  [
+   1633.66,
+   1636.55,
+   "No network administrator needs to be involved."
+  ],
+  [
+   1636.55,
+   1638.06,
+   "The table builds itself."
+  ],
+  [
+   1638.76,
+   1641.11,
+   "A few details from Recitation six."
+  ],
+  [
+   1641.11,
+   1645.03,
+   "The request is a broadcast and the response is a unicast."
+  ],
+  [
+   1645.03,
+   1650.41,
+   "ARP messages live at layer two: routers do not forward them to other networks."
+  ],
+  [
+   1650.41,
+   1654.26,
+   "If the table already has a valid entry, nothing is sent."
+  ],
+  [
+   1654.26,
+   1660.67,
+   "A neat trick: a host can ask for its own address, and if nobody answers, the address is free."
+  ],
+  [
+   1660.67,
+   1665.01,
+   "And the first reply wins, which opens the door to ARP spoofing."
+  ],
+  [
+   1665.01,
+   1670.93,
+   "One more warning: the ARP table maps IP to MAC, while a switch table maps MAC to port."
+  ],
+  [
+   1670.93,
+   1672.17,
+   "Don't mix them up."
+  ],
+  [
+   1672.87,
+   1677.02,
+   "Now the main event of this video, the lecture's walkthrough."
+  ],
+  [
+   1677.02,
+   1679.98,
+   "A sends a datagram to B, across a router R."
+  ],
+  [
+   1679.98,
+   1682.06,
+   "Assume A knows B's IP address."
+  ],
+  [
+   1682.06,
+   1687.65,
+   "A is on one LAN, with IP one eleven dot one eleven dot one eleven dot one eleven."
+  ],
+  [
+   1687.65,
+   1689.03,
+   "B is on another LAN."
+  ],
+  [
+   1689.03,
+   1694.83,
+   "The router has two interfaces, each with its own IP address and its own MAC address."
+  ],
+  [
+   1694.83,
+   1697.04,
+   "This is the example to practice."
+  ],
+  [
+   1697.74,
+   1698.39,
+   "Step one."
+  ],
+  [
+   1698.39,
+   1703.04,
+   "A creates an IP datagram with source IP A, and destination IP B."
+  ],
+  [
+   1703.04,
+   1708.55,
+   "A sees that B is not in its own subnet, so the packet must go to the router."
+  ],
+  [
+   1708.55,
+   1717.25,
+   "That is the decision the subnet mask makes: inside my subnet, go directly; outside my subnet, go to the default gateway."
+  ],
+  [
+   1717.95,
+   1718.54,
+   "Step two."
+  ],
+  [
+   1718.54,
+   1726.68,
+   "A needs the MAC address of the router's left interface, the one with IP one eleven dot one eleven dot one eleven dot one ten."
+  ],
+  [
+   1726.68,
+   1728.05,
+   "A uses ARP to get it."
+  ],
+  [
+   1728.05,
+   1731.57,
+   "The question is for the router's address, not for B's."
+  ],
+  [
+   1731.57,
+   1738.09,
+   "A can't ARP for B at all, because B is on another network and ARP broadcasts never cross the router."
+  ],
+  [
+   1738.79,
+   1739.59,
+   "Step three."
+  ],
+  [
+   1739.59,
+   1741.7,
+   "A creates a link-layer frame."
+  ],
+  [
+   1741.7,
+   1748.85,
+   "Its destination MAC is the router's MAC address, and inside the frame is the datagram from A to B."
+  ],
+  [
+   1748.85,
+   1750.74,
+   "A's network card sends it."
+  ],
+  [
+   1750.74,
+   1758.25,
+   "Notice the first row: source MAC is A, destination MAC is the router, but the IP addresses are A and B."
+  ],
+  [
+   1758.95,
+   1759.61,
+   "Step four."
+  ],
+  [
+   1759.61,
+   1762.05,
+   "The router's card receives the frame."
+  ],
+  [
+   1762.05,
+   1768.37,
+   "The router decodes the IP datagram out of the Ethernet frame and sees that it is destined for B."
+  ],
+  [
+   1768.37,
+   1772.39,
+   "The old frame is thrown away: it has done its job on LAN one."
+  ],
+  [
+   1773.09,
+   1773.84,
+   "Step five."
+  ],
+  [
+   1773.84,
+   1778.97,
+   "The router uses ARP, on its right interface, to find B's MAC address."
+  ],
+  [
+   1778.97,
+   1784.4,
+   "Remember: the router has two ARP tables, one for each network it touches."
+  ],
+  [
+   1785.1,
+   1785.75,
+   "Step six."
+  ],
+  [
+   1785.75,
+   1792.52,
+   "The router creates a brand new frame, containing the same A to B datagram, and sends it to B."
+  ],
+  [
+   1792.52,
+   1798.41,
+   "Now the source MAC is the router's right interface, and the destination MAC is B."
+  ],
+  [
+   1798.41,
+   1799.94,
+   "And the IP addresses?"
+  ],
+  [
+   1799.94,
+   1803.72,
+   "Exactly the same as before: source A, destination B."
+  ],
+  [
+   1804.42,
+   1805.87,
+   "So here is the rule."
+  ],
+  [
+   1805.87,
+   1809.94,
+   "The IP addresses stay the same from end to end: A and B."
+  ],
+  [
+   1809.94,
+   1817.2,
+   "The MAC addresses change at every hop, because a MAC address only means something on one local link."
+  ],
+  [
+   1817.2,
+   1828.67,
+   "Recitation six draws the same thing with symbols: A to R0 is source MAC a, destination MAC c; R0 to B is source d, destination b; the IP columns stay A and B."
+  ],
+  [
+   1828.67,
+   1831.86,
+   "The router also decrements the time to live."
+  ],
+  [
+   1831.86,
+   1833.53,
+   "Important for the exam."
+  ],
+  [
+   1834.23,
+   1837.78,
+   "One more idea from the recitation: broadcast domains."
+  ],
+  [
+   1837.78,
+   1843.59,
+   "A router blocks broadcasts, so each router leg belongs to a different broadcast domain."
+  ],
+  [
+   1843.59,
+   1848.01,
+   "A network with one router and two sides has two broadcast domains."
+  ],
+  [
+   1848.71,
+   1856.33,
+   "In a bigger example from the recitation, there are six LANs and three links between routers, so nine broadcast domains."
+  ],
+  [
+   1856.33,
+   1858.5,
+   "Every link between routers counts."
+  ],
+  [
+   1858.5,
+   1866.44,
+   "The practical consequence: when a host boots and broadcasts, those messages are heard only on its own LAN, and nowhere else."
+  ],
+  [
+   1867.14,
+   1868.2,
+   "Pause and think."
+  ],
+  [
+   1868.2,
+   1879.06,
+   "Host A, in subnet ten dot zero dot one, sends to server D at ten dot zero dot two dot twenty, through router R whose near interface is ten dot zero dot one dot one."
+  ],
+  [
+   1879.06,
+   1881.84,
+   "Whose MAC address does A ask for with ARP?"
+  ],
+  [
+   1881.84,
+   1884.35,
+   "Pause the video if you need more time."
+  ],
+  [
+   1889.35,
+   1893.0,
+   "The answer is B, the router's MAC address on A's side."
+  ],
+  [
+   1893.0,
+   1897.26,
+   "D is on a different subnet, so A hands the frame to the router."
+  ],
+  [
+   1897.26,
+   1902.19,
+   "ARP can't reach D anyway, because ARP broadcasts do not cross the router."
+  ],
+  [
+   1902.19,
+   1905.1,
+   "This mirrors the Week Seven recap question."
+  ],
+  [
+   1905.8,
+   1908.03,
+   "Now the part that pays off most."
+  ],
+  [
+   1908.03,
+   1918.14,
+   "Every exam has a big Question 1, with a network figure: LANs drawn as horizontal bars, switches, a router called R0, and a DNS and a DHCP server."
+  ],
+  [
+   1918.14,
+   1925.74,
+   "One sub-question always says: host H has just booted for the first time and sends a message to a web address."
+  ],
+  [
+   1925.74,
+   1928.25,
+   "Fill in a table of all the messages."
+  ],
+  [
+   1928.25,
+   1930.48,
+   "It is worth seven to ten points."
+  ],
+  [
+   1930.48,
+   1935.08,
+   "Since two thousand nineteen the table has both IP and MAC columns."
+  ],
+  [
+   1935.08,
+   1939.96,
+   "Important for the exam: in all eleven past exams, this table is there."
+  ],
+  [
+   1939.96,
+   1941.84,
+   "Let's learn it as a recipe."
+  ],
+  [
+   1942.54,
+   1944.91,
+   "Here is the recipe, rule by rule."
+  ],
+  [
+   1944.91,
+   1949.79,
+   "One: DHCP first, four messages, because the host has no address yet."
+  ],
+  [
+   1949.79,
+   1956.33,
+   "Two: ARP is used to find a MAC address only when the target is on the same LAN as the host."
+  ],
+  [
+   1956.33,
+   1966.02,
+   "Three: anything that is off the host's subnet is sent to R0's MAC address, the default gateway, so the host must ARP once for R0's MAC."
+  ],
+  [
+   1966.02,
+   1970.32,
+   "Four: the DNS query and response, to learn the website's IP."
+  ],
+  [
+   1970.32,
+   1973.27,
+   "Five: finally the message to the website."
+  ],
+  [
+   1973.27,
+   1977.86,
+   "And a last rule from the graders: fill only the relevant fields."
+  ],
+  [
+   1977.86,
+   1981.66,
+   "ARP messages have no IP columns, so leave them empty."
+  ],
+  [
+   1982.36,
+   1984.39,
+   "Let's build a mini-table."
+  ],
+  [
+   1984.39,
+   1989.11,
+   "Setup, like the 2023 Moed A exam: host H3 has just booted."
+  ],
+  [
+   1989.11,
+   1996.5,
+   "The DHCP server is on H3's side of R0, reachable through switches, so no relay is involved."
+  ],
+  [
+   1996.5,
+   2000.15,
+   "The DNS server and the website are behind R0."
+  ],
+  [
+   2000.15,
+   2002.27,
+   "Rows one to four are DHCP."
+  ],
+  [
+   2002.27,
+   2010.55,
+   "Discover: source IP zero dot zero dot zero dot zero, destination the broadcast two fifty-five address."
+  ],
+  [
+   2010.55,
+   2013.88,
+   "Source MAC H3, destination MAC broadcast."
+  ],
+  [
+   2013.88,
+   2020.54,
+   "The offer and the ACK come from the DHCP server, again to the broadcast addresses."
+  ],
+  [
+   2020.54,
+   2026.72,
+   "The exams write BC three and BC two for IP broadcast and Ethernet broadcast."
+  ],
+  [
+   2027.42,
+   2035.26,
+   "Now H3 wants to send to the DNS server, but the DNS server is behind R0, so it is off the subnet."
+  ],
+  [
+   2035.26,
+   2038.09,
+   "H3 must send the frame to R0's MAC."
+  ],
+  [
+   2038.09,
+   2046.26,
+   "So it first runs ARP: the request has source MAC H3, destination MAC broadcast, and asks for R0's IP."
+  ],
+  [
+   2046.26,
+   2048.04,
+   "IP columns stay empty."
+  ],
+  [
+   2048.04,
+   2051.27,
+   "The response is a unicast from R0 to H3."
+  ],
+  [
+   2051.27,
+   2056.29,
+   "Notice we do not ARP for the DNS server: it is not on our LAN."
+  ],
+  [
+   2056.99,
+   2060.33,
+   "Row seven is the DNS query, a UDP message."
+  ],
+  [
+   2060.33,
+   2062.72,
+   "IP: from H3 to the DNS server."
+  ],
+  [
+   2062.72,
+   2066.62,
+   "MAC: from H3 to R0, because it leaves the subnet."
+  ],
+  [
+   2066.62,
+   2075.93,
+   "Row eight is the response, from the DNS server's IP to H3, but on this LAN the frame comes from R0's MAC to H3's MAC."
+  ],
+  [
+   2075.93,
+   2081.18,
+   "The IP addresses are end to end, the MAC addresses are hop by hop."
+  ],
+  [
+   2081.88,
+   2084.07,
+   "Row nine is the real message."
+  ],
+  [
+   2084.07,
+   2089.42,
+   "The destination IP is the website, and the destination MAC is R0 again."
+  ],
+  [
+   2089.42,
+   2094.17,
+   "We don't ARP for R0 a second time, because H3 already knows it."
+  ],
+  [
+   2094.17,
+   2099.06,
+   "This table, row for row, is the official solution of 2023 Moed A."
+  ],
+  [
+   2099.76,
+   2103.03,
+   "Now a variant, like the 2025 Moed A exam."
+  ],
+  [
+   2103.03,
+   2106.54,
+   "This time the DNS server is on H1's own LAN."
+  ],
+  [
+   2106.54,
+   2114.59,
+   "After the four DHCP rows, H1 needs the DNS server's MAC, so it runs ARP for the DNS server, directly."
+  ],
+  [
+   2114.59,
+   2119.37,
+   "A broadcast request, a unicast response from the DNS server."
+  ],
+  [
+   2120.07,
+   2126.2,
+   "Then the DNS query goes directly: destination MAC is the DNS server, not R0."
+  ],
+  [
+   2126.2,
+   2128.86,
+   "The response comes straight back."
+  ],
+  [
+   2128.86,
+   2140.31,
+   "Only afterwards, for the website, which is off the subnet, does H1 ARP for R0's MAC, and then sends the final message with destination MAC R0."
+  ],
+  [
+   2140.31,
+   2148.7,
+   "So in 2023 B and 2025 A the DNS was on the host's side of R0, and in 2023 A and 2025 B it was behind R0."
+  ],
+  [
+   2148.7,
+   2155.47,
+   "Always look at the figure first: where do DNS, DHCP and R0 sit relative to the host?"
+  ],
+  [
+   2156.17,
+   2158.14,
+   "Where can students lose marks?"
+  ],
+  [
+   2158.14,
+   2162.07,
+   "Using the website's MAC as the destination, instead of R0's."
+  ],
+  [
+   2162.07,
+   2166.2,
+   "Sending an ARP request for the DNS server when it is behind R0."
+  ],
+  [
+   2166.2,
+   2169.81,
+   "Sending ARP for the website, which is never on the LAN."
+  ],
+  [
+   2169.81,
+   2175.77,
+   "Filling irrelevant fields, for example writing IP addresses on ARP rows, or question marks."
+  ],
+  [
+   2175.77,
+   2182.07,
+   "Or being imprecise about the DHCP rows, forgetting the zero address and the broadcast addresses."
+  ],
+  [
+   2182.07,
+   2189.15,
+   "And when DHCP goes through the relay, remember that on the client's LAN the offer comes from R0's interface."
+  ],
+  [
+   2189.85,
+   2192.5,
+   "Finally, Recitation six, Problem one."
+  ],
+  [
+   2192.5,
+   2195.43,
+   "A new PC connects and browses to YouTube."
+  ],
+  [
+   2195.43,
+   2201.66,
+   "DHCP and DNS are in the LAN, and every other component has been active for a long time."
+  ],
+  [
+   2201.66,
+   2209.89,
+   "Here are the twelve steps: four DHCP, ARP and DNS, ARP for the default gateway, then the HTTP request and response."
+  ],
+  [
+   2209.89,
+   2212.54,
+   "It has the same pattern as the exams."
+  ],
+  [
+   2212.54,
+   2217.12,
+   "Try covering the table and building it yourself before you look."
+  ],
+  [
+   2217.12,
+   2222.85,
+   "Notice that here the gateway is ARPed after the DNS, because DNS was on the LAN."
+  ],
+  [
+   2223.55,
+   2224.76,
+   "Pause and think."
+  ],
+  [
+   2224.76,
+   2226.5,
+   "Host H has just booted."
+  ],
+  [
+   2226.5,
+   2229.83,
+   "The DNS server is behind R0, not on H's LAN."
+  ],
+  [
+   2229.83,
+   2231.49,
+   "H sends the DNS query."
+  ],
+  [
+   2231.49,
+   2234.67,
+   "What is the destination MAC of that frame?"
+  ],
+  [
+   2234.67,
+   2237.54,
+   "Pause the video if you need more time."
+  ],
+  [
+   2242.54,
+   2247.48,
+   "The answer is C, R0's MAC address, the interface that sits on H's LAN."
+  ],
+  [
+   2247.48,
+   2254.12,
+   "The destination IP is the DNS server, but the frame is addressed to the next hop on this link."
+  ],
+  [
+   2254.12,
+   2256.94,
+   "This is exactly the point graders check."
+  ],
+  [
+   2257.64,
+   2258.7,
+   "Common mix-ups."
+  ],
+  [
+   2258.7,
+   2262.64,
+   "An IP address belongs to an interface, not to a machine."
+  ],
+  [
+   2262.64,
+   2268.2,
+   "MAC addresses are flat and local; IP addresses are hierarchical and end to end."
+  ],
+  [
+   2268.2,
+   2272.71,
+   "The ARP table maps IP to MAC; the switch table maps MAC to port."
+  ],
+  [
+   2272.71,
+   2279.61,
+   "The destination IP is the final destination, but the destination MAC is the next hop on this link."
+  ],
+  [
+   2279.61,
+   2285.24,
+   "Broadcasts from ARP and DHCP don't cross a router, unless a relay is configured."
+  ],
+  [
+   2285.24,
+   2290.81,
+   "And a bigger number after the slash means a longer prefix and a smaller subnet."
+  ],
+  [
+   2291.51,
+   2292.41,
+   "More mix-ups."
+  ],
+  [
+   2292.41,
+   2299.75,
+   "DHCP discover and offer are marked optional in the lecture, but in exam tables we write all four messages."
+  ],
+  [
+   2299.75,
+   2305.3,
+   "DHCP gives much more than an address: the gateway, the DNS server, and the mask."
+  ],
+  [
+   2305.3,
+   2309.59,
+   "A router has a separate ARP table for each network it touches."
+  ],
+  [
+   2309.59,
+   2315.0,
+   "A router creates a new Ethernet frame at each hop and lowers the time to live."
+  ],
+  [
+   2315.0,
+   2319.78,
+   "And when several prefixes match, the longest one wins, not the first."
+  ],
+  [
+   2320.48,
+   2321.64,
+   "Let's summarize."
+  ],
+  [
+   2321.64,
+   2326.06,
+   "An IP address is thirty-two bits and belongs to an interface."
+  ],
+  [
+   2326.06,
+   2331.64,
+   "It splits into a subnet part and a host part, written with CIDR as a slash x."
+  ],
+  [
+   2331.64,
+   2334.97,
+   "To find subnets, detach the router interfaces."
+  ],
+  [
+   2334.97,
+   2339.61,
+   "Aggregation shrinks routing tables, and the longest prefix wins."
+  ],
+  [
+   2339.61,
+   2343.09,
+   "ICANN gives blocks to ISPs, and ISPs slice them."
+  ],
+  [
+   2343.09,
+   2348.89,
+   "The IPv4 header holds the addresses, the time to live and the upper layer field."
+  ],
+  [
+   2348.89,
+   2355.55,
+   "DHCP has four messages from zero address to broadcast, and uses a relay for faraway servers."
+  ],
+  [
+   2355.55,
+   2360.55,
+   "ARP finds MAC addresses with a broadcast request and a unicast reply."
+  ],
+  [
+   2360.55,
+   2365.48,
+   "And crossing a router, the IPs stay and the MACs change at each hop."
+  ],
+  [
+   2366.18,
+   2371.18,
+   "Before you start video nine, close your notes and answer these from memory."
+  ],
+  [
+   2371.18,
+   2376.52,
+   "One: write the four DHCP messages, with the source and destination of the first."
+  ],
+  [
+   2376.52,
+   2380.39,
+   "Two: A on one LAN sends to B on another, through a router."
+  ],
+  [
+   2380.39,
+   2382.86,
+   "List the four addresses on each link."
+  ],
+  [
+   2382.86,
+   2387.07,
+   "Three: a host boots and sends to a website, with DNS behind R0."
+  ],
+  [
+   2387.07,
+   2390.13,
+   "Which messages appear, and which ARP requests?"
+  ],
+  [
+   2390.13,
+   2393.14,
+   "Then try the questions on the course website."
+  ],
+  [
+   2393.14,
+   2401.28,
+   "In the next video, we answer a question we have been postponing: how does the host turn a website name into an IP address?"
+  ],
+  [
+   2401.28,
+   2402.01,
+   "That's DNS."
+  ]
+ ],
+ "file": "videos/v08-joining-a-network.mp4",
+ "captions": "videos/v08-joining-a-network.vtt",
+ "questions": [
+  {
+   "q": "How many addresses does the subnet 200.23.16.0/23 contain (including the first and last)?",
+   "options": [
+    "23",
+    "256",
+    "512",
+    "1024"
+   ],
+   "answer": 2,
+   "explain": "The host part has 32 - 23 = 9 bits, so 2 to the 9 = 512 addresses."
+  },
+  {
+   "q": "An IP address identifies:",
+   "options": [
+    "A machine",
+    "A network interface",
+    "A user",
+    "A network cable"
+   ],
+   "answer": 1,
+   "explain": "IP addresses belong to interfaces. A router has several, so it has several addresses."
+  },
+  {
+   "q": "Using the recipe 'detach every router interface', how many subnets are there in the triangle of three routers on slide 10 (three host LANs plus three router-to-router links)?",
+   "options": [
+    "3",
+    "4",
+    "6",
+    "9"
+   ],
+   "answer": 2,
+   "explain": "3 host LANs + 3 router-router links = 6. Note: the slide itself does not state the answer; it is derived with the recipe."
+  },
+  {
+   "q": "A packet to 200.23.18.5 matches both 200.23.16.0/20 (via ISP 1) and 200.23.18.0/23 (via ISP 2). Where does it go?",
+   "options": [
+    "ISP 1: it was announced first",
+    "ISP 2: the longer prefix is more specific",
+    "Both",
+    "It is dropped"
+   ],
+   "answer": 1,
+   "explain": "Longest-prefix match: the /23 beats the /20."
+  },
+  {
+   "q": "A new host sends DHCP discover. Which source and destination IP addresses does the packet carry?",
+   "options": [
+    "0.0.0.0 and 255.255.255.255",
+    "255.255.255.255 and 0.0.0.0",
+    "The router's IP and the DHCP server's IP",
+    "The host's MAC and the server's MAC"
+   ],
+   "answer": 0,
+   "explain": "The host has no address (0.0.0.0) and doesn't know the server, so it broadcasts. UDP ports: client 68, server 67."
+  },
+  {
+   "q": "Host H boots, its DNS server is behind R0. In the message table, which ARP request(s) appear before the DNS query?",
+   "options": [
+    "For the DNS server's MAC",
+    "For R0's MAC",
+    "For the website's MAC",
+    "None: ARP is not needed"
+   ],
+   "answer": 1,
+   "explain": "H must send the frame to R0's MAC, so it ARPs for R0 only. (Like 2023 Moed A, Q1.5 and 2025 Moed B, Q1.4.)",
+   "exam": true
+  },
+  {
+   "q": "Host H sends a UDP message to a website on the Internet. What are the destination IP and the destination MAC of the frame on H's LAN?",
+   "options": [
+    "IP: website, MAC: website",
+    "IP: website, MAC: R0",
+    "IP: R0, MAC: R0",
+    "IP: website, MAC: broadcast"
+   ],
+   "answer": 1,
+   "explain": "The destination IP is the final destination. The destination MAC is the next hop, R0. (Like every Q1 message table.)",
+   "exam": true
+  },
+  {
+   "q": "A sends to B through a router. Which of these change when the packet crosses the router?",
+   "options": [
+    "Source and destination IP",
+    "Source and destination MAC",
+    "Both",
+    "Neither"
+   ],
+   "answer": 1,
+   "explain": "IP addresses stay end to end; the MACs are rewritten at every hop (the TTL also drops by one). Recitation 6 and the lecture, slides 72-73."
+  },
+  {
+   "q": "Can host A learn B's MAC address with ARP if B is on a different LAN behind a router?",
+   "options": [
+    "Yes, the ARP broadcast crosses the router",
+    "No: ARP is local to the broadcast domain, A asks for the router's MAC",
+    "Yes, but only with a relay",
+    "No: ARP is not used anymore"
+   ],
+   "answer": 1,
+   "explain": "Routers do not forward ARP broadcasts. A resolves the MAC of its gateway instead."
+  },
+  {
+   "q": "Why does a DHCP relay agent exist?",
+   "options": [
+    "To make DHCP faster",
+    "Because routers do not forward broadcasts and the DHCP server is on another network",
+    "To encrypt DHCP messages",
+    "To replace ARP"
+   ],
+   "answer": 1,
+   "explain": "The relay (R0) receives the client's broadcast and forwards it in unicast to the server, adding GIADDR, and returns the reply. (Like 2019 Moed A and 2020 Moed B, which state R0 is a relay.)",
+   "exam": true
+  },
+  {
+   "q": "Explain, in your own words, how a host with no IP address manages to get one using DHCP. Mention the four messages and why broadcast is used.",
+   "open": true,
+   "explain": "The host broadcasts DHCP discover (src 0.0.0.0, dst 255.255.255.255) because it has no address and doesn't know the server. A server answers with an offer (yiaddr, lifetime). The host broadcasts a request for that offer, and the server sends an ACK. DHCP messages are UDP, ports 68 (client) and 67 (server). The ACK can also carry the default gateway, DNS server and mask."
+  },
+  {
+   "q": "Host H1 has just booted. The DHCP server and the DNS server are on H1's LAN; the website is behind R0. List, in order, all the messages in the table with src/dst MAC (leave irrelevant fields empty).",
+   "open": true,
+   "explain": "DHCP discover (H1 to broadcast, 0.0.0.0 to broadcast), DHCP offer (server to broadcast), DHCP request, DHCP ACK; ARP request for the DNS server (H1 to broadcast), ARP response (DNS to H1); DNS query (H1 to DNS server, MAC to DNS), DNS response; ARP request for R0 (H1 to broadcast), ARP response (R0 to H1); UDP to the website (src IP H1, dst IP website, src MAC H1, dst MAC R0). (Like 2025 Moed A, Q1.4.)"
+  }
+ ],
+ "cheatsheet": [
+  "IP address: 32 bits, belongs to an INTERFACE. a.b.c.d/x: first x bits = subnet part, the rest = host part; 2 to the (32 - x) addresses.",
+  "Subnet recipe: detach every router interface; each island is a subnet (router-to-router links count).",
+  "Route aggregation: one short prefix for many; longest-prefix match wins.",
+  "ICANN gives address blocks to ISPs; ISPs slice them for organizations. A /8 = 2^24, a /16 = 2^16 addresses.",
+  "IPv4 header fields: version, header length, type of service, total length, identifier/flags/offset, TTL, upper layer (6 TCP, 17 UDP, 1 ICMP), checksum, src IP, dst IP.",
+  "DHCP: discover, offer, request, ACK. 0.0.0.0 to 255.255.255.255, ports client 68 / server 67, yiaddr, lease (3600 s), also gives gateway, DNS, mask.",
+  "DHCP relay: R0 forwards broadcasts as unicast, adds GIADDR; the server picks from the client's subnet pool.",
+  "ARP: broadcast 'who has IP x?', unicast reply with MAC; table <IP; MAC; TTL about 20 min>. Does not cross routers.",
+  "Crossing a router: IPs unchanged end to end; MACs rewritten per hop; TTL minus 1; the router has one ARP table per LAN.",
+  "Q1 table: DHCP x4; ARP only for same-LAN targets; off-subnet frames go to R0's MAC; ARP rows leave IP empty; ARP for R0 once."
+ ],
+ "exam_focus": [
+  "The Question 1 message table (every exam, 8-10 points): DHCP x4, ARP only for MACs on the same LAN, ARP for R0, DNS, final UDP/TCP with dst MAC = R0.",
+  "IP addresses stay end to end; MAC addresses change at each hop. Know what each column holds in each row.",
+  "DHCP details: 0.0.0.0 to broadcast, ports 68/67, and the relay agent R0 with GIADDR.",
+  "Subnet and prefix arithmetic: /x means x network bits; 2 to the (32 - x) addresses; local or via the gateway.",
+  "Where the DNS and DHCP servers sit compared to the host decides which ARP rows exist."
+ ],
+ "exam_practice": [
+  "Q1 sub-item 'host boots and sends to a hostname: fill the message table' in every exam: 2017 Moed B Q1.5 (exam/67594_2017_1_2_1.pdf), 2018 Moed A Q1.5 (exam/67594_2018_1_1_1.pdf), 2019 Moed A Q1.5 (exam/67594_2019_1_1_1.pdf, with relay and MAC columns), 2019 Moed B Q1.5 (exam/67594_2019_1_2_1.pdf, relay and MAC columns), 2020 Moed B Q1.5 (exam/67594_2020_1_2_1.pdf, relay).",
+  "2023 Moed A Q1.5 (exam/67594_2023_1_1_1.pdf); official solution: exam/exam - solved/Exam_2023A_-_solution.pdf. 2023 Moed B Q1.5 (exam/67594_2023_1_2_1.pdf); official solution: exam/exam - solved/Exam 2023B - solution (1).pdf.",
+  "2024 Moed A Q1.4 (exam/67594_2024_2_1_1.pdf), 2024 Moed B Q1.4 (exam/67594_2024_2_2_1.pdf).",
+  "2025 Moed A Q1.4 (exam/67594_2025_1_1_1.pdf); official solution: exam/exam - solved/moed-a-sol.pdf. 2025 Moed B Q1.4 (exam/67594_2025_1_2_1.pdf); official solution: exam/exam - solved/moed-b-sol.pdf.",
+  "Recitation 6 (Recitations/Recitation 6.pdf), Problem 1 (slides 74-75), Problem 4 (slides 81-86), and DHCP relay example (slides 55-58).",
+  "2024 Moed A Q4 part 1: wrong DHCP configuration, can host A reach the DNS server? (exam/67594_2024_2_1_1.pdf; checks the subnet mask and local-versus-gateway decision).",
+  "Short explanations of ARP, DHCP and DNS: 2019 Moed B Q4.1 (exam/67594_2019_1_2_1.pdf), 2023 Moed A Q4.1 (ARP)."
+ ]
+}

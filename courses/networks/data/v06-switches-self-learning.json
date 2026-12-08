@@ -1,0 +1,2674 @@
+{
+ "id": "v06-switches-self-learning",
+ "number": 6,
+ "lecture": 3,
+ "lecture_title": "LANs",
+ "title": "Switches and self-learning",
+ "subtitle": "How a switch finds out, with no configuration, which cable leads to which computer",
+ "source": "Lecture 3, slides 3-18",
+ "recitation": "Recitation 5 (learning switch)",
+ "duration": 1886.5,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 48.69
+  },
+  {
+   "title": "Switches versus hubs",
+   "start": 164.36
+  },
+  {
+   "title": "The switch table and self-learning",
+   "start": 440.02
+  },
+  {
+   "title": "Many switches",
+   "start": 812.57
+  },
+  {
+   "title": "The problem: loops",
+   "start": 1005.4
+  },
+  {
+   "title": "Exam: which LANs hear the message?",
+   "start": 1199.15
+  },
+  {
+   "title": "Mix-ups and summary",
+   "start": 1796.53
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.83,
+   "Welcome back."
+  ],
+  [
+   0.83,
+   5.84,
+   "This is lecture three, LANs, and this is video six: switches and self-learning."
+  ],
+  [
+   5.84,
+   7.55,
+   "Here is a question for you."
+  ],
+  [
+   7.55,
+   11.81,
+   "A switch is a box with lots of sockets, and you never configure it."
+  ],
+  [
+   11.81,
+   15.36,
+   "So how does it know which cable leads to which computer?"
+  ],
+  [
+   16.36,
+   17.13,
+   "Where are we?"
+  ],
+  [
+   17.13,
+   23.22,
+   "We are at the link layer, layer two, where machines in the same local network talk using MAC addresses."
+  ],
+  [
+   23.22,
+   28.36,
+   "In the last video, you saw how machines share one wire without talking over each other."
+  ],
+  [
+   28.36,
+   35.46,
+   "In this video, we connect many such networks using a switch, and we see how a switch learns by itself where everyone is."
+  ],
+  [
+   35.46,
+   42.26,
+   "In the next video, we'll see what goes wrong when switches are connected in a loop, and the protocol that fixes it."
+  ],
+  [
+   42.26,
+   47.99,
+   "And in our running story, the web request from your laptop passes through exactly these switches."
+  ],
+  [
+   48.69,
+   51.38,
+   "Before we start, let's recap four ideas."
+  ],
+  [
+   51.38,
+   55.94,
+   "First, a MAC address identifies a network card on the local network."
+  ],
+  [
+   55.94,
+   57.22,
+   "Every card has one."
+  ],
+  [
+   57.22,
+   60.77,
+   "In the exams, you won't see long hexadecimal numbers."
+  ],
+  [
+   60.77,
+   66.21,
+   "You'll see names, and the question says the MAC address of H one is simply H one."
+  ],
+  [
+   66.21,
+   69.3,
+   "Second, a frame is a packet at the link layer."
+  ],
+  [
+   69.3,
+   73.46,
+   "It carries a source MAC address and a destination MAC address."
+  ],
+  [
+   73.46,
+   77.55,
+   "Third, a broadcast frame is addressed to everyone in the LAN."
+  ],
+  [
+   77.55,
+   80.1,
+   "And Ethernet is the common technology."
+  ],
+  [
+   80.1,
+   87.62,
+   "An Ethernet LAN can be a shared wire, which the exams draw as a thick bar and call a bus, or it can be switched."
+  ],
+  [
+   88.32,
+   89.11,
+   "Second recap."
+  ],
+  [
+   89.11,
+   92.32,
+   "Two words that sound alike but mean different things."
+  ],
+  [
+   92.32,
+   99.04,
+   "A collision domain is the set of machines whose transmissions can interfere with each other on the shared wire."
+  ],
+  [
+   99.04,
+   104.18,
+   "A broadcast domain is the set of machines that receive each other's broadcast frames."
+  ],
+  [
+   104.18,
+   107.21,
+   "With a hub, the whole hub is one collision domain."
+  ],
+  [
+   107.21,
+   110.78,
+   "With a switch, every link becomes its own collision domain."
+  ],
+  [
+   110.78,
+   119.62,
+   "In the lecture's drawings, each thick bar, each LAN segment, is called a broadcast domain, and the switches interconnect them into one bigger LAN."
+  ],
+  [
+   119.62,
+   123.98,
+   "But a broadcast frame is still flooded by the switches to every segment."
+  ],
+  [
+   123.98,
+   125.37,
+   "Only a router stops it."
+  ],
+  [
+   125.37,
+   128.4,
+   "Remember this, because it will matter in the exam."
+  ],
+  [
+   129.1,
+   129.87,
+   "Third recap."
+  ],
+  [
+   129.87,
+   133.41,
+   "Network boxes are classified by the layer they work at."
+  ],
+  [
+   133.41,
+   135.02,
+   "A hub works at layer one."
+  ],
+  [
+   135.02,
+   137.4,
+   "It does not look at addresses at all."
+  ],
+  [
+   137.4,
+   145.58,
+   "Whatever bits come in on one port are repeated on all the other ports, so everyone shares one wire and collisions are possible."
+  ],
+  [
+   145.58,
+   147.38,
+   "A switch works at layer two."
+  ],
+  [
+   147.38,
+   154.52,
+   "It reads the MAC addresses in frames, and it keeps some state, a table, so it can send frames in a smarter way."
+  ],
+  [
+   154.52,
+   156.45,
+   "A router works at layer three."
+  ],
+  [
+   156.45,
+   160.57,
+   "It reads IP addresses and moves data between different networks."
+  ],
+  [
+   160.57,
+   161.79,
+   "That's video eight."
+  ],
+  [
+   161.79,
+   163.66,
+   "Today the star is the switch."
+  ],
+  [
+   164.36,
+   166.09,
+   "Here is an everyday picture."
+  ],
+  [
+   166.09,
+   169.48,
+   "A hub is a room where everybody shares one loudspeaker."
+  ],
+  [
+   169.48,
+   174.84,
+   "Whatever one person says, everybody hears, and if two people speak at once, it's chaos."
+  ],
+  [
+   174.84,
+   179.21,
+   "A switch is like a clerk at a desk with a list: Dana sits at door four."
+  ],
+  [
+   179.21,
+   181.8,
+   "A message for Dana goes to door four only."
+  ],
+  [
+   181.8,
+   186.92,
+   "So two different pairs of people can talk at the same time, in different corridors."
+  ],
+  [
+   186.92,
+   194.01,
+   "And the really clever part: the clerk writes his own list, using the return address on every envelope that arrives."
+  ],
+  [
+   194.01,
+   197.34,
+   "That's self-learning, and we'll get there in a minute."
+  ],
+  [
+   198.04,
+   200.19,
+   "Here is the lecture's definition."
+  ],
+  [
+   200.19,
+   202.29,
+   "A switch is a link-layer device."
+  ],
+  [
+   202.29,
+   204.84,
+   "It stores and forwards Ethernet frames."
+  ],
+  [
+   204.84,
+   212.56,
+   "It reads the destination MAC address of each incoming frame and selectively forwards it to one or more outgoing links."
+  ],
+  [
+   212.56,
+   221.39,
+   "When it forwards a frame onto a segment that is a shared wire, it uses CSMA/CD, the access method from the last video, to get its turn."
+  ],
+  [
+   221.39,
+   222.7,
+   "Two more properties."
+  ],
+  [
+   222.7,
+   227.08,
+   "A switch is transparent: the hosts are unaware that switches exist."
+  ],
+  [
+   227.08,
+   232.25,
+   "A host just puts the destination MAC address in a frame, and the frame arrives."
+  ],
+  [
+   232.25,
+   235.38,
+   "And a switch is plug-and-play and self-learning."
+  ],
+  [
+   235.38,
+   239.24,
+   "You plug in the cables and it works, with no configuration."
+  ],
+  [
+   239.94,
+   244.99,
+   "One note on the slide's first line, which says a switch breaks broadcast domains."
+  ],
+  [
+   244.99,
+   248.35,
+   "That wording is loose, so here is the precise version."
+  ],
+  [
+   248.35,
+   252.22,
+   "A switch separates collision domains: every link gets its own."
+  ],
+  [
+   252.22,
+   256.95,
+   "It joins LAN segments, which the lecture calls domains, into one bigger LAN."
+  ],
+  [
+   256.95,
+   261.37,
+   "A broadcast frame is still flooded through the switch to every segment."
+  ],
+  [
+   261.37,
+   263.37,
+   "Only a router stops a broadcast."
+  ],
+  [
+   264.07,
+   268.36,
+   "Let's compare a hub and a switch with the same six computers."
+  ],
+  [
+   268.36,
+   272.15,
+   "Here are A, B and C, and A prime, B prime and C prime."
+  ],
+  [
+   272.15,
+   274.4,
+   "On the left they hang off a hub."
+  ],
+  [
+   274.4,
+   276.93,
+   "On the right they hang off a switch."
+  ],
+  [
+   277.63,
+   282.37,
+   "Suppose A sends to A prime, and at the same moment B prime sends to B."
+  ],
+  [
+   282.37,
+   284.88,
+   "With a hub, there is one shared wire."
+  ],
+  [
+   284.88,
+   288.06,
+   "The two frames overlap, and we get a collision."
+  ],
+  [
+   288.06,
+   290.98,
+   "Both senders must stop and try again later."
+  ],
+  [
+   291.68,
+   295.07,
+   "With a switch, both frames go through at the same time."
+  ],
+  [
+   295.07,
+   301.11,
+   "A's frame travels to A prime on its own link, and B prime's frame travels to B on a different one."
+  ],
+  [
+   301.11,
+   302.16,
+   "Nothing collides."
+  ],
+  [
+   302.16,
+   306.96,
+   "This is exactly what the lecture means by multiple simultaneous transmissions."
+  ],
+  [
+   307.66,
+   311.14,
+   "So, with a hub, everyone is in one collision domain."
+  ],
+  [
+   311.14,
+   314.74,
+   "With a switch, every link is its own collision domain."
+  ],
+  [
+   315.44,
+   317.56,
+   "Here is the lecture's picture."
+  ],
+  [
+   317.56,
+   321.22,
+   "One switch with six interfaces, numbered one to six."
+  ],
+  [
+   321.22,
+   331.51,
+   "Six computers are attached, one on each interface: A on interface one, B on two, C on three, A prime on four, B prime on five, and C prime on six."
+  ],
+  [
+   331.51,
+   333.35,
+   "Keep this picture in mind."
+  ],
+  [
+   333.35,
+   336.66,
+   "We'll use it for the whole self-learning story."
+  ],
+  [
+   337.36,
+   342.42,
+   "A to A prime and B prime to B can transmit simultaneously, without collisions."
+  ],
+  [
+   342.42,
+   344.82,
+   "That is not possible with a dumb hub."
+  ],
+  [
+   345.52,
+   345.81,
+   "Why?"
+  ],
+  [
+   345.81,
+   350.25,
+   "First, hosts have dedicated, direct connections to the switch."
+  ],
+  [
+   350.25,
+   353.4,
+   "Nobody shares their cable with anybody else."
+  ],
+  [
+   354.1,
+   356.16,
+   "Second, the switch buffers frames."
+  ],
+  [
+   356.16,
+   363.19,
+   "If two frames want to leave through the same interface at the same moment, one waits in memory while the other goes."
+  ],
+  [
+   363.89,
+   371.35,
+   "Third, the Ethernet protocol is still used on each link, but no collisions occur, because the links are full duplex."
+  ],
+  [
+   371.35,
+   377.59,
+   "A full duplex link carries data in both directions at the same time, one wire for each direction."
+  ],
+  [
+   377.59,
+   380.93,
+   "So a host and the switch never fight over the cable."
+  ],
+  [
+   381.63,
+   384.27,
+   "And so each link is its own collision domain."
+  ],
+  [
+   384.27,
+   390.66,
+   "A collision domain with only two machines, which can send in both directions at once, can't have a collision."
+  ],
+  [
+   391.36,
+   392.25,
+   "Quick check."
+  ],
+  [
+   392.25,
+   396.62,
+   "A hub is replaced by a switch, with the same six computers."
+  ],
+  [
+   396.62,
+   397.59,
+   "What changes?"
+  ],
+  [
+   397.59,
+   398.4,
+   "A: nothing."
+  ],
+  [
+   398.4,
+   404.63,
+   "B: each link becomes its own collision domain, so two conversations can run at once."
+  ],
+  [
+   404.63,
+   408.2,
+   "C: broadcast frames now reach only one computer."
+  ],
+  [
+   408.2,
+   411.39,
+   "Or D: the computers need new MAC addresses."
+  ],
+  [
+   411.39,
+   414.2,
+   "Pause the video if you need more time."
+  ],
+  [
+   419.2,
+   420.23,
+   "The answer is B."
+  ],
+  [
+   420.23,
+   427.24,
+   "A switch reads the MAC addresses and gives every host its own link, so several conversations can run at once."
+  ],
+  [
+   427.24,
+   429.61,
+   "A is wrong, a switch is much smarter."
+  ],
+  [
+   429.61,
+   433.47,
+   "C is wrong, because a broadcast frame still goes everywhere."
+  ],
+  [
+   433.47,
+   439.32,
+   "And D is wrong, because switches are transparent: the hosts don't even know they are there."
+  ],
+  [
+   440.02,
+   442.63,
+   "Think of a reception desk with six doors."
+  ],
+  [
+   442.63,
+   446.13,
+   "A visitor arrives through door one and says: I am Dana."
+  ],
+  [
+   446.13,
+   448.93,
+   "The clerk writes down: Dana equals door one."
+  ],
+  [
+   448.93,
+   450.78,
+   "Later, someone asks for Dana."
+  ],
+  [
+   450.78,
+   455.3,
+   "The clerk looks at the list and sends the message straight to door one."
+  ],
+  [
+   455.3,
+   461.35,
+   "If a name isn't on the list yet, the clerk sends the message out of every other door and waits."
+  ],
+  [
+   461.35,
+   464.47,
+   "When Dana answers, the clerk learns where she is."
+  ],
+  [
+   464.47,
+   466.19,
+   "That's the whole algorithm."
+  ],
+  [
+   466.19,
+   467.78,
+   "Now let's do it properly."
+  ],
+  [
+   468.48,
+   471.15,
+   "Here is the same switch with six interfaces."
+  ],
+  [
+   471.15,
+   478.9,
+   "The question on the slide: how does the switch know that A prime is reachable via interface four and B prime via interface five?"
+  ],
+  [
+   479.6,
+   482.23,
+   "The answer: each switch has a switch table."
+  ],
+  [
+   482.23,
+   489.64,
+   "Each entry has three fields: the MAC address of a host, the interface through which to reach that host, and a time stamp."
+  ],
+  [
+   489.64,
+   493.93,
+   "The time stamp is used to forget old entries, we'll come back to that."
+  ],
+  [
+   494.63,
+   499.49,
+   "The next question: how are entries created and maintained in the switch table?"
+  ],
+  [
+   499.49,
+   501.61,
+   "Surely a human does not type them."
+  ],
+  [
+   501.61,
+   504.42,
+   "And indeed, the switch learns them by itself."
+  ],
+  [
+   505.12,
+   506.48,
+   "This is self-learning."
+  ],
+  [
+   506.48,
+   513.32,
+   "When a frame is received, the switch learns the location of the sender: the LAN segment the frame came in from."
+  ],
+  [
+   513.32,
+   517.09,
+   "It records the sender and interface pair in its switch table."
+  ],
+  [
+   517.09,
+   521.53,
+   "Here, A sends a frame to A prime, so the frame arrives on interface one."
+  ],
+  [
+   521.53,
+   525.91,
+   "The switch writes: A is on interface one, with a time to live of sixty."
+  ],
+  [
+   525.91,
+   527.7,
+   "That time to live is a timer."
+  ],
+  [
+   527.7,
+   530.23,
+   "When it runs out, the entry is forgotten."
+  ],
+  [
+   530.23,
+   537.57,
+   "The slide doesn't give units, so just think of it as a countdown, which is refreshed every time a frame from A arrives."
+  ],
+  [
+   538.27,
+   540.92,
+   "Now the full algorithm, from slide seven."
+  ],
+  [
+   540.92,
+   544.15,
+   "It's pseudo-code, and you should know it by heart."
+  ],
+  [
+   544.15,
+   547.7,
+   "When a frame is received, the switch does three things."
+  ],
+  [
+   548.4,
+   552.09,
+   "Step one: record the link associated with the sending host."
+  ],
+  [
+   552.09,
+   557.16,
+   "That is the learning step, and note that it uses the source address of the frame."
+  ],
+  [
+   557.16,
+   564.42,
+   "Important for the exam: learning always uses the source address, and forwarding always uses the destination address."
+  ],
+  [
+   564.42,
+   567.24,
+   "Mixing those up is the root of many mistakes."
+  ],
+  [
+   567.94,
+   572.21,
+   "Step two: index the switch table using the destination address."
+  ],
+  [
+   572.21,
+   577.23,
+   "Step three: if an entry is found for the destination, there are two cases."
+  ],
+  [
+   577.93,
+   582.73,
+   "If the destination is on the segment from which the frame arrived, drop the frame."
+  ],
+  [
+   582.73,
+   587.36,
+   "Nobody else needs it, because the destination already heard it on that segment."
+  ],
+  [
+   587.36,
+   592.52,
+   "Otherwise, forward the frame on the interface indicated by the table, and only that one."
+  ],
+  [
+   593.22,
+   596.35,
+   "And if no entry is found for the destination, flood."
+  ],
+  [
+   596.35,
+   601.41,
+   "Flooding means: forward on all interfaces except the one on which the frame arrived."
+  ],
+  [
+   601.41,
+   607.79,
+   "Flooding looks wasteful, but it's safe: the destination is somewhere out there, and it will get the frame."
+  ],
+  [
+   607.79,
+   610.86,
+   "And when it answers, the switch learns where it is."
+  ],
+  [
+   611.56,
+   614.88,
+   "Now let's run the algorithm on the lecture's example."
+  ],
+  [
+   614.88,
+   617.89,
+   "The switch is plugged in and its table is empty."
+  ],
+  [
+   617.89,
+   626.42,
+   "A small warning about slide eight: its picture still carries the caption 'initially empty', which is a leftover from the previous slide."
+  ],
+  [
+   626.42,
+   630.49,
+   "The table it shows is the table after the two frames, not before."
+  ],
+  [
+   630.49,
+   633.88,
+   "We'll build it step by step, so you won't be confused."
+  ],
+  [
+   634.58,
+   636.84,
+   "Frame one: A sends to A prime."
+  ],
+  [
+   636.84,
+   639.47,
+   "The frame arrives on interface one."
+  ],
+  [
+   639.47,
+   642.4,
+   "Step one, learn: A is on interface one."
+  ],
+  [
+   642.4,
+   644.36,
+   "Step two, look up A prime."
+  ],
+  [
+   644.36,
+   645.64,
+   "There's no entry."
+  ],
+  [
+   645.64,
+   654.58,
+   "So, step three, flood: the switch sends a copy out of interfaces two, three, four, five and six, everything except one."
+  ],
+  [
+   654.58,
+   661.73,
+   "Every host gets a copy, but only A prime accepts it, because the frame is addressed to A prime."
+  ],
+  [
+   661.73,
+   663.31,
+   "The others ignore it."
+  ],
+  [
+   664.01,
+   666.2,
+   "Frame two: A prime replies to A."
+  ],
+  [
+   666.2,
+   668.19,
+   "It arrives on interface four."
+  ],
+  [
+   668.19,
+   669.97,
+   "Learn: A prime is on four."
+  ],
+  [
+   669.97,
+   672.09,
+   "Now look up the destination, A."
+  ],
+  [
+   672.09,
+   674.9,
+   "There is an entry: A is on interface one."
+  ],
+  [
+   674.9,
+   682.03,
+   "That is not the interface the frame arrived on, so the switch sends the frame only out of interface one."
+  ],
+  [
+   682.03,
+   683.6,
+   "This is selective send."
+  ],
+  [
+   683.6,
+   686.41,
+   "B, C and the others never see this frame."
+  ],
+  [
+   686.41,
+   691.42,
+   "The table now has two entries, which is exactly the table on slide eight."
+  ],
+  [
+   692.12,
+   695.13,
+   "Let's continue a bit, with numbers of our own."
+  ],
+  [
+   695.13,
+   697.23,
+   "Frame three: B sends to A prime."
+  ],
+  [
+   697.23,
+   700.3,
+   "It arrives on interface two, so learn B on two."
+  ],
+  [
+   700.3,
+   705.48,
+   "A prime is already known on four, so the frame goes only out of interface four."
+  ],
+  [
+   705.48,
+   710.26,
+   "No flooding this time, because the switch already knows where A prime is."
+  ],
+  [
+   710.96,
+   712.98,
+   "Frame four: C prime sends to B."
+  ],
+  [
+   712.98,
+   714.35,
+   "Learn C prime on six."
+  ],
+  [
+   714.35,
+   717.16,
+   "B is known on two, so send only out of two."
+  ],
+  [
+   717.16,
+   727.34,
+   "Notice the pattern: every frame teaches the switch about its sender, and every frame is delivered using what the switch already knows about its destination."
+  ],
+  [
+   727.34,
+   731.0,
+   "After a short while, almost nothing needs to be flooded."
+  ],
+  [
+   731.7,
+   735.46,
+   "One more case, which is the DROP branch in the pseudo-code."
+  ],
+  [
+   735.46,
+   743.42,
+   "Imagine that interface one does not lead to a single host, but to a shared segment, a bus, with two hosts on it, A and A two."
+  ],
+  [
+   743.42,
+   750.36,
+   "When A sends to A two, the frame arrives on interface one, and the table says A two is also on interface one."
+  ],
+  [
+   750.36,
+   754.75,
+   "The frame came from that very segment, so A two has already heard it."
+  ],
+  [
+   754.75,
+   756.47,
+   "The switch drops the frame."
+  ],
+  [
+   756.47,
+   759.53,
+   "You'll see exactly this in the exam trace later."
+  ],
+  [
+   759.53,
+   768.06,
+   "And a note on aging: if a host moves, the old entry stays wrong until its timer runs out or the host sends a frame from its new place."
+  ],
+  [
+   768.76,
+   769.53,
+   "Your turn."
+  ],
+  [
+   769.53,
+   773.47,
+   "A switch table holds: A on port one, B on port two."
+  ],
+  [
+   773.47,
+   777.49,
+   "A frame from C arrives on port three, destined to D."
+  ],
+  [
+   777.49,
+   779.35,
+   "What does the switch do?"
+  ],
+  [
+   779.35,
+   780.2,
+   "A: drop it."
+  ],
+  [
+   780.2,
+   782.36,
+   "B: send it only to port one."
+  ],
+  [
+   782.36,
+   787.62,
+   "C: learn C on port three, then flood out of every port except three."
+  ],
+  [
+   787.62,
+   790.4,
+   "Or D: wait until D announces itself."
+  ],
+  [
+   790.4,
+   793.34,
+   "Pause the video if you need more time."
+  ],
+  [
+   798.34,
+   799.42,
+   "The answer is C."
+  ],
+  [
+   799.42,
+   804.77,
+   "Step one is always to learn the source, so C goes into the table on port three."
+  ],
+  [
+   804.77,
+   806.05,
+   "Then it looks up D."
+  ],
+  [
+   806.05,
+   810.86,
+   "D is not in the table, so the switch floods on every port except three."
+  ],
+  [
+   810.86,
+   811.87,
+   "It never waits."
+  ],
+  [
+   812.57,
+   815.0,
+   "Switches can be connected together."
+  ],
+  [
+   815.0,
+   817.21,
+   "Here are four of them in a tree."
+  ],
+  [
+   817.21,
+   818.66,
+   "S four is at the top."
+  ],
+  [
+   818.66,
+   821.3,
+   "Below it are S one, S two and S three."
+  ],
+  [
+   821.3,
+   823.17,
+   "S one has hosts A, B and C."
+  ],
+  [
+   823.17,
+   825.03,
+   "S two has hosts D, E and F."
+  ],
+  [
+   825.03,
+   827.04,
+   "S three has hosts G, H and I."
+  ],
+  [
+   827.04,
+   830.64,
+   "The red numbers are the port numbers of each switch."
+  ],
+  [
+   830.64,
+   840.2,
+   "The slide asks: sending from A to I, how does S one know to forward the frame via S four, and how does S four know to send it via S three?"
+  ],
+  [
+   840.2,
+   845.39,
+   "The slide's wording mentions G, but the example is about I, so we'll use I."
+  ],
+  [
+   845.39,
+   852.24,
+   "The answer on the slide: self-learning, and it works exactly the same as in the single-switch case!"
+  ],
+  [
+   852.94,
+   856.87,
+   "Slide ten leaves this as an exercise, so let's do it."
+  ],
+  [
+   856.87,
+   859.38,
+   "All the switch tables start empty."
+  ],
+  [
+   859.38,
+   860.94,
+   "A sends a frame to I."
+  ],
+  [
+   860.94,
+   863.16,
+   "It reaches S one on port four."
+  ],
+  [
+   863.16,
+   865.52,
+   "S one learns: A is on port four."
+  ],
+  [
+   865.52,
+   871.44,
+   "I is unknown, so S one floods the frame on its other ports: three, two, and one."
+  ],
+  [
+   871.44,
+   874.33,
+   "B and C get a copy, and so does S four."
+  ],
+  [
+   875.03,
+   877.97,
+   "The frame arrives at S four on port three."
+  ],
+  [
+   877.97,
+   880.36,
+   "S four learns: A is on port three."
+  ],
+  [
+   880.36,
+   884.08,
+   "It doesn't know I, so it floods on ports two and one."
+  ],
+  [
+   884.08,
+   888.7,
+   "S two and S three both receive it on their port one, their uplink."
+  ],
+  [
+   888.7,
+   890.74,
+   "Both learn: A is on port one."
+  ],
+  [
+   890.74,
+   893.12,
+   "And both flood to all their hosts."
+  ],
+  [
+   893.12,
+   897.61,
+   "Only I accepts the frame, but now four switches know where A is."
+  ],
+  [
+   898.31,
+   899.77,
+   "Now I replies to A."
+  ],
+  [
+   899.77,
+   902.59,
+   "The reply enters S three on port two."
+  ],
+  [
+   902.59,
+   905.12,
+   "S three learns: I is on port two."
+  ],
+  [
+   905.12,
+   911.85,
+   "It looks up A, and A is on port one, so S three forwards only on port one, up to S four."
+  ],
+  [
+   912.55,
+   917.14,
+   "S four receives it on port one and learns: I is on port one."
+  ],
+  [
+   917.14,
+   923.1,
+   "A is known on port three, so S four sends it only out of port three, to S one."
+  ],
+  [
+   923.1,
+   926.39,
+   "S one learns: I is on port one, its uplink."
+  ],
+  [
+   926.39,
+   929.38,
+   "A is on port four, so it delivers to A."
+  ],
+  [
+   929.38,
+   935.34,
+   "Look at S two: it never saw the reply at all, and its table still says only A."
+  ],
+  [
+   935.34,
+   938.48,
+   "So the final tables: S one knows A and I."
+  ],
+  [
+   938.48,
+   940.16,
+   "S three knows A and I."
+  ],
+  [
+   940.16,
+   941.77,
+   "S four knows A and I."
+  ],
+  [
+   941.77,
+   943.22,
+   "S two knows only A."
+  ],
+  [
+   943.92,
+   948.81,
+   "Slide eleven shows what this looks like in real life: an institution's network."
+  ],
+  [
+   948.81,
+   955.17,
+   "A central switch connects a mail server, a web server, and a router that leads to the external network."
+  ],
+  [
+   955.17,
+   960.12,
+   "The central switch also connects to three other switches, each with three hosts."
+  ],
+  [
+   960.12,
+   961.61,
+   "It's a tree of switches."
+  ],
+  [
+   961.61,
+   967.73,
+   "Every switch is plug-and-play and learns by itself, so nobody has to configure thousands of tables."
+  ],
+  [
+   968.43,
+   971.81,
+   "Check yourself on the four-switch tree."
+  ],
+  [
+   971.81,
+   974.07,
+   "A sent to I and I replied."
+  ],
+  [
+   974.07,
+   976.58,
+   "The tables were empty before."
+  ],
+  [
+   976.58,
+   979.1,
+   "Which switch never learned I?"
+  ],
+  [
+   979.1,
+   979.88,
+   "A: S one."
+  ],
+  [
+   979.88,
+   980.66,
+   "B: S two."
+  ],
+  [
+   980.66,
+   981.62,
+   "C: S three."
+  ],
+  [
+   981.62,
+   982.48,
+   "D: S four."
+  ],
+  [
+   982.48,
+   985.78,
+   "Pause the video if you need more time."
+  ],
+  [
+   990.78,
+   992.33,
+   "The answer is B, S two."
+  ],
+  [
+   992.33,
+   995.37,
+   "S two saw A's flooded frame, so it learned A."
+  ],
+  [
+   995.37,
+   1001.05,
+   "But it was not on the path of the reply, which went from S three to S four to S one."
+  ],
+  [
+   1001.05,
+   1004.7,
+   "So S two never saw I as a sender, and never learned I."
+  ],
+  [
+   1005.4,
+   1007.5,
+   "So far our switches formed a tree."
+  ],
+  [
+   1007.5,
+   1014.05,
+   "But real network designers want redundancy: if one cable or switch breaks, another path should still work."
+  ],
+  [
+   1014.05,
+   1018.81,
+   "That means extra cables, and extra cables create cycles, which we call loops."
+  ],
+  [
+   1018.81,
+   1022.4,
+   "And the self-learning we just saw was designed for a tree."
+  ],
+  [
+   1022.4,
+   1024.62,
+   "So what happens when there's a loop?"
+  ],
+  [
+   1025.32,
+   1027.14,
+   "Here is the lecture's example."
+  ],
+  [
+   1027.14,
+   1033.08,
+   "Two switches are connected to each other by two LAN segments, so there are two paths between them."
+  ],
+  [
+   1033.08,
+   1037.08,
+   "Host B is on the top segment, and host A is on the bottom segment."
+  ],
+  [
+   1037.08,
+   1041.87,
+   "Each switch has port one on the bottom segment and port two on the top segment."
+  ],
+  [
+   1041.87,
+   1044.36,
+   "The slide's title: unstable switch table!"
+  ],
+  [
+   1045.06,
+   1046.48,
+   "Now A sends a frame."
+  ],
+  [
+   1046.48,
+   1051.8,
+   "It travels along the bottom segment, and both switches hear it on port one."
+  ],
+  [
+   1051.8,
+   1053.86,
+   "Both learn: A is on port one."
+  ],
+  [
+   1053.86,
+   1054.99,
+   "So far, correct."
+  ],
+  [
+   1055.69,
+   1058.99,
+   "The destination is unknown, so both switches flood."
+  ],
+  [
+   1058.99,
+   1062.28,
+   "Each puts a copy of the frame onto the top segment."
+  ],
+  [
+   1062.28,
+   1064.93,
+   "So there are now two copies of A's frame."
+  ],
+  [
+   1064.93,
+   1067.07,
+   "Duplication is the first problem."
+  ],
+  [
+   1067.77,
+   1069.73,
+   "And here is the second problem."
+  ],
+  [
+   1069.73,
+   1074.86,
+   "Switch one now hears switch two's copy on port two, and thinks: A is on port two!"
+  ],
+  [
+   1074.86,
+   1076.38,
+   "It overwrites its table."
+  ],
+  [
+   1076.38,
+   1077.97,
+   "Switch two does the same."
+  ],
+  [
+   1077.97,
+   1083.92,
+   "They then flood the frames again, back onto the bottom segment, and it goes around and around."
+  ],
+  [
+   1083.92,
+   1090.89,
+   "The entry for A flips between port one and port two, which is why the slide says the switch table is unstable."
+  ],
+  [
+   1090.89,
+   1096.15,
+   "Ethernet frames carry no hop counter, so copies can circulate forever and multiply."
+  ],
+  [
+   1096.15,
+   1099.26,
+   "A broadcast storm can bring down a whole network."
+  ],
+  [
+   1099.96,
+   1101.88,
+   "So loops cause three problems."
+  ],
+  [
+   1101.88,
+   1103.3,
+   "Frames are duplicated."
+  ],
+  [
+   1103.3,
+   1106.77,
+   "Frames can circulate forever, eating up the bandwidth."
+  ],
+  [
+   1106.77,
+   1109.85,
+   "And the switch tables become wrong and unstable."
+  ],
+  [
+   1109.85,
+   1119.23,
+   "The fix, which is the topic of the next video, is to keep all the cables for redundancy, but to use only a loop-free subset of them at any moment."
+  ],
+  [
+   1119.93,
+   1123.17,
+   "Now let's see why a loop-free structure works."
+  ],
+  [
+   1123.17,
+   1126.41,
+   "Slides thirteen to eighteen are one animation."
+  ],
+  [
+   1126.41,
+   1130.71,
+   "The thick black bars are LAN segments, the broadcast domains."
+  ],
+  [
+   1130.71,
+   1135.43,
+   "The green circles are switches, each joining two or three segments."
+  ],
+  [
+   1135.43,
+   1136.91,
+   "A, B and C are hosts."
+  ],
+  [
+   1136.91,
+   1139.24,
+   "There are no cycles: it's a tree."
+  ],
+  [
+   1139.24,
+   1143.33,
+   "The caption says: a message from A will mark A's location."
+  ],
+  [
+   1144.03,
+   1146.53,
+   "A sends a message on its own segment."
+  ],
+  [
+   1146.53,
+   1150.65,
+   "The switch right above A hears it, and learns: A is below me."
+  ],
+  [
+   1151.35,
+   1154.78,
+   "The switch forwards the frame up onto the next segment."
+  ],
+  [
+   1154.78,
+   1158.7,
+   "The switch above that hears it, and also learns: A is below me."
+  ],
+  [
+   1159.4,
+   1161.47,
+   "The frame spreads to more segments."
+  ],
+  [
+   1161.47,
+   1164.61,
+   "The switch on the left learns that A is to its right."
+  ],
+  [
+   1164.61,
+   1168.17,
+   "The two switches on the right learn that A is to their left."
+  ],
+  [
+   1168.17,
+   1171.49,
+   "Every switch is now learning the correct direction of A."
+  ],
+  [
+   1172.19,
+   1178.77,
+   "The frame is copied onto the far segments, including B's segment on the left, and C's segment on the right."
+  ],
+  [
+   1179.47,
+   1182.85,
+   "And the frame reaches the hosts: C and B receive it."
+  ],
+  [
+   1182.85,
+   1189.68,
+   "In a tree, every switch learns the correct direction of A, and every segment sees the frame exactly once."
+  ],
+  [
+   1189.68,
+   1193.58,
+   "There are no loops, so no duplicates and no unstable tables."
+  ],
+  [
+   1193.58,
+   1198.45,
+   "That is why the next video's goal is to build a tree on top of any network."
+  ],
+  [
+   1199.15,
+   1202.77,
+   "Now the most important part of this video for the exam."
+  ],
+  [
+   1202.77,
+   1208.48,
+   "Every exam in this course has a Question 1 built on a big network figure like this one."
+  ],
+  [
+   1208.48,
+   1212.75,
+   "It has thick bars, which are Ethernet LANs, labeled with letters."
+  ],
+  [
+   1212.75,
+   1214.13,
+   "Squares are switches."
+  ],
+  [
+   1214.13,
+   1215.38,
+   "Diamonds are hosts."
+  ],
+  [
+   1215.38,
+   1216.89,
+   "And R zero is a router."
+  ],
+  [
+   1216.89,
+   1219.39,
+   "This one is from the 2025 Moed A exam."
+  ],
+  [
+   1219.39,
+   1225.24,
+   "Question 1 always asks you, first, how many spanning trees form, which is the next video."
+  ],
+  [
+   1225.24,
+   1232.01,
+   "And then it asks a six-item question: for each of six UDP messages, on which LANs is the message heard?"
+  ],
+  [
+   1233.01,
+   1235.6,
+   "Let's read the conventions of the question."
+  ],
+  [
+   1235.6,
+   1237.71,
+   "All the table entries live forever."
+  ],
+  [
+   1237.71,
+   1242.65,
+   "Before the first message, the ARP tables are full and the switch tables are empty."
+  ],
+  [
+   1242.65,
+   1248.07,
+   "Every host knows the IP address of its destination, and the MAC address of its own router."
+  ],
+  [
+   1248.07,
+   1252.59,
+   "So no ARP requests are needed in this item, and we only watch the switches."
+  ],
+  [
+   1252.59,
+   1257.47,
+   "The messages are sent in the order given, so earlier messages teach the switches."
+  ],
+  [
+   1257.47,
+   1260.01,
+   "And the MAC address of a host is its name."
+  ],
+  [
+   1260.01,
+   1266.33,
+   "Finally, you must use the spanning trees from item one, because a switch forwards only on its tree ports."
+  ],
+  [
+   1266.33,
+   1268.86,
+   "In this video, we take the trees as given."
+  ],
+  [
+   1268.86,
+   1271.58,
+   "Next video, you'll learn how to compute them."
+  ],
+  [
+   1272.28,
+   1275.57,
+   "Here is the method, the one you'll use in the exam."
+  ],
+  [
+   1275.57,
+   1277.19,
+   "Step zero: know the tree."
+  ],
+  [
+   1277.19,
+   1278.67,
+   "Which ports are active?"
+  ],
+  [
+   1278.67,
+   1281.06,
+   "Step one: decide the destination MAC."
+  ],
+  [
+   1281.06,
+   1286.42,
+   "If the destination host is on the same side of the router, it's the host's own MAC."
+  ],
+  [
+   1286.42,
+   1292.04,
+   "If it's on the other side of the router, the sender doesn't know the destination's MAC."
+  ],
+  [
+   1292.04,
+   1298.31,
+   "It addresses the frame to its router, R zero, and R zero will send a new frame on its other side."
+  ],
+  [
+   1298.31,
+   1309.49,
+   "Step two: at every switch that hears the frame, learn the source, then forward by the destination: known elsewhere, send only there; known on this LAN, drop; unknown, flood."
+  ],
+  [
+   1309.49,
+   1313.1,
+   "Step three: keep a notebook of what each switch learned."
+  ],
+  [
+   1313.1,
+   1316.27,
+   "Step four: write the LANs that carried the frame."
+  ],
+  [
+   1316.97,
+   1319.34,
+   "Step zero for our example network."
+  ],
+  [
+   1319.34,
+   1323.19,
+   "Here's the tree from video seven, drawn on the network."
+  ],
+  [
+   1323.19,
+   1329.48,
+   "The router R zero splits the network into two sides, and STP runs separately on each side."
+  ],
+  [
+   1329.48,
+   1332.0,
+   "On the left side, S one is the root."
+  ],
+  [
+   1332.0,
+   1334.72,
+   "On the right side, S seven is the root."
+  ],
+  [
+   1334.72,
+   1336.75,
+   "Solid lines are active ports."
+  ],
+  [
+   1336.75,
+   1339.26,
+   "Dashed grey lines are blocked ports."
+  ],
+  [
+   1339.26,
+   1347.51,
+   "Notice that S four, S five, S six and S nine are greyed out: they have no active port at all, so they forward nothing."
+  ],
+  [
+   1347.51,
+   1351.22,
+   "Take that on trust for now; video seven explains why."
+  ],
+  [
+   1351.92,
+   1354.49,
+   "Message a: H two sends to H three."
+  ],
+  [
+   1354.49,
+   1357.66,
+   "H two is on LAN G and H three is on LAN B."
+  ],
+  [
+   1357.66,
+   1363.18,
+   "Both are on the left of R zero, so the destination MAC is H three itself."
+  ],
+  [
+   1363.18,
+   1365.3,
+   "All switch tables are empty."
+  ],
+  [
+   1365.3,
+   1366.44,
+   "Let's trace it."
+  ],
+  [
+   1367.14,
+   1369.3,
+   "The frame appears on LAN G."
+  ],
+  [
+   1369.3,
+   1371.79,
+   "Which switches are active on G?"
+  ],
+  [
+   1371.79,
+   1372.68,
+   "Only S one."
+  ],
+  [
+   1372.68,
+   1374.04,
+   "S six is blocked."
+  ],
+  [
+   1374.04,
+   1375.97,
+   "S one learns H two on G."
+  ],
+  [
+   1375.97,
+   1381.75,
+   "It doesn't know H three, so it floods to its other active LANs: F and A."
+  ],
+  [
+   1381.75,
+   1383.6,
+   "On F, S three hears it."
+  ],
+  [
+   1383.6,
+   1387.05,
+   "It learns H two on F and floods to E and B."
+  ],
+  [
+   1387.05,
+   1388.74,
+   "On B, S two hears it."
+  ],
+  [
+   1388.74,
+   1392.27,
+   "It learns H two on B, and floods to D and C."
+  ],
+  [
+   1392.27,
+   1398.45,
+   "So the frame was heard on every LAN of the left tree: A, B, C, D, E, F and G."
+  ],
+  [
+   1398.45,
+   1401.26,
+   "That matches the official solution."
+  ],
+  [
+   1401.26,
+   1405.44,
+   "And look at the panel: three switches learned H two."
+  ],
+  [
+   1406.14,
+   1408.64,
+   "Message b: H five sends to H two."
+  ],
+  [
+   1408.64,
+   1412.21,
+   "H five is on LAN K, on the right of the router."
+  ],
+  [
+   1412.21,
+   1413.8,
+   "H two is on the left."
+  ],
+  [
+   1413.8,
+   1416.45,
+   "So H five does not use H two's MAC."
+  ],
+  [
+   1416.45,
+   1421.31,
+   "It sends the frame to its router: the destination MAC is R zero."
+  ],
+  [
+   1421.31,
+   1424.42,
+   "R zero is attached to LAN H on this side."
+  ],
+  [
+   1424.42,
+   1426.08,
+   "This is the first leg."
+  ],
+  [
+   1426.78,
+   1433.57,
+   "On the right tree, S seven is active on K, and it floods, since R zero is unknown."
+  ],
+  [
+   1433.57,
+   1435.23,
+   "It sends to L and M."
+  ],
+  [
+   1435.23,
+   1437.3,
+   "S eight on L floods to H."
+  ],
+  [
+   1437.3,
+   1439.45,
+   "S eleven on M floods to I."
+  ],
+  [
+   1439.45,
+   1443.01,
+   "And S ten, which is also on K, floods to J."
+  ],
+  [
+   1443.01,
+   1444.5,
+   "S nine is blocked."
+  ],
+  [
+   1444.5,
+   1448.14,
+   "So leg one was heard on K, L, M, H, I and J."
+  ],
+  [
+   1448.14,
+   1450.13,
+   "R zero receives it on H."
+  ],
+  [
+   1450.13,
+   1455.34,
+   "R zero now builds a new frame and sends it onto its other side."
+  ],
+  [
+   1456.04,
+   1457.28,
+   "The second leg."
+  ],
+  [
+   1457.28,
+   1463.11,
+   "R zero sends a new frame, source R zero, destination H two, onto LAN A."
+  ],
+  [
+   1463.11,
+   1465.08,
+   "Now, who is active on A?"
+  ],
+  [
+   1465.08,
+   1465.99,
+   "Only S one."
+  ],
+  [
+   1465.99,
+   1473.3,
+   "And here is the crucial point: S one has already learned H two, on LAN G, from message a."
+  ],
+  [
+   1473.3,
+   1475.03,
+   "So it does not flood."
+  ],
+  [
+   1475.03,
+   1477.41,
+   "It sends the frame only to G."
+  ],
+  [
+   1477.41,
+   1480.78,
+   "S three, S two and the rest never see it."
+  ],
+  [
+   1480.78,
+   1488.59,
+   "The answer to message b is A and G on the left, together with K, L, M, H, I and J on the right."
+  ],
+  [
+   1488.59,
+   1494.59,
+   "That is exactly the official solution, which says H, I, J, K, L, M, A, G."
+  ],
+  [
+   1495.29,
+   1496.5,
+   "Let me stress this."
+  ],
+  [
+   1496.5,
+   1500.06,
+   "This is the most common way to lose points in this item."
+  ],
+  [
+   1500.06,
+   1504.51,
+   "A student floods the second leg to F, E and B, as if S one were empty."
+  ],
+  [
+   1504.51,
+   1507.25,
+   "But S one had learned H two from message a."
+  ],
+  [
+   1507.25,
+   1514.5,
+   "On a graded exam sheet I found a comment, translated: the switch three did not learn H two, so it must flood to B."
+  ],
+  [
+   1514.5,
+   1519.78,
+   "One of the six sets was wrong because the student forgot a switch's learning state."
+  ],
+  [
+   1519.78,
+   1521.24,
+   "The cure is mechanical."
+  ],
+  [
+   1521.24,
+   1523.92,
+   "After every message, update your notebook."
+  ],
+  [
+   1523.92,
+   1527.16,
+   "Before every switch decision, look at the notebook."
+  ],
+  [
+   1527.86,
+   1530.53,
+   "Message c: H three sends to H two."
+  ],
+  [
+   1530.53,
+   1532.18,
+   "Both are on the left."
+  ],
+  [
+   1532.18,
+   1537.12,
+   "The frame appears on LAN B, where S three and S two are active."
+  ],
+  [
+   1537.12,
+   1539.32,
+   "S three learns H three on B."
+  ],
+  [
+   1539.32,
+   1544.42,
+   "It knows H two is on F, from message a, so it forwards only to F."
+  ],
+  [
+   1544.42,
+   1545.99,
+   "S two also hears it."
+  ],
+  [
+   1545.99,
+   1550.86,
+   "It learned H two on B earlier, and the frame arrived on B too."
+  ],
+  [
+   1550.86,
+   1552.58,
+   "Same LAN, so it drops."
+  ],
+  [
+   1552.58,
+   1554.78,
+   "It doesn't flood to D and C."
+  ],
+  [
+   1554.78,
+   1561.61,
+   "On F, S one hears it, learns H three on F, knows H two is on G, and forwards only to G."
+  ],
+  [
+   1561.61,
+   1563.18,
+   "The answer: B, F, G."
+  ],
+  [
+   1563.18,
+   1565.92,
+   "That matches the official solution."
+  ],
+  [
+   1566.62,
+   1569.3,
+   "Message d: H one sends to H four."
+  ],
+  [
+   1569.3,
+   1576.83,
+   "H one is on LAN D and H four is on the right of R zero, so this is addressed to R zero again."
+  ],
+  [
+   1576.83,
+   1578.53,
+   "S two is active on D."
+  ],
+  [
+   1578.53,
+   1583.8,
+   "S two has never seen R zero as a sender, so it floods to C and B."
+  ],
+  [
+   1583.8,
+   1585.66,
+   "On B, S three hears it."
+  ],
+  [
+   1585.66,
+   1589.95,
+   "It also doesn't know R zero, so it floods to E and F."
+  ],
+  [
+   1589.95,
+   1596.43,
+   "On F, S one knows R zero is on A, learned from message b, so it sends only to A."
+  ],
+  [
+   1596.43,
+   1599.43,
+   "So the left leg: D, C, B, E, F and A."
+  ],
+  [
+   1599.43,
+   1601.38,
+   "R zero receives it on A."
+  ],
+  [
+   1602.08,
+   1606.1,
+   "Second leg: R zero sends to H four on LAN H."
+  ],
+  [
+   1606.1,
+   1612.86,
+   "No right-hand switch knows H four yet, so they flood along the right tree."
+  ],
+  [
+   1612.86,
+   1616.43,
+   "S eight is the only active switch on H."
+  ],
+  [
+   1616.43,
+   1617.8,
+   "It floods to L."
+  ],
+  [
+   1617.8,
+   1620.82,
+   "S seven, on L, floods to K and M."
+  ],
+  [
+   1620.82,
+   1624.84,
+   "S ten floods to J, and S eleven floods to I."
+  ],
+  [
+   1624.84,
+   1629.14,
+   "The right side hears it on H, L, K, M, J and I."
+  ],
+  [
+   1629.14,
+   1640.38,
+   "The official answer for message d is therefore all the left LANs except G, plus H to M: A, B, C, D, E, F, H, I, J, K, L, M."
+  ],
+  [
+   1641.08,
+   1643.63,
+   "Message e: H four sends to H three."
+  ],
+  [
+   1643.63,
+   1647.28,
+   "Different sides, so the destination MAC is R zero."
+  ],
+  [
+   1647.28,
+   1652.02,
+   "The frame appears on LAN L, where S eight and S seven are active."
+  ],
+  [
+   1652.02,
+   1657.05,
+   "S eight learned R zero on H from message d, so it forwards only to H."
+  ],
+  [
+   1657.05,
+   1662.74,
+   "S seven learned R zero on L, because R zero's frame came through S eight to L."
+  ],
+  [
+   1662.74,
+   1664.79,
+   "So S seven drops this frame."
+  ],
+  [
+   1664.79,
+   1666.9,
+   "It does not flood to K and M."
+  ],
+  [
+   1666.9,
+   1669.02,
+   "This leg is heard on L and H."
+  ],
+  [
+   1669.72,
+   1673.51,
+   "Second leg: R zero sends to H three on LAN A."
+  ],
+  [
+   1673.51,
+   1678.98,
+   "S one learned H three on F from message c, so it sends only to F."
+  ],
+  [
+   1678.98,
+   1683.44,
+   "S three knows H three is on B, so it sends only to B."
+  ],
+  [
+   1683.44,
+   1688.16,
+   "S two hears it on B, knows H three is on B, so it drops."
+  ],
+  [
+   1688.16,
+   1690.43,
+   "The left leg is A, F and B."
+  ],
+  [
+   1690.43,
+   1693.55,
+   "The official answer is L, H, A, F, B."
+  ],
+  [
+   1694.25,
+   1694.93,
+   "Last one."
+  ],
+  [
+   1694.93,
+   1697.52,
+   "Message f: H five sends to H four."
+  ],
+  [
+   1697.52,
+   1701.77,
+   "Both are on the right of R zero, so no router is needed."
+  ],
+  [
+   1701.77,
+   1703.52,
+   "The frame appears on K."
+  ],
+  [
+   1703.52,
+   1707.17,
+   "Two switches are active on K: S seven and S ten."
+  ],
+  [
+   1707.17,
+   1712.03,
+   "S seven learned H four on L in message e, so it sends only to L."
+  ],
+  [
+   1712.03,
+   1714.24,
+   "But S ten never heard H four."
+  ],
+  [
+   1714.24,
+   1715.38,
+   "It floods to J."
+  ],
+  [
+   1715.38,
+   1719.94,
+   "This is the trap: S ten is a switch that most people forget."
+  ],
+  [
+   1719.94,
+   1721.84,
+   "The answer is K, L and J."
+  ],
+  [
+   1721.84,
+   1725.26,
+   "And that matches the official solution again."
+  ],
+  [
+   1725.96,
+   1727.45,
+   "Here are the six answers."
+  ],
+  [
+   1727.45,
+   1730.6,
+   "Our method matched every one of the official answers."
+  ],
+  [
+   1730.6,
+   1734.71,
+   "Notice that the order inside the answer doesn't matter, only the set."
+  ],
+  [
+   1734.71,
+   1737.75,
+   "But the order of the messages matters a great deal."
+  ],
+  [
+   1737.75,
+   1743.11,
+   "If you had run the same six messages in a different order, the answers would be different."
+  ],
+  [
+   1743.11,
+   1744.12,
+   "Now try your own."
+  ],
+  [
+   1744.82,
+   1746.67,
+   "Try one yourself."
+  ],
+  [
+   1746.67,
+   1754.17,
+   "After the six messages, H one sends one more UDP message, to H three."
+  ],
+  [
+   1754.17,
+   1756.24,
+   "Which LANs hear it?"
+  ],
+  [
+   1756.24,
+   1759.06,
+   "A: A, B, C, D, E, F and G."
+  ],
+  [
+   1759.06,
+   1760.26,
+   "B: D and B."
+  ],
+  [
+   1760.26,
+   1761.34,
+   "C: D only."
+  ],
+  [
+   1761.34,
+   1763.52,
+   "Or D: D, B, F and G."
+  ],
+  [
+   1763.52,
+   1767.65,
+   "Pause the video if you need more time."
+  ],
+  [
+   1772.65,
+   1774.51,
+   "The answer is B: D and B."
+  ],
+  [
+   1774.51,
+   1778.24,
+   "The frame is on LAN D, where only S two is active."
+  ],
+  [
+   1778.24,
+   1782.19,
+   "S two knows H three is on LAN B, so it forwards to B."
+  ],
+  [
+   1782.19,
+   1787.41,
+   "On B, S three hears it, but it knows H three is on B too, so it drops."
+  ],
+  [
+   1787.41,
+   1788.53,
+   "Nothing floods."
+  ],
+  [
+   1788.53,
+   1795.83,
+   "With empty tables, the answer would have been the whole tree, A to G, so the tables really matter."
+  ],
+  [
+   1796.53,
+   1798.41,
+   "Let's list the common mix-ups."
+  ],
+  [
+   1798.41,
+   1803.28,
+   "Learning uses the source address, and forwarding uses the destination address."
+  ],
+  [
+   1803.28,
+   1807.4,
+   "A switch floods on every port except the one the frame came in on."
+  ],
+  [
+   1807.4,
+   1811.96,
+   "If the destination is on the same port as the arrival, drop, don't flood."
+  ],
+  [
+   1811.96,
+   1817.52,
+   "A switch only knows senders it has actually heard, so a switch off the path never learns."
+  ],
+  [
+   1817.52,
+   1821.45,
+   "A switch splits collision domains but not the broadcast domain."
+  ],
+  [
+   1821.45,
+   1826.39,
+   "And extra cables are fine for redundancy, but active loops break self-learning."
+  ],
+  [
+   1827.09,
+   1827.62,
+   "Summary."
+  ],
+  [
+   1827.62,
+   1833.57,
+   "A switch is a plug-and-play, transparent layer-two device that stores and forwards frames."
+  ],
+  [
+   1833.57,
+   1838.87,
+   "Every link is its own collision domain, so several transmissions happen at once."
+  ],
+  [
+   1838.87,
+   1845.82,
+   "Self-learning: learn the source and its interface, look up the destination, then forward, drop, or flood."
+  ],
+  [
+   1845.82,
+   1850.58,
+   "Several switches in a tree use the same algorithm with no configuration."
+  ],
+  [
+   1850.58,
+   1855.28,
+   "Loops cause duplicated frames, endless circulation and unstable tables."
+  ],
+  [
+   1855.28,
+   1861.5,
+   "And in the exam, trace the UDP messages in order, with a notebook of what each switch learned."
+  ],
+  [
+   1862.2,
+   1867.71,
+   "Before you start video seven, close your notes and answer these three questions from memory."
+  ],
+  [
+   1867.71,
+   1869.45,
+   "Saying them aloud works best."
+  ],
+  [
+   1869.45,
+   1877.47,
+   "Then try the questions under this video on the course website, and the 2025 Moed A trace from scratch, without looking at my notebook."
+  ],
+  [
+   1877.47,
+   1881.84,
+   "In the next video, we solve the loop problem: the Spanning Tree Protocol."
+  ],
+  [
+   1881.84,
+   1885.8,
+   "And you'll see how to compute the trees that this trace relied on."
+  ]
+ ],
+ "file": "videos/v06-switches-self-learning.mp4",
+ "captions": "videos/v06-switches-self-learning.vtt",
+ "questions": [
+  {
+   "q": "Which of these best describes a switch?",
+   "options": [
+    "A layer 1 device that repeats bits on all ports",
+    "A layer 2 device that forwards frames using MAC addresses and a learned table",
+    "A layer 3 device that routes IP packets",
+    "A cable that joins two LANs"
+   ],
+   "answer": 1,
+   "explain": "A switch is a layer 2 device: it reads the destination MAC address and forwards using its switch table. A hub is layer 1, a router is layer 3."
+  },
+  {
+   "q": "On a switch with full-duplex dedicated links, A sends to A' while B' sends to B. What happens?",
+   "options": [
+    "A collision",
+    "Both frames go through at the same time",
+    "One is dropped",
+    "The switch floods both"
+   ],
+   "answer": 1,
+   "explain": "Each link is its own collision domain, and the switch buffers frames, so simultaneous transmissions work. With a hub they would collide."
+  },
+  {
+   "q": "A switch receives a frame on interface 3. Which address does it use to LEARN, and which to FORWARD?",
+   "options": [
+    "Learn from destination, forward by source",
+    "Learn from source, forward by destination",
+    "Both use the source",
+    "Both use the destination"
+   ],
+   "answer": 1,
+   "explain": "Learning records the SOURCE address and the incoming interface. Forwarding looks up the DESTINATION address."
+  },
+  {
+   "q": "A frame arrives on interface 2 of a 6-interface switch. The destination is not in the table. Where is the frame sent?",
+   "options": [
+    "Nowhere: it is dropped",
+    "Out of interface 2 only",
+    "Out of all interfaces except 2",
+    "Out of all six interfaces"
+   ],
+   "answer": 2,
+   "explain": "Unknown destination means flood: all interfaces except the one the frame arrived on."
+  },
+  {
+   "q": "A frame arrives on port 1. The table says the destination is also on port 1. What does the switch do?",
+   "options": [
+    "Floods it",
+    "Sends it out of port 1 again",
+    "Drops it",
+    "Asks for a new table"
+   ],
+   "answer": 2,
+   "explain": "The destination is on the segment the frame came from, so it has already heard the frame. The switch drops it."
+  },
+  {
+   "q": "In the four-switch tree (S4 on top), A sends to I and I replies, with empty tables. Which switch has seen only A (never I)?",
+   "options": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+   ],
+   "answer": 1,
+   "explain": "The reply travels S3, S4, S1 only. S2 saw A's flooded frame but never the reply."
+  },
+  {
+   "q": "Why do loops of switches break self-learning?",
+   "options": [
+    "Switches have no memory",
+    "Copies of a frame arrive on different ports, so tables become wrong and frames circulate forever",
+    "Loops make the cables too long",
+    "Hubs and switches cannot be connected"
+   ],
+   "answer": 1,
+   "explain": "With a loop, a frame comes back on another port: the address is learned in the wrong place, the table flips, and copies circulate (Ethernet has no hop limit)."
+  },
+  {
+   "q": "Which statement about hubs and switches is TRUE?",
+   "options": [
+    "A hub gives every host its own collision domain",
+    "A switch makes every link its own collision domain, yet broadcast frames are still flooded to every segment",
+    "A switch stops broadcast frames from leaving a segment",
+    "A switch and a hub behave identically"
+   ],
+   "answer": 1,
+   "explain": "A switch gives every link its own collision domain, but it floods broadcast frames to all segments. Only a router stops broadcasts."
+  },
+  {
+   "q": "(Like 2025 Moed A, Q1 item 3.) Two switches S and T are active on the LAN where host X sends a frame to Y. S has learned Y on this very LAN, T has never heard Y. What do they do?",
+   "options": [
+    "Both drop it",
+    "S drops it; T floods it",
+    "S floods it; T drops it",
+    "Both forward only to the learned port"
+   ],
+   "answer": 1,
+   "explain": "S knows Y is on the arrival LAN, so it drops. T has no entry for Y, so it floods. This is exactly the message (f) trap with S7 and S10.",
+   "exam": true
+  },
+  {
+   "q": "(Like 2025 Moed A, Q1 item 3.) A host on one side of R0 sends a UDP message to a host on the other side of R0, with ARP tables full. What is the destination MAC address of the frame the sender puts on its own LAN?",
+   "options": [
+    "The destination host's MAC",
+    "R0's MAC",
+    "A broadcast address",
+    "The MAC of the nearest switch"
+   ],
+   "answer": 1,
+   "explain": "The sender knows the MAC of its own router (the conventions say so), so it addresses the frame to R0. R0 then sends a NEW frame on its other side with the real destination MAC.",
+   "exam": true
+  },
+  {
+   "q": "Explain, with the pseudo-code, what a switch does when a frame arrives, and why flooding is safe.",
+   "open": true,
+   "explain": "1. Record the source address and the arrival interface in the table. 2. Look up the destination address. 3. If found: drop it if it is on the arrival interface, otherwise forward on the recorded interface only. If not found: flood on all interfaces except the arrival interface. Flooding is safe because the real destination is somewhere and will accept it, and its reply teaches the switch where it is."
+  },
+  {
+   "q": "(Exam style.) Explain in your own words how you trace the question 'on which LANs is this UDP message heard?' and name the most common mistake.",
+   "open": true,
+   "explain": "Use the spanning-tree ports only. Decide the destination MAC (own-side host or R0). At every switch on the LAN: learn the source, then drop / forward to the known LAN / flood. After a router crossing, repeat with R0 as the source on the other side. Keep a notebook of learned addresses, since later messages depend on earlier ones. The most common mistake is forgetting that a switch already learned an address and flooding anyway (or the opposite: forgetting a switch that never learned it)."
+  }
+ ],
+ "cheatsheet": [
+  "Switch = layer 2, plug-and-play, transparent, store-and-forward. Hub = layer 1 repeater, one collision domain.",
+  "Every switch link is its own collision domain (full duplex, buffered). Broadcast frames are still flooded to all segments; only a router stops them.",
+  "Switch table entry: (MAC address, interface, time stamp/TTL).",
+  "On frame arrival: 1) learn SOURCE -> incoming interface. 2) look up DESTINATION. 3) found on another interface: send there only; found on the arrival interface: DROP; not found: FLOOD (all interfaces except the arrival one).",
+  "Self-learning works on a tree exactly as on one switch: no configuration.",
+  "Loops: duplicated frames, frames circulating forever (no hop limit), unstable/wrong switch tables.",
+  "Exam trace: use only tree ports; dest MAC = host (same side of R0) or R0 (other side); R0 sends a new frame; keep a notebook; messages in the given order.",
+  "2025 Moed A answers: H2>H3 A-G; H5>H2 A,G,H-M; H3>H2 B,F,G; H1>H4 A-F,H-M; H4>H3 A,B,F,H,L; H5>H4 J,K,L.",
+  "Most common lost point: forgetting that a switch already learned (or never heard) an address."
+ ],
+ "exam_focus": [
+  "Question 1 of EVERY exam: six UDP messages, 'on which LANs is each heard?'. Trace in the given order with a notebook of switch tables.",
+  "Learn from the SOURCE, forward by the DESTINATION: known elsewhere = send only there, known on the arrival LAN = drop, unknown = flood.",
+  "Off-subnet traffic goes to R0's MAC; R0 then sends a NEW frame on its other side. Blocked ports and switches with no active port never forward.",
+  "The classic lost point: forgetting a switch that already learned an address (or a switch that never heard it)."
+ ],
+ "exam_practice": [
+  "2025 Moed A, Question 1 item 3 (exam/67594_2025_1_1_1.pdf); official solution: exam/exam - solved/moed-a-sol.pdf (the worked example in this video)",
+  "2025 Moed B, Question 1 (exam/67594_2025_1_2_1.pdf); official solution: exam/exam - solved/moed-b-sol.pdf",
+  "2023 Moed A, Question 1 item 3 (exam/67594_2023_1_1_1.pdf); solution: exam/exam - solved/Exam_2023A_-_solution.pdf",
+  "2023 Moed B, Question 1 item (c) (exam/67594_2023_1_2_1.pdf); solution: exam/exam - solved/Exam 2023B - solution (1).pdf",
+  "2024 Moed A and Moed B, Question 1 item 3 (exam/67594_2024_2_1_1.pdf, exam/67594_2024_2_2_1.pdf)",
+  "2017-2020 versions: the 'UDP messages, which LANs hear' item (exam/67594_2017_1_2_1.pdf, 2018_1_1_1, 2019_1_1_1, 2019_1_2_1, 2020_1_2_1). You need video 7 for their trees first.",
+  "Recitation 5 (Recitations/Recitation 5.pdf): the learning-switch slides and the switching-table question at the end."
+ ]
+}

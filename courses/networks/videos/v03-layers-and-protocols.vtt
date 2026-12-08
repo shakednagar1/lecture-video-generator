@@ -1,0 +1,968 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.838
+Welcome back.
+
+00:00:00.838 --> 00:00:05.481
+This is video three, and the start of lecture two: layers and protocols.
+
+00:00:05.481 --> 00:00:12.960
+Here we learn how the Internet is organized, and the vocabulary of layers and protocols that every later video uses.
+
+00:00:13.960 --> 00:00:14.966
+Here's the hook.
+
+00:00:14.966 --> 00:00:26.538
+When your laptop opens a web page, dozens of different jobs have to be done: turning bits into signals, finding a path across the world, fixing lost data, and finally showing the page.
+
+00:00:26.538 --> 00:00:30.249
+How do we organize all of this so that it stays manageable?
+
+00:00:30.249 --> 00:00:33.331
+And why does a router know less than your laptop?
+
+00:00:33.331 --> 00:00:34.840
+This video answers both.
+
+00:00:35.540 --> 00:00:36.336
+Where are we?
+
+00:00:36.336 --> 00:00:39.949
+In video one we saw what a network is, and the four delays.
+
+00:00:39.949 --> 00:00:47.543
+In video two we saw that the Internet uses packet switching: data is chopped into packets, each with a header and a payload.
+
+00:00:47.543 --> 00:00:52.320
+Now we look at how all the work around those packets is organized into layers.
+
+00:00:52.320 --> 00:00:56.852
+After this video, we start climbing the layers, beginning near the bottom.
+
+00:00:57.552 --> 00:00:59.522
+A quick recap of what you need.
+
+00:00:59.522 --> 00:01:05.177
+A packet is a header, with instructions for the network, followed by a payload, the data.
+
+00:01:05.177 --> 00:01:10.260
+A host is an end device, and a node, like a router or switch, passes data along.
+
+00:01:10.260 --> 00:01:15.216
+Packets are routed independently, using the destination address in the header.
+
+00:01:15.216 --> 00:01:21.888
+Today is about structure rather than numbers, though we will see one real calculation of header overhead.
+
+00:01:22.588 --> 00:01:25.913
+Let's start with an analogy: building with LEGO bricks.
+
+00:01:25.913 --> 00:01:28.089
+Each brick has a standard connector.
+
+00:01:28.089 --> 00:01:36.794
+You can swap one brick without rebuilding the whole model, you can add new kinds of bricks, and nobody needs to know how a brick is made inside.
+
+00:01:36.794 --> 00:01:38.668
+That is the idea of modularity.
+
+00:01:39.368 --> 00:01:45.355
+In computer systems, modularity means partitioning the system into modules and abstractions.
+
+00:01:45.355 --> 00:01:52.382
+Here a program uses a library, which sits on a compiler and operating system, which sit on the CPU hardware.
+
+00:01:52.382 --> 00:01:54.985
+Between each pair there is an interface.
+
+00:01:54.985 --> 00:02:04.160
+A library, for example, encapsulates a set of functionality, and a programming language with its compiler hides how the particular CPU works.
+
+00:02:04.860 --> 00:02:09.547
+Well-defined interfaces give flexibility, because they hide the implementation.
+
+00:02:09.547 --> 00:02:17.556
+You can change an implementation freely, and the change stays limited in scope, because everything above only depends on the interface.
+
+00:02:18.256 --> 00:02:21.903
+You can also extend the functionality by adding new modules.
+
+00:02:21.903 --> 00:02:26.704
+This allows continuing evolution and innovation, without rebuilding everything.
+
+00:02:27.404 --> 00:02:28.632
+But there is a catch.
+
+00:02:28.632 --> 00:02:31.089
+Hiding information can impair performance.
+
+00:02:31.089 --> 00:02:35.477
+A module that doesn't know what is going on below it can't optimize for it.
+
+00:02:35.477 --> 00:02:39.572
+So there's a trade-off between ease of implementation and performance.
+
+00:02:40.272 --> 00:02:49.300
+A network is modular in the same way, with one big difference: the implementation is distributed across many machines, both hosts and routers.
+
+00:02:49.300 --> 00:02:51.271
+So we must decide three things.
+
+00:02:51.271 --> 00:02:54.069
+First, how to break the system into modules.
+
+00:02:54.069 --> 00:02:57.120
+The answer is layering, and it is today's topic.
+
+00:02:57.120 --> 00:03:02.016
+Second, where each module is implemented: in the hosts or inside the network.
+
+00:03:02.016 --> 00:03:06.021
+Third, where the state is stored, which is called fate-sharing.
+
+00:03:06.021 --> 00:03:09.264
+We will come back to the last two when they matter.
+
+00:03:09.964 --> 00:03:13.589
+Let's list what a network has to do, from the bottom up.
+
+00:03:13.589 --> 00:03:15.207
+Electrons move on a wire.
+
+00:03:15.207 --> 00:03:16.760
+Bits are sent on a wire.
+
+00:03:16.760 --> 00:03:18.508
+Packets are sent on a wire.
+
+00:03:18.508 --> 00:03:24.203
+Next, we need to deliver packets across the local network, a LAN, using local addresses.
+
+00:03:24.203 --> 00:03:28.475
+Then deliver packets across multiple LANs, using global addresses.
+
+00:03:28.475 --> 00:03:33.394
+Then make sure the packets actually get there, for example by handling loss.
+
+00:03:33.394 --> 00:03:36.436
+And finally, do something useful with the data.
+
+00:03:37.136 --> 00:03:38.378
+That is seven tasks.
+
+00:03:38.378 --> 00:03:40.117
+How should we organize them?
+
+00:03:40.117 --> 00:03:42.478
+The answer is to put them into layers.
+
+00:03:42.478 --> 00:03:52.664
+Layering is a particularly strict form of modularity: a layer interacts only with the interface of the layer above it and the layer below it, and with nothing else.
+
+00:03:53.364 --> 00:03:58.268
+Before the layers of the Internet, here is a real-world analogy from the lecture.
+
+00:03:58.268 --> 00:04:02.749
+A CEO of one company wants to send a letter to the CEO of another company.
+
+00:04:02.749 --> 00:04:06.684
+The CEO writes the letter and hands it to an administrative aide.
+
+00:04:07.384 --> 00:04:13.000
+The aide puts the letter in an envelope with the other CEO's name on it, and takes it to FedEx.
+
+00:04:13.700 --> 00:04:23.564
+The FedEx office puts that envelope inside a larger FedEx envelope, writes the name and street address of the other company, and puts the package on a delivery truck.
+
+00:04:24.264 --> 00:04:27.949
+At the other company, the process is undone in reverse.
+
+00:04:27.949 --> 00:04:35.184
+The receiving FedEx removes its envelope, the aide removes the CEO's envelope, and the CEO reads the letter.
+
+00:04:35.884 --> 00:04:37.276
+Notice the key points.
+
+00:04:37.276 --> 00:04:47.207
+On each side, the peers understand the same things: the CEOs understand the letter's content, the aides understand names, FedEx understands street addresses.
+
+00:04:47.207 --> 00:04:49.041
+Nobody else understands them.
+
+00:04:49.041 --> 00:04:53.912
+The CEO never touches the truck, and the truck driver never reads the letter.
+
+00:04:53.912 --> 00:04:56.695
+And the lowest level has the most packaging.
+
+00:04:56.695 --> 00:05:01.756
+Keep this picture: it is encapsulation, which we meet again later in this video.
+
+00:05:02.456 --> 00:05:04.187
+Now map the tasks to layers.
+
+00:05:04.187 --> 00:05:06.474
+Bits on a wire is the physical layer.
+
+00:05:06.474 --> 00:05:11.728
+Delivering packets across the local network, with local addresses, is the link layer.
+
+00:05:11.728 --> 00:05:16.364
+Delivering across multiple LANs with global addresses is the network layer.
+
+00:05:16.364 --> 00:05:19.887
+Making sure the packets get there is the transport layer.
+
+00:05:19.887 --> 00:05:23.534
+And doing something with the data is the application layer.
+
+00:05:23.534 --> 00:05:28.664
+Electrons on a wire, and packets on a wire, are covered by the neighbouring layers.
+
+00:05:29.364 --> 00:05:33.562
+Here are the five layers together, with examples.
+
+00:05:33.562 --> 00:05:38.703
+Layer five, application: for example HTTP, the web protocol.
+
+00:05:38.703 --> 00:05:41.701
+Layer four, transport: TCP and UDP.
+
+00:05:41.701 --> 00:05:43.843
+Layer three, network: IP.
+
+00:05:43.843 --> 00:05:46.842
+Layer two, link: Ethernet and WiFi.
+
+00:05:46.842 --> 00:05:50.697
+Layer one, physical: copper, fiber and radio.
+
+00:05:50.697 --> 00:05:59.436
+Notice the numbering: physical is layer one, at the bottom, and application is layer five, at the top.
+
+00:06:00.136 --> 00:06:00.866
+Quick check.
+
+00:06:00.866 --> 00:06:07.188
+In the letter analogy, which item is closest to the global, location-based address of the network layer?
+
+00:06:07.188 --> 00:06:15.274
+The CEO writing the letter, FedEx writing the street address on the outer envelope, the truck's engine, or the aide's filing cabinet?
+
+00:06:15.274 --> 00:06:17.584
+Pause the video if you need more time.
+
+00:06:22.584 --> 00:06:23.589
+The answer is B.
+
+00:06:23.589 --> 00:06:29.747
+FedEx puts the street address, a location that works anywhere in the world, on the outer envelope.
+
+00:06:29.747 --> 00:06:36.408
+The lecture calls this level location, while the letter is the content and the inner envelope is identity.
+
+00:06:36.408 --> 00:06:38.544
+The analogy is only a rough guide.
+
+00:06:39.244 --> 00:06:42.241
+Now let's see which machines run which layers.
+
+00:06:42.241 --> 00:06:45.956
+Here are two hosts, A and B, with a router in the middle.
+
+00:06:45.956 --> 00:06:48.953
+Both hosts have the full stack of five layers.
+
+00:06:48.953 --> 00:06:53.189
+The router only has the bottom three: network, link and physical.
+
+00:06:53.189 --> 00:06:58.206
+The top two layers, application and transport, are implemented only at hosts.
+
+00:06:58.206 --> 00:07:01.660
+The router has no idea what web page you are loading.
+
+00:07:02.360 --> 00:07:09.800
+Logically, each layer talks to its peer, the same layer on the other machine, as if there was a direct line between them.
+
+00:07:09.800 --> 00:07:16.870
+The application at A talks to the application at B, and the transport at A talks to the transport at B, end to end.
+
+00:07:16.870 --> 00:07:21.543
+The lower three layers talk hop by hop: host to router, then router to host.
+
+00:07:21.543 --> 00:07:23.818
+These dotted lines are the protocols.
+
+00:07:23.818 --> 00:07:30.704
+The word logical is important: it is what each layer believes is happening, not what really happens to the bits.
+
+00:07:31.404 --> 00:07:33.056
+Here is what really happens.
+
+00:07:33.056 --> 00:07:37.185
+Data goes down the stack at host A, all the way to the physical layer.
+
+00:07:37.185 --> 00:07:50.397
+It travels over the physical link to the router, goes up to the router's network layer, so the router can decide where to send it, then down again, across the next link to host B, and up through B's stack to its application.
+
+00:07:50.397 --> 00:07:52.993
+Only the bottom layer ever touches the wire.
+
+00:07:52.993 --> 00:07:56.532
+Everything else is logical communication built on top of it.
+
+00:07:57.232 --> 00:07:58.230
+Pause and think.
+
+00:07:58.230 --> 00:08:02.596
+A router forwards a web page request from your laptop to a web server.
+
+00:08:02.596 --> 00:08:04.654
+Which layers does the router run?
+
+00:08:04.654 --> 00:08:07.024
+Pause the video if you need more time.
+
+00:08:12.024 --> 00:08:15.151
+The answer is C: network, link and physical.
+
+00:08:15.151 --> 00:08:22.543
+The router reads the IP header to decide where to forward, but it has no transport or application layer.
+
+00:08:22.543 --> 00:08:24.960
+Those exist only at the end hosts.
+
+00:08:25.660 --> 00:08:26.696
+Next: protocols.
+
+00:08:26.696 --> 00:08:28.898
+The everyday analogy is etiquette.
+
+00:08:28.898 --> 00:08:34.598
+When you answer a phone, you say hello first, and then the caller identifies themselves.
+
+00:08:34.598 --> 00:08:37.836
+Everyone knows these rules, so conversations work.
+
+00:08:37.836 --> 00:08:43.276
+If somebody broke them, by saying nothing for example, the conversation would break.
+
+00:08:43.976 --> 00:08:51.235
+A protocol is an agreement on how to communicate: to exchange data, and to coordinate the sharing of resources.
+
+00:08:51.235 --> 00:08:53.327
+A protocol specifies two things.
+
+00:08:53.327 --> 00:09:00.717
+Syntax: how the protocol is structured, meaning the format and the order in which messages are sent and received.
+
+00:09:00.717 --> 00:09:06.537
+And semantics: what the bits mean, and how to respond to the various messages and events.
+
+00:09:06.537 --> 00:09:14.384
+The phone call example: the syntax is saying hello first, and the semantics is that hello means I'm ready, you can talk.
+
+00:09:15.084 --> 00:09:17.082
+Protocols are everywhere in life.
+
+00:09:17.082 --> 00:09:21.503
+Asking a question in class: you raise your hand and wait to be called on.
+
+00:09:21.503 --> 00:09:26.287
+Turn-taking in a conversation: a pause signals that the next person may answer.
+
+00:09:26.287 --> 00:09:31.010
+Boarding and exiting an airplane: and not all countries use the same protocol.
+
+00:09:31.010 --> 00:09:36.036
+Answering the phone: starting with hello is the signal for the other party to talk.
+
+00:09:36.736 --> 00:09:40.059
+Now a real example: HTTP, the protocol of the web.
+
+00:09:40.059 --> 00:09:42.718
+On the left, the client sends a request.
+
+00:09:42.718 --> 00:09:47.636
+The first line says GET, then the page it wants, and the protocol version.
+
+00:09:47.636 --> 00:09:53.153
+Then come lines with extra information, like the host name and the client software.
+
+00:09:53.153 --> 00:09:55.479
+The request ends with a blank line.
+
+00:09:55.479 --> 00:10:07.576
+On the right, the server replies: HTTP slash one point one, two hundred OK, then some header lines such as the date and the length, then a blank line, and finally the content itself.
+
+00:10:08.276 --> 00:10:10.473
+Look at it through our two words.
+
+00:10:10.473 --> 00:10:16.865
+The syntax is the fixed structure: lines of text, in a specific order, ending with a blank line.
+
+00:10:16.865 --> 00:10:24.255
+The semantics is the meaning: GET means please send me this page, and two hundred OK means success, here it is.
+
+00:10:24.255 --> 00:10:26.252
+Both sides must agree on both.
+
+00:10:26.952 --> 00:10:30.410
+Here is a more compact protocol, the IP packet header.
+
+00:10:30.410 --> 00:10:32.523
+Each row is thirty-two bits wide.
+
+00:10:32.523 --> 00:10:41.103
+The first row has a four-bit version, a four-bit header length, an eight-bit type of service, and a sixteen-bit total length in bytes.
+
+00:10:41.103 --> 00:10:43.536
+The second row is about fragmentation.
+
+00:10:43.536 --> 00:10:48.338
+The third has the time to live, the protocol number, and a header checksum.
+
+00:10:48.338 --> 00:10:53.653
+Then the thirty-two bit source address, and the thirty-two bit destination address.
+
+00:10:53.653 --> 00:10:59.928
+That's five rows of four bytes: a twenty-byte header, followed by optional extras and the payload.
+
+00:11:00.628 --> 00:11:02.385
+Four fields are highlighted.
+
+00:11:02.385 --> 00:11:04.896
+Total length says how big the packet is.
+
+00:11:04.896 --> 00:11:08.976
+Protocol says what is inside the payload, for example TCP or UDP.
+
+00:11:08.976 --> 00:11:14.059
+And the source and destination IP addresses say who sent it and where it must go.
+
+00:11:14.059 --> 00:11:20.524
+You don't need to memorize the whole header, but you should know what these highlighted fields are for.
+
+00:11:21.224 --> 00:11:22.771
+The same two ideas apply.
+
+00:11:22.771 --> 00:11:30.072
+The syntax of the IP header is its fixed layout: every field has a known size and position, so any router can read it.
+
+00:11:30.072 --> 00:11:33.971
+The semantics are what each field means and what to do with it.
+
+00:11:33.971 --> 00:11:43.376
+For example, the destination address tells the router where the packet must go, and the time to live limits how long a packet may wander in the network.
+
+00:11:44.076 --> 00:11:46.634
+Why do protocols need to be written down?
+
+00:11:46.634 --> 00:11:49.566
+Because everyone must follow the same protocol.
+
+00:11:49.566 --> 00:11:54.743
+Even very small modifications can make a big difference, or stop it working at all.
+
+00:11:54.743 --> 00:11:56.615
+That is why we have standards.
+
+00:11:56.615 --> 00:12:01.044
+There can still be many different implementations of the same protocol.
+
+00:12:01.044 --> 00:12:06.284
+The standards body of the Internet is the Internet Engineering Task Force, the IETF.
+
+00:12:06.284 --> 00:12:10.401
+It is built from working groups, each focused on a specific issue.
+
+00:12:10.401 --> 00:12:16.764
+It produces documents called Requests For Comments, or RFCs, which are archived at rfc-editor dot org.
+
+00:12:17.464 --> 00:12:20.429
+Now let's put the layers on a real path.
+
+00:12:20.429 --> 00:12:21.986
+This is the IP suite.
+
+00:12:21.986 --> 00:12:30.584
+At the far left and right are two end hosts, each with a stack: HTTP, then TCP, then IP, then an Ethernet interface.
+
+00:12:30.584 --> 00:12:32.585
+In between are two routers.
+
+00:12:32.585 --> 00:12:36.736
+A router has only IP, plus the interfaces for its links.
+
+00:12:37.436 --> 00:12:39.689
+The black lines are the physical links.
+
+00:12:39.689 --> 00:12:49.798
+Notice that different links can use different technologies: Ethernet on the first link, a different technology called SONET between the routers, and Ethernet again at the end.
+
+00:12:49.798 --> 00:12:52.628
+IP hides these differences from the layers above.
+
+00:12:53.328 --> 00:12:57.303
+At the top, HTTP and TCP exist only at the end hosts.
+
+00:12:57.303 --> 00:13:03.528
+The HTTP message and the TCP segment travel end to end, from one host to the other.
+
+00:13:03.528 --> 00:13:07.728
+A segment is the name of a transport-layer unit of data.
+
+00:13:08.428 --> 00:13:10.370
+But IP appears at every hop.
+
+00:13:10.370 --> 00:13:17.651
+An IP packet is passed from the host to the first router, then router to router, then router to the host.
+
+00:13:17.651 --> 00:13:27.499
+At each router, the packet comes up to the IP layer so the router can decide where to forward it, and then goes down again over the next link.
+
+00:13:27.499 --> 00:13:32.908
+Each layer's data unit has its own name: HTTP message, TCP segment, IP packet.
+
+00:13:33.608 --> 00:13:37.088
+Now, how does each layer's data fit into the others?
+
+00:13:37.088 --> 00:13:38.962
+The answer is encapsulation.
+
+00:13:38.962 --> 00:13:46.657
+Start with the application: user A wants a web page, so the application creates a message like: get index dot html.
+
+00:13:46.657 --> 00:13:48.464
+This is the innermost part.
+
+00:13:49.164 --> 00:13:55.282
+The transport layer prepends its own header, with, among other things, a connection identifier.
+
+00:13:55.282 --> 00:13:59.532
+The application message is now the payload of a transport segment.
+
+00:14:00.232 --> 00:14:06.235
+The network layer prepends the IP header, with the source and destination IP addresses.
+
+00:14:06.235 --> 00:14:10.168
+The transport segment is now the payload of an IP packet.
+
+00:14:10.868 --> 00:14:18.103
+Finally the link layer prepends its header, with the source and destination link addresses, which we call MAC addresses.
+
+00:14:18.103 --> 00:14:21.058
+This is the frame that actually goes on the wire.
+
+00:14:21.058 --> 00:14:27.268
+Important for the exam: the headers are what make the message table in Question one of every exam work.
+
+00:14:27.268 --> 00:14:37.699
+For each message, you must know which source and destination IP addresses appear in it and, in exams from twenty nineteen on, which source and destination MAC addresses too.
+
+00:14:37.699 --> 00:14:42.945
+The MAC addresses change at every hop, while the IP addresses stay the same end to end.
+
+00:14:42.945 --> 00:14:45.236
+We will practice this in later videos.
+
+00:14:45.936 --> 00:14:47.232
+Wrapping has a cost.
+
+00:14:47.232 --> 00:14:55.073
+In the common case, a TCP header is twenty bytes, an IP header is twenty bytes, and an Ethernet header is fourteen bytes.
+
+00:14:55.073 --> 00:14:59.091
+Together that is fifty-four bytes of overhead on every packet.
+
+00:14:59.091 --> 00:15:08.683
+A tiny example: if the data is a hundred bytes, we send one hundred and fifty-four bytes, and about thirty-five percent of what we send is overhead.
+
+00:15:08.683 --> 00:15:14.450
+If the data is a thousand bytes, we send one thousand and fifty-four, about five percent.
+
+00:15:14.450 --> 00:15:17.496
+Big packets are more efficient than small ones.
+
+00:15:18.196 --> 00:15:20.596
+Let's trace the whole journey once more.
+
+00:15:20.596 --> 00:15:24.016
+On the left is the sender, and on the right the receiver.
+
+00:15:24.016 --> 00:15:28.516
+The sender's application creates the message, drawn here as the data block.
+
+00:15:29.216 --> 00:15:34.784
+As the message goes down to the transport layer, a transport header is added in front.
+
+00:15:35.484 --> 00:15:38.724
+Then the network layer adds its header in front of that.
+
+00:15:39.424 --> 00:15:41.630
+And the link layer adds its header.
+
+00:15:41.630 --> 00:15:44.592
+The result is sent across the physical network.
+
+00:15:44.592 --> 00:15:53.478
+At the receiver, each layer removes the header meant for it, and passes the rest upward, until the application receives the original message.
+
+00:15:53.478 --> 00:15:55.557
+So going down, headers are added.
+
+00:15:55.557 --> 00:15:57.448
+Going up, headers are removed.
+
+00:15:58.148 --> 00:15:59.224
+Let's calculate.
+
+00:15:59.224 --> 00:16:06.420
+A host sends two hundred bytes of application data over TCP, IP and Ethernet, with the common header sizes.
+
+00:16:06.420 --> 00:16:08.437
+How many bytes go on the wire?
+
+00:16:08.437 --> 00:16:14.961
+Two hundred and twenty, two hundred and fifty-four, two hundred, or two hundred and seventy-four?
+
+00:16:14.961 --> 00:16:17.516
+Pause the video if you need more time.
+
+00:16:22.516 --> 00:16:25.755
+The answer is B, two hundred and fifty-four bytes.
+
+00:16:25.755 --> 00:16:33.268
+Two hundred of data, plus twenty for the TCP header, twenty for the IP header, and fourteen for the Ethernet header.
+
+00:16:33.968 --> 00:16:36.555
+Now let's study each layer more carefully.
+
+00:16:36.555 --> 00:16:39.019
+To describe a layer, we use three words.
+
+00:16:39.019 --> 00:16:43.330
+The service is what the layer does, what it offers to the layer above.
+
+00:16:43.330 --> 00:16:46.595
+The service interface is how to ask for that service.
+
+00:16:46.595 --> 00:16:52.384
+And the protocol is how the peers communicate: the rules and formats between network elements.
+
+00:16:52.384 --> 00:16:59.098
+A protocol does not say how a single machine implements the layer, only how the layer works between machines.
+
+00:16:59.098 --> 00:17:03.656
+A layer can have many implementations, and that is what allows innovation.
+
+00:17:04.356 --> 00:17:06.390
+Layer one is the physical layer.
+
+00:17:06.390 --> 00:17:11.729
+Its service is to move bits between two systems connected by a single physical link.
+
+00:17:11.729 --> 00:17:14.653
+The interface is how to send and receive bits.
+
+00:17:14.653 --> 00:17:20.818
+The protocols here define the coding scheme, such as voltage levels and the duration of each bit.
+
+00:17:20.818 --> 00:17:23.170
+Examples: optical and wireless links.
+
+00:17:23.170 --> 00:17:28.064
+The lecture marks this layer, with these words: not the focus of this course.
+
+00:17:28.064 --> 00:17:30.924
+We just treat it as a pipe that carries bits.
+
+00:17:31.624 --> 00:17:35.814
+Layer two is the link layer, also called the data link layer.
+
+00:17:35.814 --> 00:17:45.568
+Its service is to let hosts exchange messages, called frames, using abstract but local addresses, instead of only direct physical connections.
+
+00:17:45.568 --> 00:17:53.604
+The interface is to send frames to other local hosts on the same LAN, and to receive messages addressed to this host.
+
+00:17:53.604 --> 00:17:57.932
+Its protocols are responsible for Media Access Control, or MAC.
+
+00:17:57.932 --> 00:18:02.465
+Examples are Ethernet, 802.11, which is WiFi, Frame Relay and ATM.
+
+00:18:02.465 --> 00:18:06.380
+The lecture says: we'll next start discussing the basics.
+
+00:18:06.380 --> 00:18:07.960
+This is where we start.
+
+00:18:08.660 --> 00:18:13.601
+Layer three is the network layer, sometimes called the inter-network layer.
+
+00:18:13.601 --> 00:18:19.662
+Its service is to deliver packets to specified destinations using abstract global addresses.
+
+00:18:19.662 --> 00:18:27.239
+Inter-network means across multiple layer-two networks, for example from Ethernet, to WiFi, to Frame Relay, to ATM.
+
+00:18:27.239 --> 00:18:34.025
+The interface is to send packets to specified destinations anywhere, and receive packets for this host.
+
+00:18:34.025 --> 00:18:36.792
+The protocols are responsible for routing.
+
+00:18:36.792 --> 00:18:37.978
+The example is IP.
+
+00:18:37.978 --> 00:18:39.625
+And why only one example?
+
+00:18:39.625 --> 00:18:42.260
+That's the narrow waist, coming up soon.
+
+00:18:42.960 --> 00:18:45.229
+Layer four is the transport layer.
+
+00:18:45.229 --> 00:18:56.709
+Its service is communication between processes: it multiplexes the communication of different programs on a host, and perhaps offers reliable transport and rate adaptation.
+
+00:18:56.709 --> 00:19:05.785
+The interface is to send a message to a specific process at a given destination, and the local process receives the messages sent to it.
+
+00:19:05.785 --> 00:19:11.391
+The protocols handle reliability, flow control, and packetization of large messages.
+
+00:19:11.391 --> 00:19:12.860
+Examples: TCP and UDP.
+
+00:19:12.860 --> 00:19:19.200
+In the lecture's roadmap this layer is marked to be revisited: it comes back in later lectures.
+
+00:19:19.900 --> 00:19:22.390
+Layer five is the application layer.
+
+00:19:22.390 --> 00:19:25.986
+Its service is any service provided to the end user.
+
+00:19:25.986 --> 00:19:29.927
+The interface and the protocol depend on the application.
+
+00:19:29.927 --> 00:19:35.529
+Examples: Skype, SMTP for email, HTTP for the web, the game Halo, and BitTorrent.
+
+00:19:35.529 --> 00:19:41.476
+Like the physical layer, the lecture marks this layer as not the focus of this course.
+
+00:19:42.176 --> 00:19:46.616
+Let's practice with examples, because this is an exam question.
+
+00:19:46.616 --> 00:19:53.452
+Important for the exam: you may get a list of protocols and be asked which layer each belongs to.
+
+00:19:53.452 --> 00:20:07.054
+ALOHA, p-persistent CSMA, CSMA and Ethernet are link layer protocols, because they decide who may use the shared medium: the lecture says the link layer is responsible for Media Access Control.
+
+00:20:07.054 --> 00:20:17.414
+IP is network layer, and the lecture says the network layer is responsible for routing, so routing protocols like RIP and BGP are placed there too.
+
+00:20:17.414 --> 00:20:19.246
+TCP and UDP are transport.
+
+00:20:19.246 --> 00:20:22.136
+FTP, HTTP and SMTP are application layer.
+
+00:20:22.836 --> 00:20:24.106
+Two cases need care.
+
+00:20:24.106 --> 00:20:29.375
+SSL is not in this lecture; it is usually treated as an application layer protocol.
+
+00:20:29.375 --> 00:20:35.724
+And Go-Back-N and Selective Repeat, the reliable transfer protocols, are not in this lecture either.
+
+00:20:35.724 --> 00:20:44.993
+Slide twenty-eight lists reliability under the transport layer, so that is the natural answer, although the link layer can also offer reliability.
+
+00:20:44.993 --> 00:20:47.532
+Whatever you answer, add a short reason.
+
+00:20:48.232 --> 00:20:49.437
+Pause and think.
+
+00:20:49.437 --> 00:20:54.106
+Which layers do Ethernet, IP and UDP belong to, in that order?
+
+00:20:54.106 --> 00:20:56.968
+Pause the video if you need more time.
+
+00:21:01.968 --> 00:21:03.204
+The answer is A.
+
+00:21:03.204 --> 00:21:09.696
+Ethernet is the link layer, IP is the network layer, and UDP is the transport layer.
+
+00:21:10.396 --> 00:21:12.195
+Now a famous picture.
+
+00:21:12.195 --> 00:21:18.706
+On the left, at the top, are application protocols: SMTP, HTTP, DNS and NTP.
+
+00:21:18.706 --> 00:21:24.446
+Below them, TCP serves SMTP and HTTP, while UDP serves DNS and NTP.
+
+00:21:24.446 --> 00:21:27.359
+Both feed into one single box: IP.
+
+00:21:27.359 --> 00:21:33.271
+Below IP are different link technologies: Ethernet, SONET and 802.11.
+
+00:21:33.271 --> 00:21:36.698
+And below them, copper, fiber and radio.
+
+00:21:36.698 --> 00:21:38.154
+Notice the shape.
+
+00:21:38.154 --> 00:21:39.782
+It is an hourglass.
+
+00:21:39.782 --> 00:21:49.292
+There are many protocols above, many technologies below, but just one network-layer protocol in the middle: IP.
+
+00:21:49.292 --> 00:21:53.404
+This is called the narrow waist of the Internet.
+
+00:21:54.104 --> 00:21:55.180
+Why is this good?
+
+00:21:55.180 --> 00:21:58.091
+The narrow waist facilitates interoperability.
+
+00:21:58.091 --> 00:22:03.091
+Every application can run over every link technology, as long as both speak IP.
+
+00:22:03.091 --> 00:22:09.103
+New applications and new link technologies can appear independently, without asking each other.
+
+00:22:09.103 --> 00:22:15.432
+The cost is that the waist is very hard to change, which is the stagnant middle we saw in video one.
+
+00:22:15.432 --> 00:22:20.305
+That also answers the earlier question: why no other examples at layer three?
+
+00:22:20.305 --> 00:22:22.520
+Because there is basically only IP.
+
+00:22:23.220 --> 00:22:26.688
+Now the roadmap, and this answers a question you may have.
+
+00:22:26.688 --> 00:22:28.602
+This is the lecture's own slide.
+
+00:22:28.602 --> 00:22:34.462
+Two layers are marked not the focus of this course: the application layer, and the physical layer.
+
+00:22:34.462 --> 00:22:38.708
+The transport layer is marked to be revisited: we will come back to it.
+
+00:22:38.708 --> 00:22:43.432
+And the network and data link layers are marked as needed to interconnect LANs.
+
+00:22:43.432 --> 00:22:44.628
+These are the focus.
+
+00:22:45.328 --> 00:22:46.295
+In plain words.
+
+00:22:46.295 --> 00:22:51.906
+The physical layer: just a pipe for bits, we won't study how bits are encoded on wires.
+
+00:22:51.906 --> 00:23:02.740
+The application layer: we won't teach how to build applications, though a few application protocols appear along the way as examples of what runs on top of the network.
+
+00:23:02.740 --> 00:23:08.287
+The transport layer: we will return to it later, for reliable delivery and congestion.
+
+00:23:08.287 --> 00:23:15.832
+And the link and network layers are the heart of the course: sharing a LAN, addresses, switches, then IP and routing.
+
+00:23:16.532 --> 00:23:21.122
+For now, the lecture's next slide says our focus is the data link layer.
+
+00:23:21.122 --> 00:23:29.155
+The following videos explain how machines share a wire or a radio channel, then how LAN addresses, Ethernet and switches work.
+
+00:23:29.155 --> 00:23:32.916
+The layers above and below are used as black boxes for now.
+
+00:23:32.916 --> 00:23:34.892
+That is the beauty of layering.
+
+00:23:35.592 --> 00:23:36.921
+A few common mix-ups.
+
+00:23:36.921 --> 00:23:42.743
+Layer one is the physical layer at the bottom, and layer five is the application at the top.
+
+00:23:42.743 --> 00:23:48.628
+Logical communication is not what physically happens: bits only travel at the physical layer.
+
+00:23:48.628 --> 00:23:52.361
+Routers have just three layers: network, link and physical.
+
+00:23:52.361 --> 00:24:00.018
+MAC addresses are link layer, and change at every hop, while IP addresses are network layer and stay the same end to end.
+
+00:24:00.018 --> 00:24:04.891
+A frame in this lecture is a link-layer unit, not the TDM frame of video two.
+
+00:24:04.891 --> 00:24:12.864
+And a protocol is between peers, the same layer on two machines, while an interface is between adjacent layers on one machine.
+
+00:24:13.564 --> 00:24:14.679
+Let's summarize.
+
+00:24:14.679 --> 00:24:20.814
+Modularity hides implementations behind interfaces, and layering is a strict form of it.
+
+00:24:20.814 --> 00:24:27.368
+There are five layers: physical, link, network, transport and application, from bottom to top.
+
+00:24:27.368 --> 00:24:33.154
+Communication is logical between peers, but physically it goes down, across and up.
+
+00:24:33.154 --> 00:24:38.592
+A protocol is syntax plus semantics, and standards come from the IETF as RFCs.
+
+00:24:38.592 --> 00:24:44.657
+Encapsulation adds a header per layer, in the common case fifty-four bytes of overhead.
+
+00:24:44.657 --> 00:24:47.446
+The Internet has a narrow waist: one IP.
+
+00:24:47.446 --> 00:24:53.860
+And the focus of this course is the link and network layers, with transport revisited later.
+
+00:24:54.560 --> 00:24:58.560
+Before video four, close your notes and answer these from memory.
+
+00:24:58.560 --> 00:25:03.729
+One: name the five layers from bottom to top, and say which two exist only at hosts.
+
+00:25:03.729 --> 00:25:08.590
+Two: what is the difference between the syntax and the semantics of a protocol?
+
+00:25:08.590 --> 00:25:09.575
+Give an example.
+
+00:25:09.575 --> 00:25:16.406
+Three: what is added at each layer as a message goes down the stack, and how many bytes are the common headers?
+
+00:25:16.406 --> 00:25:21.082
+In the next video we start the link layer: how many machines share one wire.
+
+00:25:21.082 --> 00:25:21.944
+See you there.
+

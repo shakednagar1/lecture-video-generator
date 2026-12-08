@@ -1,0 +1,1184 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.003
+Welcome to Introduction to Machine Learning.
+
+00:00:03.003 --> 00:00:08.601
+This is lecture one, video three: the math toolkit, based on the first recitation.
+
+00:00:08.601 --> 00:00:14.881
+No prophets and no data here: this is the calculus language almost every later video speaks.
+
+00:00:14.881 --> 00:00:22.662
+We cover derivatives, gradients, finding the lowest point, Jacobians, the chain rule, backpropagation and softmax.
+
+00:00:22.662 --> 00:00:29.352
+No school calculus is needed: we explain every symbol and solve every exercise with small numbers.
+
+00:00:30.352 --> 00:00:31.431
+Today's question.
+
+00:00:31.431 --> 00:00:36.700
+Learning means choosing the settings of some knobs so that the error becomes small.
+
+00:00:36.700 --> 00:00:41.842
+If I nudge one knob a tiny amount, does the error go up or down, and by how much?
+
+00:00:41.842 --> 00:00:45.016
+That is a derivative; with many knobs, a gradient.
+
+00:00:45.016 --> 00:00:50.920
+These are the tools of gradient descent, linear and logistic regression, and backpropagation.
+
+00:00:51.620 --> 00:00:52.659
+Where are we?
+
+00:00:52.659 --> 00:00:53.618
+Foundations.
+
+00:00:53.618 --> 00:00:58.014
+Videos one and two covered prophets, risk, ERM and PAC.
+
+00:00:58.014 --> 00:01:02.411
+This video is a tool break: pure math, no learning yet.
+
+00:01:02.411 --> 00:01:05.368
+One number in, one out: a derivative.
+
+00:01:05.368 --> 00:01:07.686
+Many in, one out: a gradient.
+
+00:01:07.686 --> 00:01:10.084
+Many in, many out: a Jacobian.
+
+00:01:10.084 --> 00:01:12.802
+The chain rule connects all three.
+
+00:01:12.802 --> 00:01:19.436
+The exercises come from the first recitation and part A of the first home exercise.
+
+00:01:20.136 --> 00:01:21.165
+The vocabulary.
+
+00:01:21.165 --> 00:01:27.816
+A function f takes an input and returns an output: f of x equals x squared turns three into nine.
+
+00:01:27.816 --> 00:01:35.016
+A vector is a list of numbers, like three and four; R to the d is the set of all lists of d real numbers.
+
+00:01:35.016 --> 00:01:37.690
+A matrix is a grid of rows and columns.
+
+00:01:37.690 --> 00:01:42.696
+And f from R to the m to R to the d eats m numbers and returns d numbers.
+
+00:01:43.396 --> 00:01:45.790
+A vector is an arrow from the origin.
+
+00:01:45.790 --> 00:01:47.408
+Here x is three and four.
+
+00:01:47.408 --> 00:01:59.572
+Its length, called the norm and written with two vertical bars, comes from Pythagoras: the square root of three squared plus four squared, which is the square root of twenty-five, so five.
+
+00:02:00.272 --> 00:02:02.707
+Another vector, w, is one and two.
+
+00:02:02.707 --> 00:02:10.658
+The dot product of w and x multiplies matching entries and adds: one times three plus two times four is eleven.
+
+00:02:10.658 --> 00:02:18.608
+The little T on w means transpose: it turns a column into a row, so that a row times a column gives one number.
+
+00:02:19.308 --> 00:02:24.745
+The squared norm of x is x dotted with itself: three squared plus four squared, twenty-five.
+
+00:02:24.745 --> 00:02:32.724
+It is the sum of the squares of the entries, and it is everywhere, because squared errors are the most common loss in machine learning.
+
+00:02:33.424 --> 00:02:35.807
+More notation: the big sigma, a sum.
+
+00:02:35.807 --> 00:02:41.832
+It adds the same kind of term while a counter i runs from the start value to the end value.
+
+00:02:41.832 --> 00:02:46.864
+The dot product of w and x is the sum over i from one to d of w i times x i.
+
+00:02:47.564 --> 00:02:48.610
+A tiny case.
+
+00:02:48.610 --> 00:02:54.710
+Take w equal to two, minus one, three, and x equal to four, five, one.
+
+00:02:54.710 --> 00:03:00.548
+The first term, for i equal one, is two times four, which is eight.
+
+00:03:01.248 --> 00:03:05.472
+For i equal two: minus one times five, which is minus five.
+
+00:03:06.172 --> 00:03:10.084
+For i equal three: three times one, which is three.
+
+00:03:10.784 --> 00:03:14.072
+Add them: eight minus five plus three equals six.
+
+00:03:14.072 --> 00:03:17.024
+That is the whole meaning of the sum symbol.
+
+00:03:17.724 --> 00:03:20.868
+Last ingredient: a matrix times a vector.
+
+00:03:20.868 --> 00:03:24.856
+A has three rows and two columns, x has two numbers.
+
+00:03:24.856 --> 00:03:26.774
+We say A is three by two.
+
+00:03:26.774 --> 00:03:31.452
+The product has one number for every row of A: three numbers.
+
+00:03:32.152 --> 00:03:38.848
+Output one is row one of A dotted with x: one times three plus two times minus one, which is one.
+
+00:03:39.548 --> 00:03:46.412
+Output two is row two dotted with x: three times three plus four times minus one, which is five.
+
+00:03:47.112 --> 00:03:53.928
+Output three is row three dotted with x: five times three plus six times minus one, which is nine.
+
+00:03:54.628 --> 00:03:56.756
+So A times x is one, five, nine.
+
+00:03:56.756 --> 00:04:02.873
+The shape rule: a three-by-two matrix times a two-by-one vector gives a three-by-one vector.
+
+00:04:02.873 --> 00:04:06.064
+The two inner numbers must match, and disappear.
+
+00:04:06.064 --> 00:04:11.716
+We will check shapes like this all the time; it is the easiest way to catch mistakes.
+
+00:04:12.416 --> 00:04:13.647
+Now the derivative.
+
+00:04:13.647 --> 00:04:20.902
+Think of a car: the odometer tells how far you are, the speedometer how fast the odometer is changing right now.
+
+00:04:20.902 --> 00:04:28.675
+The derivative is the speedometer of a function: how fast the output changes when you change the input by a tiny amount.
+
+00:04:28.675 --> 00:04:32.432
+Positive means up, negative means down, large means steep.
+
+00:04:33.132 --> 00:04:34.833
+The precise definition.
+
+00:04:34.833 --> 00:04:42.301
+The derivative of f at x is the limit, as a goes to zero, of f of x plus a, minus f of x, all over a.
+
+00:04:42.301 --> 00:04:48.438
+In words: increase x by a tiny a, see how much the output changes, and divide by a.
+
+00:04:48.438 --> 00:04:54.132
+That ratio is a slope; letting a shrink to zero gives the slope at exactly x.
+
+00:04:54.832 --> 00:04:55.985
+With real numbers.
+
+00:04:55.985 --> 00:05:01.302
+The function is x squared, and we stand at x equal three, where the height is nine.
+
+00:05:01.302 --> 00:05:08.412
+Nudge a equal to one: the height becomes sixteen, and the ratio is sixteen minus nine over one, which is seven.
+
+00:05:08.412 --> 00:05:12.256
+That is the slope of the orange line through the two points.
+
+00:05:12.956 --> 00:05:23.276
+Nudge by a half: the height at three and a half is twelve point two five, and the ratio is three point two five over a half, which is six point five.
+
+00:05:23.976 --> 00:05:29.421
+Nudge by a tenth: nine point six one minus nine over zero point one is six point one.
+
+00:05:29.421 --> 00:05:32.880
+The secant lines are rotating toward one special line.
+
+00:05:33.580 --> 00:05:40.519
+In the limit, a goes to zero, and the secant becomes the tangent: the line that just touches the curve.
+
+00:05:40.519 --> 00:05:42.203
+Its slope is exactly six.
+
+00:05:42.203 --> 00:05:46.245
+And six is two times three, which is the rule for x squared.
+
+00:05:46.245 --> 00:05:48.940
+So the derivative of x squared is two x.
+
+00:05:49.640 --> 00:05:52.708
+We do not compute limits by hand every time.
+
+00:05:52.708 --> 00:05:54.311
+A few rules are enough.
+
+00:05:54.311 --> 00:06:01.004
+First, the power rule: the derivative of x to the power n is n times x to the power n minus one.
+
+00:06:01.004 --> 00:06:03.584
+So x cubed has slope three x squared.
+
+00:06:04.284 --> 00:06:12.180
+Second, a constant factor just comes along: five x squared has slope five times two x, which is ten x.
+
+00:06:12.880 --> 00:06:19.984
+Third, a sum is differentiated term by term: x squared plus three x has slope two x plus three.
+
+00:06:20.684 --> 00:06:29.887
+Fourth, e to the x is its own derivative, and a constant, anything that does not depend on x, has derivative zero, because it never changes.
+
+00:06:29.887 --> 00:06:32.780
+That last fact will matter most in a moment.
+
+00:06:33.480 --> 00:06:39.477
+Real models have many knobs, so we need functions of several numbers: f from R to the d to R.
+
+00:06:39.477 --> 00:06:44.700
+The slide's example: f of x and y equals x squared plus x y plus three y squared.
+
+00:06:44.700 --> 00:06:51.471
+Picture the height of a bowl above the floor; the picture shows the top view, with rings of equal height.
+
+00:06:51.471 --> 00:06:53.664
+The lowest point is at the center.
+
+00:06:54.364 --> 00:06:57.125
+Stand at the point x equal one, y equal two.
+
+00:06:57.125 --> 00:07:00.703
+The height is one plus two plus twelve, which is fifteen.
+
+00:07:00.703 --> 00:07:04.468
+Now there are two directions in which we can nudge: x and y.
+
+00:07:04.468 --> 00:07:06.916
+We must ask about each knob separately.
+
+00:07:07.616 --> 00:07:16.898
+The partial derivative with respect to x, written with a curly d: nudge x a tiny amount while y stays frozen, and look at the slope.
+
+00:07:16.898 --> 00:07:19.921
+Freezing y means treating it as a constant.
+
+00:07:19.921 --> 00:07:25.898
+The derivative of x squared is two x, of x times y is y, and three y squared is zero.
+
+00:07:25.898 --> 00:07:27.656
+The answer: two x plus y.
+
+00:07:28.356 --> 00:07:30.617
+With respect to y, freeze x.
+
+00:07:30.617 --> 00:07:33.604
+Now x squared is a constant, so zero.
+
+00:07:33.604 --> 00:07:35.058
+x times y gives x.
+
+00:07:35.058 --> 00:07:37.641
+And three y squared gives six y.
+
+00:07:37.641 --> 00:07:39.660
+The answer: x plus six y.
+
+00:07:40.360 --> 00:07:45.640
+At the point one, two: the x slope is two times one plus two, which is four.
+
+00:07:45.640 --> 00:07:49.600
+The y slope is one plus six times two, which is thirteen.
+
+00:07:50.300 --> 00:07:51.863
+The precise definition.
+
+00:07:51.863 --> 00:07:58.860
+The partial derivative of f with respect to x i is the same limit, but we add a only to the i-th input.
+
+00:07:58.860 --> 00:08:08.507
+The standard basis vector e i has a one in position i and zeros elsewhere, so x plus a e i adds a to entry i and leaves everything else alone.
+
+00:08:08.507 --> 00:08:11.972
+That is what 'other variables stay constant' means.
+
+00:08:12.672 --> 00:08:17.327
+Let's verify with actual nudges at one, two, where f is fifteen.
+
+00:08:17.327 --> 00:08:25.255
+Nudge x by a hundredth: f becomes fifteen point zero four zero one, ratio four point zero one, close to four.
+
+00:08:25.255 --> 00:08:34.056
+Nudge y by a hundredth: f becomes fifteen point one three zero three, ratio thirteen point zero three, close to thirteen.
+
+00:08:34.756 --> 00:08:35.464
+Both match.
+
+00:08:35.464 --> 00:08:46.792
+A note from the slide: the max of x one up to x d is also a function of many inputs, but it is not differentiable where two inputs tie for the largest, because the slope jumps.
+
+00:08:46.792 --> 00:08:50.332
+Remember this for the ReLU function in neural networks.
+
+00:08:51.032 --> 00:08:52.044
+Now the gradient.
+
+00:08:52.044 --> 00:08:54.663
+Imagine standing on a hillside in thick fog.
+
+00:08:54.663 --> 00:08:59.723
+You cannot see the valley, but you feel the slope under your feet in every direction.
+
+00:08:59.723 --> 00:09:04.544
+The gradient is the arrow pointing straight uphill, its length telling how steep.
+
+00:09:04.544 --> 00:09:12.104
+Walking the opposite way is the fastest way down: that is gradient descent, which will train almost every model in this course.
+
+00:09:12.804 --> 00:09:21.463
+The gradient of f, written with an upside-down triangle called nabla, is the vector of all the partial derivatives, one per input.
+
+00:09:21.463 --> 00:09:27.791
+For our bowl: two x plus y, and x plus six y; at the point one, two, the vector four, thirteen.
+
+00:09:27.791 --> 00:09:34.452
+The slide claims, and asks us to think why: the gradient points in the direction of steepest ascent.
+
+00:09:35.152 --> 00:09:36.157
+Let's see why.
+
+00:09:36.157 --> 00:09:40.390
+Choose a direction u of length one, and walk one tiny step.
+
+00:09:40.390 --> 00:09:44.480
+The function changes by about the gradient dotted with u.
+
+00:09:44.480 --> 00:09:49.360
+Walk east, u equal one, zero: the change is four times one, so four.
+
+00:09:50.060 --> 00:09:53.111
+Walk north, u equal zero, one: thirteen.
+
+00:09:53.111 --> 00:09:57.764
+North is much steeper than east, as the gradient entries say.
+
+00:09:58.464 --> 00:10:06.400
+Now walk in the direction of the gradient itself, four, thirteen divided by its length, which is about thirteen point six.
+
+00:10:06.400 --> 00:10:10.238
+The rate is the length of the gradient: thirteen point six.
+
+00:10:10.238 --> 00:10:12.840
+That is better than both east and north.
+
+00:10:13.540 --> 00:10:18.238
+A sideways direction, perpendicular to the gradient: the rate is zero.
+
+00:10:18.238 --> 00:10:20.788
+You walk along a ring of equal height.
+
+00:10:21.488 --> 00:10:26.960
+And the opposite direction gives minus thirteen point six: the steepest descent.
+
+00:10:27.660 --> 00:10:35.343
+In general, the dot product of the gradient and u equals the length of the gradient times the cosine of the angle between them.
+
+00:10:35.343 --> 00:10:39.759
+The cosine is at most one, and equals one exactly when the angle is zero.
+
+00:10:39.759 --> 00:10:45.204
+So no direction beats the gradient's own, and minus the gradient is the steepest way down.
+
+00:10:45.904 --> 00:10:49.538
+The first recitation exercise, slide seven.
+
+00:10:49.538 --> 00:10:57.229
+Let w be fixed, and f of x equal w transpose x: w one times x one plus up to w d times x d.
+
+00:10:57.229 --> 00:10:59.173
+Find the gradient of f.
+
+00:10:59.173 --> 00:11:00.272
+Try it first.
+
+00:11:00.272 --> 00:11:07.456
+A hint: if f is five x one minus two x two, what is the slope in x one, and in x two?
+
+00:11:08.156 --> 00:11:11.244
+Step one: write the dot product as a sum.
+
+00:11:11.244 --> 00:11:15.764
+f of x equals the sum over i from one to d of w i times x i.
+
+00:11:16.464 --> 00:11:23.568
+Step two: choose one input, x j, and differentiate the sum term by term, using the sum rule.
+
+00:11:24.268 --> 00:11:26.338
+Step three: look at each term.
+
+00:11:26.338 --> 00:11:30.960
+Only the term with i equal to j contains x j, and its slope is w j.
+
+00:11:30.960 --> 00:11:37.996
+All the other terms contain other variables, which are treated as constants, so their slopes are zero.
+
+00:11:38.696 --> 00:11:43.523
+Step four: the j-th partial derivative is w j, for every j.
+
+00:11:43.523 --> 00:11:45.323
+Stacking them gives w.
+
+00:11:45.323 --> 00:11:55.058
+So the gradient of w transpose x is simply w, the same everywhere: the vector version of 'the slope of w times x is w'.
+
+00:11:55.058 --> 00:12:01.112
+With w equal two, minus one, three, the gradient is two, minus one, three.
+
+00:12:01.812 --> 00:12:06.035
+Exercise two, slide eight: the gradient of the squared norm.
+
+00:12:06.035 --> 00:12:10.399
+f of x is x one squared plus x two squared, up to x d squared.
+
+00:12:10.399 --> 00:12:15.116
+Each term has one variable, so each partial derivative is ordinary.
+
+00:12:15.116 --> 00:12:22.788
+By the power rule, the slope of x j squared is two x j, and every other term is constant with respect to x j.
+
+00:12:23.488 --> 00:12:28.073
+So the j-th partial derivative is two x j, and the gradient is two x.
+
+00:12:28.073 --> 00:12:34.119
+Important for the exam: the gradient of a squared norm appears in every squared-error loss.
+
+00:12:34.119 --> 00:12:41.694
+For three, four it is six, eight, pointing away from the origin: the squared length grows fastest walking outward.
+
+00:12:41.694 --> 00:12:45.880
+A variant: one half of the squared norm has gradient exactly x.
+
+00:12:46.580 --> 00:12:48.018
+Pause and think.
+
+00:12:48.018 --> 00:12:52.063
+f of x is the squared norm in two dimensions.
+
+00:12:52.063 --> 00:12:56.468
+What is its gradient at the point one, minus two?
+
+00:12:56.468 --> 00:13:03.300
+Is it A, one, minus two; B, two, minus four; C, two, four; or D, five, five?
+
+00:13:03.300 --> 00:13:06.716
+Pause the video if you need more time.
+
+00:13:11.716 --> 00:13:12.787
+The answer is B.
+
+00:13:12.787 --> 00:13:17.742
+The gradient of the squared norm is two times x, which is two, minus four.
+
+00:13:17.742 --> 00:13:23.500
+Option A would be the gradient of one half the squared norm, and option D is nonsense.
+
+00:13:24.200 --> 00:13:29.574
+A use of derivatives the course needs again and again: finding the lowest point.
+
+00:13:29.574 --> 00:13:33.739
+A ball in a valley stops where the ground is flat: slope zero.
+
+00:13:33.739 --> 00:13:40.658
+So at the lowest point of a smooth function the derivative is zero, or the gradient is the zero vector.
+
+00:13:40.658 --> 00:13:44.554
+Recipe: write the loss, differentiate, set to zero, solve.
+
+00:13:44.554 --> 00:13:50.600
+But zero slope also happens at a hilltop, so check for a bowl: second derivative positive.
+
+00:13:51.300 --> 00:13:54.433
+A small example you will meet again in K-means.
+
+00:13:54.433 --> 00:14:00.032
+Three data points on a line: one, two and six, and a single centre c that fits them.
+
+00:14:00.032 --> 00:14:04.298
+The loss L of c adds the squared distances from c to each point.
+
+00:14:04.298 --> 00:14:09.564
+Expanding the brackets gives three c squared, minus eighteen c, plus forty-one.
+
+00:14:10.264 --> 00:14:12.456
+This is a bowl in one dimension.
+
+00:14:12.456 --> 00:14:17.936
+For c equal one the loss is zero plus one plus twenty-five, which is twenty-six.
+
+00:14:17.936 --> 00:14:22.525
+For c equal five it is sixteen plus nine plus one, also twenty-six.
+
+00:14:22.525 --> 00:14:26.704
+Two equally bad centres, so the best one must lie in between.
+
+00:14:27.404 --> 00:14:32.010
+Take the derivative: six c minus eighteen, set to zero: c equals three.
+
+00:14:32.010 --> 00:14:35.319
+The loss there is fourteen, the bottom of the bowl.
+
+00:14:35.319 --> 00:14:38.562
+And three is exactly the mean of one, two and six.
+
+00:14:38.562 --> 00:14:52.316
+Important for the exam: this is why the best K-means centre is the mean, and the same set-the-derivative-to-zero step solves the KL question in the lecturer's Moed B, question four, and the ridge regression closed form.
+
+00:14:53.016 --> 00:14:56.276
+The same argument works for any number of points.
+
+00:14:56.276 --> 00:15:00.600
+The loss is the sum over i from one to N of x i minus c, squared.
+
+00:15:01.300 --> 00:15:03.529
+Differentiate with respect to c.
+
+00:15:03.529 --> 00:15:10.771
+The slope of x i minus c, squared, is two times c minus x i, by the power rule, since x i is a constant.
+
+00:15:10.771 --> 00:15:17.596
+Adding N copies of two c gives two N c, and what is left is minus two times the sum of the points.
+
+00:15:18.296 --> 00:15:27.185
+Set this to zero and divide by two N: the best centre is one over N times the sum of the points, which is simply their average.
+
+00:15:27.185 --> 00:15:31.664
+With one, two, six: nine divided by three is three, as we found.
+
+00:15:32.364 --> 00:15:37.453
+And the second derivative, the slope of the slope, is two N, which is positive.
+
+00:15:37.453 --> 00:15:43.572
+So the function is a bowl, and the point where the slope is zero is its minimum, not a maximum.
+
+00:15:44.272 --> 00:15:45.564
+Next, the Jacobian.
+
+00:15:45.564 --> 00:15:49.372
+Picture a mixing desk: sliders as inputs, output meters.
+
+00:15:49.372 --> 00:15:53.112
+Each meter reacts to each slider by a different amount.
+
+00:15:53.112 --> 00:16:03.040
+Write all the reactions in a table, one row per meter and one column per slider: that is the Jacobian, the gradient idea extended to many outputs.
+
+00:16:03.740 --> 00:16:11.366
+A function with several outputs, from R to the m to R to the d, is d ordinary functions stacked: f of x is f one of x up to f d of x.
+
+00:16:11.366 --> 00:16:13.373
+Here two inputs feed three outputs.
+
+00:16:13.373 --> 00:16:19.108
+A warning: on slide nine the input size is m and the output d, but on slide twelve the roles change.
+
+00:16:19.108 --> 00:16:21.860
+Always check which is input and which is output.
+
+00:16:22.560 --> 00:16:23.654
+The definition.
+
+00:16:23.654 --> 00:16:30.070
+The Jacobian of f is a matrix with d rows, one per output, and m columns, one per input.
+
+00:16:30.070 --> 00:16:35.393
+Entry i, j is the partial derivative of output i with respect to input j.
+
+00:16:35.393 --> 00:16:38.455
+So row i is the gradient of f i, as a row.
+
+00:16:38.455 --> 00:16:43.705
+With one output, the Jacobian is a single row: the gradient on its side.
+
+00:16:43.705 --> 00:16:45.528
+Shape: outputs by inputs.
+
+00:16:46.228 --> 00:16:51.056
+In the picture each line between an input and an output is one partial derivative.
+
+00:16:51.056 --> 00:16:57.532
+The first cell of the matrix, row one and column one, says how much output one reacts to a nudge of input one.
+
+00:16:58.232 --> 00:17:02.734
+Row two and column two: how much output two reacts to input two.
+
+00:17:02.734 --> 00:17:05.336
+Each cell is one line in the diagram.
+
+00:17:06.036 --> 00:17:08.921
+And a whole row is the gradient of one output.
+
+00:17:08.921 --> 00:17:13.812
+The highlighted row two is the gradient of f two, with respect to both inputs.
+
+00:17:14.512 --> 00:17:20.001
+Slide eleven: the Jacobian of f of x equals A x, with A a d by m matrix.
+
+00:17:20.001 --> 00:17:22.822
+Output i is row i of A dotted with x.
+
+00:17:22.822 --> 00:17:29.074
+By the first exercise, the gradient of a dot product with a fixed row is that row.
+
+00:17:29.074 --> 00:17:33.496
+So row i of the Jacobian is row i of A: the Jacobian is A.
+
+00:17:33.496 --> 00:17:34.792
+Now with numbers.
+
+00:17:35.492 --> 00:17:39.077
+Take A with rows one two, three four, five six.
+
+00:17:39.077 --> 00:17:50.060
+The three outputs are f one equals x one plus two x two, f two equals three x one plus four x two, and f three equals five x one plus six x two.
+
+00:17:50.760 --> 00:17:55.024
+Differentiate each output with respect to each input.
+
+00:17:55.024 --> 00:17:59.529
+In f one, the slope in x one is one and in x two is two.
+
+00:17:59.529 --> 00:18:01.540
+In f two: three and four.
+
+00:18:01.540 --> 00:18:03.551
+In f three: five and six.
+
+00:18:03.551 --> 00:18:06.528
+The Jacobian is exactly the matrix A.
+
+00:18:07.228 --> 00:18:16.579
+That is no accident: row one of the Jacobian is the gradient of one x one plus two x two, which by the earlier exercise is the vector one, two.
+
+00:18:16.579 --> 00:18:18.148
+Same for the other rows.
+
+00:18:18.848 --> 00:18:22.433
+So the Jacobian of x to A x is A, at every point.
+
+00:18:22.433 --> 00:18:27.920
+This is the matrix version of a familiar fact: the slope of c times x is c.
+
+00:18:28.620 --> 00:18:32.270
+A non-linear example from the first home exercise.
+
+00:18:32.270 --> 00:18:42.051
+Two inputs sigma one and sigma two, three outputs: sigma one times sigma two, sigma one squared plus sigma two squared, and sigma one.
+
+00:18:42.051 --> 00:18:44.679
+Output one: sigma two and sigma one.
+
+00:18:44.679 --> 00:18:47.891
+Output two: two sigma one and two sigma two.
+
+00:18:47.891 --> 00:18:53.220
+Output three is just sigma one: one and zero, since it ignores sigma two.
+
+00:18:53.920 --> 00:18:59.796
+At the point sigma equal one, two, put the numbers in: the first row is two, one.
+
+00:18:59.796 --> 00:19:01.827
+The second row is two, four.
+
+00:19:01.827 --> 00:19:03.786
+The third row is one, zero.
+
+00:19:03.786 --> 00:19:10.024
+This is a three by two matrix, three outputs by two inputs, as the shape rule demands.
+
+00:19:10.724 --> 00:19:13.956
+Read the rows: each is the gradient of one output.
+
+00:19:13.956 --> 00:19:21.068
+Row three, one and zero, says that the third output rises one for one with sigma one and is deaf to sigma two.
+
+00:19:21.768 --> 00:19:22.842
+Keep this matrix.
+
+00:19:22.842 --> 00:19:27.960
+In the chain rule chapter, we will use it to finish question one of the exercise.
+
+00:19:28.660 --> 00:19:31.249
+The most important tool: the chain rule.
+
+00:19:31.249 --> 00:19:32.219
+Think of gears.
+
+00:19:32.219 --> 00:19:39.726
+Gear A turns B twice as fast, and B turns C three times as fast, so A turns C six times as fast: the rates multiply.
+
+00:19:39.726 --> 00:19:46.780
+The chain rule says the same for functions: the slope of the whole is the product of the slopes of the steps.
+
+00:19:46.780 --> 00:19:52.540
+Neural networks are long chains of functions, which is what makes training them possible.
+
+00:19:53.240 --> 00:20:02.402
+The one-variable theorem: if h of x equals f of g of x, then h prime of x equals f prime of g of x, times g prime of x.
+
+00:20:02.402 --> 00:20:08.715
+An example from the recitation notes: h of x equals x squared plus one, all cubed.
+
+00:20:08.715 --> 00:20:13.488
+Two steps: u equals x squared plus one, then h equals u cubed.
+
+00:20:13.488 --> 00:20:16.568
+At x equal one, u is two and h is eight.
+
+00:20:17.268 --> 00:20:21.204
+The first step has slope two x, which is two at x equal one.
+
+00:20:21.904 --> 00:20:24.912
+The second step has slope three u squared.
+
+00:20:24.912 --> 00:20:30.212
+Careful: it is evaluated at u, the output of the first step, which is two.
+
+00:20:30.212 --> 00:20:30.928
+So twelve.
+
+00:20:31.628 --> 00:20:34.600
+Multiply: twelve times two is twenty-four.
+
+00:20:34.600 --> 00:20:44.012
+In the symbols: three times x squared plus one squared, times two x, which at x equal one is three times four times two, twenty-four.
+
+00:20:44.712 --> 00:20:56.406
+A sanity check with a real nudge: moving x from one to one point zero zero one moves u by point zero zero two and h by about point zero two four, so slope twenty-four.
+
+00:20:56.406 --> 00:20:57.456
+The rule works.
+
+00:20:58.156 --> 00:21:00.490
+The vector version, Theorem 2.2.
+
+00:21:00.490 --> 00:21:05.961
+Let g map R to the k into R to the d, and f map R to the d into R to the m.
+
+00:21:05.961 --> 00:21:14.788
+Then f of g of x has the Jacobian of f at g of x, times the Jacobian of g at x: a matrix product, so the shapes must fit.
+
+00:21:15.488 --> 00:21:19.442
+The Jacobian of f is m by d: m outputs, d inputs.
+
+00:21:19.442 --> 00:21:21.702
+The Jacobian of g is d by k.
+
+00:21:21.702 --> 00:21:27.512
+The d inputs of f are exactly the d outputs of g, so the shapes line up.
+
+00:21:28.212 --> 00:21:34.663
+The product has the number of rows of the first and the number of columns of the second: m by k.
+
+00:21:34.663 --> 00:21:38.628
+That is the Jacobian of the composite: m outputs, k inputs.
+
+00:21:39.328 --> 00:21:42.699
+In one line: m by d, times d by k, gives m by k.
+
+00:21:42.699 --> 00:21:48.106
+If the middle numbers do not match, you wrote the product in the wrong order.
+
+00:21:48.106 --> 00:21:51.688
+Checking shapes is your best friend in this course.
+
+00:21:52.388 --> 00:22:00.156
+One detail that is easy to forget: the outer Jacobian is evaluated at g of x, the inner function's output, not at x.
+
+00:22:00.156 --> 00:22:06.116
+In the one-variable example, the slope three u squared used u equal two, not x equal one.
+
+00:22:06.816 --> 00:22:19.210
+Slide thirteen brings everything together: the gradient of f of x equals the squared norm of A x minus y, with A a d by k matrix, x with k numbers and y fixed with d numbers.
+
+00:22:19.210 --> 00:22:25.478
+This is the squared error of a linear model, the loss of linear regression in video ten.
+
+00:22:25.478 --> 00:22:31.176
+The plan: split f into an inner and an outer step, find each Jacobian, multiply.
+
+00:22:31.876 --> 00:22:33.829
+The input x has k numbers.
+
+00:22:33.829 --> 00:22:38.262
+The inner step g computes A x minus y, a list of d numbers.
+
+00:22:38.262 --> 00:22:42.394
+The outer step takes the squared norm of g, one number.
+
+00:22:42.394 --> 00:22:43.972
+Two steps in a chain.
+
+00:22:44.672 --> 00:22:46.345
+Inner Jacobian first.
+
+00:22:46.345 --> 00:22:49.931
+By the A x example, the Jacobian of A x is A.
+
+00:22:49.931 --> 00:22:55.508
+The constant y has no x in it, so its slope is zero and it disappears.
+
+00:22:55.508 --> 00:23:00.368
+So the Jacobian of g with respect to x is A, a d by k matrix.
+
+00:23:01.068 --> 00:23:02.148
+Outer Jacobian.
+
+00:23:02.148 --> 00:23:06.396
+By exercise two, the gradient of the squared norm is two g.
+
+00:23:06.396 --> 00:23:14.460
+A Jacobian of a one-output function is the gradient laid on its side, so it is two g transposed, a one by d row.
+
+00:23:15.160 --> 00:23:20.181
+Chain rule: multiply, outer evaluated at g of x, times inner.
+
+00:23:20.181 --> 00:23:25.450
+The Jacobian of f is two times A x minus y, transposed, times A.
+
+00:23:25.450 --> 00:23:29.318
+Shapes: one by d, times d by k, gives one by k.
+
+00:23:29.318 --> 00:23:33.352
+A row, as it should be for a one-output function.
+
+00:23:34.052 --> 00:23:36.929
+The gradient is the transpose of that row.
+
+00:23:36.929 --> 00:23:47.271
+Transposing a product reverses the order and transposes each factor: two times A transposed, times A x minus y: a k by one column, one slope per input.
+
+00:23:47.271 --> 00:24:00.764
+Important for the exam: setting it to zero gives the closed form of linear and ridge regression; the same differentiate-and-set-to-zero pattern appears in K-means and in the lecturer's Moed B KL question.
+
+00:24:01.464 --> 00:24:04.590
+Let's test the formula with small numbers.
+
+00:24:04.590 --> 00:24:10.992
+Take A equal to one two, three four, y equal one, one, and the point x equal one, one.
+
+00:24:11.692 --> 00:24:16.937
+First A x: one plus two is three, three plus four is seven.
+
+00:24:16.937 --> 00:24:20.404
+Subtract y: the residual g is two, six.
+
+00:24:21.104 --> 00:24:26.768
+The transpose of A swaps rows and columns: one, three, then two, four.
+
+00:24:27.468 --> 00:24:38.315
+Multiply: first entry one times two plus three times six equals twenty, second entry two times two plus four times six equals twenty-eight.
+
+00:24:38.315 --> 00:24:40.500
+Times two: forty, fifty-six.
+
+00:24:41.200 --> 00:24:49.734
+Direct check: f is x one plus two x two minus one, squared, plus three x one plus four x two minus one, squared.
+
+00:24:49.734 --> 00:24:57.506
+The derivative with respect to x one is two times two times one plus two times six times three: forty.
+
+00:24:57.506 --> 00:25:01.850
+With respect to x two: eight plus forty-eight, fifty-six.
+
+00:25:01.850 --> 00:25:02.764
+Same answer.
+
+00:25:02.764 --> 00:25:07.336
+A diagonal matrix A equal to diag one, two gives zero, four.
+
+00:25:08.036 --> 00:25:10.526
+We finish the home exercise, part A.
+
+00:25:10.526 --> 00:25:19.243
+Question one point one: h of sigma is one half of the squared norm of f of sigma minus y, with f mapping a vector to a vector.
+
+00:25:19.243 --> 00:25:22.425
+Find the gradient of h with the Jacobian of f.
+
+00:25:22.425 --> 00:25:29.413
+Slide thirteen again: the outer function has gradient g, the inner, f minus y, has the Jacobian of f.
+
+00:25:29.413 --> 00:25:34.532
+So the gradient is the Jacobian of f transposed, times f of sigma minus y.
+
+00:25:35.232 --> 00:25:42.361
+Question one point two: evaluate it at sigma equal one, two, with y equal one, one, one.
+
+00:25:42.361 --> 00:25:53.702
+f of sigma is sigma one times sigma two, which is two; sigma one squared plus sigma two squared, which is five; and sigma one, which is one.
+
+00:25:53.702 --> 00:25:58.320
+So f is two, five, one, and f minus y is one, four, zero.
+
+00:25:59.020 --> 00:26:05.361
+The Jacobian at this point is the matrix we computed: two one, two four, one zero.
+
+00:26:05.361 --> 00:26:12.940
+Its transpose has three columns: two, two, one in the first row and one, four, zero in the second.
+
+00:26:13.640 --> 00:26:16.776
+Multiply by the vector one, four, zero.
+
+00:26:16.776 --> 00:26:22.726
+First entry: two times one, plus two times four, plus one times zero: ten.
+
+00:26:22.726 --> 00:26:28.355
+Second entry: one times one plus four times four plus zero: seventeen.
+
+00:26:28.355 --> 00:26:30.848
+The gradient is ten, seventeen.
+
+00:26:31.548 --> 00:26:37.177
+A common slip: forgetting that the norm is squared, and differentiating it like a plain length.
+
+00:26:37.177 --> 00:26:43.812
+The one half cancels the two that comes from the square, so the gradient of one half the squared norm is just g.
+
+00:26:43.812 --> 00:26:49.500
+The answer is the vector ten, seventeen, which also matches a numerical check with small nudges.
+
+00:26:50.200 --> 00:26:51.406
+Pause and think.
+
+00:26:51.406 --> 00:27:00.154
+The inner function g maps four numbers to three numbers, and the outer function f maps three numbers to two numbers.
+
+00:27:00.154 --> 00:27:03.848
+What is the shape of the Jacobian of f of g of x?
+
+00:27:03.848 --> 00:27:09.655
+Is it A, three by three; B, two by four; C, four by two; or D, three by four?
+
+00:27:09.655 --> 00:27:12.520
+Pause the video if you need more time.
+
+00:27:17.520 --> 00:27:18.721
+The answer is B.
+
+00:27:18.721 --> 00:27:28.475
+The Jacobian of f is two by three, the Jacobian of g is three by four, and the product is two by four: two outputs by four inputs.
+
+00:27:28.475 --> 00:27:30.576
+The middle three disappears.
+
+00:27:31.276 --> 00:27:33.898
+Another use of the chain rule, on exams.
+
+00:27:33.898 --> 00:27:43.729
+A neural network is a chain of simple operations, and backpropagation, video fourteen, applies the chain rule node by node, from the output backwards.
+
+00:27:43.729 --> 00:27:48.185
+Each node multiplies the gradient from its right by its local slope.
+
+00:27:48.185 --> 00:27:51.266
+A plus node copies the gradient to both inputs.
+
+00:27:51.266 --> 00:27:55.526
+A times node gives each input the gradient times the other input.
+
+00:27:55.526 --> 00:27:59.000
+A one over x node has slope minus one over x squared.
+
+00:27:59.000 --> 00:28:01.228
+Now the lecturer's Moed A, question four.
+
+00:28:01.928 --> 00:28:08.898
+The graph computes one over one plus the quantity w zero x zero plus w one x one plus w two.
+
+00:28:08.898 --> 00:28:14.883
+With w zero one, x zero three, w one two, x one minus two, and w two minus one.
+
+00:28:14.883 --> 00:28:27.080
+Forward: the products are three and minus four, their sum is minus one, adding w two gives minus two, adding one gives minus one, and one over that is minus one.
+
+00:28:27.780 --> 00:28:28.377
+Backward.
+
+00:28:28.377 --> 00:28:31.828
+The output's gradient with respect to itself is one.
+
+00:28:31.828 --> 00:28:38.597
+The one over x node has local slope minus one over x squared, which at x equal minus one is minus one.
+
+00:28:38.597 --> 00:28:41.584
+So the gradient entering it, A, is minus one.
+
+00:28:41.584 --> 00:28:45.300
+The plus one node has slope one, so B is also minus one.
+
+00:28:46.000 --> 00:28:53.464
+The next node is a plus: a plus node copies the gradient to both inputs, so C and F are both minus one.
+
+00:28:54.164 --> 00:28:57.764
+Another plus node: D and E are both minus one.
+
+00:28:58.464 --> 00:29:00.545
+The multiplication nodes.
+
+00:29:00.545 --> 00:29:05.872
+For w zero and x zero: upstream minus one times the other input.
+
+00:29:05.872 --> 00:29:10.284
+J, for w zero, is minus one times three: minus three.
+
+00:29:10.284 --> 00:29:12.615
+I, for x zero, is minus one.
+
+00:29:12.615 --> 00:29:20.439
+For w one and x one: H is minus one times minus two: two; G is minus one times two: minus two.
+
+00:29:20.439 --> 00:29:28.680
+These match the official answers: A to F minus one, G minus two, H two, I minus one, J minus three.
+
+00:29:29.380 --> 00:29:33.682
+The last tool: softmax, which turns scores into probabilities.
+
+00:29:33.682 --> 00:29:37.637
+A classifier gives each class a score, possibly negative.
+
+00:29:37.637 --> 00:29:45.963
+Softmax raises e to each score and divides by the total, so every output is between zero and one and they add up to one.
+
+00:29:45.963 --> 00:29:54.844
+It maps R to the d into R to the d, so its derivative is a d by d Jacobian, central for logistic regression and neural networks.
+
+00:29:55.544 --> 00:30:05.720
+With the scores zero, one, two, the exponentials are one, two point seven two, and seven point three nine, and their total is eleven point one one.
+
+00:30:06.420 --> 00:30:13.128
+The probabilities are zero point zero nine, zero point two four five, and zero point six six five.
+
+00:30:13.128 --> 00:30:17.508
+They add up to one, and the biggest score has the biggest share.
+
+00:30:18.208 --> 00:30:23.203
+We need the entry in row i and column j: how output i reacts to score j.
+
+00:30:23.203 --> 00:30:29.656
+Call the denominator Z, the sum of all the exponentials, so S i is e to the x i divided by Z.
+
+00:30:30.356 --> 00:30:39.332
+When we nudge x j, only one term of Z changes, the one with e to the x j, so the derivative of Z with respect to x j is e to the x j.
+
+00:30:40.032 --> 00:30:51.475
+The quotient rule: the derivative of top over bottom is the derivative of the top times the bottom, minus the top times the derivative of the bottom, all over the bottom squared.
+
+00:30:51.475 --> 00:30:59.832
+The derivative of e to the x i with respect to x j is e to the x i if i equals j and zero otherwise: delta i j times e to the x i.
+
+00:31:00.532 --> 00:31:09.388
+Now take the line we just got, and split it into two cases: the diagonal, where i equals j, and the off-diagonal, where they differ.
+
+00:31:10.088 --> 00:31:17.908
+On the diagonal, where i equals j, we get e to the x i times Z, minus e to the two x i, over Z squared.
+
+00:31:17.908 --> 00:31:24.133
+Split into two fractions: S i minus S i squared, which is S i times one minus S i.
+
+00:31:24.133 --> 00:31:25.424
+This is positive.
+
+00:31:26.124 --> 00:31:36.169
+Off the diagonal, the first term is zero, and we are left with minus e to the x i times e to the x j over Z squared, which is minus S i times S j.
+
+00:31:36.169 --> 00:31:41.604
+This is negative: raising the score of class j steals probability from class i.
+
+00:31:42.304 --> 00:31:50.068
+Both cases fit one formula: the Jacobian is the diagonal matrix of S minus the outer product of S with itself.
+
+00:31:50.068 --> 00:31:57.972
+Equivalently, the entry is S i times delta i j minus S j, with delta i j one when i equals j and zero otherwise.
+
+00:31:57.972 --> 00:32:02.560
+Every row adds to zero, because the outputs always add up to one.
+
+00:32:03.260 --> 00:32:10.558
+With our numbers, S equals zero point zero nine, zero point two four five, zero point six six five.
+
+00:32:10.558 --> 00:32:22.868
+The diagonal entries: zero point zero nine times zero point nine one, which is zero point zero eight two; then zero point one eight five, and zero point two two three.
+
+00:32:23.568 --> 00:32:31.786
+Off the diagonal the entries are negative: row one is minus zero point zero two two and minus zero point zero six.
+
+00:32:31.786 --> 00:32:40.149
+Row one adds up to zero point zero eight two minus zero point zero two two minus zero point zero six, which is zero.
+
+00:32:40.149 --> 00:32:42.600
+Every row and column sums to zero.
+
+00:32:43.300 --> 00:32:44.312
+Common mix-ups.
+
+00:32:44.312 --> 00:32:50.382
+The gradient is a column; for a scalar function the Jacobian is the same numbers as a row.
+
+00:32:50.382 --> 00:32:58.139
+In a partial derivative the other variables are constants: they vanish alone, but stay as multipliers in x times y.
+
+00:32:58.139 --> 00:33:04.143
+The Jacobian has outputs as rows and inputs as columns; evaluate the outer one at g of x.
+
+00:33:04.143 --> 00:33:10.955
+The squared norm of g has gradient two g, half of it g; the squared-error gradient uses A transposed.
+
+00:33:10.955 --> 00:33:12.844
+Zero slope can be a maximum.
+
+00:33:13.544 --> 00:33:14.080
+Summary.
+
+00:33:14.080 --> 00:33:25.997
+A derivative is the slope of a one-variable function; a partial derivative, the slope in one input with the others frozen; the gradient collects them in a column pointing uphill.
+
+00:33:25.997 --> 00:33:30.148
+The gradient of w transpose x is w, of the squared norm two x.
+
+00:33:30.148 --> 00:33:34.834
+A zero derivative finds the lowest point: the best centre is the mean.
+
+00:33:34.834 --> 00:33:38.181
+Row i of the Jacobian is the gradient of output i.
+
+00:33:38.181 --> 00:33:42.935
+The chain rule multiplies Jacobians, the outer one at the inner output.
+
+00:33:42.935 --> 00:33:45.613
+Backprop is the chain rule node by node.
+
+00:33:45.613 --> 00:33:49.496
+The softmax Jacobian is diagonal of S minus S S transpose.
+
+00:33:50.196 --> 00:33:52.293
+Before video four, from memory.
+
+00:33:52.293 --> 00:34:00.208
+One: what is the gradient, where does it point, and what is the best single centre for points under squared distance?
+
+00:34:00.208 --> 00:34:08.190
+Two: the Jacobian shape, the chain rule with shapes, and the gradient of the squared norm of A x minus y in two steps.
+
+00:34:08.190 --> 00:34:12.046
+Three: the backprop rules for plus, times and one over x.
+
+00:34:12.046 --> 00:34:14.820
+See you in video four: nearest neighbors.
+

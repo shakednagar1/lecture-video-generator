@@ -1,0 +1,2696 @@
+{
+ "id": "v13-metrics-roc-auc",
+ "number": 13,
+ "lecture": 6,
+ "lecture_title": "Metrics, neural networks and backpropagation",
+ "title": "Performance metrics: confusion matrix, precision, recall, F1, ROC and AUC",
+ "subtitle": "Positives and negatives, the confusion matrix, six patients, sensitivity, specificity, precision, recall, F1, why accuracy fails, and ROC and PR curves, AUC, and the lecturer's metric questions",
+ "source": "Week 6, slides 5-17",
+ "recitation": "none (exam questions from Moed A, Moed B and older exams)",
+ "duration": 2178.5,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Confusion matrix",
+   "start": 123.9
+  },
+  {
+   "title": "Six patients and the metrics",
+   "start": 272.38
+  },
+  {
+   "title": "Why accuracy is not enough",
+   "start": 562.73
+  },
+  {
+   "title": "Exam workshop: metrics",
+   "start": 819.02
+  },
+  {
+   "title": "ROC and PR curves",
+   "start": 1086.84
+  },
+  {
+   "title": "AUC and other metrics",
+   "start": 1501.36
+  },
+  {
+   "title": "Exam workshop: curves",
+   "start": 1696.62
+  },
+  {
+   "title": "Mix-ups and summary",
+   "start": 2010.5
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.92,
+   "Welcome back."
+  ],
+  [
+   0.92,
+   4.95,
+   "This is lecture six, video thirteen: performance metrics."
+  ],
+  [
+   4.95,
+   9.19,
+   "So far we judged a classifier with one number, its accuracy."
+  ],
+  [
+   9.19,
+   19.51,
+   "Here you will see why that number can lie, and learn the real tools: the confusion matrix, precision, recall, the ROC curve and the area under it."
+  ],
+  [
+   20.51,
+   21.61,
+   "Here is the hook."
+  ],
+  [
+   21.61,
+   25.7,
+   "A model reports ninety nine percent accuracy on a rare disease."
+  ],
+  [
+   25.7,
+   26.93,
+   "Is it a good model?"
+  ],
+  [
+   26.93,
+   30.43,
+   "By the end you will see that it can be a terrible one."
+  ],
+  [
+   30.43,
+   33.8,
+   "We are in week six, still in the linear models part."
+  ],
+  [
+   33.8,
+   38.27,
+   "Last week gave us logistic regression and the support vector machine."
+  ],
+  [
+   38.27,
+   41.19,
+   "Now we ask: how good is a classifier, really?"
+  ],
+  [
+   41.19,
+   48.45,
+   "First the confusion matrix and the metrics built from it, then the curves, then video fourteen, neural networks."
+  ],
+  [
+   48.45,
+   54.09,
+   "The lecturer asked about this topic in both of his twenty twenty six exams, and we solve both."
+  ],
+  [
+   54.79,
+   56.17,
+   "First, what you need."
+  ],
+  [
+   56.17,
+   62.93,
+   "Accuracy is the share of test examples the model gets right: one minus the zero one loss from week one."
+  ],
+  [
+   62.93,
+   68.32,
+   "Logistic regression outputs a score between zero and one, the probability of sick."
+  ],
+  [
+   68.32,
+   75.61,
+   "A threshold turns the score into a decision; the usual choice is sick if the score is at least zero point five."
+  ],
+  [
+   75.61,
+   79.29,
+   "And we always measure on a test set the model never saw."
+  ],
+  [
+   79.99,
+   83.7,
+   "Remember our running example, the patient with a temperature."
+  ],
+  [
+   83.7,
+   87.6,
+   "The patient comes in, with a temperature of thirty nine degrees."
+  ],
+  [
+   88.3,
+   93.25,
+   "The model turns this into a score: the probability that the patient is sick."
+  ],
+  [
+   93.25,
+   95.6,
+   "A high score means more likely sick."
+  ],
+  [
+   96.3,
+   98.94,
+   "Then we compare the score to a threshold."
+  ],
+  [
+   98.94,
+   104.74,
+   "Here, zero point five, but this is a choice that WE make, not something the model learned."
+  ],
+  [
+   105.44,
+   108.11,
+   "The result is a decision: sick or healthy."
+  ],
+  [
+   108.11,
+   113.5,
+   "The threshold is a knob: turning it changes the decisions without changing the model."
+  ],
+  [
+   113.5,
+   116.04,
+   "This knob is why the whole video exists."
+  ],
+  [
+   116.04,
+   120.86,
+   "And remember the football prophets: judged only by how often they are right."
+  ],
+  [
+   120.86,
+   123.2,
+   "Today we learn that this hides a lot."
+  ],
+  [
+   123.9,
+   125.87,
+   "Now the setup, from slide six."
+  ],
+  [
+   125.87,
+   128.15,
+   "Two classes, positive and negative."
+  ],
+  [
+   128.15,
+   136.91,
+   "Positive does not mean good: it means the class we hunt for, like the sick patient, the fraudulent cheque, the intruder in the camera."
+  ],
+  [
+   136.91,
+   141.56,
+   "The model gives every sample a score, higher for more likely positives."
+  ],
+  [
+   141.56,
+   145.28,
+   "If the score is above the threshold, we predict positive."
+  ],
+  [
+   145.28,
+   147.64,
+   "The score need not be a probability."
+  ],
+  [
+   147.64,
+   156.46,
+   "And even for logistic regression you may move the threshold, say from zero point five to zero point seven, and get different decisions."
+  ],
+  [
+   156.46,
+   158.75,
+   "Here there are exactly two classes."
+  ],
+  [
+   159.45,
+   161.93,
+   "An everyday analogy: a smoke alarm."
+  ],
+  [
+   161.93,
+   165.6,
+   "The thing we hunt for, the positive, is a real fire."
+  ],
+  [
+   165.6,
+   167.58,
+   "Everything else is negative."
+  ],
+  [
+   167.58,
+   172.32,
+   "The alarm makes a decision, and there are four possible situations."
+  ],
+  [
+   173.02,
+   176.43,
+   "The alarm rings and there is a real fire: good."
+  ],
+  [
+   176.43,
+   179.85,
+   "The alarm is silent and there is no fire: good."
+  ],
+  [
+   179.85,
+   183.77,
+   "The alarm is silent while the house burns: a disaster."
+  ],
+  [
+   183.77,
+   188.14,
+   "And the alarm rings for burnt toast: annoying, but harmless."
+  ],
+  [
+   188.84,
+   192.96,
+   "So there are two ways to be wrong, and they are not equally bad."
+  ],
+  [
+   192.96,
+   198.95,
+   "This is exactly why one number, accuracy, which treats both mistakes the same, is not enough."
+  ],
+  [
+   198.95,
+   201.27,
+   "Let us name the four cells properly."
+  ],
+  [
+   201.97,
+   204.4,
+   "The confusion matrix, from slide seven."
+  ],
+  [
+   204.4,
+   208.7,
+   "On the test set, we count how many samples fall in each of four bins."
+  ],
+  [
+   208.7,
+   213.44,
+   "The rows are the actual class, and the columns are what the model predicted."
+  ],
+  [
+   214.14,
+   220.19,
+   "Top left, true positive, written T P: the patient is sick and the model said sick."
+  ],
+  [
+   220.19,
+   224.77,
+   "Bottom right, true negative, T N: healthy, and called healthy."
+  ],
+  [
+   224.77,
+   227.72,
+   "These two cells are the correct answers."
+  ],
+  [
+   228.42,
+   234.21,
+   "Top right, false negative, F N: the patient is sick, but the model said healthy."
+  ],
+  [
+   234.21,
+   235.95,
+   "We missed a sick person."
+  ],
+  [
+   235.95,
+   241.88,
+   "Bottom left, false positive, F P: the patient is healthy, but the model said sick."
+  ],
+  [
+   241.88,
+   242.89,
+   "A false alarm."
+  ],
+  [
+   242.89,
+   249.9,
+   "Statisticians also call a false positive a type one error, and a false negative a type two error."
+  ],
+  [
+   250.6,
+   252.59,
+   "A trick to never mix them up."
+  ],
+  [
+   252.59,
+   256.78,
+   "The second word is what the model said: positive or negative."
+  ],
+  [
+   256.78,
+   261.11,
+   "The first word says whether the model was right: true or false."
+  ],
+  [
+   261.11,
+   265.57,
+   "So a false negative means the model said negative, and was wrong."
+  ],
+  [
+   265.57,
+   271.68,
+   "Accuracy is simply the correct cells over everything: T P plus T N, divided by the total."
+  ],
+  [
+   272.38,
+   279.05,
+   "Now the lecture's worked example, slide eight: six patients, our running sick or healthy example."
+  ],
+  [
+   279.05,
+   283.04,
+   "Each dot is a patient, placed at the score the model gave."
+  ],
+  [
+   283.04,
+   288.68,
+   "The letter is the truth, which the model does not know: S for sick, H for healthy."
+  ],
+  [
+   288.68,
+   298.17,
+   "From left to right the scores are zero point two, zero point four, zero point six, zero point seven, zero point eight and zero point nine."
+  ],
+  [
+   298.17,
+   303.74,
+   "The healthy patients are at zero point two, zero point four and zero point seven."
+  ],
+  [
+   303.74,
+   308.83,
+   "The sick ones are at zero point six, zero point eight and zero point nine."
+  ],
+  [
+   309.53,
+   311.36,
+   "Threshold zero point five."
+  ],
+  [
+   311.36,
+   321.03,
+   "Everything to the right is called sick: four patients, with scores zero point six, zero point seven, zero point eight and zero point nine."
+  ],
+  [
+   321.03,
+   326.57,
+   "The two on the left, at zero point two and zero point four, are called healthy."
+  ],
+  [
+   327.27,
+   328.87,
+   "Compare with the truth."
+  ],
+  [
+   328.87,
+   331.85,
+   "Five patients are right, shown with a tick."
+  ],
+  [
+   331.85,
+   337.75,
+   "One is wrong: the healthy patient at zero point seven was called sick, a false alarm."
+  ],
+  [
+   337.75,
+   339.42,
+   "Now count in the matrix."
+  ],
+  [
+   340.12,
+   344.45,
+   "Sick and called sick: three patients, so T P is three."
+  ],
+  [
+   344.45,
+   348.31,
+   "Sick but called healthy: nobody, so F N is zero."
+  ],
+  [
+   348.31,
+   354.82,
+   "Healthy but called sick: one patient, the one at zero point seven, so F P is one."
+  ],
+  [
+   354.82,
+   359.32,
+   "Healthy and called healthy: two patients, so T N is two."
+  ],
+  [
+   360.02,
+   363.69,
+   "Three plus zero plus one plus two is six patients."
+  ],
+  [
+   363.69,
+   368.32,
+   "Keep these four numbers: T P three, F N zero, F P one, T N two."
+  ],
+  [
+   368.32,
+   375.09,
+   "Every metric on the next slides is built from them, and we compute each one on this example."
+  ],
+  [
+   375.79,
+   379.53,
+   "Metric one, accuracy: correct cells over everything."
+  ],
+  [
+   379.53,
+   383.7,
+   "T P plus T N is three plus two, five, out of six patients."
+  ],
+  [
+   383.7,
+   386.72,
+   "Five sixths, about zero point eight three."
+  ],
+  [
+   386.72,
+   391.61,
+   "The football prophet again: the share of predictions that came true."
+  ],
+  [
+   391.61,
+   394.7,
+   "It is the only metric we used before today."
+  ],
+  [
+   395.4,
+   401.78,
+   "Metric two: the true positive rate, T P R, also called recall, also called sensitivity."
+  ],
+  [
+   401.78,
+   403.47,
+   "Three names, one thing."
+  ],
+  [
+   403.47,
+   407.95,
+   "Look only at the top row, the patients who are actually sick."
+  ],
+  [
+   407.95,
+   409.64,
+   "What share did we find?"
+  ],
+  [
+   409.64,
+   411.69,
+   "T P divided by T P plus F N."
+  ],
+  [
+   411.69,
+   415.21,
+   "Here three out of three: one, a hundred percent."
+  ],
+  [
+   415.21,
+   417.2,
+   "Analogy: a fisherman's net."
+  ],
+  [
+   417.2,
+   421.31,
+   "Of all the fish in the lake, how many did the net catch?"
+  ],
+  [
+   421.31,
+   423.36,
+   "We found every sick patient."
+  ],
+  [
+   424.06,
+   427.27,
+   "Metric three, the false positive rate, F P R."
+  ],
+  [
+   427.27,
+   430.84,
+   "Now the bottom row, the actually healthy patients."
+  ],
+  [
+   430.84,
+   433.41,
+   "What share did we wrongly call sick?"
+  ],
+  [
+   433.41,
+   436.69,
+   "F P divided by F P plus T N: one out of three."
+  ],
+  [
+   436.69,
+   443.04,
+   "Airport analogy: of all the innocent passengers, the share the detector wrongly beeps at."
+  ],
+  [
+   443.74,
+   445.56,
+   "Metric four, specificity."
+  ],
+  [
+   445.56,
+   451.74,
+   "Same bottom row, but now we count the ones we got right: T N divided by T N plus F P."
+  ],
+  [
+   451.74,
+   452.98,
+   "Two out of three."
+  ],
+  [
+   452.98,
+   461.78,
+   "So specificity and the false positive rate add up to one: F P R is one minus specificity, here one third plus two thirds."
+  ],
+  [
+   461.78,
+   467.46,
+   "Sensitivity is how good we are on the positives, specificity on the negatives."
+  ],
+  [
+   468.16,
+   469.81,
+   "Metric five, precision."
+  ],
+  [
+   469.81,
+   475.14,
+   "Now a column, not a row: the left column, everybody the model called sick."
+  ],
+  [
+   475.14,
+   477.01,
+   "What share really is sick?"
+  ],
+  [
+   477.01,
+   482.05,
+   "T P divided by T P plus F P: three out of four, zero point seven five."
+  ],
+  [
+   482.05,
+   488.46,
+   "In the net analogy: of everything in the net, how much is fish and how much is old boots?"
+  ],
+  [
+   488.46,
+   490.91,
+   "Recall asks about the actual sick."
+  ],
+  [
+   490.91,
+   493.79,
+   "Precision asks about the predicted sick."
+  ],
+  [
+   494.49,
+   496.44,
+   "Metric six, the F one score."
+  ],
+  [
+   496.44,
+   500.89,
+   "We want both precision and recall high, and F one combines them."
+  ],
+  [
+   500.89,
+   507.43,
+   "It is their harmonic mean: two times precision times recall, divided by precision plus recall."
+  ],
+  [
+   507.43,
+   517.73,
+   "Here, two times zero point seven five times one is one point five, divided by one point seven five: six sevenths, about zero point eight five seven."
+  ],
+  [
+   517.73,
+   520.38,
+   "Why harmonic and not a simple average?"
+  ],
+  [
+   520.38,
+   521.91,
+   "It punishes imbalance."
+  ],
+  [
+   521.91,
+   533.53,
+   "If precision is one but recall is only zero point zero one, the plain average is about zero point five, which sounds fine, but F one is only about zero point zero two."
+  ],
+  [
+   533.53,
+   535.55,
+   "A model must be good at both."
+  ],
+  [
+   536.25,
+   539.15,
+   "The whole table for the six patients."
+  ],
+  [
+   539.15,
+   540.8,
+   "Accuracy five sixths."
+  ],
+  [
+   540.8,
+   544.4,
+   "Recall, also called sensitivity or T P R, one."
+  ],
+  [
+   544.4,
+   546.75,
+   "False positive rate one third."
+  ],
+  [
+   546.75,
+   548.55,
+   "Specificity two thirds."
+  ],
+  [
+   548.55,
+   550.51,
+   "Precision three quarters."
+  ],
+  [
+   550.51,
+   552.0,
+   "F one six sevenths."
+  ],
+  [
+   552.0,
+   562.03,
+   "Remember the pairs: recall is the top row, F P R and specificity are the bottom row, and precision is the odd one out, a column."
+  ],
+  [
+   562.73,
+   565.8,
+   "Why accuracy alone is not enough: slide ten."
+  ],
+  [
+   565.8,
+   570.75,
+   "A test set of a hundred samples, ninety nine positive and one negative."
+  ],
+  [
+   570.75,
+   573.89,
+   "A lazy predictor says positive for everybody."
+  ],
+  [
+   573.89,
+   578.0,
+   "All ninety nine positives are found, so T P is ninety nine."
+  ],
+  [
+   578.0,
+   581.77,
+   "The single negative is called positive, so F P is one."
+  ],
+  [
+   581.77,
+   583.51,
+   "The other cells are zero."
+  ],
+  [
+   583.51,
+   590.98,
+   "Everyday version: a desert weather forecaster who says sunny every day is almost always right, and useless."
+  ],
+  [
+   591.68,
+   595.09,
+   "Accuracy: ninety nine correct out of a hundred."
+  ],
+  [
+   595.09,
+   596.54,
+   "Ninety nine percent."
+  ],
+  [
+   596.54,
+   597.92,
+   "It looks excellent."
+  ],
+  [
+   598.62,
+   603.18,
+   "Sensitivity: ninety nine out of ninety nine positives found."
+  ],
+  [
+   603.18,
+   604.55,
+   "A hundred percent."
+  ],
+  [
+   604.55,
+   605.38,
+   "Also great."
+  ],
+  [
+   606.08,
+   608.19,
+   "Specificity: zero out of one."
+  ],
+  [
+   608.19,
+   609.13,
+   "Zero percent!"
+  ],
+  [
+   609.13,
+   611.45,
+   "Not a single negative was found."
+  ],
+  [
+   611.45,
+   615.66,
+   "And here is the metric that exposes the trivial predictor."
+  ],
+  [
+   616.36,
+   618.84,
+   "Precision is ninety nine percent too."
+  ],
+  [
+   618.84,
+   624.15,
+   "The moral: accuracy hides that the classifier is useless on the negative class."
+  ],
+  [
+   624.15,
+   630.66,
+   "Sensitivity and specificity reported separately show each class, and the problem appears at once."
+  ],
+  [
+   631.36,
+   636.74,
+   "Slide eleven shows the case that matters most: detection, finding rare positives."
+  ],
+  [
+   636.74,
+   641.25,
+   "Ten thousand samples, of which one percent, a hundred, are positive."
+  ],
+  [
+   641.25,
+   646.36,
+   "A predictor guesses at random: it says positive with probability one percent."
+  ],
+  [
+   646.36,
+   651.54,
+   "It finds one percent of the hundred positives: T P is one, F N is ninety nine."
+  ],
+  [
+   651.54,
+   660.43,
+   "It also flags one percent of the nine thousand nine hundred negatives: F P is ninety nine, T N is nine thousand eight hundred and one."
+  ],
+  [
+   661.13,
+   669.93,
+   "Accuracy: the correct cells are one plus nine thousand eight hundred and one, which is nine thousand eight hundred and two, out of ten thousand."
+  ],
+  [
+   669.93,
+   671.21,
+   "Ninety eight percent."
+  ],
+  [
+   671.21,
+   672.19,
+   "Looks excellent."
+  ],
+  [
+   672.89,
+   675.11,
+   "Sensitivity: one out of a hundred."
+  ],
+  [
+   675.11,
+   675.89,
+   "One percent!"
+  ],
+  [
+   675.89,
+   679.8,
+   "This detector missed ninety nine of the hundred sick people."
+  ],
+  [
+   680.5,
+   685.51,
+   "Specificity: nine thousand eight hundred and one out of nine thousand nine hundred."
+  ],
+  [
+   685.51,
+   686.71,
+   "Ninety nine percent."
+  ],
+  [
+   686.71,
+   692.74,
+   "Looks excellent again, because most samples are negative and nearly all of them are called negative."
+  ],
+  [
+   693.44,
+   698.89,
+   "Precision: one out of a hundred alarms; ninety nine percent of the alarms are false."
+  ],
+  [
+   698.89,
+   704.0,
+   "So accuracy and specificity look great while the detector finds almost nothing."
+  ],
+  [
+   704.0,
+   707.24,
+   "Sensitivity and precision expose it: both are low."
+  ],
+  [
+   707.94,
+   712.07,
+   "Slide twelve organises this: two natural pairs of metrics."
+  ],
+  [
+   712.07,
+   714.56,
+   "First, sensitivity and specificity."
+  ],
+  [
+   714.56,
+   719.11,
+   "Sensitivity is the red row, the share of actual positives found."
+  ],
+  [
+   719.11,
+   723.73,
+   "Specificity is the blue row, the share of actual negatives found."
+  ],
+  [
+   723.73,
+   726.29,
+   "It is symmetric: one rate per class."
+  ],
+  [
+   726.29,
+   730.91,
+   "The lecturer said to use it when the data is relatively balanced."
+  ],
+  [
+   731.61,
+   733.92,
+   "Second pair: precision and recall."
+  ],
+  [
+   733.92,
+   735.42,
+   "Recall is the red row."
+  ],
+  [
+   735.42,
+   741.47,
+   "Precision is the green column: of everything called positive, how much is truly positive."
+  ],
+  [
+   741.47,
+   746.22,
+   "Look at the greyed cell: the true negatives appear in neither formula."
+  ],
+  [
+   746.22,
+   749.42,
+   "This pair cares only about detecting positives."
+  ],
+  [
+   749.42,
+   755.47,
+   "The lecturer said: use it for detection, when positives are rare, a needle in a haystack."
+  ],
+  [
+   756.17,
+   757.71,
+   "So, which metric when?"
+  ],
+  [
+   757.71,
+   764.83,
+   "If the classes are balanced and both matter, use sensitivity and specificity: one rate for each class."
+  ],
+  [
+   765.53,
+   770.37,
+   "If the positives are rare and we want to find them, use precision and recall."
+  ],
+  [
+   770.37,
+   773.26,
+   "They ignore the huge number of true negatives."
+  ],
+  [
+   773.96,
+   777.17,
+   "If you need a single number for that pair, use F one."
+  ],
+  [
+   777.17,
+   782.79,
+   "And whatever you do, never trust accuracy alone when one class is much bigger than the other."
+  ],
+  [
+   783.49,
+   784.77,
+   "Pause and think."
+  ],
+  [
+   784.77,
+   789.56,
+   "T P is eight, F N is four, F P is two and T N is eighty six."
+  ],
+  [
+   789.56,
+   792.6,
+   "Compute the recall, and the precision."
+  ],
+  [
+   792.6,
+   795.64,
+   "Pause the video if you need more time."
+  ],
+  [
+   800.64,
+   801.77,
+   "The answer is A."
+  ],
+  [
+   801.77,
+   806.93,
+   "Recall is T P over T P plus F N: eight over twelve, zero point six seven."
+  ],
+  [
+   806.93,
+   810.19,
+   "Precision is eight over ten, zero point eight."
+  ],
+  [
+   810.19,
+   818.32,
+   "The accuracy would be ninety four percent, which looks great and hides that a third of the sick people were missed."
+  ],
+  [
+   819.02,
+   820.93,
+   "Now the lecturer's exam questions."
+  ],
+  [
+   820.93,
+   824.59,
+   "First, Moed A, question eight, part b, three points."
+  ],
+  [
+   824.59,
+   827.97,
+   "A doctor trained two models to detect a disease."
+  ],
+  [
+   827.97,
+   834.17,
+   "Both reached ninety nine percent accuracy on the test set, but the disease is very rare."
+  ],
+  [
+   834.17,
+   839.31,
+   "Explain why accuracy is unreliable here, and give a more suitable metric."
+  ],
+  [
+   839.31,
+   843.96,
+   "Part a, about support vector machines, was solved in video twelve."
+  ],
+  [
+   844.66,
+   846.36,
+   "The reasoning in numbers."
+  ],
+  [
+   846.36,
+   851.07,
+   "Ten thousand people are tested, and one percent, a hundred, are sick."
+  ],
+  [
+   851.07,
+   856.39,
+   "A model that says healthy to everybody never finds a sick person: T P is zero."
+  ],
+  [
+   856.39,
+   861.98,
+   "Its accuracy is nine thousand nine hundred over ten thousand: ninety nine percent."
+  ],
+  [
+   861.98,
+   863.28,
+   "Excellent on paper."
+  ],
+  [
+   863.28,
+   867.57,
+   "But its recall is zero out of a hundred, and its F one is zero."
+  ],
+  [
+   867.57,
+   869.62,
+   "The disease is never detected."
+  ],
+  [
+   870.32,
+   873.11,
+   "The problem is deeper than one lazy model."
+  ],
+  [
+   873.11,
+   877.03,
+   "Take two models with the same ninety nine percent accuracy."
+  ],
+  [
+   877.03,
+   879.29,
+   "Model P says healthy to everybody."
+  ],
+  [
+   879.29,
+   885.73,
+   "Model Q is a real detector: it finds ninety of the hundred sick people, with ninety false alarms."
+  ],
+  [
+   885.73,
+   887.79,
+   "Compare them, metric by metric."
+  ],
+  [
+   888.49,
+   891.6,
+   "Accuracy: P gets nine thousand nine hundred right."
+  ],
+  [
+   891.6,
+   897.33,
+   "Q gets ninety plus nine thousand eight hundred and ten, which is nine thousand nine hundred."
+  ],
+  [
+   897.33,
+   898.88,
+   "Both ninety nine percent."
+  ],
+  [
+   898.88,
+   900.88,
+   "Accuracy cannot tell them apart."
+  ],
+  [
+   901.58,
+   904.39,
+   "Recall: P finds nobody, recall zero."
+  ],
+  [
+   904.39,
+   908.68,
+   "Q finds ninety out of a hundred, recall ninety percent."
+  ],
+  [
+   909.38,
+   915.78,
+   "Precision: for P, nobody is called sick, so it is zero divided by zero, undefined."
+  ],
+  [
+   915.78,
+   921.72,
+   "For Q, ninety true alarms out of a hundred and eighty alarms: fifty percent."
+  ],
+  [
+   922.42,
+   926.1,
+   "F one: zero for P, about zero point six four for Q."
+  ],
+  [
+   926.1,
+   928.27,
+   "Now the models clearly differ."
+  ],
+  [
+   928.27,
+   933.11,
+   "Accuracy is blind because the healthy majority dominates the count."
+  ],
+  [
+   933.11,
+   937.44,
+   "Recall, precision and F one look only at the positive class."
+  ],
+  [
+   938.14,
+   941.19,
+   "What to write, following the official answer."
+  ],
+  [
+   941.19,
+   952.91,
+   "One: with imbalanced data a trivial model that labels everyone healthy reaches very high accuracy, ninety nine percent if one percent are sick, yet is useless for detection."
+  ],
+  [
+   952.91,
+   955.89,
+   "Two: the majority class dominates the count."
+  ],
+  [
+   955.89,
+   957.79,
+   "Three: name a better metric."
+  ],
+  [
+   957.79,
+   962.94,
+   "The official answer lists recall, which is sensitivity, precision, or F one."
+  ],
+  [
+   962.94,
+   968.02,
+   "Sensitivity with specificity, or the precision recall curve, would also do."
+  ],
+  [
+   968.02,
+   970.66,
+   "Three points: the reason, and a metric."
+  ],
+  [
+   971.36,
+   973.9,
+   "Now Moed B, question ten, nine points."
+  ],
+  [
+   973.9,
+   978.71,
+   "A model detects a rare disease present in one percent of the population."
+  ],
+  [
+   978.71,
+   987.66,
+   "Part a: the disease is fatal and highly contagious; which of precision and recall do we maximize at the expense of the other, and why?"
+  ],
+  [
+   987.66,
+   992.07,
+   "Part b: why does F one give a more reliable picture than accuracy?"
+  ],
+  [
+   992.07,
+   1000.76,
+   "Part c is about lowering the threshold from zero point five to zero point one; we answer it later in this video, after the curves."
+  ],
+  [
+   1000.76,
+   1001.96,
+   "Now parts a and b."
+  ],
+  [
+   1002.66,
+   1003.18,
+   "Part a."
+  ],
+  [
+   1003.18,
+   1005.97,
+   "Think about the two kinds of mistakes."
+  ],
+  [
+   1005.97,
+   1009.58,
+   "A false negative is a sick person called healthy."
+  ],
+  [
+   1009.58,
+   1013.41,
+   "Recall, T P over T P plus F N, counts exactly those."
+  ],
+  [
+   1013.41,
+   1017.53,
+   "A missed patient goes home, infects others, and may die."
+  ],
+  [
+   1017.53,
+   1020.32,
+   "So we want recall as high as possible."
+  ],
+  [
+   1021.02,
+   1022.06,
+   "What do we pay?"
+  ],
+  [
+   1022.06,
+   1024.84,
+   "Precision, which counts false positives."
+  ],
+  [
+   1024.84,
+   1031.36,
+   "To catch everybody we accept many false alarms: healthy people tested or isolated for nothing."
+  ],
+  [
+   1031.36,
+   1033.58,
+   "Annoying, but nobody dies of it."
+  ],
+  [
+   1034.28,
+   1043.13,
+   "So: maximise recall, also called sensitivity, at the expense of precision, because a false negative is far more costly than a false positive."
+  ],
+  [
+   1043.13,
+   1048.53,
+   "The official answer: we prefer a false alarm, to make sure we catch every sick person."
+  ],
+  [
+   1048.53,
+   1053.87,
+   "Careful: for a harmless condition with an expensive treatment, the answer would flip."
+  ],
+  [
+   1053.87,
+   1056.57,
+   "Always argue from which mistake costs more."
+  ],
+  [
+   1057.27,
+   1057.73,
+   "Part b."
+  ],
+  [
+   1057.73,
+   1068.2,
+   "With ninety nine percent healthy people, the all healthy model has ninety nine percent accuracy but is useless: T P is zero, so recall is zero and F one is zero."
+  ],
+  [
+   1068.2,
+   1073.92,
+   "F one is the harmonic mean of precision and recall, so it is small unless both are high."
+  ],
+  [
+   1073.92,
+   1078.99,
+   "It never counts the true negatives, so the healthy majority cannot inflate it."
+  ],
+  [
+   1078.99,
+   1083.41,
+   "It forces the model to find the sick minority without many mistakes."
+  ],
+  [
+   1083.41,
+   1086.14,
+   "That is the official answer in a nutshell."
+  ],
+  [
+   1086.84,
+   1093.28,
+   "Slide thirteen starts with a problem: everything so far depended on a threshold that WE chose."
+  ],
+  [
+   1093.28,
+   1094.51,
+   "Same six patients."
+  ],
+  [
+   1094.51,
+   1105.18,
+   "With a high threshold, zero point eight five, only the patient at zero point nine is called sick: one sick patient found, one out of three, no false alarms."
+  ],
+  [
+   1105.88,
+   1114.3,
+   "With threshold zero point five, the one we used: all three sick patients are found, but one healthy patient raises a false alarm."
+  ],
+  [
+   1115.0,
+   1124.77,
+   "With a very low threshold, zero point one, everybody is called sick: all three sick patients are found, but all three healthy ones are false alarms."
+  ],
+  [
+   1124.77,
+   1131.04,
+   "Same model, same patients, three different matrices, so three different values of every metric."
+  ],
+  [
+   1131.74,
+   1136.66,
+   "The solution is a curve that describes the model for all thresholds at once."
+  ],
+  [
+   1136.66,
+   1141.7,
+   "We slide the threshold from high to low, and compute a point at each position."
+  ],
+  [
+   1141.7,
+   1154.07,
+   "The R O C curve, receiver operating characteristic, plots one point per threshold: horizontally one minus specificity, the false positive rate; vertically sensitivity, the true positive rate."
+  ],
+  [
+   1154.07,
+   1158.27,
+   "The P R curve plots recall horizontally and precision vertically."
+  ],
+  [
+   1158.27,
+   1160.99,
+   "Each point is one choice of the threshold."
+  ],
+  [
+   1161.69,
+   1165.66,
+   "Slide fourteen, the worked example, same six patients."
+  ],
+  [
+   1165.66,
+   1173.16,
+   "A patient is called sick if the score is at least the threshold, and we place one point per threshold."
+  ],
+  [
+   1173.16,
+   1178.97,
+   "First, zero point nine five: higher than every score, so nobody is called sick."
+  ],
+  [
+   1178.97,
+   1182.06,
+   "T P is zero, F P is zero, both rates zero."
+  ],
+  [
+   1182.06,
+   1184.56,
+   "We start at the corner, zero zero."
+  ],
+  [
+   1185.26,
+   1187.85,
+   "Threshold zero point eight five."
+  ],
+  [
+   1187.85,
+   1193.19,
+   "The patient at zero point nine is called sick, and really is sick."
+  ],
+  [
+   1193.19,
+   1196.74,
+   "T P is one, T P R is one third, F P is zero."
+  ],
+  [
+   1196.74,
+   1199.33,
+   "Straight up, to zero, one third."
+  ],
+  [
+   1200.03,
+   1202.6,
+   "Threshold zero point seven five."
+  ],
+  [
+   1202.6,
+   1207.5,
+   "The patient at zero point eight is also sick and called sick."
+  ],
+  [
+   1207.5,
+   1211.51,
+   "T P is two, T P R is two thirds, F P R still zero."
+  ],
+  [
+   1211.51,
+   1213.92,
+   "Up again, to zero, two thirds."
+  ],
+  [
+   1214.62,
+   1216.99,
+   "Threshold zero point six five."
+  ],
+  [
+   1216.99,
+   1223.13,
+   "The patient at zero point seven is called sick, but is healthy: a false alarm."
+  ],
+  [
+   1223.13,
+   1227.7,
+   "F P is one, so F P R is one third; T P R stays two thirds."
+  ],
+  [
+   1227.7,
+   1230.22,
+   "Right, to one third, two thirds."
+  ],
+  [
+   1230.92,
+   1235.29,
+   "Threshold zero point five, the one we used before."
+  ],
+  [
+   1235.29,
+   1243.06,
+   "The patient at zero point six is sick: T P is three, T P R is one, F P R still one third."
+  ],
+  [
+   1243.06,
+   1244.98,
+   "Up, to one third, one."
+  ],
+  [
+   1244.98,
+   1249.43,
+   "This is our earlier example: three, zero, one, two."
+  ],
+  [
+   1250.13,
+   1252.23,
+   "Threshold zero point three."
+  ],
+  [
+   1252.23,
+   1256.76,
+   "The healthy patient at zero point four is now called sick."
+  ],
+  [
+   1256.76,
+   1261.13,
+   "F P is two, so F P R is two thirds, and T P R stays one."
+  ],
+  [
+   1261.13,
+   1263.16,
+   "Right, to two thirds, one."
+  ],
+  [
+   1263.86,
+   1265.85,
+   "Threshold zero point one."
+  ],
+  [
+   1265.85,
+   1270.62,
+   "The last healthy patient, at zero point two, is called sick."
+  ],
+  [
+   1270.62,
+   1273.88,
+   "F P is three, F P R is one, T P R is one."
+  ],
+  [
+   1273.88,
+   1279.36,
+   "We arrive at the opposite corner, one, one: everybody is called sick."
+  ],
+  [
+   1280.06,
+   1283.58,
+   "The whole curve: a staircase from zero zero to one one."
+  ],
+  [
+   1283.58,
+   1293.11,
+   "Each time the threshold crosses a sick patient, the curve steps up by one third; each time it crosses a healthy patient, it steps right by one third."
+  ],
+  [
+   1293.11,
+   1298.04,
+   "So the shape depends only on the order of the scores, not their exact values."
+  ],
+  [
+   1298.74,
+   1304.46,
+   "With thousands of samples and dense thresholds, the steps become tiny and the staircase looks smooth."
+  ],
+  [
+   1304.46,
+   1307.52,
+   "Here is the lecture's own figure for the same example."
+  ],
+  [
+   1308.22,
+   1315.14,
+   "On the left, the six patients with the thresholds as red ticks, and the green tick at zero point five."
+  ],
+  [
+   1315.14,
+   1316.56,
+   "Below, the staircase."
+  ],
+  [
+   1316.56,
+   1318.26,
+   "It matches what we built."
+  ],
+  [
+   1318.96,
+   1325.66,
+   "The lecture only drew the ROC curve, so let us also compute the P R points for the same data."
+  ],
+  [
+   1325.66,
+   1333.51,
+   "At zero point nine five nobody is called positive, so precision is zero over zero: undefined, and we skip it."
+  ],
+  [
+   1333.51,
+   1338.49,
+   "At zero point eight five: recall one third, precision one out of one."
+  ],
+  [
+   1338.49,
+   1344.11,
+   "At zero point seven five: recall two thirds, precision two out of two, so one."
+  ],
+  [
+   1344.81,
+   1352.46,
+   "At zero point six five the healthy patient joins: recall stays two thirds, precision falls to two out of three."
+  ],
+  [
+   1352.46,
+   1356.59,
+   "At zero point five: recall one, precision three out of four."
+  ],
+  [
+   1356.59,
+   1359.28,
+   "At zero point three: three out of five."
+  ],
+  [
+   1359.28,
+   1364.17,
+   "At zero point one everybody is called sick: three out of six, one half."
+  ],
+  [
+   1364.17,
+   1368.92,
+   "Recall never goes down as the threshold falls, but precision zigzags."
+  ],
+  [
+   1368.92,
+   1371.95,
+   "That is why the lecturer's question says generally."
+  ],
+  [
+   1372.65,
+   1375.08,
+   "Slide fifteen: reading the curves."
+  ],
+  [
+   1375.08,
+   1380.72,
+   "On the left, the R O C plot: false positive rate across, true positive rate up."
+  ],
+  [
+   1380.72,
+   1386.36,
+   "The perfect model sits at the top left: zero false alarms, all positives found."
+  ],
+  [
+   1386.36,
+   1395.43,
+   "The red diagonal is a random model, a coin flip: if a coin says positive with probability p, then T P R and F P R both equal p."
+  ],
+  [
+   1395.43,
+   1397.36,
+   "On the right, the P R plot."
+  ],
+  [
+   1397.36,
+   1402.36,
+   "The perfect model sits at the top right, recall one and precision one."
+  ],
+  [
+   1402.36,
+   1413.86,
+   "The random model is a horizontal line at the fraction of positives, here thirty percent, because with random answers precision stays the same at every threshold."
+  ],
+  [
+   1414.56,
+   1418.13,
+   "A better model has a curve closer to the perfect corner."
+  ],
+  [
+   1418.13,
+   1421.45,
+   "On R O C the blue curve bulges towards the top left."
+  ],
+  [
+   1421.45,
+   1426.68,
+   "On P R it stays high and only falls at the end, to the random level at recall one."
+  ],
+  [
+   1427.38,
+   1435.92,
+   "A worse model, in orange, is lower: on the ROC plot closer to the diagonal, on the PR plot closer to the random line."
+  ],
+  [
+   1436.62,
+   1438.26,
+   "Remember the directions."
+  ],
+  [
+   1438.26,
+   1440.71,
+   "For R O C, better means up and left."
+  ],
+  [
+   1440.71,
+   1443.09,
+   "For P R, better means up and right."
+  ],
+  [
+   1443.09,
+   1449.62,
+   "A curve that dominates another along its entire length is better, whatever threshold you choose."
+  ],
+  [
+   1449.62,
+   1455.54,
+   "If two curves cross, neither is better everywhere: choose by the region you care about."
+  ],
+  [
+   1456.24,
+   1458.79,
+   "What does moving along the curve mean?"
+  ],
+  [
+   1458.79,
+   1460.73,
+   "An example from the lecturer."
+  ],
+  [
+   1460.73,
+   1468.92,
+   "At a high threshold: false positive rate zero point two, so specificity zero point eight, and recall only zero point five."
+  ],
+  [
+   1468.92,
+   1473.28,
+   "We find half of the sick patients, but rarely raise false alarms."
+  ],
+  [
+   1473.98,
+   1476.84,
+   "Now lower the threshold, to the other point."
+  ],
+  [
+   1476.84,
+   1486.8,
+   "Recall rises to zero point nine five, but the false positive rate rises to zero point six, so specificity falls from zero point eight to zero point four."
+  ],
+  [
+   1486.8,
+   1492.72,
+   "That is the trade-off: to raise recall you usually move right and absorb more false alarms."
+  ],
+  [
+   1492.72,
+   1500.66,
+   "Important for the exam: The lecturer's Moed B question ten asks exactly what lowering the threshold does to precision and recall."
+  ],
+  [
+   1501.36,
+   1504.84,
+   "Slide sixteen: the area under the curve, A U C."
+  ],
+  [
+   1504.84,
+   1512.15,
+   "A curve that dominates another is better, but curves often cross, and we want one number per model."
+  ],
+  [
+   1512.15,
+   1517.18,
+   "The A U C is the area under the R O C curve, or under the P R curve."
+  ],
+  [
+   1517.18,
+   1521.24,
+   "A random model, the diagonal, has area zero point five."
+  ],
+  [
+   1521.24,
+   1523.38,
+   "A perfect model has area one."
+  ],
+  [
+   1523.38,
+   1524.86,
+   "Better means larger."
+  ],
+  [
+   1525.56,
+   1529.79,
+   "For the six patients, the staircase sits on a three by three grid."
+  ],
+  [
+   1529.79,
+   1533.0,
+   "Eight of the nine squares are under the staircase."
+  ],
+  [
+   1533.0,
+   1539.15,
+   "The missing square is above the two thirds step, between false positive rate zero and one third."
+  ],
+  [
+   1539.15,
+   1540.94,
+   "So the area is eight ninths."
+  ],
+  [
+   1541.64,
+   1543.69,
+   "Let us compute the area exactly."
+  ],
+  [
+   1543.69,
+   1551.03,
+   "Cut the area under the staircase into two rectangles, and add them up: width times height, plus width times height."
+  ],
+  [
+   1551.73,
+   1557.86,
+   "The left rectangle spans false positive rate from zero to one third, and its height is two thirds."
+  ],
+  [
+   1557.86,
+   1564.06,
+   "The right rectangle spans from one third to one, so its width is two thirds, and its height is one."
+  ],
+  [
+   1564.76,
+   1567.57,
+   "One third times two thirds is two ninths."
+  ],
+  [
+   1567.57,
+   1569.96,
+   "Two thirds times one is six ninths."
+  ],
+  [
+   1569.96,
+   1573.51,
+   "Together, eight ninths, about zero point eight nine."
+  ],
+  [
+   1573.51,
+   1576.79,
+   "Matching the count of eight squares out of nine."
+  ],
+  [
+   1577.49,
+   1579.38,
+   "A second way to understand it."
+  ],
+  [
+   1579.38,
+   1584.6,
+   "Take every pair of one sick and one healthy patient: three times three, nine pairs."
+  ],
+  [
+   1584.6,
+   1588.89,
+   "For each pair, did the model give the sick patient the higher score?"
+  ],
+  [
+   1588.89,
+   1591.85,
+   "Eight of the nine pairs are in the right order."
+  ],
+  [
+   1591.85,
+   1598.58,
+   "Only one is wrong: the sick patient at zero point six scores below the healthy patient at zero point seven."
+  ],
+  [
+   1598.98,
+   1606.69,
+   "So the A U C is eight ninths: the probability that a random sick patient scores higher than a random healthy one."
+  ],
+  [
+   1606.69,
+   1615.5,
+   "A warning from the lecture notes: the slide shows an A U C example only for R O C, not P R, but the idea of area applies to both."
+  ],
+  [
+   1616.2,
+   1620.85,
+   "Slide seventeen: sometimes we need only one number at one operating point."
+  ],
+  [
+   1620.85,
+   1623.93,
+   "First, recall at one percent false positive rate."
+  ],
+  [
+   1623.93,
+   1631.79,
+   "The story: you cannot afford more than one percent false alarms, for example because each one costs a human an hour to check."
+  ],
+  [
+   1631.79,
+   1637.52,
+   "Find the threshold where the false positive rate is one percent, and read the recall there."
+  ],
+  [
+   1637.52,
+   1638.59,
+   "Higher is better."
+  ],
+  [
+   1639.29,
+   1642.31,
+   "Second, precision at ninety nine percent recall."
+  ],
+  [
+   1642.31,
+   1648.28,
+   "The story: you must catch at least ninety nine percent of the positives, as in fraud detection."
+  ],
+  [
+   1648.28,
+   1653.62,
+   "Find the threshold where recall is ninety nine percent, and read the precision there."
+  ],
+  [
+   1653.62,
+   1659.41,
+   "Typical detection tasks: the security camera watching for an intruder, and fraud on cheques."
+  ],
+  [
+   1659.41,
+   1663.74,
+   "Both are rare events, so precision and recall are the right language."
+  ],
+  [
+   1664.44,
+   1665.49,
+   "Pause and think."
+  ],
+  [
+   1665.49,
+   1672.37,
+   "If the R O C curve is exactly the diagonal, what does the model do, and what is its area under the curve?"
+  ],
+  [
+   1672.37,
+   1674.86,
+   "Pause the video if you need more time."
+  ],
+  [
+   1679.86,
+   1680.96,
+   "The answer is B."
+  ],
+  [
+   1680.96,
+   1691.25,
+   "On the diagonal the true positive rate equals the false positive rate at every threshold: sick patients are called sick just as often as healthy ones."
+  ],
+  [
+   1691.25,
+   1692.9,
+   "The score tells nothing."
+  ],
+  [
+   1692.9,
+   1695.92,
+   "It is a coin flip, and the area is one half."
+  ],
+  [
+   1696.62,
+   1699.11,
+   "Now part c of Moed B question ten."
+  ],
+  [
+   1699.11,
+   1702.91,
+   "The model outputs the probability of disease, y hat."
+  ],
+  [
+   1702.91,
+   1705.92,
+   "The default threshold is zero point five."
+  ],
+  [
+   1705.92,
+   1712.21,
+   "If we lower it to zero point one, how does this generally affect precision and recall?"
+  ],
+  [
+   1712.21,
+   1712.8,
+   "Justify."
+  ],
+  [
+   1712.8,
+   1719.98,
+   "On our six patients: at zero point five, T P three, F P one, precision three quarters, recall one."
+  ],
+  [
+   1719.98,
+   1729.57,
+   "At zero point one everybody is called sick: T P is still three, F P is now three, so precision falls to three out of six, one half."
+  ],
+  [
+   1729.57,
+   1730.82,
+   "Recall stays one."
+  ],
+  [
+   1731.52,
+   1735.72,
+   "All the thresholds of the worked example, as the threshold falls."
+  ],
+  [
+   1735.72,
+   1738.24,
+   "Recall only goes up, or stays the same."
+  ],
+  [
+   1738.24,
+   1746.83,
+   "Precision generally goes down, but not always: from zero point six five to zero point five it rose from two thirds to three quarters."
+  ],
+  [
+   1746.83,
+   1749.16,
+   "That is why the exam says generally."
+  ],
+  [
+   1749.86,
+   1750.83,
+   "What to write."
+  ],
+  [
+   1750.83,
+   1756.14,
+   "One: a lower threshold is more lenient, so more samples are called positive."
+  ],
+  [
+   1756.14,
+   1761.52,
+   "Two: recall goes up or stays the same, because T P goes up and F N goes down."
+  ],
+  [
+   1761.52,
+   1769.56,
+   "Three: precision goes down or stays the same, because many more healthy people are called sick, so F P rises a lot."
+  ],
+  [
+   1769.56,
+   1773.82,
+   "You can add that this is a move along the R O C or P R curve."
+  ],
+  [
+   1773.82,
+   1781.3,
+   "The official answer says exactly this: three points for the direction of each metric and the justification."
+  ],
+  [
+   1782.0,
+   1784.92,
+   "Now two older exam questions on curves."
+  ],
+  [
+   1784.92,
+   1790.99,
+   "First, 2018 Moed A, question one: which statement about the R O C curve is false?"
+  ],
+  [
+   1790.99,
+   1796.46,
+   "A: a curve through the point zero one can be always correct on positives."
+  ],
+  [
+   1796.46,
+   1803.21,
+   "B: if curve A is always above curve B, then A has a lower zero one loss for any threshold."
+  ],
+  [
+   1803.21,
+   1807.04,
+   "C: the same, but for a larger area under the curve."
+  ],
+  [
+   1807.04,
+   1809.88,
+   "D: the diagonal is a random coin flip."
+  ],
+  [
+   1810.58,
+   1811.33,
+   "Check them."
+  ],
+  [
+   1811.33,
+   1817.12,
+   "A is true: the point zero one means a true positive rate of one with no false alarms."
+  ],
+  [
+   1817.12,
+   1825.56,
+   "D is true: a coin saying positive with probability p gives T P R and F P R both equal to p, so you slide along the diagonal."
+  ],
+  [
+   1825.56,
+   1829.31,
+   "C is false: the area is an average over all thresholds."
+  ],
+  [
+   1829.31,
+   1838.36,
+   "Curves can cross, and the zero one loss also depends on the class proportions, so a larger area says nothing about a given threshold."
+  ],
+  [
+   1838.36,
+   1844.02,
+   "B is doubtful for similar reasons: the thresholds of two models are not comparable."
+  ],
+  [
+   1844.72,
+   1846.0,
+   "So the answer is C."
+  ],
+  [
+   1846.0,
+   1850.96,
+   "Important: this exam has no official solution; this is our own reasoning."
+  ],
+  [
+   1850.96,
+   1857.6,
+   "Remember: curves and areas describe a model across all thresholds, not the error at one threshold."
+  ],
+  [
+   1858.3,
+   1861.62,
+   "Now 2019 Moed A, question two, ROC arithmetic."
+  ],
+  [
+   1861.62,
+   1867.61,
+   "An engine alarm has the ROC curve T P R equals one minus, one minus F P R, squared."
+  ],
+  [
+   1867.61,
+   1875.83,
+   "It is tuned so that the alarm rings for a healthy engine with probability zero point two: F P R is zero point two."
+  ],
+  [
+   1875.83,
+   1882.03,
+   "Of a thousand flights, three hundred had an engine problem and seven hundred had none."
+  ],
+  [
+   1882.03,
+   1884.92,
+   "What is the expected number of mistakes?"
+  ],
+  [
+   1885.62,
+   1889.37,
+   "Step one: plug the false positive rate into the curve."
+  ],
+  [
+   1889.37,
+   1891.8,
+   "One minus zero point eight squared."
+  ],
+  [
+   1891.8,
+   1898.68,
+   "Zero point eight squared is zero point six four, so the true positive rate is zero point three six."
+  ],
+  [
+   1899.38,
+   1902.44,
+   "Step two: the misses, which are false negatives."
+  ],
+  [
+   1902.44,
+   1908.37,
+   "Of the three hundred flights with a problem, a share of zero point six four are not detected."
+  ],
+  [
+   1908.37,
+   1912.84,
+   "Three hundred times zero point six four is one hundred and ninety two."
+  ],
+  [
+   1913.54,
+   1915.51,
+   "Step three: the false alarms."
+  ],
+  [
+   1915.51,
+   1924.84,
+   "Of the seven hundred fine flights, a share of zero point two ring the alarm: seven hundred times zero point two is one hundred and forty."
+  ],
+  [
+   1925.54,
+   1932.21,
+   "Total mistakes: one hundred and ninety two plus one hundred and forty, three hundred and thirty two."
+  ],
+  [
+   1932.21,
+   1932.81,
+   "Answer a."
+  ],
+  [
+   1932.81,
+   1940.88,
+   "The method: from a point on the R O C curve, rebuild the confusion matrix using the class sizes, then count the mistakes."
+  ],
+  [
+   1940.88,
+   1944.74,
+   "No official solution for this older exam; this is our own."
+  ],
+  [
+   1945.44,
+   1951.25,
+   "The last older question: 2024 Moed B, question seven, on a precision recall curve."
+  ],
+  [
+   1951.25,
+   1957.97,
+   "The classifier outputs a probability, and we predict positive if it is above a threshold alpha."
+  ],
+  [
+   1957.97,
+   1960.59,
+   "One: how to always get precision one?"
+  ],
+  [
+   1960.59,
+   1961.8,
+   "Set alpha to one."
+  ],
+  [
+   1961.8,
+   1971.35,
+   "Nobody is predicted positive, T P and F P are zero, and the exam defines precision as one in that case: the zero over zero case we met."
+  ],
+  [
+   1971.35,
+   1973.48,
+   "Two: expected recall one half?"
+  ],
+  [
+   1973.48,
+   1975.81,
+   "Flip a fair coin for each sample."
+  ],
+  [
+   1975.81,
+   1980.48,
+   "Three: do we change the link function between points of the curve?"
+  ],
+  [
+   1980.88,
+   1982.9,
+   "False, we change the threshold."
+  ],
+  [
+   1982.9,
+   1986.62,
+   "Four: is the random forest better across the whole graph?"
+  ],
+  [
+   1986.62,
+   1988.18,
+   "False, the curves cross."
+  ],
+  [
+   1988.18,
+   1996.78,
+   "Five: the hospital marks patients as healthy, healthy is the positive class, and accepts at most two sick out of ten marked healthy."
+  ],
+  [
+   1996.78,
+   2000.03,
+   "That means precision of at least zero point eight."
+  ],
+  [
+   2000.03,
+   2007.0,
+   "Choose the model with the largest recall at precision zero point eight: in the figure, logistic regression."
+  ],
+  [
+   2007.0,
+   2009.8,
+   "Again our own solution, no official answer."
+  ],
+  [
+   2010.5,
+   2011.57,
+   "Common mix-ups."
+  ],
+  [
+   2011.57,
+   2015.64,
+   "One: positive is the class we hunt for, not the good one."
+  ],
+  [
+   2015.64,
+   2022.98,
+   "Two: recall is about the actual positives, a row; precision is about the predicted positives, a column."
+  ],
+  [
+   2022.98,
+   2024.19,
+   "People swap them."
+  ],
+  [
+   2024.19,
+   2039.16,
+   "Three: the false positive rate is one minus specificity; ninety nine percent accuracy means nothing when ninety nine percent of the data is one class; precision is zero over zero when nobody is called positive."
+  ],
+  [
+   2039.16,
+   2044.94,
+   "Four: a confusion matrix belongs to one threshold; a curve covers all thresholds."
+  ],
+  [
+   2044.94,
+   2056.2,
+   "Five: on R O C, better is up and left and random is the diagonal; on P R, better is up and right and random is a horizontal line at the fraction of positives."
+  ],
+  [
+   2056.6,
+   2061.32,
+   "Six: a larger area does not mean a lower error at a given threshold."
+  ],
+  [
+   2061.32,
+   2068.0,
+   "Seven: R O C uses the true negatives, so with rare positives it can look good; P R ignores them."
+  ],
+  [
+   2068.0,
+   2075.15,
+   "Eight: when the threshold falls, recall never falls, but precision generally falls and sometimes rises."
+  ],
+  [
+   2075.85,
+   2076.49,
+   "Summary."
+  ],
+  [
+   2076.49,
+   2079.76,
+   "A classifier is a score plus a threshold."
+  ],
+  [
+   2079.76,
+   2083.74,
+   "The confusion matrix counts T P, F N, F P and T N."
+  ],
+  [
+   2083.74,
+   2095.85,
+   "Recall is T P over T P plus F N, the false positive rate is one minus specificity, precision is T P over T P plus F P, and F one is their harmonic mean."
+  ],
+  [
+   2095.85,
+   2108.68,
+   "For the six patients at threshold zero point five: accuracy five sixths, recall one, false positive rate one third, precision three quarters, F one six sevenths."
+  ],
+  [
+   2109.08,
+   2117.44,
+   "Accuracy fails on imbalanced data: use sensitivity and specificity for balanced data, precision and recall for detection."
+  ],
+  [
+   2117.44,
+   2126.97,
+   "A curve covers all thresholds; the six patient R O C area is eight ninths; a lower threshold raises recall and generally lowers precision."
+  ],
+  [
+   2126.97,
+   2136.64,
+   "In the lecturer's exams: why accuracy fails, maximise recall for a fatal contagious disease, F one beats accuracy, and what a lower threshold does."
+  ],
+  [
+   2137.34,
+   2141.7,
+   "Before the next video, close your notes and answer from memory."
+  ],
+  [
+   2141.7,
+   2148.9,
+   "One: draw the confusion matrix and write the formulas for recall, precision and the false positive rate."
+  ],
+  [
+   2148.9,
+   2155.76,
+   "A model says healthy to everybody and one percent are sick: compute its accuracy, recall and F one."
+  ],
+  [
+   2155.76,
+   2164.62,
+   "Two: build the R O C staircase for the six patients, compute its area, and say where the perfect model sits on R O C and on P R."
+  ],
+  [
+   2164.62,
+   2168.29,
+   "Three: fatal contagious disease, precision or recall?"
+  ],
+  [
+   2168.29,
+   2173.34,
+   "And does a larger area for model A mean a lower error at every threshold?"
+  ],
+  [
+   2173.34,
+   2173.9,
+   "Why not?"
+  ],
+  [
+   2173.9,
+   2176.81,
+   "Next: neural networks and backpropagation."
+  ],
+  [
+   2176.81,
+   2177.78,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v13-metrics-roc-auc.mp4",
+ "captions": "videos/v13-metrics-roc-auc.vtt",
+ "questions": [
+  {
+   "q": "In a confusion matrix, what is a false negative (FN)?",
+   "options": [
+    "A healthy patient the model called sick",
+    "A sick patient the model called healthy",
+    "A sick patient the model called sick",
+    "A healthy patient the model called healthy"
+   ],
+   "answer": 1,
+   "explain": "The second word is what the model said (negative = healthy), the first word says it was wrong (false). So: actually sick, called healthy."
+  },
+  {
+   "q": "Six patients, threshold 0.5: TP = 3, FN = 0, FP = 1, TN = 2. What is the precision?",
+   "options": [
+    "1",
+    "3/4",
+    "2/3",
+    "5/6"
+   ],
+   "answer": 1,
+   "explain": "Precision = TP/(TP+FP) = 3/(3+1) = 3/4. (Recall = 1, specificity = 2/3, accuracy = 5/6.)"
+  },
+  {
+   "q": "99 of 100 test samples are positive and a predictor always says positive. Which of its metrics is 0?",
+   "options": [
+    "Accuracy",
+    "Sensitivity",
+    "Specificity",
+    "Precision"
+   ],
+   "answer": 2,
+   "explain": "TN = 0 and FP = 1, so specificity = 0/1 = 0, while accuracy, sensitivity and precision are 99%, 100%, 99%.",
+   "exam": true
+  },
+  {
+   "q": "1% of 10,000 people are sick. A model says 'healthy' to everybody. What are its accuracy and recall?",
+   "options": [
+    "accuracy 99%, recall 0",
+    "accuracy 1%, recall 100%",
+    "accuracy 99%, recall 99%",
+    "accuracy 50%, recall 0"
+   ],
+   "answer": 0,
+   "explain": "TN = 9,900 correct out of 10,000 = 99%. It finds no sick person: TP = 0, recall = 0. (Like 2026 Moed A Q8b and Moed B Q10b.)",
+   "exam": true
+  },
+  {
+   "q": "A deadly, highly contagious disease. Which metric do we maximise, at the expense of the other?",
+   "options": [
+    "Precision",
+    "Recall (sensitivity)",
+    "Specificity",
+    "Accuracy"
+   ],
+   "answer": 1,
+   "explain": "A false negative (a missed contagious patient) is far costlier than a false alarm, so maximise recall and accept lower precision. (Like 2026 Moed B, Q10a.)",
+   "exam": true
+  },
+  {
+   "open": true,
+   "q": "2026 Moed A Q8b: two models both reach 99% accuracy on a test set, but the disease is very rare. Explain why accuracy is unreliable and give a better metric.",
+   "explain": "With imbalanced data (say 1% sick) a trivial model that labels everyone healthy already gets 99% accuracy and never detects the disease: the majority class dominates the count. A better metric is recall (sensitivity), precision or F1, which measure how well the rare sick class is found. (Official answer; 2026 Moed A Q8b.)",
+   "exam": true
+  },
+  {
+   "open": true,
+   "q": "2026 Moed B Q10a-b: a rare disease (1%) that is fatal and contagious. Which of precision/recall do we maximise and why? Why does F1 give a more reliable picture than accuracy?",
+   "explain": "(a) Recall: a false negative releases a sick contagious person, which is extremely costly; we accept false alarms (lower precision) to catch everyone. (b) The all-healthy model gets 99% accuracy but TP = 0, so recall = 0 and F1 = 0. F1 is the harmonic mean of precision and recall, ignores the true negatives and forces the model to find the minority class without many mistakes. (2026 Moed B Q10.)",
+   "exam": true
+  },
+  {
+   "q": "Six patients (0.2H 0.4H 0.6S 0.7H 0.8S 0.9S). Threshold 0.65 (call sick if score >= 0.65). Which ROC point do we get?",
+   "options": [
+    "(0, 2/3)",
+    "(1/3, 2/3)",
+    "(1/3, 1)",
+    "(2/3, 2/3)"
+   ],
+   "answer": 1,
+   "explain": "Called sick: 0.7 (H), 0.8 (S), 0.9 (S). TP = 2 so TPR = 2/3. FP = 1 so FPR = 1/3. Point (1/3, 2/3)."
+  },
+  {
+   "q": "Where is the perfect model on the ROC plot and on the PR plot?",
+   "options": [
+    "ROC (0,1); PR (1,1)",
+    "ROC (1,0); PR (0,0)",
+    "ROC (0,0); PR (1,1)",
+    "ROC (1,1); PR (0,1)"
+   ],
+   "answer": 0,
+   "explain": "ROC: no false alarms, all positives found = top left (0,1). PR: recall 1 and precision 1 = top right (1,1)."
+  },
+  {
+   "q": "The AUC of the six-patient ROC staircase is:",
+   "options": [
+    "1/2",
+    "2/3",
+    "8/9",
+    "1"
+   ],
+   "answer": 2,
+   "explain": "1/3 x 2/3 + 2/3 x 1 = 2/9 + 6/9 = 8/9. Equivalently 8 of the 9 sick-healthy pairs are ordered correctly (only 0.6 sick vs 0.7 healthy is wrong)."
+  },
+  {
+   "q": "Model A has a larger ROC AUC than model B. Which statement is TRUE?",
+   "options": [
+    "A has lower 0-1 loss at every threshold",
+    "A is better on average over thresholds, but the curves may cross, so not necessarily at a given threshold",
+    "A has higher precision at every recall",
+    "B must be a random model"
+   ],
+   "answer": 1,
+   "explain": "AUC averages over all thresholds. Crossing curves and the class prior mean it says nothing about one threshold. (Like 2018 Moed A Q1, answer C false.)",
+   "exam": true
+  },
+  {
+   "q": "We lower the decision threshold from 0.5 to 0.1. What generally happens?",
+   "options": [
+    "Recall up, precision down",
+    "Recall down, precision up",
+    "Both up",
+    "Both unchanged"
+   ],
+   "answer": 0,
+   "explain": "More samples are called positive: TP up (or same), FN down, FP up. Recall rises or stays; precision generally falls. (Like 2026 Moed B, Q10c.)",
+   "exam": true
+  },
+  {
+   "open": true,
+   "q": "2026 Moed B Q10c: the model outputs P(y=1|x). Default threshold 0.5. If we lower it to 0.1, how does this generally affect precision and recall? Justify.",
+   "explain": "Lowering the threshold is more lenient: more samples are classified positive. Recall goes up (or stays the same): more real sick cases are found (TP up), fewer are missed (FN down). Precision goes down (or stays the same): the lenient threshold misclassifies many more healthy people as sick (FP up). We move along the ROC/PR curve. (Official answer; 2026 Moed B Q10c.)",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Confusion matrix at ONE threshold: TP (sick, called sick), FN (sick, called healthy; type II), FP (healthy, called sick; type I), TN. Second word = what the model said. Accuracy = (TP+TN)/all.",
+  "Recall = TPR = sensitivity = TP/(TP+FN) (top row). FPR = FP/(FP+TN) = 1 - specificity (bottom row). Precision = TP/(TP+FP) (left column). F1 = 2PR/(P+R), harmonic mean.",
+  "Six patients (0.2H 0.4H 0.6S 0.7H 0.8S 0.9S), threshold 0.5: TP 3, FN 0, FP 1, TN 2: acc 5/6, recall 1, FPR 1/3, spec 2/3, prec 3/4, F1 6/7.",
+  "99 pos + 1 neg, always 'positive': accuracy 99%, sensitivity 100%, precision 99%, specificity 0%. Detection 10,000 (100 pos), random 1%: TP 1, FN 99, FP 99, TN 9801: accuracy 98%, specificity 99%, sensitivity 1%, precision 1%.",
+  "Sensitivity-specificity: symmetric, balanced data. Precision-recall: ignores TN, use for detection.",
+  "The lecturer: accuracy fails on imbalanced data (Moed A Q8b); fatal and contagious: maximise recall; F1 beats accuracy (Moed B Q10a-b).",
+  "ROC point = (FPR, TPR); PR point = (recall, precision). ROC: better = up and left, perfect (0,1), random = diagonal. PR: better = up and right, perfect (1,1), random = horizontal at the fraction of positives.",
+  "Six patients, thresholds 0.95, 0.85, 0.75, 0.65, 0.5, 0.3, 0.1: ROC (0,0), (0,1/3), (0,2/3), (1/3,2/3), (1/3,1), (2/3,1), (1,1). Sick crossed = up 1/3, healthy crossed = right 1/3. PR points (recall, precision): (1/3,1), (2/3,1), (2/3,2/3), (1,3/4), (1,3/5), (1,1/2).",
+  "AUC: random 0.5, perfect 1. Six patients: 1/3*2/3 + 2/3*1 = 8/9 = 8 of 9 sick-healthy pairs in the right order. Larger AUC does not imply lower error at a given threshold (curves can cross).",
+  "Recall@1%FPR: read recall where FPR = 1%. Precision@99%recall: read precision where recall = 99%.",
+  "Lower threshold: more positives, recall up (or same), precision generally down (can rise). 2026 Moed B Q10c.",
+  "Engine alarm (2019A Q2): FPR 0.2, TPR = 1 - 0.8^2 = 0.36: misses 300*0.64 = 192, false alarms 700*0.2 = 140, total 332."
+ ],
+ "exam_focus": [
+  "Explain why accuracy is unreliable on imbalanced data (trivial all-healthy model: 99% accuracy, recall 0) and name a better metric: recall, precision or F1. The lecturer asked this in both 2026 exams.",
+  "Know the formulas for precision, recall (sensitivity, TPR), FPR, specificity and F1, and compute them from a confusion matrix.",
+  "Argue which of precision and recall to maximise from the cost of each kind of mistake (fatal contagious disease: recall), and why F1 beats accuracy for rare positives.",
+  "State what lowering the threshold does to precision and recall, with a justification (2026 Moed B Q10c): recall up or same, precision generally down.",
+  "Read ROC and PR curves: where the perfect and random models are, what 'better' means, and that a larger AUC does not give a lower error at every threshold.",
+  "Compute a ROC point and the AUC of a small staircase (six patients: 8/9), and rebuild counts from a ROC point and class sizes (2019 Moed A Q2: 332 mistakes)."
+ ],
+ "exam_practice": [
+  "2026 Moed A, Question 8b: 99% accuracy on a very rare disease, why accuracy is unreliable, a better metric (exams/IML_2026_Moed_A.pdf, page 12); official answer: exams/IML_2026_Moed_A_Answer.pdf, page 7. Part 8a (SVM) is in video 12",
+  "2026 Moed B, Question 10a-b: rare disease (1%), fatal and contagious: precision or recall, and why F1 is more reliable than accuracy (exams/IML_2026_Moed_B.pdf, page 12); official answer: exams/IML_2026_Moed_B_Answer.pdf, page 7.",
+  "2026 Moed B, Question 10c: lowering the threshold from 0.5 to 0.1 (exams/IML_2026_Moed_B.pdf, page 12); official answer: exams/IML_2026_Moed_B_Answer.pdf, page 7.",
+  "Week 6, slide 49 list of skills: fill a confusion matrix, compute precision, recall and F1, say why accuracy is not enough (exam hint from the lecture).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2018 Moed A, Question 1: which statement about ROC curves is false (exams/67577_2018_2_1_1.pdf, page 1). Answer C.",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2019 Moed A, Question 2: engine alarm ROC arithmetic (exams/67577_2019_2_1_1.pdf, page 1). Answer (a) 332.",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2024 Moed B, Question 7: precision-recall curve and thresholds (exams/67577_2024_2_2_1.pdf, page 11; the PR figure is on page 12)."
+ ],
+ "recitation_practice": [
+  "Lecture 6, slide 8: recompute the six-patient confusion matrix and all six metrics at threshold 0.5, then at threshold 0.65.",
+  "Lecture 6, slide 10: fill the table for the always-positive predictor (99 positives, 1 negative) and say which metric exposes it.",
+  "Lecture 6, slide 11: derive TP, FN, FP, TN for the random 1% detector on 10,000 samples, and compute the four metrics.",
+  "Invent your own imbalanced example (for instance 2% fraud in 5,000 payments) and compare two models with equal accuracy but different recall.",
+  "Lecture 6, slide 14: build the ROC staircase for the six patients, one threshold at a time, and also the PR points.",
+  "Lecture 6, slide 16: compute the AUC of the six-patient staircase two ways (area of rectangles, and counting sick-healthy pairs).",
+  "Lecture 6, slide 15: sketch the ROC and PR plots with the perfect, better, worse and random curves, and mark the random baseline on each.",
+  "Lecture 6, slide 17: for a made-up ROC curve, read recall at 1% FPR; for a PR curve, read precision at 99% recall."
+ ],
+ "flashcards": [
+  {
+   "front": "Confusion matrix: define TP, FN, FP, TN.",
+   "back": "TP: sick, called sick. FN: sick, called healthy (missed; type II error). FP: healthy, called sick (false alarm; type I error). TN: healthy, called healthy. Second word = the model's answer, first word = true/false.",
+   "exam": false
+  },
+  {
+   "front": "Recall (sensitivity, TPR): formula and meaning?",
+   "back": "TP/(TP+FN): of all ACTUAL positives, the share found (the top row of the matrix).",
+   "exam": true
+  },
+  {
+   "front": "Precision: formula and meaning?",
+   "back": "TP/(TP+FP): of everything CALLED positive, the share that really is positive (the left column).",
+   "exam": true
+  },
+  {
+   "front": "F1 score?",
+   "back": "2 P R / (P + R): harmonic mean of precision and recall. Small unless both are high. Ignores TN.",
+   "exam": true
+  },
+  {
+   "front": "Six patients (0.2H 0.4H 0.6S 0.7H 0.8S 0.9S), threshold 0.5: confusion matrix and metrics?",
+   "back": "TP 3, FN 0, FP 1, TN 2. Accuracy 5/6, recall 1, FPR 1/3, specificity 2/3, precision 3/4, F1 6/7.",
+   "exam": false
+  },
+  {
+   "front": "Why is accuracy not enough? (2026 Moed A Q8b)",
+   "back": "On imbalanced data a trivial model (everyone healthy) gets 99% accuracy but TP = 0: recall 0, F1 0. Use recall, precision or F1.",
+   "exam": true
+  },
+  {
+   "front": "Always-positive predictor on 99 positives + 1 negative: which metric exposes it?",
+   "back": "Specificity = 0/1 = 0 (accuracy 99%, sensitivity 100%, precision 99%).",
+   "exam": false
+  },
+  {
+   "front": "Random 1% detector on 10,000 samples (100 positive): metrics?",
+   "back": "TP 1, FN 99, FP 99, TN 9,801: accuracy 98%, specificity 99%, sensitivity 1%, precision 1%.",
+   "exam": false
+  },
+  {
+   "front": "Fatal, contagious rare disease: maximise precision or recall? (2026 Moed B Q10a)",
+   "back": "Recall: a false negative is extremely costly. Accept false alarms (lower precision).",
+   "exam": true
+  },
+  {
+   "front": "Why does F1 beat accuracy for imbalanced data? (2026 Moed B Q10b)",
+   "back": "The all-healthy model has 99% accuracy but F1 = 0. F1 needs both precision and recall high and ignores the huge TN count.",
+   "exam": true
+  },
+  {
+   "front": "When use sensitivity-specificity, and when precision-recall?",
+   "back": "Sensitivity-specificity: symmetric, relatively balanced classes. Precision-recall: detection, rare positives, ignores TN.",
+   "exam": false
+  },
+  {
+   "front": "ROC curve: axes and points?",
+   "back": "x = FPR = 1 - specificity, y = TPR = recall = sensitivity. One point per threshold.",
+   "exam": true
+  },
+  {
+   "front": "Where is the perfect model, and the random model, on ROC and on PR?",
+   "back": "ROC: perfect (0,1), random = the diagonal. PR: perfect (1,1), random = horizontal line at the fraction of positives.",
+   "exam": true
+  },
+  {
+   "front": "Six patients: the ROC staircase?",
+   "back": "(0,0), (0,1/3), (0,2/3), (1/3,2/3), (1/3,1), (2/3,1), (1,1). Sick crossed = up 1/3; healthy crossed = right 1/3.",
+   "exam": false
+  },
+  {
+   "front": "AUC and its value for the six patients?",
+   "back": "Area under the ROC curve. Random 0.5, perfect 1. Six patients 1/3*2/3 + 2/3*1 = 8/9 (8 of 9 sick-healthy pairs in the right order).",
+   "exam": true
+  },
+  {
+   "front": "Does a larger AUC mean lower error at every threshold?",
+   "back": "No: AUC averages over thresholds, curves can cross, and error also depends on the class prior. (2018 Moed A Q1.)",
+   "exam": true
+  },
+  {
+   "front": "What happens when we lower the threshold from 0.5 to 0.1? (2026 Moed B Q10c)",
+   "back": "More samples called positive: recall up (or same), precision generally down (FP up). We move along the curve.",
+   "exam": true
+  },
+  {
+   "front": "Recall@1%FPR and precision@99%recall?",
+   "back": "Recall at the threshold where FPR = 1% (at most 1% false alarms); precision at the threshold where recall = 99% (must catch 99% of positives).",
+   "exam": false
+  },
+  {
+   "front": "Engine alarm: TPR = 1 - (1 - FPR)^2, FPR = 0.2, 300 of 1000 flights have a problem. Mistakes?",
+   "back": "TPR = 0.36; misses 300*0.64 = 192; false alarms 700*0.2 = 140; total 332 (2019 Moed A Q2).",
+   "exam": true
+  },
+  {
+   "front": "PR curve at a threshold where nobody is called positive?",
+   "back": "Precision = 0/0, undefined (the 2024 Moed B Q7 exam defines it as 1, so a threshold of 1 gives precision 1).",
+   "exam": false
+  }
+ ]
+}

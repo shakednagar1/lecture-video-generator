@@ -1,0 +1,1280 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.501
+This is video four of the course Introduction to Communication Networks.
+
+00:00:04.501 --> 00:00:06.376
+It is the probability toolkit.
+
+00:00:06.376 --> 00:00:09.502
+You do not need any maths beyond school fractions.
+
+00:00:09.502 --> 00:00:16.128
+We will build everything from zero, with small numbers, and every idea here comes back in the next videos.
+
+00:00:17.128 --> 00:00:19.256
+Here is a question to keep in mind.
+
+00:00:19.256 --> 00:00:24.850
+A WiFi frame is lost with probability point two, so it arrives with probability point eight.
+
+00:00:24.850 --> 00:00:29.411
+On average, how many times must your laptop send it before it gets through?
+
+00:00:29.411 --> 00:00:34.032
+The answer is one divided by point eight, which is one point two five tries.
+
+00:00:34.032 --> 00:00:37.133
+By the end of this video you will know exactly why.
+
+00:00:37.133 --> 00:00:39.870
+And another one: three nodes share a channel.
+
+00:00:39.870 --> 00:00:43.153
+What is the chance that exactly one of them transmits?
+
+00:00:43.153 --> 00:00:47.896
+That one decides how well the channel is used, and we answer it in this video.
+
+00:00:48.596 --> 00:00:49.474
+Where are we?
+
+00:00:49.474 --> 00:00:51.635
+This video is not about a layer.
+
+00:00:51.635 --> 00:00:54.404
+It is a maths toolbox for the link layer.
+
+00:00:54.404 --> 00:00:57.307
+In video three we saw layers and protocols.
+
+00:00:57.307 --> 00:01:05.681
+Next, in video five A, we study how many devices share one wire or one radio channel, starting with a protocol called ALOHA.
+
+00:01:05.681 --> 00:01:08.652
+Part two, video five B, continues with CSMA.
+
+00:01:08.652 --> 00:01:13.244
+Those protocols are analysed with exactly the tools from this video.
+
+00:01:13.244 --> 00:01:23.036
+In our running story, when your laptop opens a web page over WiFi, its frame may collide with someone else's, and probability tells us how often.
+
+00:01:23.736 --> 00:01:25.861
+Why do networks need probability?
+
+00:01:25.861 --> 00:01:28.500
+Because they are mostly a game of chance.
+
+00:01:28.500 --> 00:01:31.398
+A frame over WiFi may or may not get through.
+
+00:01:31.398 --> 00:01:32.106
+Links fail.
+
+00:01:32.106 --> 00:01:33.201
+Packets are lost.
+
+00:01:33.201 --> 00:01:36.870
+Two devices may start sending at exactly the same moment.
+
+00:01:36.870 --> 00:01:38.931
+We use probability for two jobs.
+
+00:01:38.931 --> 00:01:42.536
+The first is modelling how often links and packets fail.
+
+00:01:42.536 --> 00:01:50.778
+The second is analysing how efficient a protocol is, for example what fraction of the time a shared channel carries useful data.
+
+00:01:50.778 --> 00:01:57.216
+The lecture and the first recitation both give a quick course on this, and this video combines them.
+
+00:01:57.916 --> 00:02:00.290
+Before we start, four small things.
+
+00:02:00.290 --> 00:02:08.837
+First, from videos one to three: a packet can be lost on a link, and when two devices send at once, their signals can collide.
+
+00:02:08.837 --> 00:02:17.045
+Second, fractions, decimals and percent are three ways to write the same number: one half is point five is fifty percent.
+
+00:02:17.045 --> 00:02:27.559
+Third, a power means repeated multiplication: point nine to the power three is point nine times point nine times point nine, which is point seven two nine.
+
+00:02:27.559 --> 00:02:31.357
+Fourth, the big sigma sign just means add up many terms.
+
+00:02:31.357 --> 00:02:33.460
+That is all the maths you need.
+
+00:02:34.160 --> 00:02:36.896
+A probability is a number from zero to one.
+
+00:02:36.896 --> 00:02:43.003
+Zero means it never happens, one means it always happens, and point five means as likely as not.
+
+00:02:43.003 --> 00:02:50.065
+If success has probability point eight, then failure has probability one minus point eight, which is point two.
+
+00:02:50.065 --> 00:03:03.044
+And powers of a number below one get smaller as the power grows: point nine squared is point eight one, point nine cubed is point seven two nine, and point nine to the tenth is only point three four nine.
+
+00:03:03.044 --> 00:03:07.561
+Keep that in mind: many small chances multiplied together become small.
+
+00:03:07.561 --> 00:03:10.424
+That will explain why long paths are fragile.
+
+00:03:11.124 --> 00:03:13.893
+Let's start with chances in everyday life.
+
+00:03:13.893 --> 00:03:17.849
+When you roll a die, there are six things that could happen.
+
+00:03:17.849 --> 00:03:24.772
+The list of everything that could happen is called the sample space, written with the Greek letter omega.
+
+00:03:24.772 --> 00:03:28.003
+For a die it is one, two, three, four, five, six.
+
+00:03:28.003 --> 00:03:30.179
+For a coin it is heads and tails.
+
+00:03:30.179 --> 00:03:36.047
+The sample space can be finite, like these, or infinite, like all possible waiting times.
+
+00:03:36.047 --> 00:03:41.124
+In networking, an outcome might be: the frame arrived, or the frame was lost.
+
+00:03:41.824 --> 00:03:47.883
+An event is a group of outcomes we care about, in other words a subset of the sample space.
+
+00:03:47.883 --> 00:03:51.745
+Take a small sample space with five outcomes, one to five.
+
+00:03:51.745 --> 00:03:54.875
+The event A is the outcomes one, two and three.
+
+00:03:54.875 --> 00:03:57.671
+An event can be a single outcome, or many.
+
+00:03:57.671 --> 00:04:01.267
+For a die, the event even is the group two, four, six.
+
+00:04:01.267 --> 00:04:07.792
+For a network, the event delivered might be: the frame got through on the first try or the second.
+
+00:04:08.492 --> 00:04:11.693
+Now a second event B is the outcomes four and five.
+
+00:04:11.693 --> 00:04:15.083
+A and B share no outcome, so they are called disjoint.
+
+00:04:15.083 --> 00:04:20.482
+And because together they cover the whole sample space, B is also the complement of A.
+
+00:04:20.482 --> 00:04:22.742
+The complement of A is simply not A.
+
+00:04:22.742 --> 00:04:25.002
+It is written with a bar over the A.
+
+00:04:25.002 --> 00:04:31.028
+This idea is very useful: the chance that something fails is one minus the chance that it works.
+
+00:04:31.728 --> 00:04:35.076
+A probability function follows three simple rules.
+
+00:04:35.076 --> 00:04:38.223
+One: every probability is between zero and one.
+
+00:04:38.223 --> 00:04:43.714
+Two: the whole sample space has probability one, because something always happens.
+
+00:04:43.714 --> 00:04:46.795
+Three: for disjoint events, probabilities add.
+
+00:04:46.795 --> 00:04:58.647
+For a fair die each number has probability one sixth, so the event even, which is two or four or six, has probability one sixth plus one sixth plus one sixth, which is one half.
+
+00:04:58.647 --> 00:05:05.611
+From these rules we get the complement rule: the probability of not A is one minus the probability of A.
+
+00:05:05.611 --> 00:05:10.968
+The probability of an odd number is one minus one half, which is one half again.
+
+00:05:11.668 --> 00:05:13.524
+What if two events overlap?
+
+00:05:13.524 --> 00:05:18.199
+Take a die, with A equal to one or two, and B equal to two or three.
+
+00:05:18.199 --> 00:05:20.055
+They share the outcome two.
+
+00:05:20.055 --> 00:05:24.111
+Each has probability two sixths, so the sum is four sixths.
+
+00:05:24.111 --> 00:05:28.648
+But A or B is one, two, three, which has probability three sixths.
+
+00:05:28.648 --> 00:05:31.398
+Adding counted the shared outcome twice.
+
+00:05:31.398 --> 00:05:40.129
+So in general, the probability of A or B is at most the probability of A plus the probability of B, written less than or equal.
+
+00:05:40.129 --> 00:05:43.291
+Equality holds only when A and B are disjoint.
+
+00:05:43.291 --> 00:05:48.172
+This upper bound is called the union bound, and it is a handy shortcut.
+
+00:05:48.872 --> 00:05:49.980
+Pause and think.
+
+00:05:49.980 --> 00:05:51.434
+A fair die is rolled.
+
+00:05:51.434 --> 00:05:56.974
+What is the probability of getting an even number, or a number bigger than four?
+
+00:05:56.974 --> 00:06:00.713
+Is it five sixths, two thirds, one half, or one sixth?
+
+00:06:00.713 --> 00:06:03.344
+Pause the video if you need more time.
+
+00:06:08.344 --> 00:06:10.426
+The answer is B, two thirds.
+
+00:06:10.426 --> 00:06:15.036
+List the outcomes: two, four, six, together with five and six.
+
+00:06:15.036 --> 00:06:20.686
+That is two, four, five, six: four outcomes out of six, which is two thirds.
+
+00:06:20.686 --> 00:06:27.155
+If you added three sixths and two sixths to get five sixths, you counted the six twice.
+
+00:06:27.155 --> 00:06:30.352
+The events overlap, so you cannot just add.
+
+00:06:31.052 --> 00:06:33.468
+Next idea: conditional probability.
+
+00:06:33.468 --> 00:06:35.332
+The analogy is a game show.
+
+00:06:35.332 --> 00:06:36.920
+First you know nothing.
+
+00:06:36.920 --> 00:06:41.614
+Then the host whispers a hint, and the set of possibilities shrinks.
+
+00:06:41.614 --> 00:06:42.718
+Take a fair die.
+
+00:06:42.718 --> 00:06:44.996
+The chance of a two is one sixth.
+
+00:06:45.696 --> 00:06:48.696
+Now somebody tells you: the result is even.
+
+00:06:48.696 --> 00:06:53.232
+The odd numbers are ruled out, and only two, four and six remain.
+
+00:06:53.932 --> 00:07:00.444
+Inside that smaller world, three results are equally likely, so the chance of a two is one third.
+
+00:07:00.444 --> 00:07:09.307
+The formula says the same: the probability of A given B equals the probability of A and B together, divided by the probability of B.
+
+00:07:09.307 --> 00:07:18.303
+Here, the chance of two and even is one sixth, the chance of even is three sixths, and one sixth divided by three sixths is one third.
+
+00:07:18.303 --> 00:07:21.526
+We write it with a vertical bar: P of A given B.
+
+00:07:21.526 --> 00:07:25.084
+It needs the probability of B to be bigger than zero.
+
+00:07:25.784 --> 00:07:28.666
+Let's try a network example with real counts.
+
+00:07:28.666 --> 00:07:33.406
+Of one hundred frames, twenty went over WiFi, and four of those were lost.
+
+00:07:33.406 --> 00:07:39.810
+Given that a frame went over WiFi, the chance it was lost is four out of twenty, which is point two.
+
+00:07:39.810 --> 00:07:47.816
+The formula can also be turned around: the chance that both A and B happen is the chance of A given B, times the chance of B.
+
+00:07:48.516 --> 00:07:53.233
+Two events are independent when knowing one tells you nothing about the other.
+
+00:07:53.233 --> 00:07:57.829
+Then the probability of both is simply the product of the two probabilities.
+
+00:07:57.829 --> 00:08:03.937
+Two coin tosses: the chance of heads and then heads is one half times one half, which is one quarter.
+
+00:08:03.937 --> 00:08:12.887
+Two independent links, each working with probability point nine: the chance that both work is point nine times point nine, which is point eight one.
+
+00:08:12.887 --> 00:08:15.427
+Be careful: not every pair is independent.
+
+00:08:15.427 --> 00:08:20.386
+Even, and the number two, are linked: if you know it is two, it is certainly even.
+
+00:08:20.386 --> 00:08:22.140
+So you cannot multiply there.
+
+00:08:22.840 --> 00:08:26.260
+Here is the lecture's first example, slide fifty-six.
+
+00:08:26.260 --> 00:08:32.067
+A communication uses fifty components, and each one works ninety-nine percent of the time.
+
+00:08:32.067 --> 00:08:35.552
+For the communication to succeed, all fifty must work.
+
+00:08:35.552 --> 00:08:41.359
+Independent, so we multiply: point nine nine to the fiftieth power is point six zero five.
+
+00:08:41.359 --> 00:08:46.586
+So the chance of failure is one minus that, about thirty-nine point five percent.
+
+00:08:46.586 --> 00:08:53.878
+Even with components that are ninety-nine point nine percent reliable, the failure chance is nearly five percent.
+
+00:08:53.878 --> 00:08:58.072
+The lesson from the lecture: design the system to expect failure.
+
+00:08:58.772 --> 00:09:00.882
+Now the most useful trick of all.
+
+00:09:00.882 --> 00:09:04.079
+Imagine one thousand packets crossing two routers.
+
+00:09:04.079 --> 00:09:08.490
+Router A handles seven hundred packets and loses one percent of them.
+
+00:09:08.490 --> 00:09:12.454
+Router B handles three hundred packets and loses five percent.
+
+00:09:12.454 --> 00:09:14.692
+How many packets are lost in total?
+
+00:09:14.692 --> 00:09:21.086
+Router A loses seven, router B loses fifteen, so twenty-two out of one thousand: point zero two two.
+
+00:09:21.086 --> 00:09:32.274
+This is the law of total probability: split the world into cases that do not overlap and cover everything, and add up the chance of each case times the chance within the case.
+
+00:09:32.274 --> 00:09:38.540
+Point seven times point zero one plus point three times point zero five equals point zero two two.
+
+00:09:39.240 --> 00:09:40.999
+Now turn the question around.
+
+00:09:40.999 --> 00:09:42.091
+A packet was lost.
+
+00:09:42.091 --> 00:09:44.092
+Which router did it come through?
+
+00:09:44.092 --> 00:09:47.732
+Of the twenty-two lost packets, seven came through router A.
+
+00:09:47.732 --> 00:09:51.614
+So the chance is seven twenty-seconds, about thirty-two percent.
+
+00:09:51.614 --> 00:09:53.979
+This reversal is called Bayes' theorem.
+
+00:09:53.979 --> 00:09:56.709
+We knew the chance of loss given each router.
+
+00:09:56.709 --> 00:10:00.712
+Bayes gives us the chance of each router given that we saw a loss.
+
+00:10:00.712 --> 00:10:09.264
+Notice the surprise: router A carries seventy percent of the traffic, but only thirty-two percent of the losses, because it is more reliable.
+
+00:10:09.964 --> 00:10:13.927
+Here is the formula, as on slides fifty-four and fifty-five.
+
+00:10:13.927 --> 00:10:22.248
+The probability of A given B equals the probability of B given A, times the probability of A, divided by the probability of B.
+
+00:10:22.248 --> 00:10:33.079
+The denominator is found with the law of total probability, which is the sum, over all cases, of the chance of the effect in that case times the chance of the case.
+
+00:10:33.079 --> 00:10:42.655
+For our routers: point zero one times point seven, divided by the sum of point zero one times point seven plus point zero five times point three.
+
+00:10:42.655 --> 00:10:47.740
+That is point zero zero seven over point zero two two, point three one eight.
+
+00:10:48.440 --> 00:10:55.189
+A simple recipe: first multiply each case's chance by its chance of the effect, then divide by the total.
+
+00:10:55.189 --> 00:11:01.424
+Important for the exam: this shape of question appears when a sender chooses between two methods.
+
+00:11:02.124 --> 00:11:04.269
+Now the lecture's second example.
+
+00:11:04.269 --> 00:11:06.870
+A network has only two kinds of packets.
+
+00:11:06.870 --> 00:11:11.811
+A good packet survives at least t seconds with probability e to the minus t.
+
+00:11:11.811 --> 00:11:18.768
+A bad packet survives with probability e to the minus one thousand t, which drops to almost zero very fast.
+
+00:11:18.768 --> 00:11:22.408
+And the chance that a newly created packet is good is p.
+
+00:11:22.408 --> 00:11:24.814
+The graph shows the two decay curves.
+
+00:11:24.814 --> 00:11:28.520
+Good packets last, bad packets vanish almost immediately.
+
+00:11:28.520 --> 00:11:32.746
+The letter e is just a constant, about two point seven one eight.
+
+00:11:32.746 --> 00:11:34.956
+You only need a calculator for it.
+
+00:11:35.656 --> 00:11:39.936
+The first question: a single packet is created at time zero.
+
+00:11:39.936 --> 00:11:43.289
+What is the chance it is still alive at time t?
+
+00:11:43.289 --> 00:11:48.852
+Define A as the packet survived t seconds, and B as a good packet was created.
+
+00:11:48.852 --> 00:11:58.340
+Two cases, good or bad, so total probability gives: e to the minus t, times p, plus e to the minus one thousand t, times one minus p.
+
+00:11:58.340 --> 00:12:05.330
+Let's try numbers: p equals point five and t equals two milliseconds, point zero zero two seconds.
+
+00:12:05.330 --> 00:12:11.536
+The good term is point five times point nine nine eight, which is point four nine nine.
+
+00:12:12.236 --> 00:12:18.423
+The bad term is point five times point one three five, which is point zero six eight.
+
+00:12:18.423 --> 00:12:21.116
+Together: about point five six seven.
+
+00:12:21.816 --> 00:12:22.628
+Question two.
+
+00:12:22.628 --> 00:12:25.002
+We know the packet survived t seconds.
+
+00:12:25.002 --> 00:12:27.314
+What is the chance it was a good one?
+
+00:12:27.314 --> 00:12:28.751
+This is Bayes' theorem.
+
+00:12:28.751 --> 00:12:35.124
+The top is the chance of surviving given good, times the chance of good: that is point four nine nine.
+
+00:12:35.124 --> 00:12:39.248
+The bottom is the total chance of surviving, point five six seven.
+
+00:12:39.248 --> 00:12:44.246
+Point four nine nine divided by point five six seven is about point eight eight.
+
+00:12:44.246 --> 00:12:47.432
+Before we saw anything, half the packets were good.
+
+00:12:47.432 --> 00:12:52.681
+After seeing that the packet survived, we are eighty-eight percent sure it was good.
+
+00:12:52.681 --> 00:12:55.992
+Seeing the effect updated our belief about the cause.
+
+00:12:56.692 --> 00:12:57.744
+Pause and think.
+
+00:12:57.744 --> 00:13:02.147
+Link A carries sixty percent of the packets and loses five percent.
+
+00:13:02.147 --> 00:13:05.499
+Link B carries forty percent and loses ten percent.
+
+00:13:05.499 --> 00:13:06.682
+A packet was lost.
+
+00:13:06.682 --> 00:13:09.771
+What is the probability it came through link A?
+
+00:13:09.771 --> 00:13:12.268
+Pause the video if you need more time.
+
+00:13:17.268 --> 00:13:21.267
+The answer is B, three sevenths, about point four three.
+
+00:13:21.267 --> 00:13:26.624
+Lost through A: point six times point zero five, which is point zero three.
+
+00:13:26.624 --> 00:13:31.552
+Lost through B: point four times point one, which is point zero four.
+
+00:13:31.552 --> 00:13:33.694
+Total losses point zero seven.
+
+00:13:33.694 --> 00:13:39.193
+So A's share is point zero three divided by point zero seven, three sevenths.
+
+00:13:39.193 --> 00:13:43.764
+Notice it is not sixty percent, because link B loses more often.
+
+00:13:44.464 --> 00:13:46.933
+Now we upgrade from events to numbers.
+
+00:13:46.933 --> 00:13:51.547
+Think of a random variable as a scoreboard: every outcome gets a score.
+
+00:13:51.547 --> 00:13:58.241
+Formally, a random variable X is a function that attaches a number to each outcome of the sample space.
+
+00:13:58.241 --> 00:14:02.465
+For a coin, we can say X equals one for heads and zero for tails.
+
+00:14:02.465 --> 00:14:06.884
+This special kind, with values zero and one, is called an indicator.
+
+00:14:06.884 --> 00:14:11.108
+Numbers can be added and averaged, which words like heads cannot.
+
+00:14:11.108 --> 00:14:17.152
+A random variable can be discrete, like counting packets, or continuous, like measuring time.
+
+00:14:17.852 --> 00:14:23.459
+For a discrete random variable, we describe it by listing the probability of each value.
+
+00:14:23.459 --> 00:14:25.052
+We write P of X equals x.
+
+00:14:25.052 --> 00:14:30.850
+For a fair coin, X equals one with probability one half and zero with probability one half.
+
+00:14:30.850 --> 00:14:36.839
+A biased coin with bias b gives one with probability b, and zero with probability one minus b.
+
+00:14:36.839 --> 00:14:41.108
+Another one: X is the number of heads in two tosses of a fair coin.
+
+00:14:41.108 --> 00:14:47.479
+Zero heads happens with probability one quarter, one head with one half, two heads with one quarter.
+
+00:14:47.479 --> 00:14:49.964
+All probabilities always add up to one.
+
+00:14:50.664 --> 00:14:57.729
+The expected value, also called the mean or expectation, is the averaged value over many experiments.
+
+00:14:57.729 --> 00:15:02.066
+To compute it, multiply each value by its probability and add.
+
+00:15:02.066 --> 00:15:09.690
+For a fair die: one plus two plus three plus four plus five plus six, divided by six, gives three point five.
+
+00:15:09.690 --> 00:15:14.447
+You never roll a three point five, but that is the long-run average.
+
+00:15:14.447 --> 00:15:23.120
+A network example: a frame needs zero retransmissions with probability point five, one with point three, two with point two.
+
+00:15:23.120 --> 00:15:31.584
+The expected number is zero times point five, plus one times point three, plus two times point two, which is point seven.
+
+00:15:32.284 --> 00:15:33.693
+Two useful properties.
+
+00:15:33.693 --> 00:15:40.864
+Linearity of expectation: the expected value of a sum is the sum of the expected values, and constants come out.
+
+00:15:40.864 --> 00:15:46.242
+This is true even if the variables are not independent, which makes it a superpower.
+
+00:15:46.242 --> 00:15:53.797
+For example, five hops that each need on average one point one sends need, on average, five point five sends in total.
+
+00:15:53.797 --> 00:16:05.706
+Variance measures how spread out values are around the mean: it is the expected squared distance from the mean, which also equals the expected value of X squared, minus the mean squared.
+
+00:16:05.706 --> 00:16:11.212
+For a zero-or-one variable with success chance p, the variance is p times one minus p.
+
+00:16:11.912 --> 00:16:15.349
+With p equal to point nine, that is point zero nine.
+
+00:16:15.349 --> 00:16:19.976
+None of the past exams asks for a variance, so treat it as background.
+
+00:16:20.676 --> 00:16:25.578
+Now four named distributions, the ones in the table on slide sixty-three.
+
+00:16:25.578 --> 00:16:28.332
+They are all built from one little brick.
+
+00:16:28.332 --> 00:16:29.876
+The first is Bernoulli.
+
+00:16:29.876 --> 00:16:31.488
+One experiment, one try.
+
+00:16:31.488 --> 00:16:34.174
+It succeeds with probability p or fails.
+
+00:16:34.174 --> 00:16:36.928
+We write X distributed as Bernoulli of p.
+
+00:16:36.928 --> 00:16:40.554
+Its mean is p and its variance is p times one minus p.
+
+00:16:40.554 --> 00:16:46.464
+A link that works with probability point nine is a Bernoulli with p equal to point nine.
+
+00:16:46.464 --> 00:16:50.292
+Think of one toss of a coin that is not necessarily fair.
+
+00:16:50.992 --> 00:16:52.306
+Next, the binomial.
+
+00:16:52.306 --> 00:16:57.216
+Run n independent Bernoulli experiments, and let X count the successes.
+
+00:16:57.216 --> 00:17:07.104
+The chance of exactly k successes is: the number of ways to choose which k tries succeed, times p to the k, times one minus p to the n minus k.
+
+00:17:07.104 --> 00:17:09.939
+The number of ways is written n choose k.
+
+00:17:09.939 --> 00:17:13.535
+For four tries and two successes there are six ways.
+
+00:17:13.535 --> 00:17:18.445
+The mean is n times p, and the variance is n times p times one minus p.
+
+00:17:18.445 --> 00:17:22.801
+Example: ten frames, each arriving with probability point nine.
+
+00:17:22.801 --> 00:17:24.530
+We expect nine to arrive.
+
+00:17:24.530 --> 00:17:28.264
+All ten arrive with probability point three four nine.
+
+00:17:28.964 --> 00:17:36.836
+Exactly nine arrive with probability ten times point nine to the ninth, times point one, which is point three eight seven.
+
+00:17:37.536 --> 00:17:41.226
+Now the star of this video: the geometric distribution.
+
+00:17:41.226 --> 00:17:48.875
+Do independent experiments until the first success, and let X be the number of tries, counting the successful one.
+
+00:17:48.875 --> 00:17:52.028
+The analogy: rolling a die until you get a six.
+
+00:17:52.028 --> 00:17:56.523
+Sometimes you are lucky on the first throw, sometimes it takes ten.
+
+00:17:56.523 --> 00:18:05.312
+To need exactly k tries, the first k minus one must fail and the k-th must succeed: one minus p, to the power k minus one, times p.
+
+00:18:05.312 --> 00:18:12.826
+For a fair coin, p is one half: one try has probability one half, two tries one quarter, three tries one eighth.
+
+00:18:12.826 --> 00:18:16.248
+Each extra try is half as likely as the one before.
+
+00:18:16.948 --> 00:18:20.362
+Why is the expected number of tries one over p?
+
+00:18:20.362 --> 00:18:23.776
+Here is a short argument you can redo on paper.
+
+00:18:23.776 --> 00:18:26.536
+Let E be the expected number of tries.
+
+00:18:26.536 --> 00:18:29.224
+You try once, and that costs one try.
+
+00:18:29.224 --> 00:18:31.548
+With probability p you are done.
+
+00:18:31.548 --> 00:18:41.209
+With probability one minus p you failed, and you are back at the start, because the past does not matter, so you expect E more tries.
+
+00:18:41.209 --> 00:18:44.187
+So E equals one plus one minus p times E.
+
+00:18:44.187 --> 00:18:48.328
+Move terms: p times E equals one, so E equals one over p.
+
+00:18:48.328 --> 00:18:51.161
+A die: one over one sixth is six tries.
+
+00:18:51.161 --> 00:18:52.468
+A coin: two tries.
+
+00:18:53.168 --> 00:18:58.222
+And our WiFi frame with success chance point eight: one point two five tries.
+
+00:18:58.222 --> 00:19:05.048
+Important for the exam: this one over p result is used in almost every ALOHA and Stop-and-Wait question.
+
+00:19:05.748 --> 00:19:08.792
+An important detail that costs students points.
+
+00:19:08.792 --> 00:19:13.585
+The expected number of tries, including the successful one, is one over p.
+
+00:19:13.585 --> 00:19:18.701
+But the expected number of failures before the success is one over p minus one.
+
+00:19:18.701 --> 00:19:24.530
+With a success chance of point two five, that is four tries on average and three failures.
+
+00:19:24.530 --> 00:19:29.128
+With point eight, one point two five tries and point two five failures.
+
+00:19:29.128 --> 00:19:30.488
+Why does this matter?
+
+00:19:30.488 --> 00:19:37.353
+Because failures usually cost time, like a timeout or a wasted slot, and the success costs different time.
+
+00:19:37.353 --> 00:19:45.708
+Important for the exam: the expected time equals one over p minus one, times the time of a failure, plus the time of the success.
+
+00:19:46.408 --> 00:19:49.528
+You will see this in many Stop-and-Wait questions.
+
+00:19:50.228 --> 00:19:51.251
+Pause and think.
+
+00:19:51.251 --> 00:19:57.261
+A WiFi frame is delivered with probability point two five each time it is sent, independently.
+
+00:19:57.261 --> 00:20:02.823
+On average, how many tries are needed, and how many failures happen before the success?
+
+00:20:02.823 --> 00:20:05.252
+Pause the video if you need more time.
+
+00:20:10.252 --> 00:20:11.404
+The answer is A.
+
+00:20:11.404 --> 00:20:15.076
+Tries equal one over point two five, which is four.
+
+00:20:15.076 --> 00:20:17.164
+Failures are one less, three.
+
+00:20:17.164 --> 00:20:20.260
+A frequent mistake is to say four failures.
+
+00:20:20.260 --> 00:20:24.004
+The last try is the success, so it is not a failure.
+
+00:20:24.704 --> 00:20:29.709
+Here is the second formula to master, and it is the heart of the next video.
+
+00:20:29.709 --> 00:20:31.684
+Several nodes share a channel.
+
+00:20:31.684 --> 00:20:36.557
+In one time slot, each of n nodes sends with probability p, independently.
+
+00:20:36.557 --> 00:20:39.652
+What is the chance that exactly one node sends?
+
+00:20:39.652 --> 00:20:48.278
+If it is node one: node one sends, with probability p, and each of the other n minus one stays quiet, with probability one minus p.
+
+00:20:48.278 --> 00:20:52.163
+But any of the n nodes could be that one, so multiply by n.
+
+00:20:52.163 --> 00:20:59.538
+With three nodes and p equal to one third: three times one third times two thirds squared, which is four ninths.
+
+00:20:59.538 --> 00:21:01.448
+That is point four four four.
+
+00:21:02.148 --> 00:21:05.636
+This is a binomial probability with k equal to one.
+
+00:21:05.636 --> 00:21:14.460
+Important for the exam: the formula n p one minus p to the n minus one is the success probability in almost every ALOHA question.
+
+00:21:15.160 --> 00:21:21.231
+What happens when we pick p equal to one over n, meaning on average one node tries per slot?
+
+00:21:21.231 --> 00:21:26.114
+The success chance becomes one minus one over n, to the power n minus one.
+
+00:21:26.114 --> 00:21:28.160
+For two nodes that is one half.
+
+00:21:28.160 --> 00:21:30.668
+For three nodes, point four four four.
+
+00:21:30.668 --> 00:21:34.825
+For four nodes, twenty-seven sixty-fourths, point four two two.
+
+00:21:34.825 --> 00:21:37.398
+For ten nodes, point three eight seven.
+
+00:21:37.398 --> 00:21:39.576
+For a hundred, point three seven.
+
+00:21:39.576 --> 00:21:42.084
+For a thousand, point three six eight.
+
+00:21:42.084 --> 00:21:46.505
+It settles near point three six eight, which is exactly one over e.
+
+00:21:46.505 --> 00:21:52.576
+So with many nodes, at best about thirty-seven percent of the slots carry exactly one frame.
+
+00:21:53.276 --> 00:21:58.556
+Video five A proves that this p is the best choice, and uses the result for ALOHA.
+
+00:21:59.256 --> 00:22:01.601
+The fourth distribution is Poisson.
+
+00:22:01.601 --> 00:22:09.505
+It counts how many events happen during a period of time, like packet arrivals, when the average is lambda per period.
+
+00:22:09.505 --> 00:22:16.405
+The chance of exactly k events is lambda to the k, times e to the minus lambda, divided by k factorial.
+
+00:22:16.405 --> 00:22:19.889
+Its mean is lambda, and its variance is also lambda.
+
+00:22:19.889 --> 00:22:22.970
+Suppose packets arrive at two per millisecond.
+
+00:22:22.970 --> 00:22:29.066
+In one millisecond, the chance of zero packets is e to the minus two, point one three five.
+
+00:22:29.066 --> 00:22:31.210
+One packet, point two seven one.
+
+00:22:31.210 --> 00:22:33.755
+Two packets, also point two seven one.
+
+00:22:33.755 --> 00:22:35.832
+Three packets, point one eight.
+
+00:22:36.532 --> 00:22:44.188
+Also, when n is big and p is tiny, the binomial is well approximated by a Poisson with lambda equal to n times p.
+
+00:22:44.888 --> 00:22:48.500
+Here is the table from the lecture, slide sixty-three.
+
+00:22:48.500 --> 00:22:54.453
+Look at the rows: what each distribution counts, its notation, its mean and its variance.
+
+00:22:54.453 --> 00:22:56.727
+Bernoulli is one try, with mean p.
+
+00:22:56.727 --> 00:23:00.205
+Binomial counts successes in n tries, with mean n p.
+
+00:23:00.205 --> 00:23:07.496
+Geometric counts tries until the first success, with mean one over p and variance one minus p over p squared.
+
+00:23:07.496 --> 00:23:11.242
+And Poisson counts events in a period, with mean lambda.
+
+00:23:11.242 --> 00:23:17.864
+For the exam, the ones you will use constantly are the geometric mean and the binomial probability.
+
+00:23:18.564 --> 00:23:20.667
+Back to the lecture's examples.
+
+00:23:20.667 --> 00:23:26.703
+Example one, the fifty components, and example two, good and bad packets, we already did.
+
+00:23:26.703 --> 00:23:28.941
+Example three is the most useful.
+
+00:23:28.941 --> 00:23:35.181
+Node S sends a message to node D over a chain of n links, with n minus one nodes in between.
+
+00:23:35.181 --> 00:23:38.573
+Each link fails with probability p, independently.
+
+00:23:38.573 --> 00:23:40.879
+At time zero, S sends the message.
+
+00:23:40.879 --> 00:23:45.084
+Question one: what is the probability that D gets the message?
+
+00:23:45.784 --> 00:23:48.523
+D gets the message only if no link fails.
+
+00:23:48.523 --> 00:23:51.663
+One link succeeds with probability one minus p.
+
+00:23:51.663 --> 00:23:58.076
+All n links must succeed, and they are independent, so we multiply: one minus p, to the power n.
+
+00:23:58.076 --> 00:24:03.955
+Let's put numbers in: p equals point one, so each link works ninety percent of the time.
+
+00:24:03.955 --> 00:24:08.297
+With five links: point nine to the fifth is point five nine zero.
+
+00:24:08.297 --> 00:24:13.174
+With twenty links: point nine to the twentieth is only point one two two.
+
+00:24:13.174 --> 00:24:15.779
+With fifty links, point zero zero five.
+
+00:24:15.779 --> 00:24:18.785
+Long chains deliver almost nothing in one go.
+
+00:24:18.785 --> 00:24:24.664
+Important for the exam: the success probability of a path is the product over its links.
+
+00:24:25.364 --> 00:24:30.317
+Question two: if the message does not reach D, S sends it again until success.
+
+00:24:30.317 --> 00:24:31.968
+How many sends on average?
+
+00:24:31.968 --> 00:24:35.841
+Each attempt succeeds with probability one minus p, to the n.
+
+00:24:35.841 --> 00:24:42.191
+That is a geometric distribution, so the expected number of sends is one over, one minus p to the n.
+
+00:24:42.191 --> 00:24:47.207
+With p equal to point one: five links need on average one point six nine sends.
+
+00:24:47.207 --> 00:24:49.366
+Twenty links need eight point two.
+
+00:24:49.366 --> 00:24:52.478
+Fifty links need a hundred and ninety-four sends.
+
+00:24:52.478 --> 00:24:59.780
+The expected effort explodes as the path gets longer, because a single failure anywhere sends us back to the start.
+
+00:25:00.480 --> 00:25:06.482
+Now a better mechanism: every node keeps sending the message to its next hop until it gets there.
+
+00:25:06.482 --> 00:25:10.008
+In the lecture's version, the first node sends only once.
+
+00:25:10.008 --> 00:25:14.835
+That is a slightly odd choice, made so that question three has a clean answer.
+
+00:25:14.835 --> 00:25:18.176
+Question three: what is the chance D gets the message?
+
+00:25:18.176 --> 00:25:24.363
+Every later hop eventually succeeds, so it is just the chance that the first hop works, one minus p.
+
+00:25:24.363 --> 00:25:27.704
+Question four: how many times does a single node send?
+
+00:25:27.704 --> 00:25:33.644
+It is geometric with success chance one minus p, so the expected number is one over one minus p.
+
+00:25:33.644 --> 00:25:36.552
+With p of point one, that is one point one one.
+
+00:25:37.252 --> 00:25:47.072
+If the first node also retried, the message would be delivered for sure, and linearity of expectation says the total number of sends is n over one minus p.
+
+00:25:47.072 --> 00:25:53.978
+For fifty hops, that is fifty-five point six sends, instead of a hundred and ninety-four whole-path attempts.
+
+00:25:53.978 --> 00:25:56.956
+This is why networks recover errors hop by hop.
+
+00:25:57.656 --> 00:25:58.701
+Pause and think.
+
+00:25:58.701 --> 00:26:01.249
+A message crosses three links in a row.
+
+00:26:01.249 --> 00:26:05.039
+Each link fails with probability point two, independently.
+
+00:26:05.039 --> 00:26:07.979
+S resends the whole message until it arrives.
+
+00:26:07.979 --> 00:26:10.461
+On average, how many sends are needed?
+
+00:26:10.461 --> 00:26:12.944
+Pause the video if you need more time.
+
+00:26:17.944 --> 00:26:20.786
+The answer is B, about one point nine five.
+
+00:26:20.786 --> 00:26:25.214
+All three links must work: point eight cubed is point five one two.
+
+00:26:25.214 --> 00:26:31.889
+Then the expected number of sends is one over point five one two, which is about one point nine five.
+
+00:26:31.889 --> 00:26:39.952
+Option C, three point seven five, is the hop-by-hop total, where each of the three links needs one over point eight sends.
+
+00:26:40.652 --> 00:26:44.753
+From the recitation, one more family: continuous random variables.
+
+00:26:44.753 --> 00:26:46.431
+Think of waiting for a bus.
+
+00:26:46.431 --> 00:26:55.193
+The wait could be any real number, so there are infinitely many values, and the chance of exactly three point zero zero zero minutes is zero.
+
+00:26:55.193 --> 00:27:01.469
+So instead we ask for the chance of a range, and it equals the area under a curve called the density.
+
+00:27:01.469 --> 00:27:03.831
+The total area under the curve is one.
+
+00:27:03.831 --> 00:27:12.406
+The mean is the integral of x times the density, and the variance is the integral of the squared distance from the mean times the density.
+
+00:27:12.406 --> 00:27:17.564
+The simplest is the uniform distribution: every value in a range is equally likely.
+
+00:27:18.264 --> 00:27:24.930
+Uniform between zero and ten: the chance of landing between two and five is three tenths.
+
+00:27:24.930 --> 00:27:31.296
+The mean is in the middle, five, and the variance is b minus a, squared, over twelve.
+
+00:27:31.996 --> 00:27:37.078
+The one you need in networking is the exponential distribution, with a rate lambda.
+
+00:27:37.078 --> 00:27:40.139
+It models the waiting time until the next arrival.
+
+00:27:40.139 --> 00:27:43.016
+Short waits are likely and long waits are rare.
+
+00:27:43.016 --> 00:27:49.200
+The chance of waiting longer than t is e to the minus lambda t, and the mean wait is one over lambda.
+
+00:27:49.200 --> 00:27:59.180
+With two arrivals per minute, the mean wait is half a minute, and the chance of waiting more than a whole minute is e to the minus two, about point one three five.
+
+00:27:59.180 --> 00:28:01.629
+The variance is one over lambda squared.
+
+00:28:01.629 --> 00:28:07.996
+The recitation also lists the Gaussian, or normal, distribution: the famous bell curve around a mean mu.
+
+00:28:08.696 --> 00:28:13.170
+Its variance is sigma squared, where sigma is the standard deviation.
+
+00:28:13.170 --> 00:28:18.227
+Careful: the slide's table writes just sigma as the variance, which is a typo.
+
+00:28:18.227 --> 00:28:21.080
+We will not use the Gaussian in this course.
+
+00:28:21.780 --> 00:28:22.778
+Memorylessness.
+
+00:28:22.778 --> 00:28:31.359
+A random variable is memoryless if, having already waited t, the chance of waiting s more is the same as if you had just started.
+
+00:28:31.359 --> 00:28:40.539
+In symbols: the probability that X is bigger than s plus t, given that X is bigger than t, equals the probability that X is bigger than s.
+
+00:28:40.539 --> 00:28:44.730
+The geometric and the exponential distributions are memoryless.
+
+00:28:44.730 --> 00:28:49.652
+Roll a die until you get a six, and suppose you already failed five times.
+
+00:28:49.652 --> 00:28:52.978
+The expected number of further rolls is still six.
+
+00:28:52.978 --> 00:28:54.708
+The die does not remember.
+
+00:28:55.408 --> 00:29:03.589
+With the exponential: after waiting half a minute with no arrival, the chance of waiting a whole extra minute is still e to the minus two.
+
+00:29:03.589 --> 00:29:12.303
+The recitation's version: the time until a new customer arrives after the ninth customer has the same distribution as the time until the first one.
+
+00:29:12.303 --> 00:29:16.216
+This is the idea behind our one plus one minus p times E argument.
+
+00:29:16.916 --> 00:29:25.240
+Real networks change over time, so we model packets entering and leaving a node as a stochastic, or random, process.
+
+00:29:25.240 --> 00:29:30.981
+Suppose the times between arrivals are random variables X one, X two, and so on.
+
+00:29:30.981 --> 00:29:40.237
+Then the arrival epochs, the exact moments that packets arrive, are S one equals X one, S two equals S one plus X two, and so on.
+
+00:29:40.237 --> 00:29:45.404
+In this example, S one is at two seconds, S two at five, S three at six.
+
+00:29:46.104 --> 00:29:50.632
+The gaps between them are two seconds, three seconds, and one second.
+
+00:29:50.632 --> 00:29:55.554
+The counting process N of t counts how many arrivals happened up to time t.
+
+00:29:55.554 --> 00:30:01.525
+It starts at zero, never decreases, and N of t minus N of s counts the arrivals in between.
+
+00:30:01.525 --> 00:30:07.694
+Here, N of one is zero, N of three is one, N of five and a half is two, and N of six is three.
+
+00:30:07.694 --> 00:30:11.565
+Think of counting how many frisbees you have caught so far.
+
+00:30:11.565 --> 00:30:19.440
+One more fact from slide thirty-two: the total number of successes in a row of independent Bernoulli trials is binomial.
+
+00:30:20.140 --> 00:30:25.402
+A Poisson process is a counting process with a rate lambda and three extra properties.
+
+00:30:25.402 --> 00:30:30.725
+One: independent increments, meaning counts in separate time intervals are independent.
+
+00:30:30.725 --> 00:30:42.718
+Two: stationary increments, meaning the number of events in an interval of length t is Poisson with parameter lambda times t, so it depends on the length of the interval and not on when it starts.
+
+00:30:42.718 --> 00:30:47.858
+Three: no bunching, so the chance of two arrivals at the same instant is negligible.
+
+00:30:47.858 --> 00:30:53.548
+A beautiful fact: the gaps between arrivals are independent and exponential with rate lambda.
+
+00:30:54.248 --> 00:31:03.296
+As a counter-example, the number of people boarding a bus is not a Poisson process: people arrive in groups, and there are more of them at rush hour.
+
+00:31:03.996 --> 00:31:08.898
+The recitation ends with an example that points straight to the next video.
+
+00:31:08.898 --> 00:31:12.166
+Packets are sent as a Poisson process with rate g.
+
+00:31:12.166 --> 00:31:16.807
+In a period of length T, the count is Poisson with parameter g times T.
+
+00:31:16.807 --> 00:31:21.905
+So the chance that exactly one packet is sent is g T times e to the minus g T.
+
+00:31:21.905 --> 00:31:33.669
+With g equal to two packets per millisecond, and T equal to half a millisecond, g T is one, and the chance of exactly one packet is e to the minus one, about point three six eight.
+
+00:31:33.669 --> 00:31:40.140
+Exactly one packet in a slot means success, and we get the same thirty-seven percent we saw before.
+
+00:31:40.840 --> 00:31:43.960
+That is the seed of the slotted ALOHA analysis.
+
+00:31:44.660 --> 00:31:47.059
+Let's finish with the common mix-ups.
+
+00:31:47.059 --> 00:31:51.597
+One: multiplying probabilities is only correct for independent events.
+
+00:31:51.597 --> 00:31:56.330
+Two: do not confuse the chance of A given B with the chance of B given A.
+
+00:31:56.330 --> 00:32:02.165
+The chance of a loss through router A is not the chance that a loss came through router A.
+
+00:32:02.165 --> 00:32:06.509
+Three: tries equal one over p, failures equal one over p minus one.
+
+00:32:06.509 --> 00:32:10.464
+Four: for at least one, compute one minus the chance of none.
+
+00:32:10.464 --> 00:32:17.466
+Five: a path works only if all links work, so the chance is the quantity one minus p, raised to the power n.
+
+00:32:17.466 --> 00:32:20.708
+It is not one minus the quantity p to the power n.
+
+00:32:21.408 --> 00:32:28.200
+Six: binomial and Poisson count successes, geometric counts the tries until the first success.
+
+00:32:28.900 --> 00:32:29.945
+Let's summarize.
+
+00:32:29.945 --> 00:32:35.298
+A sample space lists outcomes, events are groups of them, and disjoint events add.
+
+00:32:35.298 --> 00:32:40.195
+Conditional probability shrinks the world, and independent events multiply.
+
+00:32:40.195 --> 00:32:44.831
+Total probability and Bayes help us go from causes to effects and back.
+
+00:32:44.831 --> 00:32:49.205
+Expected value is the long-run average, and linearity always works.
+
+00:32:49.205 --> 00:32:54.820
+The geometric distribution counts tries until the first success, with mean one over p.
+
+00:32:54.820 --> 00:33:03.569
+The chance of exactly one of n nodes sending is n p one minus p to the n minus one, about thirty-seven percent at p equals one over n.
+
+00:33:03.569 --> 00:33:10.228
+And continuous waiting times are exponential, and memoryless, while a Poisson process counts arrivals.
+
+00:33:10.928 --> 00:33:16.736
+You will use all of these in video five A, and again in part two, video five B.
+
+00:33:17.436 --> 00:33:23.325
+Before you start video five A, close your notes and answer these three questions from memory.
+
+00:33:23.325 --> 00:33:29.721
+First, a frame arrives with probability point four: how many tries on average, and how many failures?
+
+00:33:29.721 --> 00:33:36.117
+Second, four nodes each send with probability one quarter: what is the chance that exactly one sends?
+
+00:33:36.117 --> 00:33:41.436
+Third, write the Bayes formula for the chance that a lost packet came from router A.
+
+00:33:41.436 --> 00:33:46.249
+Then try the understanding questions under this video on the course website.
+
+00:33:46.249 --> 00:33:54.228
+In video five A we put these tools to work on TDMA, FDMA and ALOHA, the first protocols that decide who may use a shared wire.
+
+00:33:54.928 --> 00:34:00.260
+Part two, video five B, then covers CSMA, Ethernet and WiFi.
+
+00:34:00.260 --> 00:34:01.504
+See you there.
+

@@ -1,0 +1,2249 @@
+{
+ "id": "v15-traffic-engineering-ecmp-hashing",
+ "number": 15,
+ "lecture": 5,
+ "lecture_title": "Topologies + intradomain routing",
+ "title": "Traffic engineering II: link weights, ECMP and hashing",
+ "subtitle": "What can OSPF link weights and equal-cost multipath really achieve, and how routers split traffic with hashing",
+ "source": "Lecture 5, slides 63-79",
+ "recitation": null,
+ "duration": 1943.1,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 57.4
+  },
+  {
+   "title": "Weights",
+   "start": 130.3
+  },
+  {
+   "title": "ECMP",
+   "start": 203.78
+  },
+  {
+   "title": "Choosing weights",
+   "start": 439.15
+  },
+  {
+   "title": "Reach the optimum?",
+   "start": 521.67
+  },
+  {
+   "title": "Exam skill",
+   "start": 785.31
+  },
+  {
+   "title": "ECMP hashing",
+   "start": 1461.65
+  },
+  {
+   "title": "Summary",
+   "start": 1827.73
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.82,
+   "Welcome back."
+  ],
+  [
+   0.82,
+   5.05,
+   "This is lecture five, video fifteen: traffic engineering, part two."
+  ],
+  [
+   5.05,
+   11.36,
+   "In video fourteen you learned how to compute the best possible way to spread traffic over a network."
+  ],
+  [
+   11.36,
+   14.38,
+   "But a real router does not solve a flow problem."
+  ],
+  [
+   14.38,
+   16.85,
+   "It runs shortest paths on link weights."
+  ],
+  [
+   16.85,
+   21.26,
+   "So today's question is: how close can link weights get to the optimum?"
+  ],
+  [
+   21.26,
+   24.98,
+   "The answer is the most examined idea of this whole lecture."
+  ],
+  [
+   25.98,
+   26.78,
+   "Where are we?"
+  ],
+  [
+   26.78,
+   28.98,
+   "Same layer, same part of the course."
+  ],
+  [
+   28.98,
+   36.75,
+   "Video thirteen taught shortest-path routing, and video fourteen taught what the best possible flow looks like, with cut bounds."
+  ],
+  [
+   36.75,
+   45.93,
+   "Now we connect the two: static link weights, an extension called equal-cost multipath, and finally how a router actually splits traffic using hashing."
+  ],
+  [
+   45.93,
+   56.7,
+   "Our running story still applies: your laptop's packets cross the network of an organization, and these are the mechanisms that decide which links they share with everyone else."
+  ],
+  [
+   57.4,
+   62.36,
+   "First a quick recap of video fourteen, because everything today builds on it."
+  ],
+  [
+   62.36,
+   65.71,
+   "A commodity is a source, a destination and a demand."
+  ],
+  [
+   65.71,
+   71.5,
+   "MAX-MCF maximizes the total traffic sent, with demands as a ceiling and capacities strict."
+  ],
+  [
+   71.5,
+   76.98,
+   "Min congestion sends all demands and minimizes the largest ratio of load to capacity."
+  ],
+  [
+   76.98,
+   81.55,
+   "Max concurrent flow maximizes the fraction m that every commodity gets."
+  ],
+  [
+   81.55,
+   86.63,
+   "And the load on an undirected edge counts the flow in both directions together."
+  ],
+  [
+   86.63,
+   94.94,
+   "The word optimum in this video always means the best flow for such an objective, where traffic may be split in any ratio we like."
+  ],
+  [
+   95.64,
+   97.08,
+   "Second, shortest paths."
+  ],
+  [
+   97.08,
+   100.03,
+   "Every link has a weight chosen by the operator."
+  ],
+  [
+   100.03,
+   102.98,
+   "The length of a path is the sum of its weights."
+  ],
+  [
+   102.98,
+   107.88,
+   "A router's next hop toward a destination is the first node on a shortest path."
+  ],
+  [
+   107.88,
+   112.53,
+   "Sometimes two different paths have exactly the same length: that is a tie."
+  ],
+  [
+   112.53,
+   115.92,
+   "Plain OSPF would break the tie and pick just one path."
+  ],
+  [
+   115.92,
+   119.68,
+   "The idea of this video is to use all the tied paths at once."
+  ],
+  [
+   119.68,
+   122.13,
+   "Notice that weights are not capacities."
+  ],
+  [
+   122.13,
+   129.6,
+   "They are just numbers that steer the traffic, and the operator can set them as they like, as long as they are positive."
+  ],
+  [
+   130.3,
+   132.43,
+   "Let's start where the lecture starts."
+  ],
+  [
+   132.43,
+   144.01,
+   "Slide sixty-four is a reminder: routers compute shortest paths to the other routers based on link weights that the network operator configures, and from them they get the next hop to every destination."
+  ],
+  [
+   144.01,
+   148.38,
+   "Picture a city that decides how attractive each street is by setting a toll."
+  ],
+  [
+   148.38,
+   153.51,
+   "Drivers always take the cheapest route, so the toll numbers steer where the traffic goes."
+  ],
+  [
+   154.21,
+   157.83,
+   "The slide now asks: why not set the weights dynamically?"
+  ],
+  [
+   157.83,
+   162.76,
+   "For example, instantaneously increase the weight of heavily congested edges."
+  ],
+  [
+   162.76,
+   166.58,
+   "Or set weights inversely proportional to propagation delay."
+  ],
+  [
+   166.58,
+   169.23,
+   "The next slide adds a hint: you know why."
+  ],
+  [
+   169.93,
+   172.14,
+   "You do know why, from video thirteen."
+  ],
+  [
+   172.14,
+   176.92,
+   "The original ARPAnet set the weight to the current queue length plus a constant."
+  ],
+  [
+   176.92,
+   183.79,
+   "When a link got congested its weight went up, everyone moved to another path, that one became congested, and so on."
+  ],
+  [
+   183.79,
+   189.04,
+   "Traffic oscillated, like drivers who all leave the same road after a radio announcement."
+  ],
+  [
+   189.04,
+   193.16,
+   "The second idea, delay-based weights, ignores the traffic completely."
+  ],
+  [
+   193.16,
+   200.27,
+   "The lecture's answer is: keep the weights static, and choose them carefully, once, with knowledge of the whole network."
+  ],
+  [
+   200.27,
+   203.08,
+   "That is the optimization problem of this video."
+  ],
+  [
+   203.78,
+   206.88,
+   "Now the main tool: equal-cost multipath, ECMP."
+  ],
+  [
+   206.88,
+   208.03,
+   "It has two steps."
+  ],
+  [
+   208.03,
+   214.77,
+   "Step one: each router i computes shortest paths to each other router j using the configured weights."
+  ],
+  [
+   214.77,
+   220.37,
+   "It collects all of its next hops on shortest paths to j into a set, called nxt i j."
+  ],
+  [
+   220.37,
+   222.13,
+   "Not just one: all of them."
+  ],
+  [
+   222.13,
+   228.13,
+   "Step two: router i splits the traffic destined to j evenly between all nodes in that set."
+  ],
+  [
+   228.13,
+   235.15,
+   "Evenly, and the slide says the splitting is done by hashing; we'll look at that at the end of the video."
+  ],
+  [
+   235.15,
+   240.28,
+   "Important for the exam: ECMP means shortest paths only, and even split only."
+  ],
+  [
+   240.98,
+   242.78,
+   "Here is the slide's example."
+  ],
+  [
+   242.78,
+   245.15,
+   "Traffic enters at P and must reach X."
+  ],
+  [
+   245.15,
+   247.33,
+   "The link weights are on the edges."
+  ],
+  [
+   247.33,
+   249.84,
+   "Let's compute the lengths of the paths."
+  ],
+  [
+   250.54,
+   256.08,
+   "Path P, U, S, X costs two plus one plus five, which is eight."
+  ],
+  [
+   256.78,
+   261.31,
+   "Path P, U, V, X costs two plus three plus three, also eight."
+  ],
+  [
+   261.31,
+   266.21,
+   "The weights on the bottom path were chosen so that this is a tie."
+  ],
+  [
+   266.91,
+   271.2,
+   "And the path through Q costs nine, so it is not a shortest path."
+  ],
+  [
+   271.2,
+   275.95,
+   "So at router U, the set of next hops toward X has two members: S and V."
+  ],
+  [
+   275.95,
+   279.17,
+   "U splits the traffic evenly: half goes each way."
+  ],
+  [
+   279.17,
+   284.66,
+   "Before this change, with the bottom link heavier, all traffic took the upper path."
+  ],
+  [
+   284.66,
+   287.41,
+   "Now we use two paths and spread the load."
+  ],
+  [
+   288.11,
+   290.74,
+   "Slide sixty-eight shows something subtle."
+  ],
+  [
+   290.74,
+   293.05,
+   "One unit of flow enters on the left."
+  ],
+  [
+   293.05,
+   297.54,
+   "The first router has two next hops, so it sends half up and half down."
+  ],
+  [
+   297.54,
+   303.5,
+   "The upper router again has two next hops, so it splits its half into a quarter and a quarter."
+  ],
+  [
+   303.5,
+   308.06,
+   "The lower router has just one next hop, so it passes on the whole half."
+  ],
+  [
+   308.06,
+   315.05,
+   "Every router splits evenly, but the end-to-end split over the three paths is a quarter, a quarter and a half."
+  ],
+  [
+   315.05,
+   316.14,
+   "That is not even."
+  ],
+  [
+   316.84,
+   318.36,
+   "Let's watch it again."
+  ],
+  [
+   318.36,
+   323.06,
+   "The first router splits one unit: point five up, point five down."
+  ],
+  [
+   323.76,
+   328.23,
+   "The upper router splits its half: point two five and point two five."
+  ],
+  [
+   328.23,
+   332.11,
+   "The lower router has one next hop and keeps the whole half."
+  ],
+  [
+   332.81,
+   338.05,
+   "At the end, three paths carry point two five, point two five and point five."
+  ],
+  [
+   338.05,
+   351.02,
+   "The lesson: ECMP splits evenly at every router, but the ratio between whole paths can be uneven: only powers like one half, one quarter, and so on can arise from a chain of two-way splits."
+  ],
+  [
+   351.02,
+   352.95,
+   "Splits by three give thirds."
+  ],
+  [
+   352.95,
+   358.13,
+   "You can build some ratios, but only by structuring the network and weights."
+  ],
+  [
+   358.83,
+   362.49,
+   "Let's collect the rules, because the exam turns on them."
+  ],
+  [
+   362.49,
+   364.13,
+   "One: only shortest paths."
+  ],
+  [
+   364.13,
+   367.79,
+   "With positive weights, there are never forwarding loops."
+  ],
+  [
+   367.79,
+   371.0,
+   "Two: only even splits among equal-cost next hops."
+  ],
+  [
+   371.0,
+   380.16,
+   "Three: routing depends on the destination only, so two commodities heading to the same destination share the same next hops at every router."
+  ],
+  [
+   380.16,
+   383.11,
+   "Four: there is one weight per link, set once."
+  ],
+  [
+   383.11,
+   386.18,
+   "You cannot give each commodity different paths."
+  ],
+  [
+   386.18,
+   391.68,
+   "Five, the consequence: a split such as two to one cannot be made at a single router."
+  ],
+  [
+   391.68,
+   397.37,
+   "Important for the exam: whenever the optimum needs an uneven split, ECMP has a problem."
+  ],
+  [
+   398.07,
+   399.06,
+   "Check yourself."
+  ],
+  [
+   399.06,
+   403.26,
+   "A router has three next hops on shortest paths to destination D."
+  ],
+  [
+   403.26,
+   405.5,
+   "Six units of traffic for D arrive."
+  ],
+  [
+   405.5,
+   410.82,
+   "A second commodity also goes to D and brings three more units to the same router."
+  ],
+  [
+   410.82,
+   412.66,
+   "What does each next hop get?"
+  ],
+  [
+   412.66,
+   415.16,
+   "Pause the video if you need more time."
+  ],
+  [
+   420.16,
+   422.35,
+   "The answer is B, three units each."
+  ],
+  [
+   422.35,
+   424.09,
+   "ECMP works per destination."
+  ],
+  [
+   424.09,
+   430.53,
+   "All nine units for D are split evenly among the three next hops, whichever commodity they belong to."
+  ],
+  [
+   430.53,
+   438.45,
+   "This detail matters: in exam questions with two commodities going to the same destination, they merge and share the splits."
+  ],
+  [
+   439.15,
+   442.11,
+   "So how should the operator choose the weights?"
+  ],
+  [
+   442.11,
+   444.42,
+   "Slide sixty-nine suggests two ideas."
+  ],
+  [
+   444.42,
+   451.82,
+   "First, weights inversely proportional to link capacity: fat links get small weights, so shortest paths prefer them."
+  ],
+  [
+   451.82,
+   454.52,
+   "It's simple and common as a starting rule."
+  ],
+  [
+   454.52,
+   462.37,
+   "Second, a network-wide optimization: choose all the weights together so that the resulting traffic is as good as possible."
+  ],
+  [
+   462.37,
+   466.68,
+   "The first idea ignores the demands, so the second is the real goal."
+  ],
+  [
+   467.38,
+   469.54,
+   "Slide seventy states the problem."
+  ],
+  [
+   469.54,
+   473.4,
+   "Input: an undirected capacitated graph and a demand matrix."
+  ],
+  [
+   473.4,
+   484.99,
+   "Output: link weights such that the ECMP flow is the optimal solution with respect to a specific objective function: for example, minimum congestion, or maximum total throughput."
+  ],
+  [
+   484.99,
+   487.74,
+   "Notice the difference from video fourteen."
+  ],
+  [
+   487.74,
+   490.82,
+   "There, we looked for the best flow of any kind."
+  ],
+  [
+   490.82,
+   496.85,
+   "Here, the flow is not ours to choose: it is whatever ECMP produces from the weights we pick."
+  ],
+  [
+   497.55,
+   500.83,
+   "Slide seventy-three restates this with a softer word."
+  ],
+  [
+   500.83,
+   507.59,
+   "The output is the link weights such that the resulting ECMP flow is closest to the optimum for the objective."
+  ],
+  [
+   507.59,
+   508.33,
+   "Why closest?"
+  ],
+  [
+   508.33,
+   511.99,
+   "Because, as we'll see, exactly optimal is often impossible."
+  ],
+  [
+   511.99,
+   517.01,
+   "The slides ask: are there always link weights such that the ECMP flow is optimal?"
+  ],
+  [
+   517.01,
+   520.97,
+   "And are there always weights that are at least close to optimal?"
+  ],
+  [
+   521.67,
+   525.11,
+   "Let's find out with the smallest possible example."
+  ],
+  [
+   525.11,
+   527.87,
+   "A source s must send fifteen units to t."
+  ],
+  [
+   527.87,
+   534.54,
+   "There are two separate routes: one made of links with capacity ten, the other with capacity five."
+  ],
+  [
+   534.54,
+   538.19,
+   "Total capacity fifteen, so a perfect solution exists."
+  ],
+  [
+   538.19,
+   539.36,
+   "What can ECMP do?"
+  ],
+  [
+   539.36,
+   543.76,
+   "Option one: make the top route shorter, so all traffic takes it."
+  ],
+  [
+   543.76,
+   547.62,
+   "Load fifteen on capacity ten: congestion one and a half."
+  ],
+  [
+   548.32,
+   554.23,
+   "Option two: make the routes tie, so ECMP splits evenly: seven and a half on each."
+  ],
+  [
+   554.23,
+   560.14,
+   "The top route is fine, but the bottom, with capacity five, gets seven and a half."
+  ],
+  [
+   560.14,
+   562.48,
+   "Congestion one and a half again."
+  ],
+  [
+   562.48,
+   567.59,
+   "Option three: all on the bottom route is even worse, congestion three."
+  ],
+  [
+   568.29,
+   571.67,
+   "So no choice of weights does better than one and a half."
+  ],
+  [
+   572.37,
+   580.08,
+   "The optimal flow splits ten and five, a ratio of two to one, and both routes are exactly full: congestion one."
+  ],
+  [
+   580.08,
+   585.05,
+   "ECMP cannot make a two to one split, so it ends up fifty percent worse."
+  ],
+  [
+   585.05,
+   591.43,
+   "This is the pattern to recognize: when the optimum needs an uneven split, ECMP falls short."
+  ],
+  [
+   592.13,
+   602.78,
+   "Slide seventy-one asks the question formally, for the congestion objective: minimize the maximum of f e over c e, while satisfying all demands, possibly exceeding capacities."
+  ],
+  [
+   602.78,
+   606.46,
+   "Are there always weights such that the ECMP flow is optimal?"
+  ],
+  [
+   606.46,
+   609.58,
+   "Are there always weights that are close to optimal?"
+  ],
+  [
+   609.58,
+   612.46,
+   "We just saw that the answer to the first is no."
+  ],
+  [
+   612.46,
+   617.66,
+   "The next slide shows that the answer to the second is also no, and in a dramatic way."
+  ],
+  [
+   618.36,
+   620.5,
+   "Here is the slide's construction."
+  ],
+  [
+   620.5,
+   621.86,
+   "There are n vertices."
+  ],
+  [
+   621.86,
+   624.51,
+   "A path starts at s and runs to the right."
+  ],
+  [
+   624.51,
+   627.61,
+   "Every edge along the path has a big capacity, n."
+  ],
+  [
+   627.61,
+   635.88,
+   "In addition, every vertex on the path has its own direct edge to one special vertex t, and each of those edges has capacity one."
+  ],
+  [
+   636.58,
+   639.08,
+   "The demand is about n units from s to t."
+  ],
+  [
+   639.08,
+   645.77,
+   "Highlight the capacity-one edges to t: there are about n of them, so together they can carry about n units."
+  ],
+  [
+   645.77,
+   650.14,
+   "The big path edges are just the highways that bring flow to each exit."
+  ],
+  [
+   650.84,
+   654.67,
+   "Optimal flow: send one unit down each capacity-one edge."
+  ],
+  [
+   654.67,
+   658.63,
+   "The path edges carry the rest and never exceed capacity n."
+  ],
+  [
+   658.63,
+   661.49,
+   "So the optimum has congestion at most one."
+  ],
+  [
+   661.49,
+   664.91,
+   "That is the slide's note: OPT star is at most one."
+  ],
+  [
+   665.61,
+   666.22,
+   "Now ECMP."
+  ],
+  [
+   666.22,
+   668.06,
+   "Walk along the path from s."
+  ],
+  [
+   668.06,
+   674.33,
+   "As long as a vertex does not have t as a next hop, it passes all the traffic along the path."
+  ],
+  [
+   674.33,
+   679.44,
+   "So the first vertex that has t among its next hops still holds all n units."
+  ],
+  [
+   679.44,
+   687.27,
+   "It splits evenly between its next hops, so t gets at least half, n over two units, through an edge of capacity one."
+  ],
+  [
+   687.27,
+   689.38,
+   "Congestion at least n over two."
+  ],
+  [
+   689.38,
+   693.81,
+   "That is the slide's second note: OPT ECMP is at least n over two."
+  ],
+  [
+   693.81,
+   699.26,
+   "So whatever weights you choose, ECMP can be n over two times worse than optimal."
+  ],
+  [
+   699.96,
+   704.74,
+   "Maybe the best weights are hard to find, but at least we can compute them?"
+  ],
+  [
+   704.74,
+   710.75,
+   "Slide seventy-four: link-weight optimization is NP-hard, even for simple objective functions."
+  ],
+  [
+   710.75,
+   722.59,
+   "NP-hard means that no fast algorithm is known, and most researchers believe none exists: the time grows explosively as the network grows, like trying every combination of a huge lock."
+  ],
+  [
+   722.59,
+   733.38,
+   "The theorem on the slide is stronger: approximating the min-congestion multicommodity flow within any constant factor is NP-hard, even for a single source-target pair."
+  ],
+  [
+   733.38,
+   739.46,
+   "So not only is the exact optimum hard, even a guarantee like within twice the optimum is hard."
+  ],
+  [
+   740.16,
+   741.68,
+   "So what do operators do?"
+  ],
+  [
+   741.68,
+   747.72,
+   "Slide seventy-five: heuristics, which means rules of thumb that search through weight settings."
+  ],
+  [
+   747.72,
+   752.23,
+   "Clearly suboptimal, but shown effective in some real-life environments."
+  ],
+  [
+   752.23,
+   755.6,
+   "Remember measure, model, control from the last video."
+  ],
+  [
+   755.6,
+   758.9,
+   "The what-if model plays the role of the scorer here."
+  ],
+  [
+   759.6,
+   761.88,
+   "Here's how such a search could work."
+  ],
+  [
+   761.88,
+   763.39,
+   "Start with some weights."
+  ],
+  [
+   763.39,
+   770.15,
+   "Use the what-if model to compute the ECMP paths and the link loads, and score the result by the congestion."
+  ],
+  [
+   770.15,
+   773.24,
+   "Then change one weight a little, and score again."
+  ],
+  [
+   773.24,
+   775.9,
+   "If it is better, keep it; if not, undo it."
+  ],
+  [
+   775.9,
+   777.03,
+   "Repeat many times."
+  ],
+  [
+   777.03,
+   784.61,
+   "This can get stuck in a local optimum, which is why it is only a heuristic, but it often finds good weights in practice."
+  ],
+  [
+   785.31,
+   786.56,
+   "Now the exam skill."
+  ],
+  [
+   786.56,
+   798.36,
+   "In seven or more exam questions, right after you solve an optimization problem, comes: does there exist a positive weight assignment for which OSPF with ECMP achieves this optimum?"
+  ],
+  [
+   798.36,
+   800.79,
+   "Show the weights, or explain why not."
+  ],
+  [
+   800.79,
+   802.03,
+   "Here is the method."
+  ],
+  [
+   802.03,
+   804.98,
+   "Step one: find out what the optimum requires."
+  ],
+  [
+   804.98,
+   810.3,
+   "Usually a cut is saturated, which tells you the exact load every edge must carry."
+  ],
+  [
+   811.0,
+   813.48,
+   "Step two: remember what ECMP can do."
+  ],
+  [
+   813.48,
+   817.98,
+   "Shortest paths only, even splits only, destination-based routing."
+  ],
+  [
+   817.98,
+   819.36,
+   "Step three: compare."
+  ],
+  [
+   819.36,
+   827.93,
+   "If you can design weights, give them, list distances and next hops, compute the loads, and confirm they equal the optimum's."
+  ],
+  [
+   827.93,
+   834.64,
+   "If you cannot, do a case analysis on how the critical router can split, and show each case fails."
+  ],
+  [
+   835.34,
+   840.07,
+   "Example one is the question that follows the one from video fourteen."
+  ],
+  [
+   840.07,
+   844.53,
+   "Same graph, commodities A to C, two units, and D to F, two units."
+  ],
+  [
+   844.53,
+   845.9,
+   "The optimum is four."
+  ],
+  [
+   845.9,
+   851.32,
+   "Is there a positive weight assignment under which OSPF with ECMP achieves four?"
+  ],
+  [
+   852.02,
+   854.63,
+   "First, what does the optimum require?"
+  ],
+  [
+   854.63,
+   864.8,
+   "Four means that all four edges of the cut A-E, A-F, D-B and D-C are full, and that A pushes out all of its two units and D all of its two units."
+  ],
+  [
+   864.8,
+   869.25,
+   "Now case analysis on how A can split, using ECMP's even splits."
+  ],
+  [
+   869.25,
+   875.68,
+   "If A uses only one next hop, it can send at most one unit, since the edge has capacity one."
+  ],
+  [
+   875.68,
+   876.45,
+   "Impossible."
+  ],
+  [
+   877.15,
+   881.63,
+   "If A's next hops include D, then some of A's traffic goes through D."
+  ],
+  [
+   881.63,
+   885.91,
+   "Look at D's three edges, each of capacity one, so three in total."
+  ],
+  [
+   885.91,
+   888.15,
+   "D must push out its own two units."
+  ],
+  [
+   888.15,
+   894.87,
+   "And whatever arrives from A loads D's edge A-D when it comes in, and another edge of D when it leaves."
+  ],
+  [
+   894.87,
+   902.25,
+   "If A sends one unit to D, that is one plus one plus two: four units of load on D's three edges, more than three."
+  ],
+  [
+   902.25,
+   910.68,
+   "If A splits three ways, two thirds goes to D: two thirds plus two thirds plus two is three and one third, still more than three."
+  ],
+  [
+   910.68,
+   911.74,
+   "Both impossible."
+  ],
+  [
+   912.44,
+   920.47,
+   "So A's only possible next hops are E and F, one unit each, and by symmetry D's are B and C, one unit each."
+  ],
+  [
+   920.47,
+   921.75,
+   "Now watch node C."
+  ],
+  [
+   921.75,
+   925.69,
+   "D's unit arrives at C over the edge C-D, filling it."
+  ],
+  [
+   925.69,
+   930.09,
+   "A's two units must enter C over C-E and C-F, filling both."
+  ],
+  [
+   930.09,
+   937.28,
+   "But D's unit is sitting at C and needs to get to F, over C-E or C-F, and both are already full."
+  ],
+  [
+   937.28,
+   938.34,
+   "Contradiction."
+  ],
+  [
+   938.34,
+   941.98,
+   "So four cannot be reached, and the answer is no."
+  ],
+  [
+   942.68,
+   945.12,
+   "Example two has the opposite answer."
+  ],
+  [
+   945.12,
+   955.41,
+   "Same graph, but now the commodities are A to C and D to C, and the problem is max concurrent flow, whose optimum is three quarters, from video fourteen."
+  ],
+  [
+   955.41,
+   957.37,
+   "Is there a weight assignment?"
+  ],
+  [
+   957.37,
+   957.64,
+   "Yes."
+  ],
+  [
+   957.64,
+   964.48,
+   "The official solution gives weight three to the edges D-C, A-F and A-E, and weight one to the others."
+  ],
+  [
+   964.48,
+   965.16,
+   "Why these?"
+  ],
+  [
+   965.16,
+   968.27,
+   "We want three even-looking splits to work out."
+  ],
+  [
+   968.27,
+   969.15,
+   "Let's verify."
+  ],
+  [
+   969.85,
+   971.66,
+   "Compute distances to C."
+  ],
+  [
+   971.66,
+   973.31,
+   "E and F are one away."
+  ],
+  [
+   973.31,
+   974.42,
+   "B is two away."
+  ],
+  [
+   974.42,
+   978.67,
+   "D is three away: directly, or through B, one plus two."
+  ],
+  [
+   978.67,
+   981.66,
+   "And A is four away, through D, E or F."
+  ],
+  [
+   981.66,
+   986.06,
+   "So A has three tied next hops: it splits one third each."
+  ],
+  [
+   986.06,
+   992.99,
+   "D has a tie between going directly to C and going through B, so it splits half and half."
+  ],
+  [
+   992.99,
+   995.51,
+   "And B has a tie between E and F."
+  ],
+  [
+   996.21,
+   1000.21,
+   "Now the loads, with each commodity sending one and a half."
+  ],
+  [
+   1000.21,
+   1003.11,
+   "A sends half a unit to each of D, E and F."
+  ],
+  [
+   1003.11,
+   1009.6,
+   "D then holds its own one and a half plus A's half, two units, and sends one to C and one to B."
+  ],
+  [
+   1009.6,
+   1011.81,
+   "B sends half to E and half to F."
+  ],
+  [
+   1011.81,
+   1018.57,
+   "The three edges into C each carry exactly one, the cut is saturated, and no edge is over capacity."
+  ],
+  [
+   1018.57,
+   1022.02,
+   "So ECMP reaches three quarters: the answer is yes."
+  ],
+  [
+   1022.02,
+   1028.44,
+   "The lesson: ECMP can make unequal-looking end-to-end splits by combining several even splits."
+  ],
+  [
+   1029.14,
+   1032.63,
+   "Example three, 2025 Moed A, part A, item four."
+  ],
+  [
+   1032.63,
+   1043.54,
+   "The link B-E has failed and the optimum for MAX-MCF with commodities B to E and C to A, two and a half units each, is four, from video fourteen."
+  ],
+  [
+   1043.54,
+   1045.89,
+   "Does a weight assignment exist?"
+  ],
+  [
+   1045.89,
+   1054.92,
+   "Yes: weight infinity for B-D, which removes it from routing, weight two for A-F and C-F, and weight one for the others."
+  ],
+  [
+   1055.62,
+   1057.48,
+   "Check commodity B to E."
+  ],
+  [
+   1057.48,
+   1060.16,
+   "B has only one usable link, to F."
+  ],
+  [
+   1060.16,
+   1067.38,
+   "From F, the way to E via A costs two plus one, three, and via C also two plus one, three."
+  ],
+  [
+   1067.38,
+   1070.06,
+   "A tie, so F splits half and half."
+  ],
+  [
+   1070.06,
+   1075.9,
+   "B sends two units, the capacity of B-F: one through A and one through C."
+  ],
+  [
+   1076.6,
+   1080.38,
+   "Commodity C to A: through D costs one plus one, two."
+  ],
+  [
+   1080.38,
+   1081.76,
+   "Through E also two."
+  ],
+  [
+   1081.76,
+   1083.29,
+   "Through F costs four."
+  ],
+  [
+   1083.29,
+   1088.02,
+   "So C splits evenly between D and E and sends two units, one each."
+  ],
+  [
+   1088.02,
+   1094.71,
+   "Now the loads: B-F two out of two, A-E two out of two, C-E two out of two, and the rest fit."
+  ],
+  [
+   1094.71,
+   1097.11,
+   "Total four, equal to the optimum."
+  ],
+  [
+   1097.11,
+   1105.04,
+   "Notice how the weights two on A-F and C-F were needed to make F's two choices tie, and to keep C away from F."
+  ],
+  [
+   1105.74,
+   1110.94,
+   "Example four is the other kind, from the same exam: part A, item two."
+  ],
+  [
+   1110.94,
+   1119.3,
+   "The optimization problem is minimum congestion, with commodities B to A, twelve units, and B to E, eight units."
+  ],
+  [
+   1119.3,
+   1121.64,
+   "The optimum is congestion four."
+  ],
+  [
+   1121.64,
+   1122.99,
+   "Can ECMP reach it?"
+  ],
+  [
+   1123.69,
+   1128.9,
+   "The optimum needs loads of exactly eight on B-D, eight on B-F and four on B-E."
+  ],
+  [
+   1128.9,
+   1137.17,
+   "Because the cut around B has capacity five and twenty units must leave, every cut edge has to be exactly at congestion four."
+  ],
+  [
+   1137.17,
+   1145.18,
+   "Now ECMP at B: the twelve units to A go evenly to a set of next hops, and the eight units to E go evenly to another set."
+  ],
+  [
+   1145.18,
+   1146.78,
+   "Let's try all the cases."
+  ],
+  [
+   1147.48,
+   1151.31,
+   "Case one: B sends all twelve units for A to one neighbor."
+  ],
+  [
+   1151.31,
+   1155.74,
+   "Then one edge carries twelve, more than the eight or four allowed."
+  ],
+  [
+   1155.74,
+   1156.48,
+   "Impossible."
+  ],
+  [
+   1157.18,
+   1161.54,
+   "Case two: B splits the twelve between D and F, six each."
+  ],
+  [
+   1161.54,
+   1167.39,
+   "Then the eight units for E must add two on B-D, two on B-F and four on B-E."
+  ],
+  [
+   1167.39,
+   1170.35,
+   "That is a split of two to two to four."
+  ],
+  [
+   1170.35,
+   1173.31,
+   "It is not even, and ECMP cannot do it."
+  ],
+  [
+   1173.31,
+   1174.17,
+   "Impossible."
+  ],
+  [
+   1174.87,
+   1180.3,
+   "Case three: E is one of the neighbors used for A, together with D or F."
+  ],
+  [
+   1180.3,
+   1183.13,
+   "Then B-E carries six, more than four."
+  ],
+  [
+   1183.13,
+   1183.97,
+   "Impossible."
+  ],
+  [
+   1184.67,
+   1187.84,
+   "Case four: three-way split, four units each."
+  ],
+  [
+   1187.84,
+   1192.89,
+   "Then E is a next hop for destination A, so B, E, A is a shortest path."
+  ],
+  [
+   1192.89,
+   1199.53,
+   "The first part of a shortest path is itself a shortest path, so B-E is a shortest path to E."
+  ],
+  [
+   1199.53,
+   1205.95,
+   "ECMP therefore also sends some of the E traffic over B-E, and the load is more than four."
+  ],
+  [
+   1205.95,
+   1206.74,
+   "Impossible."
+  ],
+  [
+   1206.74,
+   1209.34,
+   "All cases fail, so the answer is no."
+  ],
+  [
+   1209.34,
+   1211.86,
+   "This matches the official solution."
+  ],
+  [
+   1212.56,
+   1214.87,
+   "Example five is a favorite twist."
+  ],
+  [
+   1214.87,
+   1223.55,
+   "2025 Moed A, part B: a complete bipartite graph, with a group L of senders and a group R of relay nodes, all capacities one."
+  ],
+  [
+   1223.55,
+   1230.9,
+   "Each node u in L wants to send some amount, called d u v, to every other node v in L; the demands differ."
+  ],
+  [
+   1230.9,
+   1238.88,
+   "Question: minimize congestion under ECMP with positive weights: is it necessarily possible to get an optimal flow?"
+  ],
+  [
+   1238.88,
+   1240.98,
+   "If not, give a counterexample."
+  ],
+  [
+   1241.68,
+   1243.32,
+   "Set every weight to one."
+  ],
+  [
+   1243.32,
+   1253.15,
+   "Two L nodes are not adjacent, so every path between them is u, r, v for some r in R, of length two, and there are exactly size of R such paths."
+  ],
+  [
+   1253.15,
+   1257.2,
+   "ECMP therefore splits every commodity evenly over all of R."
+  ],
+  [
+   1257.9,
+   1262.15,
+   "Let F u be the total traffic leaving u plus the total entering u."
+  ],
+  [
+   1262.15,
+   1265.93,
+   "Every edge at u then carries F u divided by the size of R."
+  ],
+  [
+   1265.93,
+   1274.16,
+   "The cut around u alone has capacity size of R, so any solution has congestion at least F u over size of R, for the heaviest u."
+  ],
+  [
+   1274.16,
+   1276.05,
+   "ECMP hits exactly that bound."
+  ],
+  [
+   1276.05,
+   1278.01,
+   "So yes: it is always possible."
+  ],
+  [
+   1278.01,
+   1284.08,
+   "The official solution reaches the same conclusion, and it also builds the optimum explicitly."
+  ],
+  [
+   1284.08,
+   1287.34,
+   "The lesson: do not assume the answer is always no."
+  ],
+  [
+   1287.34,
+   1288.65,
+   "Check the structure."
+  ],
+  [
+   1289.35,
+   1291.82,
+   "Two more facts that appear in the exams."
+  ],
+  [
+   1291.82,
+   1298.43,
+   "First, the good news: with a single commodity and all capacities equal, ECMP can always reach the max-flow."
+  ],
+  [
+   1298.43,
+   1305.66,
+   "The proof idea, hinted at in the exam: take a max-flow with no cycles that uses each edge either fully or not at all."
+  ],
+  [
+   1305.66,
+   1315.48,
+   "Number the nodes in topological order and give each used edge the weight equal to the difference of the numbers at its ends, and everything else a huge weight."
+  ],
+  [
+   1315.48,
+   1320.43,
+   "Then all flow-carrying paths have equal length, so every used out-edge is a tie."
+  ],
+  [
+   1321.13,
+   1330.01,
+   "At every node except s and t, the number of used edges coming in equals the number going out, because every used edge carries the same amount."
+  ],
+  [
+   1330.01,
+   1334.01,
+   "So the even split gives exactly full capacity on each used edge."
+  ],
+  [
+   1334.01,
+   1341.57,
+   "This is a proof sketch written for this course, not an official solution; the exam itself only gives a hint about layers."
+  ],
+  [
+   1341.57,
+   1350.51,
+   "The bad news: with arbitrary capacities this fails, by the examples we saw: the two routes with capacities ten and five, and slide seventy-two."
+  ],
+  [
+   1350.51,
+   1355.64,
+   "And with several commodities you usually need a case analysis, as in the examples."
+  ],
+  [
+   1356.34,
+   1365.34,
+   "One more variation that appears in the exams: the manager changes the protocol so that routers also send along paths one longer than the shortest."
+  ],
+  [
+   1365.34,
+   1370.95,
+   "Each router splits among neighbors whose distance is the shortest or the shortest plus one."
+  ],
+  [
+   1370.95,
+   1373.11,
+   "What fundamental problem can arise?"
+  ],
+  [
+   1373.11,
+   1375.76,
+   "Take a destination D, with weights all one."
+  ],
+  [
+   1375.76,
+   1377.42,
+   "Router a is one hop from D."
+  ],
+  [
+   1377.42,
+   1381.92,
+   "Routers u and v are both two hops from D and are neighbors of each other."
+  ],
+  [
+   1382.62,
+   1385.67,
+   "Router u's best neighbor is a, at distance one."
+  ],
+  [
+   1385.67,
+   1392.54,
+   "Router v has distance two, which is one plus one, so under the new rule, v is allowed as a next hop for u."
+  ],
+  [
+   1393.24,
+   1396.21,
+   "By symmetry, u is allowed as a next hop for v."
+  ],
+  [
+   1396.21,
+   1401.46,
+   "So a packet can go from u to v, back to u, and again, forever: a forwarding loop."
+  ],
+  [
+   1401.46,
+   1406.96,
+   "The loop appears between any two neighbors at the same distance from the destination."
+  ],
+  [
+   1406.96,
+   1415.89,
+   "With strictly shortest paths and positive weights this can never happen, which is one more reason why plain ECMP uses only shortest paths."
+  ],
+  [
+   1416.59,
+   1417.49,
+   "One more check."
+  ],
+  [
+   1417.49,
+   1424.82,
+   "An optimal flow needs some node to send eight units over one edge and four over another edge, all to the same destination."
+  ],
+  [
+   1424.82,
+   1427.82,
+   "Can ECMP at that node produce this split directly?"
+  ],
+  [
+   1427.82,
+   1430.1,
+   "Pause the video if you need more time."
+  ],
+  [
+   1435.1,
+   1436.18,
+   "The answer is B."
+  ],
+  [
+   1436.18,
+   1445.94,
+   "At a single node, ECMP splits evenly among its next hops, so twelve units would become six and six, or four, four and four, never eight and four."
+  ],
+  [
+   1445.94,
+   1455.9,
+   "Unequal ratios can only arise from several even splits combined along the way, as in the example where A split in thirds and D then split in halves."
+  ],
+  [
+   1455.9,
+   1460.95,
+   "But when there is no such structure, the answer to the exam question is no."
+  ],
+  [
+   1461.65,
+   1463.19,
+   "We left one question open."
+  ],
+  [
+   1463.19,
+   1467.62,
+   "A router has two next hops: how does it actually split the traffic in half?"
+  ],
+  [
+   1467.62,
+   1470.86,
+   "Think of a post office sorting letters into two trucks."
+  ],
+  [
+   1470.86,
+   1481.2,
+   "If the sorter alternated trucks letter by letter, then the pages of one long letter would travel on different trucks, arrive in the wrong order, and one truck might be slower."
+  ],
+  [
+   1481.2,
+   1484.21,
+   "Sorting must keep the pages of one letter together."
+  ],
+  [
+   1484.91,
+   1490.69,
+   "Slide seventy-eight asks: why not just round-robin the packets, one up, one down, one up?"
+  ],
+  [
+   1490.69,
+   1494.66,
+   "Because packets of one connection would take different paths."
+  ],
+  [
+   1495.36,
+   1497.41,
+   "Two problems, as the slide says."
+  ],
+  [
+   1497.41,
+   1508.47,
+   "Reordering: the paths have different delays, so packets arrive out of order, and the transport protocol at the receiver treats late packets as signs of loss and slows down."
+  ],
+  [
+   1508.47,
+   1513.81,
+   "And different performance per path: the connection sees a mixture of fast and slow."
+  ],
+  [
+   1513.81,
+   1517.16,
+   "The solution on the slide: hash at a per-flow level."
+  ],
+  [
+   1517.16,
+   1522.24,
+   "A flow is the stream of packets of one connection, identified by header fields."
+  ],
+  [
+   1522.94,
+   1525.7,
+   "Slide seventy-seven reminds us of hashing."
+  ],
+  [
+   1525.7,
+   1537.49,
+   "A hash function maps a large piece of data into a small one, typically one number that picks a bucket, among k buckets, where k is much smaller than the number of possible inputs."
+  ],
+  [
+   1537.49,
+   1540.66,
+   "It gives a time and space saving data structure."
+  ],
+  [
+   1540.66,
+   1551.33,
+   "Its main goals: low cost, so it is fast; deterministic, so the same input always gives the same output; and uniform, so the inputs spread evenly over the buckets."
+  ],
+  [
+   1552.03,
+   1556.54,
+   "The picture on the slide shows four keys, names, mapped to hash values."
+  ],
+  [
+   1556.54,
+   1560.8,
+   "Two of them, in red, John Smith and Sandra Dee, land in bucket two."
+  ],
+  [
+   1560.8,
+   1565.51,
+   "That is called a collision: two different inputs with the same hash value."
+  ],
+  [
+   1565.51,
+   1570.34,
+   "Collisions are unavoidable when there are more possible inputs than buckets."
+  ],
+  [
+   1570.34,
+   1573.58,
+   "Keep that word in mind; it comes back as a problem."
+  ],
+  [
+   1574.28,
+   1577.18,
+   "Slide seventy-nine applies this to routing."
+  ],
+  [
+   1577.18,
+   1581.09,
+   "The number of buckets equals the number of outgoing links."
+  ],
+  [
+   1581.09,
+   1590.26,
+   "The router hashes network information from the packet header, such as the source and destination addresses, to select the outgoing link."
+  ],
+  [
+   1590.26,
+   1597.68,
+   "In practice the exams give the five-tuple: protocol, source IP, source port, destination IP, destination port."
+  ],
+  [
+   1597.68,
+   1599.17,
+   "These identify a flow."
+  ],
+  [
+   1599.87,
+   1605.24,
+   "The hash value, taken modulo the number of links, picks link zero or link one."
+  ],
+  [
+   1605.24,
+   1611.99,
+   "Flows one and four, in this made-up example, go to link zero, and flows two and three to link one."
+  ],
+  [
+   1612.69,
+   1618.17,
+   "Because the hash is deterministic, every packet of the same flow takes the same link."
+  ],
+  [
+   1618.17,
+   1623.65,
+   "The slide calls this preserving flow affinity: no reordering, and steady performance."
+  ],
+  [
+   1623.65,
+   1630.03,
+   "And because the hash spreads different flows around, the overall load is balanced, in the long run."
+  ],
+  [
+   1630.03,
+   1634.61,
+   "Important for the exam: explain how ECMP hashing works, in three exams."
+  ],
+  [
+   1634.61,
+   1640.86,
+   "The three points: hash the flow's header fields, same flow same path, different flows spread out."
+  ],
+  [
+   1641.56,
+   1643.2,
+   "Now what can go wrong."
+  ],
+  [
+   1643.2,
+   1645.8,
+   "First: collisions and uneven loads."
+  ],
+  [
+   1645.8,
+   1648.32,
+   "Hashing balances flows, not bytes."
+  ],
+  [
+   1648.32,
+   1653.08,
+   "Here are six flows with rates three, one, two, one, two and one."
+  ],
+  [
+   1653.08,
+   1658.72,
+   "The hash sends some to link zero and some to link one, legally and randomly."
+  ],
+  [
+   1659.42,
+   1662.26,
+   "Link zero gets six and link one gets four."
+  ],
+  [
+   1662.26,
+   1664.9,
+   "A perfect split would be five and five."
+  ],
+  [
+   1664.9,
+   1674.15,
+   "With only a few flows, or a few huge flows, which are called elephants, the imbalance can be large, and a single flow can never be split."
+  ],
+  [
+   1674.15,
+   1679.29,
+   "Why this matters for the exams: ECMP analysis assumes perfectly even splits."
+  ],
+  [
+   1679.29,
+   1693.74,
+   "If an optimum needs, say, one unit on each of two links and the demand is two flows of rate one, hashing may put both on the same link, load two on capacity one, and your earlier answer no longer holds in practice."
+  ],
+  [
+   1693.74,
+   1698.47,
+   "Important for the exam: explain the problem, and draw such an example."
+  ],
+  [
+   1699.17,
+   1700.89,
+   "To summarize the problems."
+  ],
+  [
+   1700.89,
+   1705.53,
+   "One: collisions, when few or very unequal flows land on the same link."
+  ],
+  [
+   1705.53,
+   1710.76,
+   "Two: a bad choice of hash input fields; the next example shows an extreme case."
+  ],
+  [
+   1710.76,
+   1714.26,
+   "Three, beyond the slides but a classic: polarization."
+  ],
+  [
+   1714.26,
+   1728.03,
+   "If several routers in a row use the same hash function on the same fields, then flows that went to link zero at the first router also all go to link zero at the next, so the balance gets worse along the path."
+  ],
+  [
+   1728.03,
+   1735.84,
+   "And four: this affects exam answers, because the even split of ECMP is only an approximation when there are few flows."
+  ],
+  [
+   1736.54,
+   1738.62,
+   "Now the official exam example."
+  ],
+  [
+   1738.62,
+   1742.62,
+   "A network has many users sending requests to a DNS server."
+  ],
+  [
+   1742.62,
+   1748.9,
+   "The router sends all traffic toward the server over ECMP, with two neighbors, zero and one."
+  ],
+  [
+   1748.9,
+   1751.18,
+   "The hash input is the five-tuple."
+  ],
+  [
+   1751.18,
+   1753.6,
+   "The mechanism: next starts at zero."
+  ],
+  [
+   1753.6,
+   1760.09,
+   "When a tuple arrives for the first time, return next, and then flip next between zero and one."
+  ],
+  [
+   1760.09,
+   1765.61,
+   "Otherwise, return the value that was returned the first time this tuple arrived."
+  ],
+  [
+   1765.61,
+   1773.48,
+   "In the table, new tuples alternate between link zero and link one, and repeated packets of a flow keep their link."
+  ],
+  [
+   1774.18,
+   1779.08,
+   "Part a: a bug passes zero instead of the destination IP and destination port."
+  ],
+  [
+   1779.08,
+   1782.14,
+   "How is the split between the two paths affected?"
+  ],
+  [
+   1782.14,
+   1791.12,
+   "The official answer: those two fields are identical in every request to the DNS server anyway, since they all go to the same server and port."
+  ],
+  [
+   1791.12,
+   1799.52,
+   "So replacing them with other identical fields changes nothing: tuples still differ by source, and the traffic is still split evenly."
+  ],
+  [
+   1800.22,
+   1804.44,
+   "Part b: the bug passes zero instead of source IP and source port."
+  ],
+  [
+   1804.44,
+   1808.27,
+   "Now all requests that cross the router have the same tuple."
+  ],
+  [
+   1808.27,
+   1814.76,
+   "The first one is new, gets link zero, and every later one is seen before, so it also gets link zero."
+  ],
+  [
+   1814.76,
+   1816.84,
+   "All requests take the same path."
+  ],
+  [
+   1816.84,
+   1819.11,
+   "The split is completely unbalanced."
+  ],
+  [
+   1819.11,
+   1823.2,
+   "The lesson: the hash must use fields that differ between flows."
+  ],
+  [
+   1823.2,
+   1827.03,
+   "Fields that are the same for everyone carry no information."
+  ],
+  [
+   1827.73,
+   1828.68,
+   "Common mix-ups."
+  ],
+  [
+   1828.68,
+   1834.28,
+   "ECMP uses only equal-cost shortest paths, never longer ones, and it cannot do two to one."
+  ],
+  [
+   1834.28,
+   1839.44,
+   "It routes by destination, so commodities to the same destination share the splits."
+  ],
+  [
+   1839.44,
+   1843.73,
+   "An even split at each router does not give an even split end to end."
+  ],
+  [
+   1843.73,
+   1847.88,
+   "Weights are not capacities, and the best weights are hard to find."
+  ],
+  [
+   1847.88,
+   1856.19,
+   "To show that no weights exist you need a case analysis; to show that weights exist you must give them and check distances and loads."
+  ],
+  [
+   1856.19,
+   1860.85,
+   "And hashing is per flow, not per packet, and it balances flows, not bytes."
+  ],
+  [
+   1861.55,
+   1862.58,
+   "Let's summarize."
+  ],
+  [
+   1862.58,
+   1867.8,
+   "Traffic engineering tunes static link weights, because dynamic weights oscillate."
+  ],
+  [
+   1867.8,
+   1872.18,
+   "ECMP uses only shortest paths and splits evenly among all next hops."
+  ],
+  [
+   1872.18,
+   1882.03,
+   "Because it can only split evenly, it can be far from optimal: fifty percent in the ten and five example, and a factor of n over two on slide seventy-two."
+  ],
+  [
+   1882.03,
+   1887.96,
+   "Finding the best weights is NP-hard, even to approximate, so operators use heuristic search."
+  ],
+  [
+   1887.96,
+   1895.17,
+   "In the exam, a yes answer needs weights with checked distances and loads, and a no answer needs a case analysis."
+  ],
+  [
+   1895.17,
+   1903.86,
+   "Finally, routers hash the flow's fields to split traffic: packets of a flow stay in order, but collisions and bad fields cause trouble."
+  ],
+  [
+   1904.56,
+   1909.55,
+   "Before you move on, close your notes and answer these from memory, out loud."
+  ],
+  [
+   1909.55,
+   1914.99,
+   "One: the two steps of ECMP, and an optimum that ECMP cannot reach, with the reason."
+  ],
+  [
+   1914.99,
+   1923.13,
+   "Two: how you would answer an exam question that asks whether OSPF with ECMP can achieve the optimum, for a yes and for a no."
+  ],
+  [
+   1923.13,
+   1926.6,
+   "Three: how ECMP hashing works, and what can go wrong."
+  ],
+  [
+   1926.6,
+   1929.1,
+   "Then try the questions on the website."
+  ],
+  [
+   1929.1,
+   1931.98,
+   "This finishes the traffic engineering topic."
+  ],
+  [
+   1931.98,
+   1941.49,
+   "In the next lecture we move to the transport layer, and congestion control, which handles the fast reactions that traffic engineering leaves out."
+  ],
+  [
+   1941.49,
+   1942.41,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v15-traffic-engineering-ecmp-hashing.mp4",
+ "captions": "videos/v15-traffic-engineering-ecmp-hashing.vtt",
+ "questions": [
+  {
+   "q": "Which statement describes ECMP correctly?",
+   "options": [
+    "Each router sends all traffic on one shortest path",
+    "Each router splits traffic evenly among ALL next hops on shortest paths",
+    "Each router splits traffic in proportion to link capacity",
+    "Each router splits traffic evenly among all neighbors"
+   ],
+   "answer": 1,
+   "explain": "Slide 67: nxt(i,j) is the set of all next hops on shortest paths; traffic for j is split EVENLY between them.",
+   "exam": true
+  },
+  {
+   "q": "In the slide 68 illustration, one unit enters. The first router has two next hops; the upper one has two next hops; the lower one has one. What is the end-to-end split over the three paths?",
+   "options": [
+    "1/3 each",
+    "0.25, 0.25, 0.5",
+    "0.5, 0.25, 0.25 in any order is impossible",
+    "0.5, 0.5, 0"
+   ],
+   "answer": 1,
+   "explain": "First router: 0.5 up, 0.5 down. Upper router splits its 0.5 into 0.25 and 0.25; the lower passes 0.5. Even at every router, uneven end to end."
+  },
+  {
+   "q": "Why does the lecture say not to set link weights dynamically from the current congestion?",
+   "options": [
+    "It is too expensive to compute shortest paths",
+    "Traffic flip-flops between paths and the network oscillates (ARPAnet)",
+    "OSPF cannot change weights",
+    "It always increases propagation delay"
+   ],
+   "answer": 1,
+   "explain": "Everyone leaves the congested path at once and overloads the other one, then back again. Hence static weights, tuned slowly."
+  },
+  {
+   "q": "Two disjoint routes from s to t have capacities 10 and 5; demand 15. Best possible ECMP congestion?",
+   "options": [
+    "1",
+    "1.5",
+    "2",
+    "3"
+   ],
+   "answer": 1,
+   "explain": "All on the top route: 15/10 = 1.5. Equal split: 7.5/5 = 1.5. The optimum (10 and 5) is 1, but ECMP cannot split 2 to 1.",
+   "exam": true
+  },
+  {
+   "q": "What does slide 72 show?",
+   "options": [
+    "ECMP is always optimal",
+    "A graph where ECMP is at least n/2 times worse than the optimum",
+    "That OSPF has loops",
+    "That max-flow is NP-hard"
+   ],
+   "answer": 1,
+   "explain": "OPT* <= 1 but OPT_ECMP >= n/2: the first node that uses t as a next hop holds all the traffic and must give t half of it over a capacity-1 edge.",
+   "exam": true
+  },
+  {
+   "q": "What is the complexity of choosing optimal link weights, according to the lecture?",
+   "options": [
+    "Polynomial, solved by Dijkstra",
+    "NP-hard, even for simple objectives (and hard to approximate within any constant)",
+    "Linear in the number of links",
+    "Unknown, nobody has studied it"
+   ],
+   "answer": 1,
+   "explain": "Slide 74: NP-hard, even for simple objective functions. Operators use heuristics (slide 75)."
+  },
+  {
+   "q": "Two commodities go to the SAME destination and meet at a router with two equal-cost next hops. How is the combined traffic split?",
+   "options": [
+    "Each commodity uses a different next hop",
+    "All their traffic together is split evenly between the two next hops",
+    "The bigger commodity takes both",
+    "Randomly, per packet"
+   ],
+   "answer": 1,
+   "explain": "ECMP is destination-based: all traffic for that destination is split evenly, regardless of its commodity. (Like 2023 Moed A, part d.)",
+   "exam": true
+  },
+  {
+   "q": "An exam asks 'is there a positive weight assignment so that ECMP reaches the optimum?' and you believe the answer is NO. What should you write?",
+   "options": [
+    "A guess",
+    "A case analysis showing every way the critical router can split fails (uneven split needed, or an edge overloaded)",
+    "Just the optimum value again",
+    "Weights equal to 1"
+   ],
+   "answer": 1,
+   "explain": "Compare what the optimum requires (usually a saturated cut) with ECMP's even splits among shortest paths, and cover all cases. (Like 2023 Moed A Q3b and 2025 Moed A Q3 A2.)",
+   "exam": true
+  },
+  {
+   "q": "Why does ECMP use hashing per flow rather than round-robin per packet?",
+   "options": [
+    "Hashing is cheaper than counters, and legally required",
+    "Round-robin would reorder packets of a connection and mix path performance; per-flow hashing keeps a flow on one path",
+    "Round-robin cannot split evenly",
+    "Hashing never has collisions"
+   ],
+   "answer": 1,
+   "explain": "Slide 78: reordering and different performance per path. Slide 79: hash source/destination info to preserve flow affinity.",
+   "exam": true
+  },
+  {
+   "q": "A router hashes the 5-tuple, but a bug sets source IP and source port to zero. All flows go to the same DNS server and port. What happens to the split between two paths?",
+   "options": [
+    "Still balanced",
+    "All traffic takes one path",
+    "The traffic is dropped",
+    "It splits by packet size"
+   ],
+   "answer": 1,
+   "explain": "Every flow now has the same tuple, so the hash returns the same link for all. (2023 Moed A, Q3 item 2b.) If instead the destination fields are zeroed, they were identical anyway: still balanced (Q3 item 2a).",
+   "exam": true
+  },
+  {
+   "q": "Explain how ECMP hashing works, its goal, and give one problem it can cause with an example.",
+   "open": true,
+   "explain": "The router takes header fields identifying a flow (protocol, source IP, source port, destination IP, destination port), applies a hash function, and uses the result modulo the number of equal-cost next hops to choose the outgoing link. Same flow gives the same hash, so its packets stay in order on one path (flow affinity), while different flows spread over the links, balancing load. Problem: hashing balances flows, not bytes, and collisions can put several heavy flows on the same link. Example: two flows of rate 1 over two links of capacity 1: the hash may put both on one link, giving load 2 where ECMP analysis assumed 1 each. Another: if the hash input fields are the same for all flows (e.g. only dst IP and port, all to one server), all traffic takes one path. (Like 2017 Moed B Q4.2, 2018 Moed A Q3.6-3.7, 2020 Moed B Q3.2e, 2023 Moed A Q3 item 2.)"
+  },
+  {
+   "q": "Optimal min-congestion flow in a network requires a node B to send 12 units to A and 8 units to E with exact loads 8, 8, 4 on its three edges (capacities 2, 2, 1). Explain why OSPF/ECMP with positive weights cannot achieve this optimum.",
+   "open": true,
+   "explain": "ECMP at B splits traffic for A evenly over a set of next hops and traffic for E over another set. One neighbor: load 12 on an edge, too much. Two neighbors D,F: 6 and 6, so the E-traffic must add 2, 2, 4: an uneven split, impossible. Two neighbors including E: 6 on edge B-E, more than 4. Three neighbors: E is then on a shortest path to A, so B-E is a shortest path to E and the E-traffic also uses B-E: load more than 4. All cases fail. (2025 Moed A, Q3 A2.)"
+  }
+ ],
+ "cheatsheet": [
+  "Static link weights set by the operator; dynamic weights oscillate (ARPAnet). Traffic engineering = tune static weights (L3).",
+  "ECMP: nxt(i,j) = all next hops on shortest paths; router i splits traffic to j EVENLY among them. Destination-based, positive weights, no loops.",
+  "Even split per router can give uneven end-to-end splits (slide 68: 0.25 / 0.25 / 0.5), but never a 2 : 1 split at one router.",
+  "Optimum vs ECMP: two routes with capacities 10 and 5, demand 15: optimum congestion 1, ECMP best 1.5. Slide 72: OPT <= 1, ECMP >= n/2.",
+  "Optimal weights are NP-hard (even to approximate within a constant). Operators use heuristic local search on the what-if model.",
+  "Exam YES: give weights, compute distances, next hops and loads (2023A part d: DC, AF, AE = 3). NO: case analysis (2023A part b; 2025A A2 via B-E on a shortest path).",
+  "Equal capacities + single commodity: ECMP reaches max-flow. Complete bipartite, all weights 1, demands between L nodes: ECMP is optimal (bound F_u / |R|).",
+  "Allowing paths 'one longer' than shortest can create forwarding loops between neighbors at the same distance.",
+  "Hashing: per flow on the 5-tuple (protocol, src IP, src port, dst IP, dst port); bucket = hash mod number of links; keeps order (flow affinity).",
+  "Hash problems: collisions (balances flows, not bytes), bad fields (all-same tuple sends everything to one path), polarization (beyond slides).",
+  "Round-robin per packet is bad: reordering and different path performance."
+ ],
+ "exam_focus": [
+  "'Can positive OSPF/ECMP weights achieve this optimum?': for YES give weights and verify distances, next hops and loads; for NO give a case analysis (needs an uneven split, or some edge overloaded).",
+  "ECMP rules: shortest paths only, EVEN split among equal-cost next hops, destination-based, one weight per link. Even splits at each router can combine into uneven end-to-end splits.",
+  "Counterexamples: 10-and-5 two-route example (1.5 vs 1) and slide 72 (factor n/2). Equal capacities + single commodity: ECMP can reach max-flow.",
+  "ECMP hashing: explain how it works (5-tuple, same flow same path), why per flow, and what goes wrong (collisions, bad hash fields, effect on the 'even split' assumption)."
+ ],
+ "exam_practice": [
+  "2023 Moed A, Question 3 (25 pts), parts b and d (ECMP cannot / can reach the optimum on K(3,3)) (exam/67594_2023_1_1_1.pdf); official solution: exam/exam - solved/Exam_2023A_-_solution.pdf, pages 8-9.",
+  "2023 Moed A, Question 3 item 2 (ECMP hashing with zeroed fields, 4 pts) (same exam file); official solution: Exam_2023A_-_solution.pdf, pages 9-10.",
+  "2025 Moed A, Question 3 Part A items 2 and 4, and Part B (exam/67594_2025_1_1_1.pdf); official solution: exam/exam - solved/moed-a-sol.pdf, pages 9-11.",
+  "2024 Moed A, Question 3 (K(2,3) network: ECMP weights, and the 'also use paths one or two longer' loop question) (exam/67594_2024_2_1_1.pdf); no official solution in the folder: check yourself against the checklists.",
+  "2024 Moed B, Question 4 item 4 (triangle network: demands for which no weights reach the optimum) (exam/67594_2024_2_2_1.pdf); no official solution in the folder.",
+  "2019 Moed B Q3 (equal capacities and ECMP, arbitrary capacities counterexample, hashing) (exam/67594_2019_1_2_1.pdf), 2018 Moed A Q3, 2017 Moed B Q3 and Q4.2, 2020 Moed B Q3 (exam folder; no official solutions in the folder)."
+ ]
+}

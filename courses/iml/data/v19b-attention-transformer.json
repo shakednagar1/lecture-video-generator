@@ -1,0 +1,2641 @@
+{
+ "id": "v19b-attention-transformer",
+ "number": 19.5,
+ "label": "19b",
+ "lecture": 8,
+ "lecture_title": "RNNs and transformers",
+ "title": "Self-attention, positional encoding and the transformer, with the lecturer's exam questions",
+ "subtitle": "Queries, keys and values, the attention recipe, multi-head attention, positional encoding, the transformer block, then the ideas the exams add (scaling, masks, teacher forcing) and Moed A Q6, Q9 and Moed B Q9",
+ "source": "Week 8, slides 39-53, plus the not-yet-on-slides ideas",
+ "recitation": "none (the attention slides have no recitation); exam practice is in the second half of this video",
+ "duration": 2251.9,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Attention step by step",
+   "start": 209.15
+  },
+  {
+   "title": "Multi-head and order",
+   "start": 743.82
+  },
+  {
+   "title": "Positional encoding",
+   "start": 937.81
+  },
+  {
+   "title": "The transformer block",
+   "start": 1211.74
+  },
+  {
+   "title": "Not on the slides yet",
+   "start": 1356.68
+  },
+  {
+   "title": "Moed A Q6: windowed attention",
+   "start": 1707.52
+  },
+  {
+   "title": "Moed A Q9: masks",
+   "start": 1868.86
+  },
+  {
+   "title": "Moed B Q9: order and positions",
+   "start": 2007.22
+  },
+  {
+   "title": "Summary",
+   "start": 2147.1
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.89,
+   "Welcome back."
+  ],
+  [
+   0.89,
+   11.28,
+   "This is lecture eight, video nineteen b: self-attention, positional encoding and the transformer, the idea behind ChatGPT, in the lecturer's Moed A and Moed B."
+  ],
+  [
+   11.28,
+   16.96,
+   "First we teach everything on the slides, with small numbers you can follow by hand."
+  ],
+  [
+   16.96,
+   24.55,
+   "Then we add the ideas the exams use that the slides do not show, and solve the lecturer's three transformer questions."
+  ],
+  [
+   25.55,
+   28.14,
+   "Last video: recurrent neural networks."
+  ],
+  [
+   28.14,
+   35.63,
+   "An RNN reads a sentence one word at a time and keeps a state, a vector that summarizes everything read so far."
+  ],
+  [
+   36.33,
+   37.71,
+   "It has two problems."
+  ],
+  [
+   37.71,
+   44.03,
+   "It is sequential: state three waits for state two, so we cannot use many processors at once."
+  ],
+  [
+   44.03,
+   49.32,
+   "And by the word it, the word Jack is a faint trace: far context is forgotten."
+  ],
+  [
+   50.02,
+   51.35,
+   "Attention fixes both."
+  ],
+  [
+   51.35,
+   57.32,
+   "Do not walk along the sentence: let every word look at every other word directly, all at once."
+  ],
+  [
+   57.32,
+   60.94,
+   "From it to Jack is one step, as short as from it to ball."
+  ],
+  [
+   61.64,
+   64.47,
+   "So how can a word decide which other words to look at?"
+  ],
+  [
+   64.47,
+   68.98,
+   "And since everyone looks at everyone at once, how does the model still know the order?"
+  ],
+  [
+   69.68,
+   70.88,
+   "Today's question."
+  ],
+  [
+   70.88,
+   79.75,
+   "In Jack has a ball, and later the word it: can a network learn to look at ball or Jack, not at has, depending on the sentence?"
+  ],
+  [
+   79.75,
+   82.36,
+   "Answer one: queries, keys and values."
+  ],
+  [
+   82.36,
+   85.88,
+   "And if every word sees every word, who came first?"
+  ],
+  [
+   85.88,
+   88.14,
+   "Answer two: positional encoding."
+  ],
+  [
+   88.84,
+   89.72,
+   "Where are we?"
+  ],
+  [
+   89.72,
+   90.75,
+   "The deep stage."
+  ],
+  [
+   90.75,
+   100.24,
+   "Convolution on text sees only nearby words; RNNs keep one state updated word by word; now self-attention, where every word sees every word."
+  ],
+  [
+   100.24,
+   105.49,
+   "This video covers slides thirty-nine to fifty-three, then the exam questions."
+  ],
+  [
+   106.19,
+   107.48,
+   "What we need first."
+  ],
+  [
+   107.48,
+   116.47,
+   "Tokens and vectors: a sentence is cut into tokens, each token has an id, and the embedding layer looks up its vector, called x sub i."
+  ],
+  [
+   116.47,
+   120.26,
+   "Then the dot product: multiply matching numbers and add."
+  ],
+  [
+   120.26,
+   123.71,
+   "One two dot three four is three plus eight, eleven."
+  ],
+  [
+   123.71,
+   129.26,
+   "Vectors pointing the same way have a big dot product, so it is a similarity score."
+  ],
+  [
+   129.96,
+   132.93,
+   "Softmax turns any list of scores into weights."
+  ],
+  [
+   132.93,
+   140.25,
+   "Raise e to the power of each score, so every number is positive; then divide by the total, so they add up to one."
+  ],
+  [
+   140.95,
+   141.77,
+   "An example."
+  ],
+  [
+   141.77,
+   143.63,
+   "Scores two, one and zero."
+  ],
+  [
+   143.63,
+   151.36,
+   "E to the power two is seven point three nine, e to the one is two point seven two, e to the zero is one."
+  ],
+  [
+   151.36,
+   153.89,
+   "The total is eleven point one one."
+  ],
+  [
+   154.59,
+   161.28,
+   "Divide each by eleven point one one: zero point six seven, zero point two four, zero point zero nine."
+  ],
+  [
+   161.28,
+   165.99,
+   "All positive, adding to one, the biggest score gets the biggest weight."
+  ],
+  [
+   165.99,
+   171.76,
+   "If all scores are equal, all weights are equal: three equal scores give one third each."
+  ],
+  [
+   171.76,
+   173.55,
+   "An exam question uses this."
+  ],
+  [
+   174.25,
+   179.34,
+   "Third, a weighted average: weights that add to one, times values, summed."
+  ],
+  [
+   179.34,
+   188.21,
+   "Weights zero point five, zero point three, zero point two on values ten, twenty, thirty give five plus six plus six, seventeen."
+  ],
+  [
+   188.21,
+   198.05,
+   "Earlier we averaged neighbors with fixed weights, and slide fifteen said that is not enough, since the weights cannot depend on the sentence."
+  ],
+  [
+   198.05,
+   199.51,
+   "Attention fixes that."
+  ],
+  [
+   199.51,
+   203.63,
+   "Fourth, the skip connection from week seven: x plus f of x."
+  ],
+  [
+   203.63,
+   208.45,
+   "Last, a network with one hidden layer: matrix, non-linearity, matrix."
+  ],
+  [
+   209.15,
+   212.77,
+   "The lecture's picture: friends shouting to each other."
+  ],
+  [
+   212.77,
+   216.67,
+   "Each shout has a content, its value, and a topic, its key."
+  ],
+  [
+   216.67,
+   220.16,
+   "I am only interested in sport, so my query is sport."
+  ],
+  [
+   220.16,
+   225.53,
+   "I browse the keys, keep the shouts whose key is sport, and average their values."
+  ],
+  [
+   225.53,
+   227.0,
+   "Let's build it slowly."
+  ],
+  [
+   227.7,
+   229.53,
+   "Four friends in a room."
+  ],
+  [
+   229.53,
+   232.63,
+   "Ann: topic sport, content our team won."
+  ],
+  [
+   232.63,
+   235.72,
+   "Ben: topic food, content pasta tonight."
+  ],
+  [
+   235.72,
+   238.26,
+   "Cy: sport again, match at eight."
+  ],
+  [
+   238.26,
+   240.01,
+   "Dee: music, new album."
+  ],
+  [
+   240.01,
+   243.98,
+   "A shout's topic is its key, its content its value."
+  ],
+  [
+   244.68,
+   245.19,
+   "Now me."
+  ],
+  [
+   245.19,
+   247.39,
+   "I am only interested in sport."
+  ],
+  [
+   247.39,
+   250.39,
+   "What I am looking for is called my query."
+  ],
+  [
+   250.39,
+   251.71,
+   "My query is sport."
+  ],
+  [
+   252.41,
+   256.16,
+   "The hard version: I compare my query with every key."
+  ],
+  [
+   256.16,
+   258.83,
+   "Ann and Cy match, Ben and Dee do not."
+  ],
+  [
+   258.83,
+   262.44,
+   "I keep the matching shouts, and ignore the others."
+  ],
+  [
+   263.14,
+   268.72,
+   "I average the values of the shouts I kept: a mixture of our team won and match at eight."
+  ],
+  [
+   268.72,
+   271.25,
+   "That is my personal summary of the room."
+  ],
+  [
+   271.25,
+   275.12,
+   "In a network, it is the new vector for my token: its context."
+  ],
+  [
+   275.82,
+   279.3,
+   "The soft version is what the network really does."
+  ],
+  [
+   279.3,
+   283.92,
+   "Every shout gets a weight between zero and one, adding up to one."
+  ],
+  [
+   283.92,
+   291.52,
+   "Ann and Cy, whose topic matches, get zero point four five each; Ben and Dee still get zero point zero five."
+  ],
+  [
+   291.52,
+   294.01,
+   "This is exactly the job of softmax."
+  ],
+  [
+   294.71,
+   295.5,
+   "Now in math."
+  ],
+  [
+   295.5,
+   301.95,
+   "Self-attention is an adaptive context mechanism: the context a token gets depends on the sentence."
+  ],
+  [
+   301.95,
+   304.45,
+   "Start from the token's vector x sub i."
+  ],
+  [
+   304.45,
+   308.6,
+   "Each token plays three roles, so we make three vectors from it."
+  ],
+  [
+   309.3,
+   318.02,
+   "Multiply x by a weight matrix W K, and we get the key, k sub i: the topic that this token advertises to the others."
+  ],
+  [
+   318.72,
+   327.98,
+   "Multiply the same x by a different matrix, W Q, and we get the query, q sub i: what this token is looking for in the other tokens."
+  ],
+  [
+   328.68,
+   337.27,
+   "And with a third matrix, W V, we get the value, v sub i: the content that this token sends to whoever pays attention to it."
+  ],
+  [
+   337.97,
+   340.56,
+   "The three matrices are learned in training."
+  ],
+  [
+   340.56,
+   344.95,
+   "Self means that queries, keys and values all come from the same sentence."
+  ],
+  [
+   344.95,
+   348.8,
+   "For example, the query of it can learn to match the key of ball."
+  ],
+  [
+   349.5,
+   354.59,
+   "Now the lecture's figure, which was built step by step over five slides."
+  ],
+  [
+   354.59,
+   356.71,
+   "We take a three-token example."
+  ],
+  [
+   356.71,
+   361.3,
+   "At the bottom, the three token vectors, X one, X two and X three."
+  ],
+  [
+   362.0,
+   368.46,
+   "Each token goes through the matrix W K, giving the keys K one, K two and K three."
+  ],
+  [
+   369.16,
+   371.08,
+   "We now focus on token one."
+  ],
+  [
+   371.08,
+   374.56,
+   "It goes through W Q, and gives the query Q one."
+  ],
+  [
+   375.26,
+   377.14,
+   "Query one meets every key."
+  ],
+  [
+   377.14,
+   384.37,
+   "Each meeting gives a score: E one one for key one, E one two for key two, E one three for key three."
+  ],
+  [
+   384.37,
+   386.04,
+   "These are dot products."
+  ],
+  [
+   386.74,
+   394.31,
+   "The three scores go through softmax, and become the attention weights, A one one, A one two and A one three."
+  ],
+  [
+   394.31,
+   396.84,
+   "Positive numbers that add up to one."
+  ],
+  [
+   397.54,
+   401.58,
+   "Finally, each token also goes through W V, giving its value."
+  ],
+  [
+   401.58,
+   409.45,
+   "Each value is multiplied by its attention weight, and the results are added: that is the output for token one, Y one."
+  ],
+  [
+   409.45,
+   413.21,
+   "Tokens two and three do the same with their own queries."
+  ],
+  [
+   413.91,
+   425.26,
+   "The final slide of the build-up, for all three tokens: three queries, so a three by three block of scores E, a three by three block of attention weights A, and three outputs."
+  ],
+  [
+   425.26,
+   430.47,
+   "In this figure each column belongs to one query, and the rows run over the keys."
+  ],
+  [
+   430.47,
+   432.3,
+   "Next we put numbers into it."
+  ],
+  [
+   433.0,
+   436.31,
+   "Slide forty-five gives the recipe in three lines."
+  ],
+  [
+   436.31,
+   445.09,
+   "For token i, step one, the score: the dot product of its query with the key of every token j, from one to N, the number of tokens."
+  ],
+  [
+   445.09,
+   448.07,
+   "A big score means this key matches my query."
+  ],
+  [
+   448.77,
+   451.03,
+   "Step two: the attention weights."
+  ],
+  [
+   451.03,
+   453.92,
+   "Apply softmax to the N scores of token i."
+  ],
+  [
+   453.92,
+   457.38,
+   "We get N weights, all positive, adding up to one."
+  ],
+  [
+   458.08,
+   459.74,
+   "Step three: the output."
+  ],
+  [
+   459.74,
+   464.05,
+   "Multiply each value v sub j by its weight a sub i j and add."
+  ],
+  [
+   464.05,
+   470.37,
+   "The result, c sub i, is the new vector of token i, with context from the whole sentence."
+  ],
+  [
+   470.37,
+   479.93,
+   "Important for the exam: this recipe, scores, softmax, weighted sum, is used in the lecturer's Moed A question nine and Moed B question nine."
+  ],
+  [
+   479.93,
+   481.22,
+   "Learn it by heart."
+  ],
+  [
+   481.92,
+   483.7,
+   "What does the recipe give us?"
+  ],
+  [
+   483.7,
+   489.97,
+   "First, the weights are positive and add up to one, so each output is a weighted average of the values."
+  ],
+  [
+   489.97,
+   494.88,
+   "Second, the weights come from the data, so each sentence gets its own averaging."
+  ],
+  [
+   494.88,
+   496.42,
+   "A fixed window could not."
+  ],
+  [
+   497.12,
+   505.93,
+   "Third, every token sees every token in one step, so nothing far is forgotten, and all tokens are computed at once, unlike an RNN."
+  ],
+  [
+   505.93,
+   514.41,
+   "The price: N queries times N keys is an N by N matrix, so the work grows like N squared times d, where d is the vector size."
+  ],
+  [
+   514.41,
+   519.53,
+   "The slide does not write this cost out, but we use it in the exam workshop."
+  ],
+  [
+   520.23,
+   522.77,
+   "Now let's compute attention by hand."
+  ],
+  [
+   522.77,
+   529.61,
+   "This worked example is our own, not on the slides, but every step is the slide forty-five recipe."
+  ],
+  [
+   529.61,
+   537.51,
+   "Three tokens with two numbers each, so d is two: token one is one zero, token two zero one, token three one one."
+  ],
+  [
+   538.21,
+   545.03,
+   "To keep the arithmetic simple, we choose W Q and W K to be the identity matrix, which copies the vector."
+  ],
+  [
+   545.03,
+   548.96,
+   "So the query and the key of each token are the token itself."
+  ],
+  [
+   549.66,
+   553.35,
+   "And W V is the diagonal matrix with one and two."
+  ],
+  [
+   553.35,
+   557.18,
+   "It keeps the first number, and doubles the second."
+  ],
+  [
+   557.18,
+   561.02,
+   "So the values are one zero, zero two, and one two."
+  ],
+  [
+   561.02,
+   562.17,
+   "Now, token one."
+  ],
+  [
+   562.87,
+   564.69,
+   "Step one, the scores."
+  ],
+  [
+   564.69,
+   567.73,
+   "The query of token one is one zero."
+  ],
+  [
+   567.73,
+   574.15,
+   "Against key one, one zero: one times one plus zero times zero, equals one."
+  ],
+  [
+   574.15,
+   576.93,
+   "Against key two, zero one: zero."
+  ],
+  [
+   576.93,
+   579.71,
+   "Against key three, one one: one."
+  ],
+  [
+   579.71,
+   582.57,
+   "So the scores are one, zero, one."
+  ],
+  [
+   583.27,
+   584.6,
+   "Step two, softmax."
+  ],
+  [
+   584.6,
+   594.0,
+   "Exponentiate: e to the one is two point seven one eight, e to the zero is one, e to the one again is two point seven one eight."
+  ],
+  [
+   594.0,
+   596.81,
+   "The sum is six point four three seven."
+  ],
+  [
+   597.51,
+   604.25,
+   "Divide by the sum: zero point four two two, zero point one five five, zero point four two two."
+  ],
+  [
+   604.25,
+   605.62,
+   "They add up to one."
+  ],
+  [
+   605.62,
+   611.57,
+   "Token one pays equal attention to itself and to token three, and less to token two."
+  ],
+  [
+   612.27,
+   624.77,
+   "Step three, the weighted sum of the values: zero point four two two times one zero, plus zero point one five five times zero two, plus zero point four two two times one two."
+  ],
+  [
+   624.77,
+   632.79,
+   "First coordinate: zero point four two two plus zero plus zero point four two two is zero point eight four five."
+  ],
+  [
+   632.79,
+   639.88,
+   "Second: zero plus zero point three one plus zero point eight four five is one point one five five."
+  ],
+  [
+   639.88,
+   645.73,
+   "So token one's new vector is zero point eight four five, one point one five five."
+  ],
+  [
+   646.43,
+   648.27,
+   "Same for all three tokens."
+  ],
+  [
+   648.27,
+   655.76,
+   "The scores form a three by three matrix S: row i holds the scores of query i against keys one, two, three."
+  ],
+  [
+   655.76,
+   657.95,
+   "Row one is the one we computed."
+  ],
+  [
+   657.95,
+   665.94,
+   "Row three has the biggest numbers, because token three, one one, matches itself best: one one dot one one is two."
+  ],
+  [
+   666.64,
+   669.03,
+   "Softmax on every row separately."
+  ],
+  [
+   669.03,
+   674.27,
+   "Row one: zero point four two, zero point one six, zero point four two."
+  ],
+  [
+   674.27,
+   679.29,
+   "Row two is similar, with the large weights on tokens two and three."
+  ],
+  [
+   679.29,
+   685.8,
+   "Row three: zero point two one, zero point two one, and zero point five eight on itself."
+  ],
+  [
+   685.8,
+   687.59,
+   "Each row adds up to one."
+  ],
+  [
+   688.29,
+   693.19,
+   "And the outputs: each is the weighted average of the three values using its own row."
+  ],
+  [
+   693.19,
+   697.8,
+   "The three outputs differ, because each token looks at the sentence differently."
+  ],
+  [
+   697.8,
+   702.18,
+   "A fixed average from slide fifteen would give every token the same context."
+  ],
+  [
+   702.18,
+   705.09,
+   "This is the adaptive context the lecture promised."
+  ],
+  [
+   705.79,
+   706.94,
+   "Pause and think."
+  ],
+  [
+   706.94,
+   710.24,
+   "A query has score zero against all three keys."
+  ],
+  [
+   710.24,
+   713.61,
+   "The values are one zero, zero two, and one two."
+  ],
+  [
+   713.61,
+   715.55,
+   "What does attention output?"
+  ],
+  [
+   715.55,
+   718.27,
+   "Pause the video if you need more time."
+  ],
+  [
+   723.27,
+   724.32,
+   "The answer is B."
+  ],
+  [
+   724.32,
+   730.58,
+   "Three equal scores give three equal weights, one third each, since the exponentials are all one."
+  ],
+  [
+   730.58,
+   740.38,
+   "The output is the plain average of the values: a third of one zero, plus a third of zero two, plus a third of one two, equals two thirds, four thirds."
+  ],
+  [
+   740.38,
+   743.12,
+   "The same trick as the exam question below."
+  ],
+  [
+   743.82,
+   744.65,
+   "One problem."
+  ],
+  [
+   744.65,
+   749.3,
+   "With one set of matrices, two tokens get only one attention number."
+  ],
+  [
+   749.3,
+   753.05,
+   "But a token may care about sports and science at once."
+  ],
+  [
+   753.05,
+   763.94,
+   "Slide forty-six's solution: several attention layers in parallel, called heads, each with its own W K, W Q and W V, so each learns its own kind of relevance."
+  ],
+  [
+   763.94,
+   766.02,
+   "Head one might look for sport."
+  ],
+  [
+   766.72,
+   769.0,
+   "Head two might look for science."
+  ],
+  [
+   769.0,
+   770.78,
+   "And so on, up to H heads."
+  ],
+  [
+   770.78,
+   773.13,
+   "All of them read the same tokens."
+  ],
+  [
+   773.83,
+   777.02,
+   "Every head produces its own output for token i."
+  ],
+  [
+   777.02,
+   782.59,
+   "We stack them one after another, called concatenation, into a long vector g sub i."
+  ],
+  [
+   782.59,
+   790.68,
+   "If each head has vectors of size d h, g has H times d h numbers: four heads of size two give a vector of eight numbers."
+  ],
+  [
+   791.38,
+   798.61,
+   "A linear layer, W multi, then reduces the long vector back to the original size, and gives the output c sub i."
+  ],
+  [
+   798.61,
+   804.98,
+   "So multi-head attention is just several attention layers side by side, with a final mixing layer."
+  ],
+  [
+   805.68,
+   807.11,
+   "The lecture's figure."
+  ],
+  [
+   807.11,
+   815.66,
+   "At the bottom, queries, keys and values each pass through a fully connected box, our weight matrix, separately for every head."
+  ],
+  [
+   815.66,
+   817.83,
+   "Each head is an attention block."
+  ],
+  [
+   817.83,
+   823.47,
+   "All heads go into one concat box, and a last fully connected box on top is W multi."
+  ],
+  [
+   824.17,
+   826.54,
+   "Now the second question: order."
+  ],
+  [
+   826.54,
+   827.61,
+   "Two sentences."
+  ],
+  [
+   827.61,
+   829.75,
+   "Bob met Jack, he has a ball."
+  ],
+  [
+   829.75,
+   831.9,
+   "Jack met Bob, he has a ball."
+  ],
+  [
+   831.9,
+   838.02,
+   "In the first, Bob is the first word; in the second, Jack is first and Bob third."
+  ],
+  [
+   838.02,
+   841.23,
+   "A human knows these mean different things."
+  ],
+  [
+   841.93,
+   846.87,
+   "But look at the score between Bob and ball: the query of Bob dot the key of ball."
+  ],
+  [
+   846.87,
+   853.52,
+   "It depends only on those two vectors, which are the same in both sentences, so the score is exactly the same."
+  ],
+  [
+   854.22,
+   859.94,
+   "The score never asks where the words are, so attention treats a sentence like a bag of words."
+  ],
+  [
+   859.94,
+   864.85,
+   "Convolution from week seven is the opposite: its window gives relative position."
+  ],
+  [
+   864.85,
+   867.18,
+   "We must put position into the vectors."
+  ],
+  [
+   867.88,
+   871.98,
+   "Let's see this with our numbers, another check of our own."
+  ],
+  [
+   871.98,
+   886.58,
+   "On the left, the outputs we computed: token one gives zero point eight four, one point one six; token two, zero point five eight, one point six nine; token three, zero point seven nine, one point five eight."
+  ],
+  [
+   887.28,
+   892.64,
+   "Now swap the first two tokens: the input is zero one, one zero, one one."
+  ],
+  [
+   892.64,
+   894.88,
+   "Same attention, same matrices."
+  ],
+  [
+   894.88,
+   905.9,
+   "Out come zero point five eight, one point six nine, then zero point eight four, one point one six, then zero point seven nine, one point five eight."
+  ],
+  [
+   906.6,
+   912.03,
+   "The same three output vectors appear, only swapped, exactly as the input tokens were."
+  ],
+  [
+   912.03,
+   913.18,
+   "No vector changed."
+  ],
+  [
+   913.18,
+   920.01,
+   "The precise name is permutation-equivariant: permute the inputs, and the outputs are permuted the same way."
+  ],
+  [
+   920.01,
+   929.13,
+   "The slide says order invariant, which is loose: truly invariant would mean the output does not change at all, for example a sum of all outputs."
+  ],
+  [
+   929.13,
+   935.07,
+   "Important for the exam: The lecturer's Moed B question nine asks you to explain this mathematically."
+  ],
+  [
+   935.07,
+   937.11,
+   "We prove it later in this video."
+  ],
+  [
+   937.81,
+   940.43,
+   "So how do we tell the model the position?"
+  ],
+  [
+   940.43,
+   944.64,
+   "The first idea on slide forty-eight: just add the position number."
+  ],
+  [
+   944.64,
+   947.46,
+   "Say the word Bob has the embedding one zero."
+  ],
+  [
+   948.16,
+   950.97,
+   "In Bob met Jack, Bob is at position one."
+  ],
+  [
+   950.97,
+   955.55,
+   "Add one to every coordinate: one zero plus one one gives two one."
+  ],
+  [
+   956.25,
+   962.22,
+   "In Jack met Bob, Bob is at position three: one zero plus three three gives four three."
+  ],
+  [
+   962.22,
+   966.73,
+   "Two different vectors for the same word, so the order is visible."
+  ],
+  [
+   966.73,
+   969.09,
+   "It works, but only at first sight."
+  ],
+  [
+   969.79,
+   974.94,
+   "At position five hundred, the vector becomes five hundred one, five hundred."
+  ],
+  [
+   974.94,
+   979.07,
+   "The numbers are huge, and the word itself, one zero, is lost."
+  ],
+  [
+   979.07,
+   983.61,
+   "What we want is small numbers, and a new pattern at every position."
+  ],
+  [
+   984.31,
+   987.89,
+   "The fix is the clock-hands idea of slide forty-nine."
+  ],
+  [
+   987.89,
+   991.19,
+   "Picture a hand that turns one step per position."
+  ],
+  [
+   991.19,
+   998.28,
+   "The tip of the hand at position pos is the point sine of pos, cosine of pos, with the angle in radians."
+  ],
+  [
+   998.28,
+   1003.92,
+   "On a circle the numbers always stay between minus one and one: they never explode."
+  ],
+  [
+   1003.92,
+   1009.01,
+   "At position one the tip is at zero point eight four, zero point five four."
+  ],
+  [
+   1009.71,
+   1011.47,
+   "But a circle has a problem."
+  ],
+  [
+   1011.47,
+   1019.27,
+   "After about six positions the hand is back at the start, since a full turn is two pi, about six point two eight radians."
+  ],
+  [
+   1019.27,
+   1024.16,
+   "Position six lands next to position zero, and the model could confuse them."
+  ],
+  [
+   1024.86,
+   1027.35,
+   "The cure is a second, slower hand."
+  ],
+  [
+   1027.35,
+   1030.14,
+   "Here the angle is pos divided by four."
+  ],
+  [
+   1030.14,
+   1036.74,
+   "Now positions zero to six only cover a part of the circle, and zero and six are far apart."
+  ],
+  [
+   1037.44,
+   1045.06,
+   "The positional encoding, PE of pos, is the tips of all the hands together, like seconds, minutes and hours."
+  ],
+  [
+   1045.06,
+   1049.54,
+   "The fast hand separates neighbors, the slow hand far positions."
+  ],
+  [
+   1049.54,
+   1061.01,
+   "With two hands, PE of zero is zero one zero one, and PE of six is minus zero point two eight, zero point nine six, one, zero point zero seven: clearly different."
+  ],
+  [
+   1061.01,
+   1068.35,
+   "Important for the exam: The lecturer's Moed B asks why sines and cosines at several speeds, and not a counter."
+  ],
+  [
+   1068.35,
+   1072.76,
+   "Two reasons: bounded, and every position gets its own pattern."
+  ],
+  [
+   1072.76,
+   1075.04,
+   "Full answer later in this video."
+  ],
+  [
+   1075.74,
+   1077.72,
+   "The lecture's two pictures."
+  ],
+  [
+   1077.72,
+   1084.98,
+   "Left, the fast hand: points zero to five go around the circle, and six, in red, lands next to zero."
+  ],
+  [
+   1084.98,
+   1092.6,
+   "Right, the slow hand: the same points bunched in a quarter circle, with zero and six, in red, far apart."
+  ],
+  [
+   1092.6,
+   1095.75,
+   "The speed pos over four is only an example."
+  ],
+  [
+   1095.75,
+   1100.66,
+   "Real models use many speeds; the formula comes later in this video."
+  ],
+  [
+   1101.36,
+   1103.41,
+   "Slide fifty uses one hand."
+  ],
+  [
+   1103.41,
+   1106.1,
+   "PE of pos is sine pos, cosine pos."
+  ],
+  [
+   1106.1,
+   1113.46,
+   "At position one: sine of one is zero point eight four, cosine of one is zero point five four."
+  ],
+  [
+   1113.46,
+   1118.44,
+   "The angle is in radians, so put your calculator in radian mode."
+  ],
+  [
+   1119.14,
+   1123.58,
+   "Position two: zero point nine one, minus zero point four two."
+  ],
+  [
+   1123.58,
+   1128.24,
+   "Position three: zero point one four, minus zero point nine nine."
+  ],
+  [
+   1128.24,
+   1135.3,
+   "The vector of every position has the same size as the embedding, two numbers, so we can add them."
+  ],
+  [
+   1136.0,
+   1140.4,
+   "The model input is the embedding plus the positional encoding."
+  ],
+  [
+   1140.4,
+   1144.81,
+   "Bob met Jack: Bob has the embedding one zero, at position one."
+  ],
+  [
+   1144.81,
+   1152.48,
+   "One zero plus zero point eight four, zero point five four, gives one point eight four, zero point five four."
+  ],
+  [
+   1153.18,
+   1155.9,
+   "Jack met Bob: Bob is at position three."
+  ],
+  [
+   1155.9,
+   1163.99,
+   "One zero plus zero point one four, minus zero point nine nine, gives one point one four, minus zero point nine nine."
+  ],
+  [
+   1163.99,
+   1171.59,
+   "The same word now has a different vector, so attention can finally see the order, and the numbers stay small."
+  ],
+  [
+   1172.29,
+   1173.37,
+   "Pause and think."
+  ],
+  [
+   1173.37,
+   1177.02,
+   "Bob has the embedding one zero and is at position two."
+  ],
+  [
+   1177.02,
+   1183.11,
+   "The positional encoding at position two is zero point nine one, minus zero point four two."
+  ],
+  [
+   1183.11,
+   1184.8,
+   "What is his input vector?"
+  ],
+  [
+   1184.8,
+   1187.36,
+   "Pause the video if you need more time."
+  ],
+  [
+   1192.36,
+   1193.49,
+   "The answer is B."
+  ],
+  [
+   1193.49,
+   1203.45,
+   "Add the two vectors: one plus zero point nine one is one point nine one, and zero plus minus zero point four two is minus zero point four two."
+  ],
+  [
+   1203.45,
+   1207.46,
+   "Answer A is the naive idea of adding the position number."
+  ],
+  [
+   1207.46,
+   1211.04,
+   "C belongs to position one, and D to position three."
+  ],
+  [
+   1211.74,
+   1217.29,
+   "We have all the pieces for the transformer block of slide fifty-one, an encoder block."
+  ],
+  [
+   1217.29,
+   1228.64,
+   "From the bottom: the inputs, word embedding plus positional encoding; multi-head attention; an Add and Norm box; a position-wise feed forward network; and another Add and Norm."
+  ],
+  [
+   1228.64,
+   1232.32,
+   "The two red lines are the residual, or skip, connections."
+  ],
+  [
+   1232.32,
+   1234.13,
+   "Let's build it step by step."
+  ],
+  [
+   1234.83,
+   1238.87,
+   "Step one: add the positional encoding to the token embeddings."
+  ],
+  [
+   1238.87,
+   1242.32,
+   "This is the input of the block, one vector per token."
+  ],
+  [
+   1243.02,
+   1246.57,
+   "Step two: multi-head self-attention over all the tokens."
+  ],
+  [
+   1246.57,
+   1250.75,
+   "The queries, the keys and the values all come from the same input."
+  ],
+  [
+   1250.75,
+   1254.37,
+   "This is the only place where tokens exchange information."
+  ],
+  [
+   1255.07,
+   1257.07,
+   "Step three: a skip connection."
+  ],
+  [
+   1257.07,
+   1265.01,
+   "The input of the attention is added back to its output, x plus f of x, as in week seven, which helps deep stacks train."
+  ],
+  [
+   1265.01,
+   1268.69,
+   "The figure's box says Add and Norm: it also normalizes."
+  ],
+  [
+   1268.69,
+   1274.63,
+   "The slide text only mentions the skip connection; normalization comes in a later lecture."
+  ],
+  [
+   1275.33,
+   1279.93,
+   "Step four: a network with one hidden layer, applied to each token separately."
+  ],
+  [
+   1279.93,
+   1287.34,
+   "The same small network, with the same weights, for every token, which is why the figure calls it position-wise feed forward."
+  ],
+  [
+   1287.34,
+   1289.61,
+   "Tokens do not talk to each other here."
+  ],
+  [
+   1290.31,
+   1293.96,
+   "Step five: another skip connection, with its Add and Norm."
+  ],
+  [
+   1293.96,
+   1298.31,
+   "The output is again one vector per token, the same size as the input."
+  ],
+  [
+   1298.31,
+   1305.55,
+   "That is why blocks can be stacked: real transformers pass the sentence through many such blocks, one after another."
+  ],
+  [
+   1306.25,
+   1310.06,
+   "Slide fifty-two asks: what can we do with transformers?"
+  ],
+  [
+   1310.06,
+   1315.95,
+   "They are very powerful architectures and work on text, images, audio, video and more."
+  ],
+  [
+   1315.95,
+   1320.46,
+   "They are the engine of ChatGPT, and of Sora, the video generator."
+  ],
+  [
+   1320.46,
+   1326.84,
+   "The lecturer says we learn generative models in a few weeks; for now we only need the block."
+  ],
+  [
+   1327.54,
+   1330.94,
+   "Slide fifty-three lists what you should be able to do."
+  ],
+  [
+   1330.94,
+   1341.13,
+   "The first three are from video nineteen a: turn a sentence into vectors, say why a fixed average is not enough, and explain why RNN training explodes or vanishes."
+  ],
+  [
+   1341.13,
+   1355.98,
+   "From this video: compute attention for one token, as with weights zero point four two, zero point one six, zero point four two; say why attention needs positions and add them, like clock hands; and list the parts of a transformer block."
+  ],
+  [
+   1356.68,
+   1358.08,
+   "Now the second half."
+  ],
+  [
+   1358.08,
+   1361.86,
+   "The exams need four ideas that the slides do not show."
+  ],
+  [
+   1361.86,
+   1365.84,
+   "One: the matrix form of attention, with a scaling factor."
+  ],
+  [
+   1365.84,
+   1371.16,
+   "Two: masks, which add minus infinity to forbidden scores before the softmax."
+  ],
+  [
+   1371.16,
+   1378.57,
+   "Three: teacher forcing, which explains why transformers train in parallel but generate one word at a time."
+  ],
+  [
+   1378.57,
+   1382.07,
+   "Four: the sinusoidal encoding at many frequencies."
+  ],
+  [
+   1382.07,
+   1386.75,
+   "Then the lecturer's three questions: Moed A six, Moed A nine, Moed B nine."
+  ],
+  [
+   1387.45,
+   1388.14,
+   "Idea one."
+  ],
+  [
+   1388.14,
+   1392.76,
+   "Stack the N token vectors as the rows of a matrix X, N by d."
+  ],
+  [
+   1392.76,
+   1402.24,
+   "Multiply by three weight matrices to get Q, K and V, each with one row per token: all the queries, keys and values at once."
+  ],
+  [
+   1402.94,
+   1405.95,
+   "Q times K transposed is an N by N matrix."
+  ],
+  [
+   1405.95,
+   1413.51,
+   "Its entry in row i, column j is the dot product of query i with key j: exactly the scores of the slide."
+  ],
+  [
+   1413.51,
+   1419.67,
+   "In our three-token example it is the matrix one zero one, zero one one, one one two."
+  ],
+  [
+   1419.67,
+   1421.73,
+   "One product, all the scores."
+  ],
+  [
+   1422.43,
+   1427.55,
+   "Softmax on each row, then times V, gives the outputs, one row per token."
+  ],
+  [
+   1427.55,
+   1434.31,
+   "The official formula: softmax of Q K transpose, divided by the square root of d k, all times V."
+  ],
+  [
+   1434.31,
+   1440.14,
+   "Important for the exam: The lecturer writes it exactly like this in Moed B question nine."
+  ],
+  [
+   1440.14,
+   1442.99,
+   "The new piece is the square root of d k."
+  ],
+  [
+   1442.99,
+   1444.12,
+   "Why is it there?"
+  ],
+  [
+   1444.82,
+   1447.37,
+   "A dot product is a sum of d k products."
+  ],
+  [
+   1447.37,
+   1457.7,
+   "With random numbers, such a sum grows like the square root of d k: about two for four numbers, eight for sixty-four, twenty-three for five hundred and twelve."
+  ],
+  [
+   1457.7,
+   1462.41,
+   "A rule of thumb for random entries of size about one, not on the slides."
+  ],
+  [
+   1462.41,
+   1464.24,
+   "Big vectors give big scores."
+  ],
+  [
+   1464.94,
+   1466.61,
+   "Big scores hurt softmax."
+  ],
+  [
+   1466.61,
+   1473.42,
+   "Scores eight, zero, zero give weights zero point nine nine nine and almost nothing for the others."
+  ],
+  [
+   1473.42,
+   1477.88,
+   "Attention then looks at only one token, and learning gets stuck."
+  ],
+  [
+   1478.58,
+   1485.51,
+   "Divide by the square root of sixty-four, which is eight, and the scores become one, zero, zero."
+  ],
+  [
+   1485.51,
+   1492.45,
+   "Softmax now gives zero point five eight, zero point two one, zero point two one: a soft choice."
+  ],
+  [
+   1492.45,
+   1495.45,
+   "That is the whole purpose of the scaling."
+  ],
+  [
+   1496.15,
+   1497.33,
+   "Idea two: masks."
+  ],
+  [
+   1497.33,
+   1500.36,
+   "E to the power of minus infinity is zero."
+  ],
+  [
+   1500.36,
+   1510.05,
+   "So if we add minus infinity to a score before the softmax, that entry gets weight exactly zero, and the others share the whole one."
+  ],
+  [
+   1510.05,
+   1515.52,
+   "A row with scores z, minus infinity, minus infinity gives one, zero, zero."
+  ],
+  [
+   1516.22,
+   1525.99,
+   "A row with three equal scores gives one third each, and the value of z cancels, because softmax does not change when you add the same number to all scores."
+  ],
+  [
+   1525.99,
+   1528.58,
+   "Remember these two rows: The lecturer asks them."
+  ],
+  [
+   1529.28,
+   1533.19,
+   "A mask is a matrix added to the scores before the softmax."
+  ],
+  [
+   1533.19,
+   1535.76,
+   "Rows are queries and columns are keys."
+  ],
+  [
+   1535.76,
+   1541.23,
+   "The standard, encoder attention has no restriction: every token sees every token."
+  ],
+  [
+   1541.93,
+   1547.05,
+   "The causal mask, used by GPT-style models, keeps only the lower triangle."
+  ],
+  [
+   1547.05,
+   1552.03,
+   "Token i sees tokens one to i, and the upper triangle is minus infinity."
+  ],
+  [
+   1552.03,
+   1554.62,
+   "This forbids peeking at future words."
+  ],
+  [
+   1555.32,
+   1560.69,
+   "A window mask keeps only a band around the diagonal: tokens within distance k."
+  ],
+  [
+   1560.69,
+   1562.96,
+   "It is a cheaper, local attention."
+  ],
+  [
+   1562.96,
+   1565.57,
+   "Both Moed A questions use these masks."
+  ],
+  [
+   1566.27,
+   1568.09,
+   "Idea three: teacher forcing."
+  ],
+  [
+   1568.09,
+   1573.89,
+   "When training on a text, all the true words are known, so we feed the whole text at once."
+  ],
+  [
+   1573.89,
+   1585.02,
+   "With the causal mask, position t cannot see words after t, so the model predicts the next word at every position, with the loss for all positions, in one matrix operation."
+  ],
+  [
+   1585.72,
+   1587.27,
+   "An RNN cannot do this."
+  ],
+  [
+   1587.27,
+   1592.29,
+   "State t needs state t minus one, so the steps must wait for each other."
+  ],
+  [
+   1592.99,
+   1596.27,
+   "When generating new text, there is no true future."
+  ],
+  [
+   1596.27,
+   1602.3,
+   "The model must produce word t, feed it back as input, and only then compute word t plus one."
+  ],
+  [
+   1602.3,
+   1605.64,
+   "So at inference, the transformer is sequential too."
+  ],
+  [
+   1606.34,
+   1607.05,
+   "Idea four."
+  ],
+  [
+   1607.05,
+   1611.26,
+   "The full positional encoding has many pairs of coordinates."
+  ],
+  [
+   1611.26,
+   1617.83,
+   "Pair i is sine and cosine of the position divided by ten thousand to the power two i over d."
+  ],
+  [
+   1617.83,
+   1624.53,
+   "Pair zero is the fast hand, later pairs are slower and slower: a whole family of clock speeds."
+  ],
+  [
+   1625.23,
+   1631.38,
+   "For d equal to four there are two hands, with speeds one and one over one hundred."
+  ],
+  [
+   1631.38,
+   1637.83,
+   "Position one is zero point eight four, zero point five four, zero point zero one, one."
+  ],
+  [
+   1638.53,
+   1640.48,
+   "Now the property the lecturer wants."
+  ],
+  [
+   1640.48,
+   1651.49,
+   "The angle addition formulas say that sine and cosine of p plus k are linear combinations of sine and cosine of p, with coefficients that depend only on the shift k."
+  ],
+  [
+   1651.49,
+   1660.42,
+   "So the encoding of position p plus k is a fixed rotation of the encoding of p, and linear layers can learn relative positions easily."
+  ],
+  [
+   1661.12,
+   1664.8,
+   "Check with numbers: p equals one, k equals two."
+  ],
+  [
+   1664.8,
+   1681.47,
+   "Sine of three is sine one times cosine two, plus cosine one times sine two: zero point eight four times minus zero point four two, plus zero point five four times zero point nine one, which is zero point one four."
+  ],
+  [
+   1681.47,
+   1682.1,
+   "Correct."
+  ],
+  [
+   1682.8,
+   1684.4,
+   "Why this beats a counter."
+  ],
+  [
+   1684.4,
+   1693.27,
+   "Left: a counter grows without bound; if training sentences have up to twenty words, position thirty-five gives a number never seen before."
+  ],
+  [
+   1693.27,
+   1703.61,
+   "Right: every sine and cosine stays between minus one and one, even for new positions, and the hands at different speeds still give each position its own pattern."
+  ],
+  [
+   1703.61,
+   1706.82,
+   "That is the heart of Moed B question nine, part b."
+  ],
+  [
+   1707.52,
+   1710.02,
+   "Moed A question six, eleven points."
+  ],
+  [
+   1710.02,
+   1713.24,
+   "A standard encoder has global self-attention."
+  ],
+  [
+   1713.24,
+   1720.4,
+   "The proposal: windowed self-attention, where token i attends only to tokens j at distance at most k."
+  ],
+  [
+   1720.4,
+   1724.41,
+   "Part a: what does the N by N attention matrix look like?"
+  ],
+  [
+   1724.41,
+   1727.7,
+   "Part b: the complexity, standard and windowed."
+  ],
+  [
+   1727.7,
+   1734.35,
+   "Part c: with k equal to one, can x one be affected by x five, and how many layers are needed?"
+  ],
+  [
+   1735.05,
+   1735.58,
+   "Part a."
+  ],
+  [
+   1735.58,
+   1748.16,
+   "Entry i j holds a value only when i minus j is at most k in absolute value: a band matrix, the diagonal plus k stripes on each side, so two k plus one entries per row."
+  ],
+  [
+   1748.16,
+   1750.12,
+   "The far corners are zeros."
+  ],
+  [
+   1750.12,
+   1757.28,
+   "A zero means masked: the score is minus infinity before softmax, so the weight is exactly zero."
+  ],
+  [
+   1757.98,
+   1758.51,
+   "Part b."
+  ],
+  [
+   1758.51,
+   1763.04,
+   "Standard: each of the N queries is compared with all N keys."
+  ],
+  [
+   1763.04,
+   1769.17,
+   "The score matrix is N by N, and each score is a dot product costing d operations."
+  ],
+  [
+   1769.17,
+   1773.41,
+   "Total: order N squared times d, quadratic in the length."
+  ],
+  [
+   1774.11,
+   1778.82,
+   "Windowed: each query meets only its two k plus one neighbors."
+  ],
+  [
+   1778.82,
+   1782.37,
+   "So N times two k plus one scores, order N k d."
+  ],
+  [
+   1782.37,
+   1785.46,
+   "For a fixed small k this is linear in N."
+  ],
+  [
+   1786.16,
+   1796.56,
+   "With a thousand tokens, d equal to sixty-four, and k equal to five: standard is sixty-four million operations, windowed is about seven hundred thousand."
+  ],
+  [
+   1796.56,
+   1797.99,
+   "Ninety times cheaper."
+  ],
+  [
+   1798.69,
+   1799.54,
+   "Part c, one."
+  ],
+  [
+   1799.54,
+   1805.63,
+   "In the first layer, with k equal to one, token one attends only to tokens one and two."
+  ],
+  [
+   1805.63,
+   1813.28,
+   "Token five is outside its window, so the answer is no: the output of x one does not depend on x five at all."
+  ],
+  [
+   1813.98,
+   1814.86,
+   "Part c, two."
+  ],
+  [
+   1814.86,
+   1818.06,
+   "Each layer lets information travel one step."
+  ],
+  [
+   1818.06,
+   1821.85,
+   "Layer one: the information of x five reaches x four."
+  ],
+  [
+   1821.85,
+   1826.44,
+   "Layer two: it reaches x three, since x three attends to x four."
+  ],
+  [
+   1826.44,
+   1828.34,
+   "Layer three reaches x two."
+  ],
+  [
+   1829.04,
+   1831.58,
+   "Layer four reaches x one: four layers."
+  ],
+  [
+   1831.58,
+   1841.89,
+   "In general the receptive field grows by k per layer, so the number of layers is the distance divided by k, rounded up: here five minus one, which is four."
+  ],
+  [
+   1841.89,
+   1846.77,
+   "Same idea as the receptive field of stacked convolutions from week seven."
+  ],
+  [
+   1847.47,
+   1850.23,
+   "The official answer page, in Hebrew."
+  ],
+  [
+   1850.23,
+   1855.06,
+   "Part a: a band matrix of width two k plus one, zeros elsewhere."
+  ],
+  [
+   1855.06,
+   1859.73,
+   "Part b: standard is O of N squared d, windowed is O of N k d."
+  ],
+  [
+   1859.73,
+   1866.01,
+   "Part c: no for the first layer, and four layers in total, one more step per layer."
+  ],
+  [
+   1866.01,
+   1868.16,
+   "This matches our derivation."
+  ],
+  [
+   1868.86,
+   1871.35,
+   "Moed A question nine, twelve points."
+  ],
+  [
+   1871.35,
+   1879.03,
+   "Part a: why do autoregressive transformers train efficiently compared to RNNs, and why is inference sequential?"
+  ],
+  [
+   1879.03,
+   1888.59,
+   "Part b: length three, all raw scores equal to z; give the attention matrix after the causal mask and softmax: the first and the third row."
+  ],
+  [
+   1888.59,
+   1895.09,
+   "Part c: a window mask with k equal to one by mistake; how does it hurt long-term dependencies?"
+  ],
+  [
+   1895.79,
+   1897.8,
+   "Part a is exactly idea three."
+  ],
+  [
+   1897.8,
+   1907.4,
+   "Training: teacher forcing, all true tokens known, the causal mask hides the future, so all positions and the loss are computed in parallel."
+  ],
+  [
+   1907.4,
+   1911.27,
+   "The RNN cannot, because state t needs state t minus one."
+  ],
+  [
+   1911.27,
+   1918.81,
+   "Inference: no ground truth exists, token t plus one needs the generated token t, so generation is sequential."
+  ],
+  [
+   1919.51,
+   1920.06,
+   "Part b."
+  ],
+  [
+   1920.06,
+   1922.02,
+   "The raw scores are all z."
+  ],
+  [
+   1922.02,
+   1926.34,
+   "The causal mask adds minus infinity above the diagonal."
+  ],
+  [
+   1926.34,
+   1930.12,
+   "So row one is z, minus infinity, minus infinity."
+  ],
+  [
+   1930.82,
+   1936.92,
+   "Softmax of row one: only the first entry survives, so one, zero, zero."
+  ],
+  [
+   1936.92,
+   1943.72,
+   "Row three is z, z, z, since token three sees all three tokens: one third each."
+  ],
+  [
+   1943.72,
+   1947.9,
+   "Row two, not asked, is one half, one half, zero."
+  ],
+  [
+   1947.9,
+   1950.69,
+   "The answer does not depend on z."
+  ],
+  [
+   1951.39,
+   1951.84,
+   "Part c."
+  ],
+  [
+   1951.84,
+   1956.61,
+   "With the window mask, each token sees only itself and the previous token."
+  ],
+  [
+   1956.61,
+   1965.09,
+   "In the sentence, the girl who lived in the big yellow house across the street was happy, the verb was sees only street and itself."
+  ],
+  [
+   1965.79,
+   1969.98,
+   "But the correct verb depends on the subject girl, ten words back."
+  ],
+  [
+   1969.98,
+   1978.37,
+   "The model learned in training to ignore distant history, so its effective context is tiny, and it will likely pick the wrong verb."
+  ],
+  [
+   1978.37,
+   1980.43,
+   "Long-term dependencies are lost."
+  ],
+  [
+   1980.43,
+   1985.14,
+   "Answer: the model cannot use distant information; example: this sentence."
+  ],
+  [
+   1985.84,
+   1988.84,
+   "The official answer page for question nine."
+  ],
+  [
+   1988.84,
+   1993.52,
+   "Part a: teacher forcing for training, no ground truth at inference."
+  ],
+  [
+   1993.52,
+   1998.28,
+   "Part b: row one is one, zero, zero, and row three is one third each."
+  ],
+  [
+   1998.28,
+   2003.38,
+   "Part c: the model ignores distant history, with the girl and was example."
+  ],
+  [
+   2003.38,
+   2006.52,
+   "Compare it line by line with your own answer."
+  ],
+  [
+   2007.22,
+   2009.4,
+   "Moed B question nine, eight points."
+  ],
+  [
+   2009.4,
+   2015.31,
+   "Part a: explain mathematically why self-attention does not distinguish the position of a token."
+  ],
+  [
+   2015.31,
+   2024.14,
+   "Part b: why sine and cosine at different frequencies instead of a counter, and how does this help with sentences longer than seen in training?"
+  ],
+  [
+   2024.84,
+   2025.42,
+   "Part a."
+  ],
+  [
+   2025.42,
+   2030.03,
+   "Let P be a permutation matrix, which only reorders rows."
+  ],
+  [
+   2030.03,
+   2039.51,
+   "If the input is P times X, then Q, K and V, which are X times a weight matrix, are just P times the old Q, K and V."
+  ],
+  [
+   2040.21,
+   2044.84,
+   "The score matrix becomes P times Q K transpose times P transpose."
+  ],
+  [
+   2044.84,
+   2048.34,
+   "The same scores, with rows and columns reordered."
+  ],
+  [
+   2048.34,
+   2052.4,
+   "The square root of d k does not matter, it is a constant."
+  ],
+  [
+   2053.1,
+   2057.56,
+   "Softmax acts on each row separately, so it just follows the reordering."
+  ],
+  [
+   2058.26,
+   2062.18,
+   "Finally, A prime times V prime is P A P transpose P V."
+  ],
+  [
+   2062.18,
+   2070.44,
+   "P transpose P is the identity, so we get P times A V: the new outputs are the old outputs, reordered the same way."
+  ],
+  [
+   2070.44,
+   2076.6,
+   "Each token is updated exactly the same way wherever it stands: position is invisible."
+  ],
+  [
+   2076.6,
+   2077.97,
+   "That is the answer."
+  ],
+  [
+   2077.97,
+   2081.02,
+   "The fix is to add positions to the inputs."
+  ],
+  [
+   2081.72,
+   2082.17,
+   "Part b."
+  ],
+  [
+   2082.17,
+   2083.29,
+   "Two main reasons."
+  ],
+  [
+   2083.29,
+   2096.44,
+   "First, boundedness: a counter grows without limit, so a longer sentence than in training gives numbers outside the training range, while sine and cosine stay between minus one and one for any position."
+  ],
+  [
+   2096.44,
+   2108.61,
+   "Second, relative positions: the encoding of p plus k is a linear function of the encoding of p, with a rotation that depends only on k, which linear layers and dot products learn easily."
+  ],
+  [
+   2108.61,
+   2112.47,
+   "The several frequencies give each position its own pattern."
+  ],
+  [
+   2112.47,
+   2115.48,
+   "This helps with longer sentences at inference."
+  ],
+  [
+   2116.18,
+   2118.11,
+   "The official answer, in Hebrew."
+  ],
+  [
+   2118.11,
+   2129.71,
+   "Part a: the formula with the square root of d K, and every calculation depends only on inner products between token vectors, so a permuted input gives the same attention matrix, permuted."
+  ],
+  [
+   2129.71,
+   2140.57,
+   "Part b: boundedness, with the example of training up to length five hundred and twelve and then position one thousand, and relative positions through trigonometric identities."
+  ],
+  [
+   2140.57,
+   2146.4,
+   "The answer continues on the next page: next word, previous word, and distance of three tokens."
+  ],
+  [
+   2147.1,
+   2148.16,
+   "Common mix-ups."
+  ],
+  [
+   2148.16,
+   2156.67,
+   "Query, key and value are three different vectors from one token, made by three matrices, and only attention mixes tokens."
+  ],
+  [
+   2156.67,
+   2159.13,
+   "Each row of weights adds up to one."
+  ],
+  [
+   2159.13,
+   2161.73,
+   "The mask is added before the softmax."
+  ],
+  [
+   2161.73,
+   2168.13,
+   "A causal mask is a lower triangle, a window mask is a band, and the windowed cost is N k d."
+  ],
+  [
+   2168.13,
+   2176.43,
+   "Attention is permutation-equivariant, not invariant, so we add sines and cosines, bounded and relative, not a counter."
+  ],
+  [
+   2176.43,
+   2179.74,
+   "Training is parallel, generation is sequential."
+  ],
+  [
+   2180.44,
+   2181.03,
+   "Summary."
+  ],
+  [
+   2181.03,
+   2184.36,
+   "Every token makes a query, a key and a value."
+  ],
+  [
+   2184.36,
+   2196.28,
+   "Scores are query dot keys, softmax gives weights, and the output is the weighted sum of the values: softmax of Q K transpose over root d k, plus a mask, times V."
+  ],
+  [
+   2196.28,
+   2198.94,
+   "Multi-head runs several in parallel."
+  ],
+  [
+   2198.94,
+   2207.23,
+   "The cost is N squared d; a window mask is a band costing N k d, with the receptive field growing by k per layer."
+  ],
+  [
+   2207.23,
+   2212.26,
+   "Attention does not see order, so we add sine and cosine clock hands."
+  ],
+  [
+   2212.26,
+   2219.44,
+   "The block: embedding plus position, attention, skip and norm, a per-token network, skip and norm."
+  ],
+  [
+   2219.44,
+   2222.85,
+   "Training is parallel, inference is sequential."
+  ],
+  [
+   2223.55,
+   2226.2,
+   "Before the next video, answer from memory."
+  ],
+  [
+   2226.2,
+   2232.95,
+   "One: write the three steps of attention for token i, and the three by three causal matrix for equal scores."
+  ],
+  [
+   2232.95,
+   2240.32,
+   "Two: why does attention not know the order of the words, what do we add, and why sines and cosines and not a counter?"
+  ],
+  [
+   2240.32,
+   2241.4,
+   "Give two reasons."
+  ],
+  [
+   2241.4,
+   2251.17,
+   "Three: how many layers with k equal to one connect token one with token nine, what are the two costs, and which part of the transformer block mixes tokens?"
+  ]
+ ],
+ "file": "videos/v19b-attention-transformer.mp4",
+ "captions": "videos/v19b-attention-transformer.vtt",
+ "questions": [
+  {
+   "q": "Scores of one query against three keys are (2, 1, 0). What are the attention weights (softmax, rounded)?",
+   "options": [
+    "(0.67, 0.24, 0.09)",
+    "(0.5, 0.33, 0.17)",
+    "(1, 0, 0)",
+    "(0.33, 0.33, 0.33)"
+   ],
+   "answer": 0,
+   "explain": "e^2 = 7.39, e^1 = 2.72, e^0 = 1, sum 11.11, so (0.67, 0.24, 0.09). They add to 1.",
+   "exam": true
+  },
+  {
+   "q": "A query has scores (0, 0, 0) against three keys and the values are (1, 0), (0, 2), (1, 2). What is the output?",
+   "options": [
+    "(1, 0)",
+    "(2/3, 4/3)",
+    "(0, 0)",
+    "(1, 2)"
+   ],
+   "answer": 1,
+   "explain": "Equal scores give weights 1/3 each, so the output is the plain average: (2/3, 4/3). (The idea of 2026 Moed A, Q9b.)",
+   "exam": true
+  },
+  {
+   "q": "If we swap two input tokens of a self-attention layer (no positional encoding), what happens to the outputs?",
+   "options": [
+    "They all change",
+    "The same output vectors appear, with the two outputs swapped too (permutation-equivariant)",
+    "Everything becomes zero",
+    "Only the first output changes"
+   ],
+   "answer": 1,
+   "explain": "Scores depend only on the vectors, not on their place. So outputs are permuted exactly as the inputs. (Like 2026 Moed B, Q9a.)",
+   "exam": true
+  },
+  {
+   "q": "Why not add the position counter 1, 2, 3, ... to the embedding?",
+   "options": [
+    "It is too small",
+    "It is unbounded: at position 500 the numbers (501, 500) swamp the word, and large positions look very different from small ones",
+    "It is not different for different positions",
+    "Computers cannot add integers"
+   ],
+   "answer": 1,
+   "explain": "Sin and cos stay between -1 and 1, and the hands at several speeds give every position its own pattern. (Like 2026 Moed B, Q9b.)",
+   "exam": true
+  },
+  {
+   "q": "Which part of the transformer block lets tokens exchange information?",
+   "options": [
+    "The skip connection",
+    "The position-wise feed-forward network",
+    "Multi-head self-attention",
+    "The embedding lookup"
+   ],
+   "answer": 2,
+   "explain": "Attention mixes tokens. The feed-forward network works on each token separately with the same weights; the skip connection adds the input back."
+  },
+  {
+   "q": "Why is the score matrix divided by sqrt(d_k) in softmax(Q K^T / sqrt(d_k)) V?",
+   "options": [
+    "To make the rows add to 1",
+    "Dot products grow like sqrt(d_k); without scaling softmax saturates to almost one-hot",
+    "To mask the future",
+    "To save memory"
+   ],
+   "answer": 1,
+   "explain": "A sum of d_k products has typical size sqrt(d_k). Big scores make softmax nearly one-hot and learning stalls. (Formula as in 2026 Moed B, Q9a.)",
+   "exam": true
+  },
+  {
+   "q": "L = 3, raw scores all equal z, causal mask. What is the third row of the attention matrix?",
+   "options": [
+    "[1, 0, 0]",
+    "[1/2, 1/2, 0]",
+    "[1/3, 1/3, 1/3]",
+    "[0, 0, 1]"
+   ],
+   "answer": 2,
+   "explain": "Token 3 sees all three tokens with equal scores: one third each. Row 1 is [1,0,0], row 2 is [1/2,1/2,0]. (2026 Moed A, Q9b.)",
+   "exam": true
+  },
+  {
+   "q": "Windowed attention with window k (|i-j| <= k). Complexity?",
+   "options": [
+    "O(N^2 d)",
+    "O(N k d)",
+    "O(N k)",
+    "O(k d)"
+   ],
+   "answer": 1,
+   "explain": "Each of N queries meets 2k+1 keys, each dot product costs d: O(N k d). Standard attention is O(N^2 d). (2026 Moed A, Q6b.)",
+   "exam": true
+  },
+  {
+   "q": "Windowed attention with k = 1 on 5 tokens. How many stacked layers until x_1 can receive information from x_5?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 2,
+   "explain": "Each layer moves information one step; the distance is 5 - 1 = 4, so 4 layers (ceil(distance / k)). (2026 Moed A, Q6c.)",
+   "exam": true
+  },
+  {
+   "q": "Why can a transformer be trained in parallel over all positions but generates text one token at a time?",
+   "options": [
+    "The GPU is slower at generation",
+    "In training all true tokens are known (teacher forcing) and the mask hides the future; at inference token t+1 needs the generated token t",
+    "Softmax is sequential",
+    "The mask is removed at inference"
+   ],
+   "answer": 1,
+   "explain": "Teacher forcing plus the causal mask give one matrix operation; at inference no true future exists. (2026 Moed A, Q9a.)",
+   "exam": true
+  },
+  {
+   "q": "In the proof that self-attention is permutation-equivariant, which fact removes P from inside the softmax and from the product A'V'?",
+   "options": [
+    "P is symmetric",
+    "softmax acts row by row, and P^T P = I",
+    "V is the identity",
+    "d_k = 1"
+   ],
+   "answer": 1,
+   "explain": "softmax(P S P^T) = P softmax(S) P^T, and P A P^T P V = P A V. (2026 Moed B, Q9a.)",
+   "exam": true
+  },
+  {
+   "q": "Explain in 3 sentences why the transformer block needs a positional encoding, and why sin/cos clock hands at different speeds are a good choice.",
+   "open": true,
+   "exam": true,
+   "explain": "Attention scores depend only on token vectors, so without positions the model sees a bag of words. We add PE(pos) to the embedding. Sines and cosines are bounded in [-1, 1], so large positions do not blow up the numbers; a fast hand separates neighbours, slower hands separate far positions, so every position gets its own pattern, like seconds, minutes and hours."
+  },
+  {
+   "q": "A model was mistakenly trained with a window mask k = 1 instead of the full causal mask. What goes wrong at inference and give a failing sentence.",
+   "open": true,
+   "exam": true,
+   "explain": "It learned to ignore distant history, so its effective context is only the previous token and itself: long-term dependencies are lost. Example: 'The girl who lived in the big yellow house across the street was happy': to choose 'was' it must remember 'girl' but sees only 'street'. (2026 Moed A, Q9c.)"
+  },
+  {
+   "q": "Explain in a few lines why self-attention does not distinguish positions, and why sin/cos encodings help with sentences longer than seen in training.",
+   "open": true,
+   "exam": true,
+   "explain": "Q, K, V come from X by matrix products, so for a permutation matrix P, X' = PX gives Q'=PQ, K'=PK, V'=PV and output P times the old output: position is invisible. Sin/cos encodings are bounded in [-1,1] for any position (a counter leaves the trained range, e.g. 1000 vs 512), and PE(p+k) is a fixed linear (rotation) function of PE(p), so relative positions are easy to learn. (2026 Moed B, Q9.)"
+  }
+ ],
+ "cheatsheet": [
+  "Self-attention: k_i = W_K x_i (key), q_i = W_Q x_i (query), v_i = W_V x_i (value); all from the same sentence.",
+  "Recipe for token i: s_ij = q_i . k_j (j = 1..N); a_i = softmax(s_i); c_i = sum_j a_ij v_j. Weights positive, each row sums to 1.",
+  "Worked example (x = (1,0),(0,1),(1,1); W_Q = W_K = I; W_V = diag(1,2)): scores of token 1 = (1,0,1), weights (0.42, 0.16, 0.42), output (0.845, 1.155).",
+  "Equal scores (z, z, z) give weights (1/3, 1/3, 1/3), so the output is the plain average of the values.",
+  "Attention(X) = softmax(Q K^T / sqrt(d_k)) V with Q = X W_Q, K = X W_K, V = X W_V (N x d_k each); Q K^T is N x N, entry (i,j) = q_i . k_j. Dividing by sqrt(d_k) keeps scores moderate; otherwise softmax is almost one-hot.",
+  "Mask: add -inf to forbidden scores before softmax; exp(-inf) = 0, so weights are exactly 0. Equal scores z,z,z give 1/3 each; z cancels.",
+  "Causal mask (token i sees j <= i), L = 3, equal scores: rows [1,0,0], [1/2,1/2,0], [1/3,1/3,1/3].",
+  "Cost: N queries x N keys = N x N matrix, O(N^2 d). Window attention |i-j| <= k: band matrix of width 2k+1; cost O(N k d) vs O(N^2 d). Receptive field grows by k per layer: layers = ceil(distance / k) (k=1, x_5 to x_1: 4).",
+  "Training of a transformer: teacher forcing, causal mask, all positions in parallel. Inference: one token at a time. RNN: s_t needs s_(t-1). Window k=1 mistaken for causal mask: model ignores distant history, fails long-term dependencies ('The girl ... was').",
+  "Multi-head: H heads, each with its own W_K, W_Q, W_V; concatenate g_i = [Att_1(x_i), ..., Att_H(x_i)]; c_i = W_Multi g_i.",
+  "Attention is permutation-equivariant (outputs permute with inputs), so it needs positions. Counter 1,2,3 is unbounded (500 gives (501,500)). Permutation equivariance: X' = PX gives Q'=PQ, K'=PK, V'=PV, softmax(P S P^T) = P softmax(S) P^T, P^T P = I, so output' = P output.",
+  "Clock hands: PE(pos) = (sin pos, cos pos) is bounded in [-1,1]; a fast hand repeats after about 6.28 positions; a slow hand (pos/4) separates 0 and 6. Angles in radians. PE(pos,2i) = sin(pos / 10000^(2i/d)), PE(pos,2i+1) = cos(...). Bounded in [-1,1]; PE(p+k) = rotation(k) PE(p): relative positions; fine for lengths unseen in training.",
+  "Input of a block: x = e_word + PE(pos). Example: Bob (1,0) at position 1 gives (1.84, 0.54); at position 3 gives (1.14, -0.99).",
+  "Transformer block: embedding + PE -> multi-head attention -> Add & Norm -> per-token MLP -> Add & Norm. Only attention mixes tokens."
+ ],
+ "exam_focus": [
+  "The attention recipe: scores q_i . k_j, softmax, weighted sum of values; equal scores give equal weights (Moed A Q9b); N x N matrix and O(N^2 d) (Moed A Q6b).",
+  "Matrix form softmax(Q K^T / sqrt(d_k)) V (Moed B Q9); why divide by sqrt(d_k); masks add -inf before softmax; causal-mask rows for equal scores; the window mask is a band (Moed A Q9b, Q6a).",
+  "Windowed attention: cost O(N k d) vs O(N^2 d) and layers needed = ceil(distance / k) (Moed A Q6b, Q6c).",
+  "Teacher forcing: parallel training, sequential generation; RNN comparison (Moed A Q9a, Q9c).",
+  "Why attention ignores order and the permutation-equivariance proof with a permutation matrix (Moed B Q9a); the two reasons for sin/cos positional encoding: bounded and relative positions (Moed B Q9b).",
+  "The parts of a transformer block and which part mixes tokens."
+ ],
+ "exam_practice": [
+  "2026 Moed A, Question 6 (windowed self-attention, exams/IML_2026_Moed_A.pdf, pages 9-10); official answer: exams/IML_2026_Moed_A_Answer.pdf, page 5. Solved in this video.",
+  "2026 Moed A, Question 9 (autoregressive transformers, masks, exams/IML_2026_Moed_A.pdf, page 13); official answer: exams/IML_2026_Moed_A_Answer.pdf, page 7. Solved in this video.",
+  "2026 Moed B, Question 9 (permutation-equivariance and Fourier positional encoding, exams/IML_2026_Moed_B.pdf, page 11); official answer: exams/IML_2026_Moed_B_Answer.pdf, pages 6-7. Solved in this video."
+ ],
+ "recitation_practice": [
+  "Self-check: take three tokens of your own, with d = 2, and W_Q = W_K = identity. Compute the scores, softmax rows and outputs for token 2 by hand (the notes give the answer for the example of this video: weights (0.16, 0.42, 0.42), output (0.58, 1.69)).",
+  "Self-check: compute PE(4) = (sin 4, cos 4) in radians and the input vector of a word with embedding (1, 0) at position 4.",
+  "Self-check: for L = 4 and all scores equal z, write the 4 x 4 causal attention matrix, then the matrix for a window mask k = 1 (token sees itself and the previous token).",
+  "Self-check: with window k = 2 on 9 tokens, how many layers until x_1 hears x_9? (answer: 4)"
+ ],
+ "flashcards": [
+  {
+   "front": "What are the query, key and value of a token?",
+   "back": "Three vectors made from the token x_i with three learned matrices: q = W_Q x (what it looks for), k = W_K x (the topic it advertises), v = W_V x (the content it sends).",
+   "exam": false
+  },
+  {
+   "front": "The three steps of self-attention for token i (slide 45).",
+   "back": "1) scores s_ij = q_i . k_j for all j; 2) a_i = softmax(s_i); 3) c_i = sum_j a_ij v_j (weighted average of the values).",
+   "exam": true
+  },
+  {
+   "front": "What do the attention weights look like?",
+   "back": "Positive, and they add up to 1 for each token (each row). They depend on the data, unlike a fixed average.",
+   "exam": false
+  },
+  {
+   "front": "Scores (z, z, z) against three keys: what is the output?",
+   "back": "Weights (1/3, 1/3, 1/3), so the output is the plain average of the three values.",
+   "exam": true
+  },
+  {
+   "front": "Why is self-attention expensive for long text?",
+   "back": "N queries each meet N keys: an N x N score matrix, O(N^2 d) work.",
+   "exam": true
+  },
+  {
+   "front": "What is multi-head attention?",
+   "back": "H attention layers in parallel, each with its own W_K, W_Q, W_V. Outputs are concatenated into g_i and a linear layer W_Multi maps back to size d.",
+   "exam": false
+  },
+  {
+   "front": "Why is attention 'blind' to word order?",
+   "back": "Each score depends only on the two token vectors. Permuting the inputs permutes the outputs: permutation-equivariant (not invariant).",
+   "exam": true
+  },
+  {
+   "front": "What is the clock-hands positional encoding?",
+   "back": "PE(pos) = tips of several hands, e.g. (sin pos, cos pos) and a slower hand (sin pos/4, cos pos/4). Bounded in [-1, 1]; radians. Fast hands separate neighbours, slow hands separate far positions.",
+   "exam": true
+  },
+  {
+   "front": "Bob has embedding (1,0) at position 1. What is his input vector with PE(pos) = (sin pos, cos pos)?",
+   "back": "(1,0) + (0.84, 0.54) = (1.84, 0.54). At position 3: (1,0) + (0.14, -0.99) = (1.14, -0.99).",
+   "exam": false
+  },
+  {
+   "front": "The parts of a transformer (encoder) block.",
+   "back": "Input = embedding + positional encoding; multi-head attention; Add & Norm (skip connection); position-wise feed-forward network (one hidden layer per token); Add & Norm.",
+   "exam": false
+  },
+  {
+   "front": "Which part of the block mixes information between tokens?",
+   "back": "Only multi-head self-attention. The feed-forward network works on each token separately, with shared weights.",
+   "exam": false
+  },
+  {
+   "front": "Matrix form of self-attention?",
+   "back": "softmax(Q K^T / sqrt(d_k)) V, with Q = X W_Q, K = X W_K, V = X W_V. Q K^T is N x N with entries q_i . k_j.",
+   "exam": true
+  },
+  {
+   "front": "Why divide by sqrt(d_k)?",
+   "back": "A dot product of d_k-dim vectors has size ~ sqrt(d_k); big scores saturate softmax to nearly one-hot.",
+   "exam": false
+  },
+  {
+   "front": "How does a mask work?",
+   "back": "Add -inf to forbidden scores before softmax: exp(-inf) = 0, weights exactly 0, the rest renormalise.",
+   "exam": true
+  },
+  {
+   "front": "Causal mask, L = 3, all scores z: the three rows?",
+   "back": "[1,0,0], [1/2,1/2,0], [1/3,1/3,1/3]; independent of z.",
+   "exam": true
+  },
+  {
+   "front": "Windowed attention: matrix shape and cost?",
+   "back": "Band matrix of width 2k+1 (zeros elsewhere = masked); O(N k d) instead of O(N^2 d).",
+   "exam": true
+  },
+  {
+   "front": "Receptive field of stacked windowed attention?",
+   "back": "Grows by k per layer: layers = ceil(distance / k). k=1, x_5 to x_1: 4 layers; x_1 does not see x_5 in layer 1.",
+   "exam": true
+  },
+  {
+   "front": "Why can transformers train in parallel but not generate in parallel?",
+   "back": "Training: teacher forcing, all true tokens known, causal mask hides the future. Inference: token t+1 needs generated token t. RNN: s_t needs s_(t-1).",
+   "exam": true
+  },
+  {
+   "front": "Window mask k = 1 used by mistake instead of causal: effect?",
+   "back": "Model ignores distant history, loses long-term dependencies. 'The girl who lived in the big yellow house across the street was happy': 'was' needs 'girl'.",
+   "exam": true
+  },
+  {
+   "front": "Prove self-attention is permutation-equivariant.",
+   "back": "X' = PX gives Q'=PQ, K'=PK, V'=PV; Q'K'^T = P QK^T P^T; softmax(P S P^T) = P softmax(S) P^T; A'V' = P A P^T P V = P A V.",
+   "exam": true
+  },
+  {
+   "front": "Why sin/cos positional encoding instead of a counter?",
+   "back": "Bounded in [-1,1] (counter leaves the trained range, e.g. 1000 vs 512); several frequencies give distinct patterns; PE(p+k) is a fixed rotation of PE(p), giving relative positions.",
+   "exam": true
+  },
+  {
+   "front": "Full sinusoidal formula?",
+   "back": "PE(pos,2i) = sin(pos / 10000^(2i/d)), PE(pos,2i+1) = cos(pos / 10000^(2i/d)).",
+   "exam": false
+  }
+ ]
+}

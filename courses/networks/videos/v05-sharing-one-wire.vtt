@@ -1,0 +1,1373 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.177
+This is video five A of the course Introduction to Communication Networks, and it is part one of two videos about sharing one wire.
+
+00:00:09.177 --> 00:00:19.824
+Today we meet the multiple access problem, the simple schemes called TDMA and FDMA, and the famous random protocols called slotted ALOHA and pure ALOHA.
+
+00:00:19.824 --> 00:00:25.288
+Part two, video five B, comes next and continues with CSMA, Ethernet and WiFi.
+
+00:00:25.288 --> 00:00:27.600
+Video six starts only after that.
+
+00:00:28.600 --> 00:00:30.729
+Here is the question for this video.
+
+00:00:30.729 --> 00:00:33.983
+Your home WiFi has twenty devices on one radio channel.
+
+00:00:33.983 --> 00:00:38.655
+If two of them transmit at the same instant, nobody understands either of them.
+
+00:00:38.655 --> 00:00:41.908
+And there is no boss telling the devices who goes next.
+
+00:00:41.908 --> 00:00:46.049
+So how can a group of devices share one channel with nobody in charge?
+
+00:00:46.049 --> 00:00:48.119
+And how efficient can that ever be?
+
+00:00:48.119 --> 00:00:56.104
+At the end you will be able to compute the answer: the best simple random protocol uses only about thirty-seven percent of the channel.
+
+00:00:56.804 --> 00:00:57.670
+Where are we?
+
+00:00:57.670 --> 00:01:00.068
+We are at layer two, the link layer.
+
+00:01:00.068 --> 00:01:07.795
+Video three introduced the layers, and video four gave us a probability toolkit, which we will use constantly today.
+
+00:01:07.795 --> 00:01:16.054
+In our running story your laptop opens a web page over WiFi, and the radio channel is shared with every other device nearby.
+
+00:01:16.054 --> 00:01:20.850
+The first job of the link layer is to decide who may transmit, and when.
+
+00:01:20.850 --> 00:01:22.849
+This video is part one of two.
+
+00:01:22.849 --> 00:01:28.244
+Part two, video five B, covers listening before talking: CSMA, Ethernet and WiFi.
+
+00:01:28.944 --> 00:01:30.522
+Let's recap what we need.
+
+00:01:30.522 --> 00:01:32.288
+The link layer is layer two.
+
+00:01:32.288 --> 00:01:36.642
+It moves a packet from one node to the next node on the same network.
+
+00:01:36.642 --> 00:01:41.564
+Its unit of data is the frame, which carries a packet, also called a datagram.
+
+00:01:41.564 --> 00:01:46.801
+From video one: transmission time equals the size in bits divided by the bandwidth.
+
+00:01:46.801 --> 00:01:52.417
+A frame of thirty bits on a five bit per second link takes thirty over five, six seconds.
+
+00:01:52.417 --> 00:02:01.567
+A real frame of fifteen hundred bytes, which is twelve thousand bits, on a hundred megabit per second link takes only point one two milliseconds.
+
+00:02:01.567 --> 00:02:04.848
+We call this time T, and it will be our slot length.
+
+00:02:05.548 --> 00:02:08.183
+Careful: bandwidth means bits per second.
+
+00:02:08.183 --> 00:02:11.140
+It is not the propagation speed of the signal.
+
+00:02:11.840 --> 00:02:14.477
+And from video four we need four tools.
+
+00:02:14.477 --> 00:02:16.370
+Independent events multiply.
+
+00:02:16.370 --> 00:02:26.107
+The chance that exactly one of N senders transmits, when each sends with probability p, is N times p times one minus p to the power N minus one.
+
+00:02:26.107 --> 00:02:31.787
+If each try succeeds with probability P, the expected number of tries is one over P.
+
+00:02:31.787 --> 00:02:36.520
+And the law of total probability: split into cases, multiply, and add.
+
+00:02:36.520 --> 00:02:44.363
+We also saw that one minus one over N, to the power N minus one, settles at about point three six eight, one over e.
+
+00:02:44.363 --> 00:02:47.744
+Today we find out why that number is so important.
+
+00:02:48.444 --> 00:02:53.836
+One more recap, from the first recitation: the layer table from video three.
+
+00:02:53.836 --> 00:02:58.022
+There are seven layers, or five if you merge the top three.
+
+00:02:58.022 --> 00:03:06.891
+Each layer has its own data unit: a bit at layer one, a frame at layer two, a packet at layer three, a segment at layer four.
+
+00:03:06.891 --> 00:03:16.185
+Examples: DNS and HTTP at the application layer, TCP and UDP at transport, IP at the network layer, and MAC at the data link layer.
+
+00:03:16.185 --> 00:03:25.408
+The recitation lists WiFi at layer one, which is a simplification, because WiFi's NIC covers both the physical and the link layer.
+
+00:03:25.408 --> 00:03:27.324
+Today we live at layer two.
+
+00:03:28.024 --> 00:03:29.720
+Now the link layer itself.
+
+00:03:29.720 --> 00:03:32.265
+Some terminology from slide thirty-six.
+
+00:03:32.265 --> 00:03:37.028
+End hosts and relays, meaning routers and switches, are all called nodes.
+
+00:03:37.028 --> 00:03:41.987
+A communication channel that connects adjacent nodes along a path is a link.
+
+00:03:41.987 --> 00:03:49.229
+Links can be wired, wireless, or logical links, which means broadcast domains, a term we will meet in a moment.
+
+00:03:49.229 --> 00:03:56.146
+A layer two packet is called a frame, and it encapsulates a datagram, which is the network layer's packet.
+
+00:03:56.146 --> 00:04:04.432
+The key sentence: the data-link layer is responsible for transferring a datagram from one node to an adjacent node over a link.
+
+00:04:05.132 --> 00:04:07.949
+Slide thirty-seven gives a lovely analogy.
+
+00:04:07.949 --> 00:04:11.034
+You want to travel from Honolulu to Jerusalem.
+
+00:04:11.034 --> 00:04:19.888
+The trip has four legs: a taxi from Honolulu to the airport, a plane to Newark, another plane to Tel Aviv, and a train to Jerusalem.
+
+00:04:19.888 --> 00:04:26.461
+Each leg uses a different mode of transport with different rules, and the traveller does not care.
+
+00:04:26.461 --> 00:04:32.900
+In the same way, one datagram may cross Ethernet on the first link, and 802.11 WiFi on the next.
+
+00:04:33.600 --> 00:04:34.894
+Here is the mapping.
+
+00:04:34.894 --> 00:04:36.835
+The passenger is the datagram.
+
+00:04:36.835 --> 00:04:39.875
+Each leg of the trip is one communication link.
+
+00:04:39.875 --> 00:04:44.534
+The mode of transport, taxi, plane or train, is the link layer protocol.
+
+00:04:44.534 --> 00:04:51.521
+And the travel agent who plans the whole route is the routing algorithm, which belongs to the network layer.
+
+00:04:51.521 --> 00:04:58.896
+Each link protocol provides different services: for example, it may or may not provide reliability over that link.
+
+00:04:59.596 --> 00:05:02.140
+What services can a single link offer?
+
+00:05:02.140 --> 00:05:04.149
+Slide thirty-eight lists them.
+
+00:05:04.149 --> 00:05:06.425
+First, link access and addressing.
+
+00:05:06.425 --> 00:05:13.322
+If the channel is shared, each frame must say who it comes from and who it is for, using a MAC address.
+
+00:05:13.322 --> 00:05:17.874
+A MAC address is not an IP address; we meet it properly in part two.
+
+00:05:17.874 --> 00:05:25.172
+Second, reliable delivery between adjacent nodes, with error detection, error correction and retransmissions.
+
+00:05:25.172 --> 00:05:33.408
+This is rarely used on links with few errors, such as fiber, but wireless links have high error rates, so it matters there.
+
+00:05:33.408 --> 00:05:34.680
+We will revisit it.
+
+00:05:34.680 --> 00:05:37.492
+And the slide leaves a third service open.
+
+00:05:38.192 --> 00:05:40.275
+Where does the link layer live?
+
+00:05:40.275 --> 00:05:47.060
+In every host, in a piece of hardware called the adaptor, or network interface card, abbreviated NIC.
+
+00:05:47.060 --> 00:05:50.083
+It might be an Ethernet card, or a WiFi card.
+
+00:05:50.083 --> 00:05:54.248
+The NIC implements both the link layer and the physical layer.
+
+00:05:54.248 --> 00:06:00.764
+It attaches to the host's system bus, and it is a combination of hardware, software and firmware.
+
+00:06:00.764 --> 00:06:04.862
+So when you buy a laptop, the WiFi chip inside it is the NIC.
+
+00:06:04.862 --> 00:06:10.304
+The upper layers, application, transport and network, run as software on the CPU.
+
+00:06:11.004 --> 00:06:12.377
+How do two NICs talk?
+
+00:06:12.377 --> 00:06:24.213
+On the sending side, the NIC takes the datagram from the network layer and encapsulates it in a frame: it adds a header, adds error-checking bits, and may do reliable data transfer.
+
+00:06:24.213 --> 00:06:32.386
+On the receiving side, the NIC looks for errors, extracts the datagram from the frame, and passes it up to the network layer.
+
+00:06:32.386 --> 00:06:34.937
+That is the whole job on a single link.
+
+00:06:34.937 --> 00:06:41.868
+The hard part, the subject of this video and the next, is what happens when many NICs share the same wire.
+
+00:06:42.568 --> 00:06:43.418
+Quick check.
+
+00:06:43.418 --> 00:06:46.321
+Which statement about a frame is correct?
+
+00:06:46.321 --> 00:06:49.154
+A: a frame is a transport-layer segment.
+
+00:06:49.154 --> 00:06:54.110
+B: a frame carries a datagram plus a link-layer header and check bits.
+
+00:06:54.110 --> 00:06:57.084
+C: a frame is only used on wireless links.
+
+00:06:57.084 --> 00:07:01.333
+D: a frame travels end to end across the Internet unchanged.
+
+00:07:01.333 --> 00:07:04.024
+Pause the video if you need more time.
+
+00:07:09.024 --> 00:07:10.118
+The answer is B.
+
+00:07:10.118 --> 00:07:12.305
+A frame is the layer two packet.
+
+00:07:12.305 --> 00:07:18.046
+It wraps a datagram with a header and check bits, and it only travels over one link.
+
+00:07:18.046 --> 00:07:20.712
+The next link builds a brand new frame.
+
+00:07:21.412 --> 00:07:23.632
+Now the main problem of the video.
+
+00:07:23.632 --> 00:07:28.920
+Imagine a single shared broadcast channel: a cable, or the radio waves in a room.
+
+00:07:28.920 --> 00:07:32.380
+Everything one node sends is heard by all the others.
+
+00:07:32.380 --> 00:07:34.142
+The analogy is a classroom.
+
+00:07:34.142 --> 00:07:36.688
+If one student speaks, everybody hears.
+
+00:07:36.688 --> 00:07:40.540
+If two students speak at once, nobody understands anything.
+
+00:07:40.540 --> 00:07:43.804
+Here node one is alone, so its frame gets through.
+
+00:07:44.504 --> 00:07:46.440
+Now node three also transmits.
+
+00:07:46.440 --> 00:07:49.860
+The signals overlap and every receiver hears garbage.
+
+00:07:49.860 --> 00:07:55.087
+This is called a collision: a node receives two or more signals at the same time.
+
+00:07:55.087 --> 00:07:56.572
+Both frames are wasted.
+
+00:07:56.572 --> 00:08:05.412
+A multiple access protocol is a distributed algorithm that decides how nodes share the channel, in other words, when a node may transmit.
+
+00:08:05.412 --> 00:08:10.575
+And there is a catch: the nodes can only coordinate by using the channel itself.
+
+00:08:10.575 --> 00:08:14.576
+There is no separate side channel for saying whose turn it is.
+
+00:08:15.276 --> 00:08:17.366
+Where does this happen in practice?
+
+00:08:17.366 --> 00:08:24.592
+In wired networks, the old bus topology, popular until the mid nineteen-nineties, had all computers on one coaxial cable.
+
+00:08:24.592 --> 00:08:29.310
+They were all in the same collision domain: they could collide with each other.
+
+00:08:29.310 --> 00:08:31.281
+Today the star topology prevails.
+
+00:08:31.281 --> 00:08:39.523
+An active switch sits in the center, and each connection runs its own separate Ethernet protocol, so nodes do not collide with each other.
+
+00:08:39.523 --> 00:08:41.553
+Switches come in the next lecture.
+
+00:08:41.553 --> 00:08:46.092
+But the rules of sharing are still the foundation, and they live on in WiFi.
+
+00:08:46.792 --> 00:08:48.106
+Wireless is trickier.
+
+00:08:48.106 --> 00:08:54.549
+In this picture A and B hear each other, and B and C hear each other, but the mountain blocks A from C.
+
+00:08:54.549 --> 00:08:58.177
+They cannot hear each other, even though both can reach B.
+
+00:08:58.177 --> 00:09:07.622
+On the right, the signal strength from A falls with distance, and the signal from C rises as you get close to C: this is called fading, or attenuation.
+
+00:09:07.622 --> 00:09:14.128
+These effects make wireless sharing harder, and we come back to the hidden terminal problem in part two.
+
+00:09:14.828 --> 00:09:17.591
+What would a perfect protocol look like?
+
+00:09:17.591 --> 00:09:22.772
+Slide forty-four lists five wishes for a channel of rate R bits per second.
+
+00:09:22.772 --> 00:09:27.331
+One: when only one node wants to send, it can use the full rate R.
+
+00:09:27.331 --> 00:09:32.028
+Two: when M nodes want to send, each gets on average R divided by M.
+
+00:09:32.028 --> 00:09:37.278
+With a ten megabit channel and five active nodes, that is two megabits each.
+
+00:09:37.278 --> 00:09:41.009
+Three: fully decentralized, no special node in charge.
+
+00:09:41.009 --> 00:09:44.048
+Four: no synchronisation of clocks or slots.
+
+00:09:44.048 --> 00:09:45.222
+And five: simple.
+
+00:09:45.222 --> 00:09:49.436
+No real protocol gets all five, so protocols make trade-offs.
+
+00:09:50.136 --> 00:09:56.995
+Protocols for this job are called MAC protocols, for media access control, and there are two broad classes.
+
+00:09:56.995 --> 00:10:00.778
+Centralized coordination divides the channel up in advance.
+
+00:10:00.778 --> 00:10:08.598
+Channel partitioning cuts it into pieces, such as time slots or frequencies, and gives each node exclusive use of a piece.
+
+00:10:08.598 --> 00:10:12.445
+Taking turns lets nodes with more to send take longer turns.
+
+00:10:12.445 --> 00:10:15.586
+Random access does not divide the channel at all.
+
+00:10:15.586 --> 00:10:18.471
+It allows collisions, and recovers from them.
+
+00:10:18.471 --> 00:10:24.048
+We start with the partitioning protocols, TDMA and FDMA, then move on to random access.
+
+00:10:24.748 --> 00:10:33.543
+TDMA, time division multiple access, is like a classroom where the teacher gives each student exactly one minute per round, in order.
+
+00:10:33.543 --> 00:10:36.519
+Access to the channel is organised in rounds.
+
+00:10:36.519 --> 00:10:39.958
+Each station gets a fixed-length slot in each round.
+
+00:10:39.958 --> 00:10:43.331
+The slot length is the time to transmit one packet.
+
+00:10:43.331 --> 00:10:47.100
+And if a station has nothing to send, its slot goes idle.
+
+00:10:47.100 --> 00:10:50.142
+In the slide's example there are six stations.
+
+00:10:50.142 --> 00:10:58.276
+Stations one, three and four have packets, so slots one, three and four are used, while slots two, five and six stay empty.
+
+00:10:58.976 --> 00:11:00.034
+Now the numbers.
+
+00:11:00.034 --> 00:11:03.471
+Suppose the channel runs at six megabits per second.
+
+00:11:03.471 --> 00:11:07.966
+Three of the six slots are empty, so half of the capacity is wasted.
+
+00:11:07.966 --> 00:11:20.130
+Worse, if only station one has data, it still gets only its own slot in every round, which means one sixth of the channel, one megabit per second, while the other five slots go unused.
+
+00:11:20.130 --> 00:11:28.856
+TDMA is perfectly fair and has no collisions at all, but it violates wish number one: a single active node cannot use the full rate.
+
+00:11:29.556 --> 00:11:35.760
+FDMA, frequency division multiple access, does the same thing in frequency instead of time.
+
+00:11:35.760 --> 00:11:42.442
+The channel's spectrum is divided into frequency bands, and each station is assigned a fixed band.
+
+00:11:42.442 --> 00:11:48.714
+Think of radio stations: each one broadcasts on its own frequency, and they never interfere.
+
+00:11:48.714 --> 00:11:56.418
+The same six-station example applies: bands one, three and four carry data, and bands two, five and six sit idle.
+
+00:11:56.418 --> 00:12:03.372
+Again no collisions, but again wasted capacity, because unused bands cannot be lent to a busy station.
+
+00:12:04.072 --> 00:12:06.362
+Let's compare these with the ideal.
+
+00:12:06.362 --> 00:12:10.746
+The good side: no collisions, perfect fairness, predictable timing.
+
+00:12:10.746 --> 00:12:20.037
+The bad side: unused slots or bands are wasted, and a single busy node can only use one N-th of the channel, even if everybody else is silent.
+
+00:12:20.037 --> 00:12:25.402
+They also need a fixed, known set of stations, and TDMA needs synchronised clocks.
+
+00:12:25.402 --> 00:12:32.273
+This suggests a different idea: why not just let nodes try, and recover from collisions when they happen?
+
+00:12:32.273 --> 00:12:33.712
+That is random access.
+
+00:12:34.412 --> 00:12:35.525
+Pause and think.
+
+00:12:35.525 --> 00:12:39.977
+A twelve megabit per second channel uses TDMA with six stations.
+
+00:12:39.977 --> 00:12:42.342
+Only station two has data to send.
+
+00:12:42.342 --> 00:12:44.081
+What rate can it achieve?
+
+00:12:44.081 --> 00:12:46.724
+Pause the video if you need more time.
+
+00:12:51.724 --> 00:12:54.492
+The answer is C, two megabits per second.
+
+00:12:54.492 --> 00:12:59.624
+It owns one slot out of six in every round, so twelve divided by six is two.
+
+00:12:59.624 --> 00:13:04.756
+The five other slots stay idle, which is exactly the waste we want to avoid.
+
+00:13:05.456 --> 00:13:08.440
+Random access protocols, slide forty-eight.
+
+00:13:08.440 --> 00:13:14.894
+A node with a packet simply transmits at the full channel rate R, with no prior coordination.
+
+00:13:14.894 --> 00:13:18.433
+If two or more nodes transmit, that is a collision.
+
+00:13:18.433 --> 00:13:27.315
+The protocol must say how to detect a collision, and how to recover from it, for example by retransmitting after a random delay.
+
+00:13:27.315 --> 00:13:31.826
+The examples are slotted ALOHA, ALOHA, CSMA, CSMA/CD and CSMA/CA.
+
+00:13:31.826 --> 00:13:44.456
+ALOHA is the ancestor of almost all of them: it was built in nineteen sixty-eight to connect terminals across the Hawaiian islands, which shared one radio frequency to the mainframe.
+
+00:13:45.156 --> 00:13:47.397
+Slotted ALOHA makes five assumptions.
+
+00:13:47.397 --> 00:13:49.213
+All frames have the same size.
+
+00:13:49.213 --> 00:13:53.513
+Time is divided into slots, each exactly long enough to send one frame.
+
+00:13:53.513 --> 00:13:57.207
+Nodes may start transmitting only at the beginning of a slot.
+
+00:13:57.207 --> 00:14:01.325
+The nodes are synchronised, so they all agree where the slots begin.
+
+00:14:01.325 --> 00:14:06.472
+And if two or more nodes transmit in the same slot, every node detects the collision.
+
+00:14:06.472 --> 00:14:09.318
+The recitation adds three more simplifications.
+
+00:14:09.318 --> 00:14:15.495
+A node that gets a frame in the middle of a slot waits and sends it at the beginning of the next slot.
+
+00:14:15.495 --> 00:14:19.007
+Propagation delay is ignored, so signals arrive instantly.
+
+00:14:19.007 --> 00:14:23.004
+And a node learns about a collision when it finishes transmitting.
+
+00:14:23.704 --> 00:14:25.912
+Channel noise is ignored too.
+
+00:14:26.612 --> 00:14:27.949
+Here is the operation.
+
+00:14:27.949 --> 00:14:31.899
+When a node gets a fresh frame, it transmits it in the next slot.
+
+00:14:31.899 --> 00:14:38.038
+If there is no collision, the frame is delivered, and the node can send a new frame in the next slot.
+
+00:14:38.038 --> 00:14:44.602
+If there is a collision, the node retransmits the frame in each following slot, but only with probability p.
+
+00:14:44.602 --> 00:14:46.182
+That coin flip is the key.
+
+00:14:46.182 --> 00:14:50.922
+If both colliding nodes retransmitted immediately, they would collide forever.
+
+00:14:50.922 --> 00:14:54.812
+With a random coin, sooner or later one of them transmits alone.
+
+00:14:55.512 --> 00:15:00.002
+Here is the slide's example with three nodes over nine slots.
+
+00:15:00.002 --> 00:15:03.755
+In the first slot all three transmit: collision, C.
+
+00:15:03.755 --> 00:15:06.626
+In slot two nobody transmits: empty, E.
+
+00:15:06.626 --> 00:15:10.453
+In slot three nodes one and two transmit: collision.
+
+00:15:10.453 --> 00:15:14.059
+In slot four only node two transmits: success, S.
+
+00:15:14.059 --> 00:15:15.458
+Slot five is empty.
+
+00:15:15.458 --> 00:15:18.696
+Slot six has nodes one and three: collision.
+
+00:15:18.696 --> 00:15:20.168
+Slot seven is empty.
+
+00:15:20.168 --> 00:15:25.320
+In slot eight node one succeeds, and in slot nine node three succeeds.
+
+00:15:26.020 --> 00:15:26.771
+Let's count.
+
+00:15:26.771 --> 00:15:32.087
+Of the nine slots there are three successes, three collisions, and three empty slots.
+
+00:15:32.087 --> 00:15:35.402
+This lets us define two words from slide seventy-two.
+
+00:15:35.402 --> 00:15:43.220
+Goodput is the long-run fraction of slots that carry a successful transmission: here three out of nine, thirty-three percent.
+
+00:15:43.220 --> 00:15:50.788
+Throughput is the long-run fraction of slots in which something was transmitted, successful or not: here six out of nine.
+
+00:15:50.788 --> 00:15:52.477
+Goodput is the useful part.
+
+00:15:52.477 --> 00:15:56.292
+The difference between them is the part wasted on collisions.
+
+00:15:56.292 --> 00:16:05.236
+The recitation writes goodput with the Greek letter eta: the useful transmission time divided by the total time, a number between zero and one.
+
+00:16:05.936 --> 00:16:11.384
+Be careful: these definitions are for many nodes that all have many frames to send.
+
+00:16:12.084 --> 00:16:13.852
+What are the pros and cons?
+
+00:16:13.852 --> 00:16:20.594
+On the plus side, a single active node can send continuously at the full rate, which TDMA could not do.
+
+00:16:20.594 --> 00:16:25.897
+It is highly decentralized, only slot times need to be in sync, and it is simple.
+
+00:16:25.897 --> 00:16:37.680
+On the minus side: collisions waste slots, empty slots waste time, nodes might detect a collision in less than a whole slot, which would be faster, and clocks must be synchronised.
+
+00:16:37.680 --> 00:16:42.132
+The next question is the important one: how much is wasted, exactly?
+
+00:16:42.832 --> 00:16:46.119
+Now the central calculation, slide seventy-three.
+
+00:16:46.119 --> 00:16:48.870
+We have N nodes, all with frames to send.
+
+00:16:48.870 --> 00:16:53.432
+In each slot, each node transmits with probability p, independently.
+
+00:16:53.432 --> 00:17:03.226
+A given node succeeds if it transmits, which has probability p, and all the other N minus one nodes stay quiet, each with probability one minus p.
+
+00:17:03.226 --> 00:17:07.386
+So the chance is p times one minus p to the power N minus one.
+
+00:17:07.386 --> 00:17:10.673
+Some node succeeds if exactly one node transmits.
+
+00:17:10.673 --> 00:17:19.864
+There are N such cases, one per node, and they cannot happen together, so we add them up: N times p times one minus p to the N minus one.
+
+00:17:20.564 --> 00:17:33.664
+The recitation says it with expected time: a slot carries useful time T with probability P and zero otherwise, so the expected useful time is T times P, and dividing by the slot length T leaves just P.
+
+00:17:33.664 --> 00:17:40.508
+Important for the exam: this is the goodput of slotted ALOHA, and it is the base of every ALOHA question.
+
+00:17:41.208 --> 00:17:42.918
+How does this depend on p?
+
+00:17:42.918 --> 00:17:44.036
+Take three nodes.
+
+00:17:44.036 --> 00:17:51.203
+If p is point one, the goodput is three times point one times point eight one, which is point two four three.
+
+00:17:51.203 --> 00:17:54.228
+If p is one third, it is point four four four.
+
+00:17:54.228 --> 00:17:57.713
+If p is point six, it drops to point two eight eight.
+
+00:17:57.713 --> 00:18:05.867
+And if p is point nine, everybody is eager, there are collisions all the time, and the goodput is only point zero two seven.
+
+00:18:05.867 --> 00:18:13.560
+So a middle value is best: if p is too small the slots stay empty, and if p is too big there are too many collisions.
+
+00:18:14.260 --> 00:18:16.749
+Here is the whole curve for ten nodes.
+
+00:18:16.749 --> 00:18:20.874
+It rises while p is small, because there are fewer empty slots.
+
+00:18:20.874 --> 00:18:25.524
+It peaks at p equal to point one, with goodput point three eight seven.
+
+00:18:25.524 --> 00:18:28.667
+And then it falls, because collisions take over.
+
+00:18:28.667 --> 00:18:31.614
+The peak is exactly at p equal to one over N.
+
+00:18:31.614 --> 00:18:34.234
+On average, one node transmits per slot.
+
+00:18:34.234 --> 00:18:35.740
+That is the sweet spot.
+
+00:18:36.440 --> 00:18:39.160
+Let's find the peak with a derivative.
+
+00:18:39.160 --> 00:18:51.971
+The derivative of N times p times one minus p to the N minus one is N times one minus p to the N minus one, minus N times p times N minus one times one minus p to the N minus two.
+
+00:18:51.971 --> 00:18:59.844
+Factor out N times one minus p to the N minus two, and what remains is one minus p, minus N minus one times p.
+
+00:18:59.844 --> 00:19:02.635
+That simplifies to one minus N times p.
+
+00:19:02.635 --> 00:19:08.576
+The derivative is zero when one minus N p equals zero, so p star equals one over N.
+
+00:19:09.276 --> 00:19:13.452
+For ten nodes, that is point one, exactly as in the graph.
+
+00:19:14.152 --> 00:19:16.073
+How good is this best choice?
+
+00:19:16.073 --> 00:19:23.227
+Put p equal to one over N into the formula and the goodput becomes one minus one over N, to the N minus one.
+
+00:19:23.227 --> 00:19:24.950
+For two nodes, point five.
+
+00:19:24.950 --> 00:19:27.003
+For five nodes, point four one.
+
+00:19:27.003 --> 00:19:29.189
+For ten, point three eight seven.
+
+00:19:29.189 --> 00:19:31.375
+For a hundred, point three seven.
+
+00:19:31.375 --> 00:19:37.536
+And as the number of nodes goes to infinity, it settles at one over e, point three six eight.
+
+00:19:37.536 --> 00:19:45.088
+The fact that one minus one over N, to the power N, tends to one over e is a standard limit, and you can quote it.
+
+00:19:45.788 --> 00:19:51.700
+So at best, the channel is used for useful transmissions only thirty-seven percent of the time.
+
+00:19:51.700 --> 00:19:54.500
+That is the headline result of slotted ALOHA.
+
+00:19:55.200 --> 00:19:56.631
+Where does the rest go?
+
+00:19:56.631 --> 00:20:04.222
+With p equal to one over N and many nodes, the chance that exactly one node transmits is one over e, thirty-seven percent.
+
+00:20:04.222 --> 00:20:10.381
+The chance that nobody transmits is one minus one over N to the N, also about thirty-seven percent.
+
+00:20:10.381 --> 00:20:13.928
+Everything else is a collision: about twenty-six percent.
+
+00:20:13.928 --> 00:20:20.150
+So the wasted part is split into thirty-seven percent empty slots and twenty-six percent collisions.
+
+00:20:20.150 --> 00:20:28.176
+Notice that goodput is the fraction of successful slots, which is thirty-seven percent, and it is not the fraction of collisions.
+
+00:20:28.876 --> 00:20:33.270
+There is a second way to see the same result, used in recitation two.
+
+00:20:33.270 --> 00:20:35.689
+Each slot succeeds with probability P.
+
+00:20:35.689 --> 00:20:41.293
+The number of slots until the next success is geometric, so on average one over P slots.
+
+00:20:41.293 --> 00:20:48.361
+Of those one over P slots, exactly one is useful, so the goodput is one divided by one over P, which is just P.
+
+00:20:48.361 --> 00:20:55.557
+At the best p, P is one over e, so the network spends about two point seven two slots for each frame it delivers.
+
+00:20:55.557 --> 00:21:00.460
+And each of the N nodes gets on average a share of one over N of the goodput.
+
+00:21:01.160 --> 00:21:02.177
+Pause and think.
+
+00:21:02.177 --> 00:21:06.246
+Four nodes each transmit in a slot with probability one quarter.
+
+00:21:06.246 --> 00:21:09.424
+What fraction of slots carries a successful frame?
+
+00:21:09.424 --> 00:21:11.840
+Pause the video if you need more time.
+
+00:21:16.840 --> 00:21:21.057
+The answer is B, twenty-seven sixty-fourths, about point four two.
+
+00:21:21.057 --> 00:21:27.319
+Plug in N equals four and p equals one quarter: four times one quarter times three quarters cubed.
+
+00:21:27.319 --> 00:21:29.492
+That is the best p for four nodes.
+
+00:21:29.492 --> 00:21:36.904
+The one over e value of point three seven is only the limit for very many nodes, so it is not the right answer here.
+
+00:21:37.604 --> 00:21:41.713
+Slotted ALOHA needs synchronised clocks, and that is expensive.
+
+00:21:41.713 --> 00:21:46.213
+Pure ALOHA, also called unslotted ALOHA, removes the synchronisation.
+
+00:21:46.213 --> 00:21:55.084
+Each host behaves as if it ran slotted ALOHA, sending with probability p in each of its own slots, but now every host has its own clock.
+
+00:21:55.084 --> 00:21:57.888
+The cost is a higher collision probability.
+
+00:21:57.888 --> 00:22:08.324
+A frame sent in a slot that starts at time t zero collides with other frames starting anywhere in the window from t zero minus one slot to t zero plus one slot.
+
+00:22:09.024 --> 00:22:12.559
+Here is the picture, with the frame length equal to one.
+
+00:22:12.559 --> 00:22:14.832
+My frame, in teal, starts at t zero.
+
+00:22:14.832 --> 00:22:23.417
+A frame that started earlier, up to one slot earlier, would still be on the air when my frame starts: it overlaps the start of my frame.
+
+00:22:23.417 --> 00:22:28.656
+A frame that starts later, up to one slot later, would overlap the end of my frame.
+
+00:22:29.356 --> 00:22:35.870
+So any other frame that starts in a window of two slots, one before and one after, destroys mine.
+
+00:22:35.870 --> 00:22:40.168
+In slotted ALOHA this window was just one slot, the slot itself.
+
+00:22:40.168 --> 00:22:44.467
+That is the whole difference, and it is why Pure ALOHA is worse.
+
+00:22:44.467 --> 00:22:49.772
+Important for the exam: the vulnerable period of pure ALOHA is two frame times.
+
+00:22:49.772 --> 00:22:52.324
+Many exam questions test exactly this.
+
+00:22:53.024 --> 00:22:55.694
+Now the calculation, slide seventy-five.
+
+00:22:55.694 --> 00:23:04.574
+A node succeeds if it transmits, with probability p, and no other node starts in the window from t zero minus one to t zero plus one.
+
+00:23:04.574 --> 00:23:07.044
+We split this window into two halves.
+
+00:23:07.044 --> 00:23:13.119
+In each half, each of the other N minus one nodes stays quiet with probability one minus p.
+
+00:23:13.119 --> 00:23:19.528
+So the success probability for a node is p times one minus p to the power two times N minus one.
+
+00:23:19.528 --> 00:23:21.464
+For some node, multiply by N.
+
+00:23:22.164 --> 00:23:32.742
+Taking a derivative gives the best p equal to one over two N minus one, and in the limit of many nodes the best goodput is one over two e, which is point one eight four.
+
+00:23:32.742 --> 00:23:34.620
+Even worse than slotted ALOHA.
+
+00:23:35.320 --> 00:23:43.476
+So the price for removing synchronisation is that the best goodput drops from thirty-seven percent to eighteen percent: exactly half.
+
+00:23:43.476 --> 00:23:47.033
+Pure ALOHA wastes more than eighty percent of the channel.
+
+00:23:47.033 --> 00:23:53.656
+That is why real systems move beyond ALOHA: in part two we will see CSMA, where nodes listen before talking.
+
+00:23:54.356 --> 00:23:55.457
+Pause and think.
+
+00:23:55.457 --> 00:24:00.204
+Pure ALOHA with three nodes, each sending with probability point one.
+
+00:24:00.204 --> 00:24:03.506
+What is the probability that some node succeeds?
+
+00:24:03.506 --> 00:24:07.427
+Option A: three times point one times point nine squared.
+
+00:24:07.427 --> 00:24:11.761
+Option B: three times point one times point nine to the fourth.
+
+00:24:11.761 --> 00:24:15.270
+Option C: point one times point nine to the fourth.
+
+00:24:15.270 --> 00:24:16.990
+Option D: one over two e.
+
+00:24:16.990 --> 00:24:19.604
+Pause the video if you need more time.
+
+00:24:24.604 --> 00:24:27.689
+The answer is B, about point one nine seven.
+
+00:24:27.689 --> 00:24:32.457
+For pure ALOHA the exponent is two times N minus one, which is four.
+
+00:24:32.457 --> 00:24:34.700
+Option A is the slotted formula.
+
+00:24:34.700 --> 00:24:39.748
+Option C is the success probability of one given node, not of some node.
+
+00:24:39.748 --> 00:24:43.324
+And option D is only the limit for very many nodes.
+
+00:24:44.024 --> 00:24:49.358
+The recitation also uses a second model of the same protocols, the Poisson model.
+
+00:24:49.358 --> 00:24:58.446
+Instead of N nodes each sending with probability p, we have very many nodes in total, whose frames arrive at an average rate g per second.
+
+00:24:58.446 --> 00:25:02.660
+Let G be g times T, the average number of frames per frame time.
+
+00:25:02.660 --> 00:25:06.677
+The number of frames in a time T is Poisson with parameter G.
+
+00:25:06.677 --> 00:25:16.160
+For slotted ALOHA, success means exactly one frame in the slot: G times e to the minus G, which is largest at G equal to one, giving one over e.
+
+00:25:16.860 --> 00:25:29.294
+For pure ALOHA the window is two frame times, so the chance of no other frame is e to the minus two G, the goodput is G e to the minus two G, and it peaks at G equal to one half with one over two e.
+
+00:25:29.294 --> 00:25:31.932
+The same answers, in a different language.
+
+00:25:32.632 --> 00:25:36.274
+Recitation three explains the Poisson model in two ways.
+
+00:25:36.274 --> 00:25:46.028
+First the definitions: small g is the rate of all frames offered to the channel per second, new ones and retransmissions together, and G is g times T.
+
+00:25:46.028 --> 00:25:51.100
+The slot view asks: what is the chance that exactly one frame is in this slot?
+
+00:25:51.100 --> 00:25:52.856
+That is G e to the minus G.
+
+00:25:52.856 --> 00:25:58.514
+The packet view asks: given that a frame is sent, what is the chance nobody else sends?
+
+00:25:58.514 --> 00:26:00.139
+That is e to the minus G.
+
+00:26:00.139 --> 00:26:05.992
+Each slot carries G frames on average, each with that chance, so again G e to the minus G.
+
+00:26:06.692 --> 00:26:12.748
+For pure ALOHA the packet view needs silence for two frame times, giving e to the minus two G.
+
+00:26:12.748 --> 00:26:19.835
+One more tool: independent Poisson counts add, so a Poisson of a plus a Poisson of b is a Poisson of a plus b.
+
+00:26:19.835 --> 00:26:23.314
+We use it when two kinds of traffic share the channel.
+
+00:26:23.314 --> 00:26:29.564
+Strictly speaking we should say no OTHER frame, but with very many nodes the difference vanishes.
+
+00:26:30.264 --> 00:26:34.297
+Now seven worked examples, A to G, in the style of the exams.
+
+00:26:34.297 --> 00:26:37.206
+Example A is Question one of recitation two.
+
+00:26:37.206 --> 00:26:41.768
+Host C wants to send a message to host D, which never sends anything.
+
+00:26:41.768 --> 00:26:43.288
+There are two networks.
+
+00:26:43.288 --> 00:26:47.387
+The upper one runs slotted ALOHA and contains two other nodes.
+
+00:26:47.387 --> 00:26:51.420
+The lower one runs pure ALOHA and contains three other nodes.
+
+00:26:51.420 --> 00:26:57.172
+Other means besides C: the recitation's own answers show this reading, as you will see.
+
+00:26:57.172 --> 00:27:04.643
+C first chooses the upper network with probability p, otherwise the lower one, and then sends with probability q.
+
+00:27:04.643 --> 00:27:08.808
+Every other node, in every slot, also sends with probability q.
+
+00:27:09.508 --> 00:27:12.436
+What is the probability that the message arrives?
+
+00:27:13.136 --> 00:27:16.422
+Let's solve it with the law of total probability.
+
+00:27:16.422 --> 00:27:20.244
+Case one, the upper slotted network, has two other nodes.
+
+00:27:20.244 --> 00:27:26.413
+C must send, with probability q, and both others must be quiet: q times one minus q squared.
+
+00:27:26.413 --> 00:27:35.398
+Case two, the lower pure network, has three other nodes, and each one must stay quiet for two slots, because of the vulnerable window.
+
+00:27:35.398 --> 00:27:41.433
+That gives q times, one minus q squared, cubed, which is q times one minus q to the sixth.
+
+00:27:41.433 --> 00:27:48.608
+Now combine the cases: with probability p we are in case one, and with probability one minus p in case two.
+
+00:27:49.308 --> 00:27:56.832
+So the answer is p times q times one minus q squared, plus one minus p times q times one minus q to the sixth.
+
+00:27:56.832 --> 00:28:01.620
+Important for the exam: this split into cases is the standard pattern.
+
+00:28:02.320 --> 00:28:05.954
+With numbers: q equals point two, p equals point five.
+
+00:28:05.954 --> 00:28:12.011
+The upper network gives point two times point eight squared, which is point one two eight.
+
+00:28:12.011 --> 00:28:18.741
+The lower network gives point two times point eight to the sixth, which is point zero five two four.
+
+00:28:18.741 --> 00:28:26.816
+Half and half: point zero six four plus point zero two six two, a total of point zero nine zero two, about nine percent.
+
+00:28:26.816 --> 00:28:32.200
+See how much worse the pure network is: point zero five against point one three.
+
+00:28:32.900 --> 00:28:39.574
+Part b of the same question asks for the goodput of the upper network when C tries to send in every slot.
+
+00:28:39.574 --> 00:28:43.133
+Goodput is the chance of exactly one sender in the slot.
+
+00:28:43.133 --> 00:28:50.442
+If C chose the upper network, which happens with probability p, there are three active nodes: C and the two others.
+
+00:28:50.442 --> 00:28:55.272
+The chance of exactly one sender is three times q times one minus q squared.
+
+00:28:55.272 --> 00:29:03.090
+If C chose the lower network, the upper network has only its two own nodes, so the chance is two times q times one minus q.
+
+00:29:03.090 --> 00:29:05.060
+Combine with total probability.
+
+00:29:05.760 --> 00:29:15.432
+With q equal to point two and p equal to a half: half of point three eight four, plus half of point three two, which is point three five two.
+
+00:29:16.132 --> 00:29:25.548
+Example B comes from the same recitation, and it is exactly the structure of 2020 Moed B, question two, item one, parts a, b and c.
+
+00:29:25.548 --> 00:29:27.129
+There are two n nodes.
+
+00:29:27.129 --> 00:29:30.867
+Half of them run pure ALOHA with frames of length T.
+
+00:29:30.867 --> 00:29:34.461
+Half run slotted ALOHA with slots of length two T.
+
+00:29:34.461 --> 00:29:36.474
+All send with probability p.
+
+00:29:36.474 --> 00:29:40.355
+What is the chance that a given slotted node succeeds?
+
+00:29:40.355 --> 00:29:41.218
+It sends, p.
+
+00:29:41.218 --> 00:29:44.596
+The other n minus one slotted nodes stay quiet.
+
+00:29:45.296 --> 00:29:55.385
+And each of the n pure nodes must be quiet for three of its slots: the two inside our long slot, plus the one just before it, whose frame would spill over into it.
+
+00:29:55.385 --> 00:30:00.584
+That gives p times one minus p to the n minus one, times one minus p to the three n.
+
+00:30:01.284 --> 00:30:03.246
+Part b asks for a pure node.
+
+00:30:03.246 --> 00:30:13.825
+Its frame lasts T, but the slotted nodes use slots of length 2T, so our frame either fits inside one slotted slot, or straddles the border between two.
+
+00:30:13.825 --> 00:30:16.908
+We separate the two cases, as the exam does.
+
+00:30:16.908 --> 00:30:19.711
+In case one, we need: our node sends, p.
+
+00:30:19.711 --> 00:30:24.615
+All n slotted nodes stay quiet in that one slot: one minus p to the n.
+
+00:30:24.615 --> 00:30:32.532
+And the other n minus one pure nodes stay quiet for two of their slots: one minus p to the two times n minus one.
+
+00:30:33.232 --> 00:30:42.365
+In case two, the slotted nodes must be quiet in both slots, so one minus p to the two n, and the pure nodes are the same as before.
+
+00:30:42.365 --> 00:30:50.800
+With n equal to two and p equal to point one: case one is point zero six five six, case two is point zero five three one.
+
+00:30:51.500 --> 00:30:58.159
+Part c: now the pure nodes switch to slots of length T that are synchronised with the long slots.
+
+00:30:58.159 --> 00:31:00.768
+Look at one long slot of length two T.
+
+00:31:00.768 --> 00:31:02.759
+The useful outcomes are four.
+
+00:31:02.759 --> 00:31:04.681
+A: a slotted frame succeeds.
+
+00:31:04.681 --> 00:31:16.557
+Exactly one slotted node sends, which has probability x equal to n p one minus p to the n minus one, and all n pure nodes stay quiet for two slots: one minus p to the two n.
+
+00:31:16.557 --> 00:31:24.452
+D: a pure frame succeeds in each of the two halves: x squared, times all slotted nodes quiet, one minus p to the n.
+
+00:31:25.152 --> 00:31:34.164
+B: a pure frame succeeds in the first half only: x, times the slotted nodes quiet, times one minus x for the second half.
+
+00:31:34.164 --> 00:31:36.696
+C is the same for the second half.
+
+00:31:36.696 --> 00:31:38.558
+Now weigh by useful time.
+
+00:31:38.558 --> 00:31:40.643
+A fills the whole long slot.
+
+00:31:40.643 --> 00:31:42.356
+B or C fill half of it.
+
+00:31:42.356 --> 00:31:44.590
+D fills all of it, two halves.
+
+00:31:44.590 --> 00:31:48.091
+So eta is A plus a half B plus a half C plus D.
+
+00:31:48.091 --> 00:31:53.304
+With n equal to two and p point one, that is about point two six four.
+
+00:31:54.004 --> 00:32:00.096
+Example C comes from the week seven recap, and it uses conditional probability from video four.
+
+00:32:00.096 --> 00:32:08.112
+In slotted ALOHA, three sensors each send with probability one fifth, and two cameras each send with probability one quarter.
+
+00:32:08.112 --> 00:32:15.871
+The chance that nobody sends is four fifths cubed, times three quarters squared: thirty-six over one hundred twenty-five.
+
+00:32:15.871 --> 00:32:17.987
+Success means exactly one sender.
+
+00:32:17.987 --> 00:32:21.707
+A sensor alone: twenty-seven over one hundred twenty-five.
+
+00:32:21.707 --> 00:32:25.362
+A camera alone: twenty-four over one hundred twenty-five.
+
+00:32:25.362 --> 00:32:34.660
+So the success probability is fifty-one over one hundred twenty-five, and collisions are the remaining thirty-eight over one hundred twenty-five.
+
+00:32:35.360 --> 00:32:43.808
+Given that the channel was busy, meaning someone sent, the chance of success is fifty-one over eighty-nine, about fifty-seven percent.
+
+00:32:44.508 --> 00:32:49.743
+Example D is modelled on part a and b of the 2023 Moed A exam, question two.
+
+00:32:49.743 --> 00:32:57.871
+Each unit sends its message on a slotted network B with probability q B, and on a pure network C with probability q C.
+
+00:32:57.871 --> 00:33:01.659
+The message is delivered if at least one copy succeeds.
+
+00:33:01.659 --> 00:33:07.721
+On the slotted network, a unit succeeds with q B times one minus q B to the n minus one.
+
+00:33:07.721 --> 00:33:13.162
+On the pure network, with q C times one minus q C to the two times n minus one.
+
+00:33:13.162 --> 00:33:17.364
+At least one succeeds is one minus the chance that both fail.
+
+00:33:18.064 --> 00:33:25.345
+Then the expected number of attempts is one over that probability, because the number of attempts is geometric.
+
+00:33:25.345 --> 00:33:36.562
+With three units and both probabilities point two, P B is point one two eight, P C is point zero eight two, success is point one nine nine, and five attempts are expected.
+
+00:33:36.562 --> 00:33:40.432
+Do not add the two probabilities: both can happen together.
+
+00:33:41.132 --> 00:33:45.426
+Last example, from recitation three, using the Poisson model.
+
+00:33:45.426 --> 00:33:50.143
+In slotted ALOHA, the slot length is L, the length of a long frame.
+
+00:33:50.143 --> 00:33:56.409
+A frame is short, of length S, with probability p, and long with probability one minus p.
+
+00:33:56.409 --> 00:34:02.534
+Exactly one frame in the slot has probability G e to the minus G, where G is g times L.
+
+00:34:02.534 --> 00:34:12.812
+But a short frame uses only a fraction S over L of the slot, so goodput measured in time is G e to the minus G, times p S over L plus one minus p.
+
+00:34:13.512 --> 00:34:26.904
+With G equal to one, S over L equal to a half, and p equal to a half, the bracket is point seven five, and the goodput is point three six eight times point seven five, point two seven six.
+
+00:34:27.604 --> 00:34:31.835
+Recitation three then asks the same question for pure ALOHA.
+
+00:34:31.835 --> 00:34:39.592
+Frames are short, S, with probability p, or long, L, with probability one minus p, and nobody is synchronised.
+
+00:34:39.592 --> 00:34:51.438
+A long frame starting at time zero is destroyed by any long frame starting in the window from minus L to plus L, and by any short frame starting from minus S to plus L.
+
+00:34:51.438 --> 00:35:02.932
+Long frames arrive at rate one minus p times g, short ones at rate p times g, so the chance of being safe is e to the minus g times, two L minus p times L minus S.
+
+00:35:03.632 --> 00:35:18.221
+A short frame is destroyed by long frames starting from minus L to plus S, and by short frames starting from minus S to plus S, so it is safe with probability e to the minus g times, L plus S minus p times L minus S.
+
+00:35:18.221 --> 00:35:24.435
+Multiply each by how often that kind of frame is sent, and by its length as a fraction of L.
+
+00:35:24.435 --> 00:35:32.405
+The slide's last line drops two factors, g L and g S; the check is that S equal to L must give G e to the minus two G.
+
+00:35:32.405 --> 00:35:37.808
+With numbers, the goodput is about point one five nine, much worse than slotted.
+
+00:35:38.508 --> 00:35:44.444
+The last recitation question splits the nodes into two groups with separate frequencies.
+
+00:35:44.444 --> 00:35:49.369
+Group X sends short frames of size S and owns a quarter of the bandwidth.
+
+00:35:49.369 --> 00:35:55.845
+Group Y sends frames of size alpha times S, with alpha bigger than one, and owns three quarters.
+
+00:35:55.845 --> 00:36:01.174
+Because their frequencies do not overlap, each group only competes with itself.
+
+00:36:01.174 --> 00:36:04.007
+The system is slotted, with slot length S.
+
+00:36:04.007 --> 00:36:10.146
+For X, success means exactly one short frame in the slot: p g S times e to the minus p g S.
+
+00:36:10.146 --> 00:36:14.868
+A long frame of group Y occupies k slots, where k is alpha rounded up.
+
+00:36:15.568 --> 00:36:26.786
+To succeed, nobody else of that group may start in the k minus one slots before it or the k minus one slots after it, so the quiet window is two k minus one slots.
+
+00:36:26.786 --> 00:36:32.980
+That gives one minus p, g S, times e to the minus one minus p, g S, times two k minus one.
+
+00:36:32.980 --> 00:36:44.955
+For the goodput, each long frame carries alpha times more useful time than a short one, and the groups are weighted by their bandwidth shares, three quarters and one quarter.
+
+00:36:44.955 --> 00:36:48.877
+So eta is three quarters, alpha, P Y, plus a quarter P X.
+
+00:36:48.877 --> 00:36:52.456
+With the numbers on the slide, about point two four.
+
+00:36:53.156 --> 00:36:55.359
+Let's collect the common mix-ups.
+
+00:36:55.359 --> 00:37:04.573
+One: p times one minus p to the N minus one is for one given node, while N times that is for some node, and the goodput is the second one.
+
+00:37:04.573 --> 00:37:12.451
+Two: slotted ALOHA has a window of one slot, pure ALOHA has two frame times, so the exponent is two times N minus one.
+
+00:37:12.451 --> 00:37:15.523
+Three: one over e is the limit for many nodes.
+
+00:37:15.523 --> 00:37:18.327
+For four nodes the best is point four two.
+
+00:37:18.327 --> 00:37:28.675
+Four: goodput counts successful slots; about twenty-six percent of slots are collisions, and sixty-three percent is the total waste, including empty slots.
+
+00:37:28.675 --> 00:37:30.812
+Five: goodput is not throughput.
+
+00:37:31.512 --> 00:37:38.130
+Six: expected tries are one over P, but expected failures are one over P minus one.
+
+00:37:38.130 --> 00:37:43.392
+And seven: TDMA and FDMA have no collisions, but waste idle slots.
+
+00:37:44.092 --> 00:37:45.200
+Let's summarize.
+
+00:37:45.200 --> 00:37:50.811
+The link layer moves frames between adjacent nodes and is implemented in the NIC.
+
+00:37:50.811 --> 00:37:57.253
+When the channel is shared, collisions happen, and a MAC protocol decides who transmits when.
+
+00:37:57.253 --> 00:38:06.465
+The ideal protocol gives the full rate to a lone sender, R over M each to M senders, and is decentralized, unsynchronised and simple.
+
+00:38:06.465 --> 00:38:11.175
+TDMA and FDMA use fixed slots or bands: no collisions, but wasteful.
+
+00:38:11.175 --> 00:38:19.626
+Slotted ALOHA has goodput N p one minus p to the N minus one, a best p of one over N, and a limit of thirty-seven percent.
+
+00:38:19.626 --> 00:38:25.444
+Pure ALOHA has no synchronisation, a window of two, and a limit of eighteen percent.
+
+00:38:26.144 --> 00:38:32.893
+And the exam variants combine these with total probability and the geometric expected value.
+
+00:38:32.893 --> 00:38:39.056
+In part two, video five B, we add listening before talking: CSMA, Ethernet and WiFi.
+
+00:38:39.756 --> 00:38:45.104
+Before you continue, close your notes and answer three questions from memory.
+
+00:38:45.104 --> 00:38:49.687
+First: why does a single active node get only R over N under TDMA?
+
+00:38:49.687 --> 00:38:58.438
+Second: derive the slotted ALOHA success probability for N nodes, and explain where the best p equal to one over N comes from.
+
+00:38:58.438 --> 00:39:04.202
+Third: why is the pure ALOHA window two frame times, and what goodput does it give?
+
+00:39:04.202 --> 00:39:09.481
+Then try the understanding questions under this video on the course website.
+
+00:39:09.481 --> 00:39:17.745
+Part two of this topic, video five B, replaces blind transmission by listening first: CSMA, CSMA/CD, Ethernet and WiFi.
+
+00:39:17.745 --> 00:39:19.968
+Video six comes only after that.
+
+00:39:19.968 --> 00:39:20.940
+See you there.
+

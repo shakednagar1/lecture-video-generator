@@ -1,0 +1,182 @@
+{
+ "plan": [
+  {
+   "number": 1,
+   "lecture": "0-1",
+   "title": "What machine learning is: prophets, risk and overfitting",
+   "source": "Week 0, slides 1-15; Week 1, slides 1-14",
+   "practice": "Exercise 1, scenarios 1-2"
+  },
+  {
+   "number": 2,
+   "lecture": 1,
+   "title": "ERM, bias vs estimation error, PAC and how many examples are enough",
+   "source": "Week 1, slides 15-41 (incl. the appendix derivation); Week 2, slides 3-12 (repeat, covered here once)",
+   "practice": "Recitation 1, slides 14-27; Recitation 2, slides 3-4; Exercise 1, scenarios 3-6 and PAC part"
+  },
+  {
+   "number": 3,
+   "lecture": 1,
+   "title": "Math toolkit: derivatives, gradients, Jacobians and the chain rule",
+   "source": "Recitation 1, slides 1-8 and 9-13; Exercise 1, Part A",
+   "practice": "Recitation 1, slides 1-13 (exercises on slides 7, 8, 11 and 13); Exercise 1, Part A"
+  },
+  {
+   "number": 4,
+   "lecture": 2,
+   "title": "Nearest neighbours: features, distances, kNN and choosing K",
+   "source": "Week 2, slides 13-39",
+   "practice": "Recitation 2, slides 13-17 (supervised vs unsupervised, kNN definition, example, complexity, bias-variance); Exercise 2, kNN part"
+  },
+  {
+   "number": 5,
+   "lecture": "2-3",
+   "title": "Retrieval, anomaly detection and K-means",
+   "source": "Week 2, slides 40-54 (identical to Week 3, slides 3-17)",
+   "practice": "Recitation 2, slides 18-29; Recitation 4, slides 4-9; Exercise 2, anomaly detection part"
+  },
+  {
+   "number": 6,
+   "lecture": 3,
+   "title": "Decision stumps, No Free Lunch and the VC dimension",
+   "source": "Week 3, slides 20-38",
+   "practice": "Recitation 4, slides 10-26"
+  },
+  {
+   "number": 7,
+   "lecture": 3,
+   "title": "Decision trees: entropy, Gini and depth",
+   "source": "Week 3, slides 39-57, plus Gini, class strength and exam practice from Recitation 4, Exercise 2 and the exams",
+   "practice": "Recitation 4, slides 27-42; Exercise 2, Part 6"
+  },
+  {
+   "number": 8,
+   "lecture": "3-4",
+   "title": "Ensembles: why a crowd of prophets beats one",
+   "source": "Week 3, slides 58-64; Week 4, slides 4-14",
+   "practice": "Recitation 5, slides 4-13"
+  },
+  {
+   "number": 9,
+   "lecture": 4,
+   "title": "Linear models, convexity and gradient descent",
+   "source": "Week 4, slides 14-35",
+   "practice": "Recitation 2, slides 5-12 (convexity); Recitation 5 (gradient descent)"
+  },
+  {
+   "number": 10,
+   "lecture": "4-5",
+   "title": "Regression, the closed form and ridge regularization",
+   "source": "Week 4, slides 37-48 and Week 5, slides 5-10 (the same slides, covered once)",
+   "practice": "Recitation 5, slides 15-23; Recitation 6, slides 4-9"
+  },
+  {
+   "number": 11,
+   "lecture": 5,
+   "title": "Logistic regression, softmax and stochastic gradient descent",
+   "source": "Week 5",
+   "practice": "Recitation 5 (SGD), Recitation 6 (logistic regression, softmax), Recitation 7 (softmax gradient)"
+  },
+  {
+   "number": 12,
+   "lecture": "5-6",
+   "title": "Support vector machines: the margin, hard SVM, soft SVM and the hinge loss",
+   "source": "Week 5, slides 24-29; Week 6, slide 4 (repeat); Recitation 6, slides 22-32",
+   "practice": "Recitation 6, slides 22-32"
+  },
+  {
+   "number": 13,
+   "lecture": 6,
+   "title": "Performance metrics: confusion matrix, precision, recall, F1, ROC and AUC",
+   "source": "Week 6, slides 5-17",
+   "practice": "none (exam questions from Moed A, Moed B and older exams)"
+  },
+  {
+   "number": 14,
+   "lecture": 6,
+   "title": "Neural networks and backpropagation",
+   "source": "Week 6, slides 18-47",
+   "practice": "Recitation 7, slides 5-18 and 20-21",
+   "label": "14a"
+  },
+  {
+   "number": 14.5,
+   "lecture": 6,
+   "title": "Backpropagation in practice and PyTorch",
+   "source": "Week 6, slides 33-48 (applied); Recitation 7, slides 19-25; Recitation 6, slides 34-47; 2026 Moed A, Question 4; 2024 Moed B, Questions 1 and 5",
+   "practice": "Recitation 7, slides 19-25; Recitation 6, slides 34-47",
+   "label": "14b"
+  },
+  {
+   "number": 15,
+   "lecture": 7,
+   "title": "Very deep networks: vanishing gradients and residual connections",
+   "source": "Week 7, slides 1-19; Recitation 8, slides 7-13",
+   "practice": "Recitation 8, slides 2-13: backprop recap, exploding and vanishing gradients, clipping by value and by norm, residual connections (easy identity, small corrections); Recitation 7 backprop is revisited in the recap"
+  },
+  {
+   "number": 16,
+   "lecture": 7,
+   "title": "Convolutional networks, part a: tokens, convolutions and images",
+   "source": "Week 7, slides 20-54",
+   "practice": "none (Recitation 8 is in part b)",
+   "label": "16a"
+  },
+  {
+   "number": 16.5,
+   "lecture": 7,
+   "title": "Convolutional networks, part b: receptive field, pooling, VGG and trained networks",
+   "source": "Week 7, slides 55-67; Recitation 8, slides 15-33",
+   "practice": "Recitation 8, slides 15-33: CNN motivation and shift robustness, the 5x5 convolution example, kernels as feature detectors, padding, multi-channel filters, striding, max and average pooling, ResNet-18, 1x1 convolution, regular, grouped, depthwise and depthwise-separable convolution (with parameter counts)",
+   "label": "16b"
+  },
+  {
+   "number": 17,
+   "lecture": "1-7",
+   "title": "Exam workshop: how an exam in this course works, and where every question lives",
+   "source": "2026 Moed A and Moed B",
+   "practice": "The matching questions in the exams folder"
+  },
+  {
+   "number": 18,
+   "lecture": "1-7",
+   "title": "Calculations practice: new exam-style problems",
+   "source": "Weeks 1-7, recitations, past exams (new problems written for this course)",
+   "practice": "Recitations 1-7 (calculation problems)"
+  },
+  {
+   "number": 19,
+   "lecture": 8,
+   "title": "From words to vectors, and recurrent neural networks",
+   "source": "Week 8, slides 1-38",
+   "practice": "none",
+   "label": "19a"
+  },
+  {
+   "number": 19.5,
+   "lecture": 8,
+   "title": "Self-attention, positional encoding and the transformer, with the lecturer's exam questions",
+   "source": "Week 8, slides 39-53, plus the not-yet-on-slides ideas",
+   "practice": "none (the attention slides have no recitation); exam practice is in the second half of this video",
+   "label": "19b"
+  }
+ ],
+ "extra_units": [],
+ "lectures": {
+  "0": "What is machine learning",
+  "1": "Prophets, ERM and PAC",
+  "2": "Nearest neighbours and K-means",
+  "3": "VC dimension and decision trees",
+  "4": "Ensembles, linear models and gradient descent",
+  "5": "Logistic regression and SVM",
+  "6": "Metrics, neural networks and backpropagation",
+  "7": "Deep networks and CNNs",
+  "0-1": "What is ML; prophets and overfitting",
+  "2-3": "Distance methods and clustering",
+  "3-4": "Trees and ensembles",
+  "4-5": "Regression and regularization",
+  "5-6": "Support vector machines",
+  "1-7": "Exam practice",
+  "8": "RNNs and transformers"
+ }
+}

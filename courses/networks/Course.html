@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networks Course</title>
+<style>
+:root{color-scheme:light;--pink:#db2777;--bg:#dfe4ec;--panel:#ebeef4;--ink:#1e293b;--muted:#5b6678;--navy:#6d28d9;--orange:#c2410c;--teal:#0f766e;--green:#15803d;--red:#dc2626;--line:#c7cfdb;--soft:#dcd5f3;--hover:#e2e7ef;--cyan:#0369a1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:#d3dae5;color:var(--ink);padding:14px 24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;border-bottom:3px solid var(--navy)}
+header h1{font-size:20px;margin:0;font-weight:600;color:var(--navy)}
+.prog{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--navy)}
+.wrap{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 60px)}
+nav{border-right:1px solid var(--line);padding:16px;overflow:auto;background:var(--panel)}
+nav h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 8px 6px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.item:hover{background:var(--hover)}.item.active{background:var(--soft)}
+.item.locked{opacity:.45;cursor:default}
+.fold-all{display:flex;gap:6px;margin:0 4px 8px}.fold-all button{font-size:12px;padding:3px 10px}
+.lec{margin-bottom:4px}.lec-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:9px 8px;border-radius:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.lec-head:hover{background:var(--hover)}.lec.open .lec-head{color:var(--navy)}
+.caret{width:12px;font-size:13px}.lec-title{flex:1}.lec-count{font-weight:600;letter-spacing:0;color:var(--muted)}
+.lec-body{display:none;padding-left:6px}.lec.open .lec-body{display:block}
+.q{padding:0}.q-head{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;padding:14px;border-radius:10px;font-weight:600;color:var(--ink)}
+.q-head:hover{background:var(--hover)}.q-text{flex:1}.q-mark{font-weight:700;color:var(--muted);white-space:nowrap}
+.q-body{display:none;padding:0 14px 14px 36px}.q.open .q-body{display:block}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--line)}
+.done .num{background:var(--green);color:#fff}.item small{display:block;color:var(--muted);font-size:12px}
+main{padding:24px;max-width:1100px;width:100%}
+.vtitle{margin:0 0 4px;font-size:26px;color:var(--navy)}.meta{color:var(--muted);margin-bottom:14px}
+video{width:100%;border-radius:10px;background:#000;display:block}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+button:hover{background:var(--hover)}button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:20px;margin-top:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.chap{display:flex;gap:10px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:15px}.chap:hover{background:var(--hover)}
+.chap.cur{background:var(--soft);font-weight:600}.chap span{color:var(--muted);font-variant-numeric:tabular-nums;width:48px;flex:none}
+.tabs{display:flex;gap:6px;margin:22px 0 12px;flex-wrap:wrap}
+.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--panel)}
+.q p{margin:0 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.right{border-color:var(--green);background:rgba(44,140,70,.12)}.opt.wrong{border-color:var(--red);background:rgba(196,52,52,.10)}
+.exp{margin-top:8px;font-size:15px;color:var(--muted)}.exp b{color:var(--ink)}
+.cheat li{margin:6px 0}.routine li{margin:6px 0}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--ink);margin-left:6px}
+.due{background:var(--orange);color:#fff}
+.score{font-weight:600;margin:6px 0 14px}
+.badge.exam{background:rgba(244,114,182,.18);color:var(--pink);border:1px solid var(--pink)}
+.card ul{margin:8px 0 14px;padding-left:22px}.card li{margin:5px 0}
+.views{display:flex;gap:6px;flex-wrap:wrap}.views button{background:transparent;color:var(--ink);border-color:var(--line)}.views button.on{background:var(--navy);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:15px}table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}table.t th{color:var(--muted);font-weight:600}
+.he{direction:rtl;text-align:right;font-size:17px;font-weight:600;white-space:nowrap}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);margin:2px 3px 2px 0;cursor:pointer}.chip:hover{background:var(--hover)}
+.st-now{color:var(--green)}.st-partly{color:var(--orange)}.st-later{color:var(--muted)}
+.exam-card{margin-bottom:16px}.exam-card h3{margin:0 0 4px;color:var(--navy)}.exam-card a{color:var(--cyan)}
+.fc{min-height:220px;display:grid;place-items:center;text-align:center;font-size:22px;cursor:pointer;padding:30px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.fc .back{color:var(--green);font-size:20px;margin-top:14px}
+input.search,select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:300px}.grid{grid-template-columns:1fr}main{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Introduction to Communication Networks</h1>
+  <div class="views" id="views">
+    <button data-view="videos" class="on">Videos</button><button data-view="exams">Past exams</button><button data-view="glossary">Hebrew glossary</button><button data-view="cards">Flashcards</button>
+  </div>
+  <div class="prog"><span id="progText"></span><div class="bar"><i id="progBar"></i></div></div>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script src="course-data.js"></script>
+<script>
+const C = window.COURSE;
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("netcourse:"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("netcourse:"+k, JSON.stringify(v)); }catch(e){} }
+};
+const built = Object.fromEntries(C.videos.map(v => [v.number, v]));
+const fmt = s => { s = Math.floor(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let current = store.get("current", C.videos[0] && C.videos[0].number);
+
+function progress(){
+  const watched = store.get("watched", {});
+  const n = C.plan.length, w = C.plan.filter(p => watched[p.number]).length;
+  document.getElementById("progText").textContent = `${w} of ${n} videos watched so far (more are added as the course goes on)`;
+  document.getElementById("progBar").style.width = (100*w/n) + "%";
+}
+function reviewDue(num){
+  const w = store.get("watched", {})[num]; if(!w) return null;
+  const days = (Date.now() - w) / 864e5, done = store.get("reviews", {})[num] || 0;
+  const schedule = [1, 3, 7];
+  if(done < schedule.length && days >= schedule[done]) return `Review due (day ${schedule[done]})`;
+  return null;
+}
+function renderNav(){
+  const watched = store.get("watched", {});
+  // Lectures are collapsible folders. Open/closed state is remembered; the current video's lecture starts open.
+  const curLec = (C.plan.find(p => p.number === current) || {}).lecture;
+  let open = store.get("openLecs", null);
+  if(!open){ open = {}; if(curLec !== undefined) open[curLec] = true; }
+  const lectures = [...new Set(C.plan.map(p => p.lecture))];
+  let html = `<div class="fold-all"><button id="openAll">Open all</button><button id="closeAll">Close all</button></div>`;
+  for(const lec of lectures){
+    const items = C.plan.filter(p => p.lecture === lec);
+    const nW = items.filter(p => watched[p.number]).length, isOpen = !!open[lec];
+    html += `<div class="lec ${isOpen?"open":""}"><button class="lec-head" data-lec="${lec}"><span class="caret">${isOpen?"▾":"▸"}</span>
+      <span class="lec-title">${isNaN(+lec) ? "" : "Lecture " + lec + " · "}${esc(C.lectures[lec])}</span><span class="lec-count">${nW}/${items.length}</span></button><div class="lec-body">`;
+    for(const p of items){
+      const b = built[p.number], due = reviewDue(p.number);
+      html += `<div class="item ${b?"":"locked"} ${watched[p.number]?"done":""} ${p.number===current?"active":""}" data-n="${p.number}">
+        <div class="num">${watched[p.number]?"✓":(p.label||p.number)}</div>
+        <div>${esc(p.title)}${due?`<span class="badge due">review</span>`:""}<small>${b ? fmt(b.duration)+" min" : "Coming soon"}</small></div></div>`;
+    }
+    html += `</div></div>`;
+  }
+  html += `<div class="item locked"><div class="num">…</div><div>More videos on the way<small>New lectures (transport, TCP, BGP and more) will be added as the course continues</small></div></div>`;
+  if((C.extra_units||[]).length) html += `<h3>Extra practice</h3>` + C.extra_units.map(u => `<div class="item locked"><div class="num">+</div><div>${esc(u.title)}<small>${esc(u.source)}</small></div></div>`).join("");
+  const nav = document.getElementById("nav"); nav.innerHTML = html;
+  nav.querySelectorAll(".item[data-n]").forEach(el => el.onclick = () => { const n = +el.dataset.n; if(built[n]){ current = n; store.set("current", n); setView("videos"); } });
+  nav.querySelectorAll(".lec-head").forEach(h => h.onclick = () => { const o = store.get("openLecs", open); o[h.dataset.lec] = !o[h.dataset.lec]; store.set("openLecs", o); renderNav(); });
+  document.getElementById("openAll").onclick = () => { const o = {}; lectures.forEach(l => o[l] = true); store.set("openLecs", o); renderNav(); };
+  document.getElementById("closeAll").onclick = () => { store.set("openLecs", {}); renderNav(); };
+}
+let view = "videos";
+const qState = {video: null, open: new Set(), drafts: {}, shown: new Set()};  // which questions are open, unsaved typed answers
+function setView(x){ view = x; document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.view === x)); render(); window.scrollTo(0,0); }
+document.querySelectorAll("#views button").forEach(b => b.onclick = () => setView(b.dataset.view));
+const numOf = l => { const p = C.plan.find(x => String(x.label || x.number) === String(l)); return p ? p.number : null; };
+function openVideo(l){ const n = numOf(l); if(n !== null && built[n]){ const o = store.get("openLecs", {}); o[C.plan.find(p => p.number === n).lecture] = true; store.set("openLecs", o); current = n; store.set("current", n); setView("videos"); } }
+function vchips(list){ return (list||[]).map(l => `<span class="chip" data-v="${esc(l)}">Video ${esc(l)}</span>`).join(""); }
+function wireChips(el){ el.querySelectorAll(".chip[data-v]").forEach(c => c.onclick = () => openVideo(c.dataset.v)); }
+function render(){
+  renderNav(); progress();
+  if(view === "exams") return renderExams();
+  if(view === "glossary") return renderGlossary();
+  if(view === "cards") return renderCards();
+  const v = built[current], main = document.getElementById("main");
+  if(!v){ main.innerHTML = "<p>No videos yet.</p>"; return; }
+  const p = C.plan.find(x => x.number === v.number);
+  const due = reviewDue(v.number);
+  main.innerHTML = `
+    <h2 class="vtitle">Video ${v.label||v.number}: ${esc(v.title)}</h2>
+    <div class="meta">${esc(v.group || ("Lecture " + v.lecture))}: ${esc(v.lecture_title)} · ${esc(v.source)} · ${fmt(v.duration)} min</div>
+    <video id="vid" controls preload="metadata" src="${v.file}"></video>
+    <div class="controls">
+      <span style="color:var(--muted);font-size:14px">Speed</span>
+      ${[0.75,1,1.25,1.5].map(r => `<button class="spd ${r===1?"on":""}" data-r="${r}">${r}×</button>`).join("")}
+      <button id="cc" class="on">Captions on</button>
+      <span style="flex:1"></span>
+      ${due ? `<button id="rev" class="on">${due}: mark done</button>` : ""}
+    </div>
+    <div class="grid">
+      <div class="card"><b>What you'll learn</b><p style="margin:6px 0 0">${esc(v.subtitle||"")}</p>
+        ${p && p.practice ? `<p style="margin:10px 0 0"><b>Practice after this video:</b> ${esc(p.practice)}</p>` : ""}</div>
+      <div class="card"><b>Chapters</b><div id="chaps" style="margin-top:6px">${v.chapters.map((c,i) => `<div class="chap" data-t="${c.start}" data-i="${i}"><span>${fmt(c.start)}</span>${esc(c.title)}</div>`).join("")}</div></div>
+    </div>
+    <div class="tabs"><button class="tab on" data-t="q">Check your understanding</button><button class="tab" data-t="e">Exam focus</button><button class="tab" data-t="c">Cheat sheet</button><button class="tab" data-t="s">How to study this video</button></div>
+    <div id="tab"></div>`;
+  const vid = document.getElementById("vid");
+  // captions via the TextTrack API (works when opened straight from disk)
+  const tr = vid.addTextTrack("captions", "English", "en");
+  for(const [a,b,t] of v.cues) tr.addCue(new VTTCue(a, b, t));
+  tr.mode = "showing";
+  document.getElementById("cc").onclick = e => { const on = tr.mode !== "showing"; tr.mode = on ? "showing" : "hidden"; e.target.classList.toggle("on", on); e.target.textContent = on ? "Captions on" : "Captions off"; };
+  document.querySelectorAll(".spd").forEach(b => b.onclick = () => { vid.playbackRate = +b.dataset.r; document.querySelectorAll(".spd").forEach(x => x.classList.toggle("on", x === b)); });
+  document.querySelectorAll(".chap").forEach(el => el.onclick = () => { vid.currentTime = +el.dataset.t; vid.play(); });
+  const pos = store.get("pos", {})[v.number]; if(pos) vid.addEventListener("loadedmetadata", () => { if(pos < v.duration - 5) vid.currentTime = pos; }, {once:true});
+  let last = 0;
+  vid.addEventListener("timeupdate", () => {
+    const t = vid.currentTime;
+    document.querySelectorAll(".chap").forEach((el, i) => { const nx = v.chapters[i+1]; el.classList.toggle("cur", t >= v.chapters[i].start && (!nx || t < nx.start)); });
+    if(Math.abs(t - last) > 3){ last = t; const ps = store.get("pos", {}); ps[v.number] = t; store.set("pos", ps); }
+    if(t > 0.9 * v.duration){ const w = store.get("watched", {}); if(!w[v.number]){ w[v.number] = Date.now(); store.set("watched", w); renderNav(); progress(); } }
+  });
+  const rev = document.getElementById("rev");
+  if(rev) rev.onclick = () => { const r = store.get("reviews", {}); r[v.number] = (r[v.number]||0) + 1; store.set("reviews", r); render(); };
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b)); showTab(v, b.dataset.t); });
+  showTab(v, "q");
+}
+function showTab(v, t){
+  const el = document.getElementById("tab");
+  if(t === "c"){ el.innerHTML = `<div class="card cheat"><ul>${v.cheatsheet.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`; return; }
+  if(t === "e"){ const f = v.exam_focus || [], pr = v.exam_practice || [];
+    el.innerHTML = `<div class="card"><b style="color:var(--pink)">Important for the exam</b>${f.length ? `<ul>${f.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>Nothing from this video is examined directly, but you still need it for later topics.</p>"}
+      <b>Practise on real past exams</b>${pr.length ? `<ul>${pr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>No direct past-exam questions for this video.</p>"}
+      <p style="color:var(--muted);font-size:14px;margin-bottom:0">The past exams are in the <code>exam</code> folder next to this course. Official solutions are in <code>exam/exam - solved</code>. Try each question yourself first, then compare.</p></div>`; return; }
+  if(t === "s"){ el.innerHTML = `<div class="card routine"><ol>
+    <li><b>Today:</b> watch once. Answer every "Pause and think" question out loud before the answer appears.</li>
+    <li><b>Right after:</b> on a blank page, draw this video's key diagram from memory, then compare it with the cheat sheet.</li>
+    <li><b>Then:</b> answer the questions below without looking back at the video.</li>
+    <li><b>Tomorrow:</b> do the matching practice${built[v.number] && C.plan.find(p=>p.number===v.number).practice ? " ("+esc(C.plan.find(p=>p.number===v.number).practice)+")" : " (none for this video)"}. Try each problem before looking at the solution.</li>
+    <li><b>Day 3 and day 7:</b> this site marks the video "review". Redo the questions below and the three wrap-up questions from memory.</li>
+    <li><b>Every wrong answer:</b> write it in a mistakes log, with why it was wrong.</li></ol></div>`; return; }
+  const ans = store.get("answers", {})[v.number] || {};
+  const mcq = v.questions.filter(q => !q.open), right = mcq.filter((q,i) => ans[v.questions.indexOf(q)] === q.answer).length, tried = mcq.filter(q => ans[v.questions.indexOf(q)] !== undefined).length;
+  // Each question is a folder: click its title to open or close it.
+  if(qState.video !== v.number) Object.assign(qState, {video: v.number, open: new Set(), drafts: {}, shown: new Set()});
+  const head = (q, i, mark) => `<button class="q-head" data-i="${i}"><span class="caret">${qState.open.has(i)?"▾":"▸"}</span><span class="q-text">${i+1}. ${esc(q.q)}${q.exam ? ' <span class="badge exam">exam style</span>' : ""}</span><span class="q-mark">${mark}</span></button>`;
+  el.innerHTML = `<div class="score">${tried ? `Score: ${right} of ${mcq.length}` : `${mcq.length} quick questions and ${v.questions.length - mcq.length} to explain in your own words`}
+      <button id="qOpenAll" style="margin-left:10px;font-size:13px">Open all</button><button id="qCloseAll" style="font-size:13px">Close all</button><button id="reset" style="font-size:13px">Start over</button></div>` +
+    v.questions.map((q, i) => {
+      const cls = `q ${qState.open.has(i) ? "open" : ""}`;
+      if(q.open) return `<div class="${cls}">${head(q, i, qState.shown.has(i) ? "✎ seen" : "✎")}<div class="q-body"><textarea data-i="${i}" rows="3" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="Write your answer first...">${esc(qState.drafts[i] || "")}</textarea>
+        <button class="show" data-i="${i}" style="margin-top:8px">Show model answer</button><div class="exp" id="e${i}" ${qState.shown.has(i) ? "" : "hidden"}><b>Model answer:</b> ${esc(q.explain)}</div></div></div>`;
+      const a = ans[i], mark = a === undefined ? "" : (a === q.answer ? '<span style="color:var(--green)">✓</span>' : '<span style="color:var(--red)">✗</span>');
+      return `<div class="${cls}">${head(q, i, mark)}<div class="q-body">${q.options.map((o, j) => `<button class="opt ${a!==undefined ? (j===q.answer?"right":(j===a?"wrong":"")) : ""}" data-i="${i}" data-j="${j}" ${a!==undefined?"disabled":""}>${"ABCD"[j]}) ${esc(o)}</button>`).join("")}
+        ${a!==undefined ? `<div class="exp"><b>${a===q.answer?"Correct.":"Not quite."}</b> ${esc(q.explain)}</div>` : ""}</div></div>`;
+    }).join("");
+  el.querySelectorAll(".q-head").forEach(h => h.onclick = () => { const i = +h.dataset.i; qState.open.has(i) ? qState.open.delete(i) : qState.open.add(i); showTab(v, "q"); });
+  el.querySelectorAll("textarea[data-i]").forEach(t => t.oninput = () => { qState.drafts[t.dataset.i] = t.value; });
+  el.querySelectorAll(".opt").forEach(b => b.onclick = () => { const all = store.get("answers", {}); all[v.number] = all[v.number] || {}; all[v.number][b.dataset.i] = +b.dataset.j; store.set("answers", all); showTab(v, "q"); });
+  el.querySelectorAll(".show").forEach(b => b.onclick = () => { qState.shown.add(+b.dataset.i); document.getElementById("e"+b.dataset.i).hidden = false; });
+  document.getElementById("qOpenAll").onclick = () => { v.questions.forEach((q, i) => qState.open.add(i)); showTab(v, "q"); };
+  document.getElementById("qCloseAll").onclick = () => { qState.open.clear(); showTab(v, "q"); };
+  document.getElementById("reset").onclick = () => { const all = store.get("answers", {}); delete all[v.number]; store.set("answers", all); qState.video = null; showTab(v, "q"); };
+}
+function renderExams(){
+  const main = document.getElementById("main"), ex = C.exams || [], only = store.get("examFilter", "all");
+  const link = f => f ? encodeURI("../" + f) : null;
+  const stTxt = q => q.status === "now" ? "You can solve this now" : q.status === "partly" ? "Partly: " + (q.later || "some parts need later lectures") : "Later lecture: " + (q.later || "not covered yet");
+  main.innerHTML = `<h2 class="vtitle">Past exams</h2>
+    <p class="meta">All past exams in your <code>exam</code> folder, question by question. Green means the videos so far cover everything you need. Try each question yourself first, then check the official solution.</p>
+    <div class="controls"><button class="ef ${only==="all"?"on":""}" data-f="all">All questions</button><button class="ef ${only==="now"?"on":""}" data-f="now">Only what I can solve now</button></div>` +
+    (ex.length ? "" : `<div class="card">The past-exams list is being prepared.</div>`) +
+    ex.map(e => { const qs = (e.questions||[]).filter(q => only === "all" || q.status === "now"); if(!qs.length) return "";
+      return `<div class="card exam-card"><h3>${esc(e.title)}</h3><div class="meta">${esc(e.date||"")} · <a href="${link(e.file)}" target="_blank">Open exam</a> · ${e.solution ? `<a href="${link(e.solution)}" target="_blank">Official solution</a>` : "No official solution in the folder"}</div>
+      <table class="t"><tr><th>Question</th><th>Points</th><th>What it asks</th><th>Learn it in</th><th>Status</th></tr>
+      ${qs.map(q => `<tr><td>${esc(q.q)}</td><td>${q.points ?? ""}</td><td>${esc(q.summary||"")}</td><td>${vchips(q.videos)}</td><td class="st-${q.status}">${esc(stTxt(q))}</td></tr>`).join("")}</table></div>`; }).join("");
+  main.querySelectorAll(".ef").forEach(b => b.onclick = () => { store.set("examFilter", b.dataset.f); renderExams(); });
+  wireChips(main);
+}
+function renderGlossary(){
+  const main = document.getElementById("main"), g = C.glossary || [];
+  main.innerHTML = `<h2 class="vtitle">Hebrew–English glossary</h2><p class="meta">The exams are in Hebrew. These are the terms that keep appearing in them.</p>
+    <input class="search" id="gq" placeholder="Search in Hebrew or English..." style="width:100%;max-width:420px;margin-bottom:12px">
+    <div class="card" style="padding:6px 10px"><table class="t" id="gt"></table></div>`;
+  const draw = f => { const t = document.getElementById("gt"); f = (f||"").toLowerCase();
+    t.innerHTML = `<tr><th>Hebrew</th><th>English</th><th>Meaning</th><th>Video</th></tr>` + g.filter(x => !f || (x.he+" "+x.en+" "+(x.note||"")).toLowerCase().includes(f))
+      .map(x => `<tr><td class="he">${esc(x.he)}</td><td><b>${esc(x.en)}</b></td><td style="color:var(--muted)">${esc(x.note||"")}</td><td>${vchips(x.videos)}</td></tr>`).join("");
+    wireChips(t); };
+  document.getElementById("gq").oninput = e => draw(e.target.value); draw("");
+}
+// Flashcards: Leitner boxes. A card you knew waits 1, 3, 7, 14, then 30 days; one you missed comes back in 10 minutes.
+const BOX_DAYS = [0, 1, 3, 7, 14, 30];
+function renderCards(){
+  const main = document.getElementById("main"), all = (C.flashcards || []).map((c, i) => ({...c, i}));
+  const st = store.get("cards", {}), watched = store.get("watched", {}), deck = store.get("deck", "due"), examOnly = store.get("examOnly", false);
+  const watchedLabels = new Set(C.plan.filter(p => watched[p.number]).map(p => String(p.label || p.number)));
+  const now = Date.now();
+  const isDue = c => { const s = st[c.i]; return !s || now >= s.next; };
+  let pool = all.filter(c => !examOnly || c.exam);
+  if(deck === "due") pool = pool.filter(c => watchedLabels.has(String(c.video)) && isDue(c));
+  else if(deck !== "all") pool = pool.filter(c => String(c.video) === deck);
+  const labels = [...new Set(all.map(c => String(c.video)))];
+  main.innerHTML = `<h2 class="vtitle">Flashcards</h2>
+    <p class="meta">"Due today" shows cards from videos you've watched, spaced out over days so they stick. Click the card to flip it, then say honestly whether you knew it.</p>
+    <div class="controls"><select id="deck"><option value="due">Due today (watched videos)</option><option value="all">All cards</option>${labels.map(l => `<option value="${esc(l)}">Video ${esc(l)}</option>`).join("")}</select>
+      <label style="font-size:14px"><input type="checkbox" id="exo" ${examOnly?"checked":""}> Exam cards only</label><span style="flex:1"></span><span class="meta" style="margin:0">${pool.length} card${pool.length===1?"":"s"} in this deck</span></div>
+    <div id="fcbox"></div>`;
+  document.getElementById("deck").value = deck;
+  document.getElementById("deck").onchange = e => { store.set("deck", e.target.value); renderCards(); };
+  document.getElementById("exo").onchange = e => { store.set("examOnly", e.target.checked); renderCards(); };
+  const box = document.getElementById("fcbox");
+  if(!pool.length){ box.innerHTML = `<div class="card">${!all.length ? "The flashcards are being prepared." : deck === "due" ? (watchedLabels.size ? "Nothing due right now. Come back tomorrow, or pick a video deck above." : "Watch a video first (90% of it), and its cards will appear here. Or pick a video deck above.") : "No cards here."}</div>`; return; }
+  pool.sort((a, b) => ((st[a.i]||{}).box||0) - ((st[b.i]||{}).box||0) || a.i - b.i);
+  const c = pool[0];
+  box.innerHTML = `<div class="fc" id="fc"><div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Video ${esc(c.video)}${c.exam?' <span class="badge exam">exam</span>':""}</div>${esc(c.front)}<div class="back" id="back" hidden>${esc(c.back)}</div></div></div>
+    <div class="controls" style="justify-content:center;margin-top:12px"><button id="no" hidden>I didn't know it</button><button id="yes" class="on" hidden>I knew it</button></div>`;
+  document.getElementById("fc").onclick = () => { document.getElementById("back").hidden = false; document.getElementById("no").hidden = false; document.getElementById("yes").hidden = false; };
+  const grade = ok => { const s = st[c.i] || {box: 0}; s.box = ok ? Math.min(s.box + 1, BOX_DAYS.length - 1) : 0;
+    s.next = ok ? now + BOX_DAYS[s.box] * 864e5 : now + 6e5; st[c.i] = s; store.set("cards", st); renderCards(); };
+  document.getElementById("no").onclick = () => grade(false); document.getElementById("yes").onclick = () => grade(true);
+}
+render();
+</script>
+</body>
+</html>

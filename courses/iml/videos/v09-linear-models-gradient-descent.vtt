@@ -1,0 +1,1760 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.748
+Welcome to Introduction to Machine Learning.
+
+00:00:02.748 --> 00:00:09.679
+This is lecture four, video nine: linear models, shattering with lines, convex functions, and gradient descent.
+
+00:00:09.679 --> 00:00:15.486
+The course turns here from trees to the model family that the rest of the course is built on.
+
+00:00:15.486 --> 00:00:17.547
+We go slowly and draw every step.
+
+00:00:17.547 --> 00:00:27.288
+Gradient descent is also one of the most examined topics, and the lecturer recommended solving an example by hand, so we will run several, number by number.
+
+00:00:28.288 --> 00:00:30.267
+Here is the question for today.
+
+00:00:30.267 --> 00:00:36.969
+A decision tree cuts the space with vertical and horizontal lines, but many real boundaries are diagonal.
+
+00:00:36.969 --> 00:00:40.416
+A linear model uses one straight, tilted line instead.
+
+00:00:40.416 --> 00:00:45.522
+There are infinitely many lines, like the infinitely many thresholds of a stump.
+
+00:00:45.522 --> 00:00:48.713
+So first: can we still learn from a finite sample?
+
+00:00:48.713 --> 00:00:50.628
+The VC dimension will say yes.
+
+00:00:50.628 --> 00:00:53.245
+And second: how do we find the best line?
+
+00:00:53.245 --> 00:00:55.160
+Trying every line is hopeless.
+
+00:00:55.160 --> 00:01:00.202
+Instead we stand at a point, look at the slope, and take a small step downhill.
+
+00:01:00.202 --> 00:01:05.117
+That is gradient descent, and the key question is how big the step should be.
+
+00:01:05.117 --> 00:01:07.096
+First we need convex functions.
+
+00:01:07.796 --> 00:01:08.600
+Where are we?
+
+00:01:08.600 --> 00:01:13.733
+Last time, in video eight, we studied trees, which ask about one feature at a time.
+
+00:01:13.733 --> 00:01:16.515
+Now we enter the linear stage of the roadmap.
+
+00:01:16.515 --> 00:01:23.132
+Our running example is still the patient with a temperature, now with a second measurement, the cough rate.
+
+00:01:23.832 --> 00:01:25.784
+First, trees from video seven.
+
+00:01:25.784 --> 00:01:33.656
+A decision tree asks a yes-or-no question about one feature at each node, such as: is the temperature below thirty-eight?
+
+00:01:33.656 --> 00:01:37.495
+Every cut is parallel to an axis, so the regions are boxes.
+
+00:01:37.495 --> 00:01:39.186
+We call that axis aligned.
+
+00:01:39.186 --> 00:01:49.921
+Recall that a hypothesis class, script H, is the pool of rules we choose from, and empirical risk minimization, ERM, picks the rule with the smallest training error.
+
+00:01:49.921 --> 00:01:56.232
+Trees are excellent when the data is axis aligned, and have a poor inductive bias when it is not.
+
+00:01:56.932 --> 00:01:59.429
+Second, the VC dimension from video six.
+
+00:01:59.429 --> 00:02:06.234
+A set of d points is shattered by a class if the class can produce all two to the power of d labelings of it.
+
+00:02:06.234 --> 00:02:10.604
+The VC dimension is the size of the largest set the class can shatter.
+
+00:02:10.604 --> 00:02:17.283
+To prove it equals d, show that some set of d points is shattered, and that no set of d plus one points is.
+
+00:02:17.283 --> 00:02:30.268
+The fundamental theorem says that a finite VC dimension means the class is PAC learnable, with a number of examples that grows like the VC dimension plus the log of one over delta, divided by epsilon squared.
+
+00:02:30.968 --> 00:02:34.045
+Third, the dot product, which we use all week.
+
+00:02:34.045 --> 00:02:37.658
+Take a vector of weights w and a vector of features x.
+
+00:02:37.658 --> 00:02:44.615
+Their dot product is the sum over i from one to d of w i times x i: multiply matching entries, then add.
+
+00:02:44.615 --> 00:02:45.752
+It is one number.
+
+00:02:45.752 --> 00:02:51.104
+A weight says how much a feature matters, and its sign says which way it pushes.
+
+00:02:51.804 --> 00:02:52.985
+A tiny example.
+
+00:02:52.985 --> 00:02:56.924
+Weights two and minus one, features four and five.
+
+00:02:56.924 --> 00:03:03.540
+Two times four is eight, minus one times five is minus five, and the total is three.
+
+00:03:04.240 --> 00:03:05.421
+Now the main idea.
+
+00:03:05.421 --> 00:03:11.853
+Imagine two classes of points with a diagonal gap between them: class one above, class zero below.
+
+00:03:11.853 --> 00:03:14.479
+This is the picture from slide fourteen.
+
+00:03:14.479 --> 00:03:17.104
+How would a decision tree separate them?
+
+00:03:17.804 --> 00:03:21.128
+A tree can only cut straight across or straight down.
+
+00:03:21.128 --> 00:03:25.580
+To follow a diagonal edge it must build a staircase of many small cuts.
+
+00:03:26.280 --> 00:03:29.062
+A single tilted line does the job in one cut.
+
+00:03:29.062 --> 00:03:35.122
+This is an oblique decision boundary, and the family of such rules is the linear hypothesis class.
+
+00:03:35.122 --> 00:03:44.520
+Everyday picture: a tree is like cutting a cake with a ruler held straight up and across, while a linear model is a knife you can tilt any way you like.
+
+00:03:45.220 --> 00:03:46.953
+Here is the precise idea.
+
+00:03:46.953 --> 00:03:52.637
+A linear rule is defined by a vector of weights w and a number b, called the bias.
+
+00:03:52.637 --> 00:03:57.212
+All the points where w dot x plus b equals zero form the boundary.
+
+00:03:57.212 --> 00:03:59.500
+In two dimensions that is a line.
+
+00:04:00.200 --> 00:04:03.573
+The boundary cuts the plane into two half-planes.
+
+00:04:03.573 --> 00:04:08.117
+On one side, w dot x plus b is positive, and we predict class one.
+
+00:04:08.117 --> 00:04:12.248
+On the other side it is negative, and we predict class zero.
+
+00:04:12.948 --> 00:04:20.017
+Geometrically, the weight vector w is an arrow perpendicular to the boundary, pointing toward the class one side.
+
+00:04:20.017 --> 00:04:24.084
+The bias b slides the line parallel to itself without turning it.
+
+00:04:24.784 --> 00:04:30.113
+With three features the boundary is a plane, and with d features it is a hyperplane.
+
+00:04:30.113 --> 00:04:36.520
+As the lecture stresses, a linear rule splits the world into exactly two halves, never three regions.
+
+00:04:37.220 --> 00:04:45.981
+In symbols, the hypothesis h with weights w and bias b gives one when w dot x plus b is greater than zero, and zero otherwise.
+
+00:04:45.981 --> 00:04:52.100
+The bold one with brackets is an indicator: it is one when the statement inside is true.
+
+00:04:52.800 --> 00:04:53.945
+A tiny example.
+
+00:04:53.945 --> 00:04:59.288
+Weights two and minus one, bias three, point x equal to four and five.
+
+00:04:59.288 --> 00:05:06.081
+Eight, minus five, plus three, is six, which is positive, so the rule predicts class one.
+
+00:05:06.081 --> 00:05:10.127
+We kept w and b separate, which is slightly annoying.
+
+00:05:10.127 --> 00:05:12.264
+The next slide removes that.
+
+00:05:12.964 --> 00:05:16.734
+To avoid carrying w and b around separately, we use a trick.
+
+00:05:16.734 --> 00:05:23.016
+Put a constant one in front of the feature vector, and put the bias b in front of the weight vector.
+
+00:05:23.016 --> 00:05:24.964
+That gives new, longer vectors.
+
+00:05:25.664 --> 00:05:32.339
+Now the dot product of the new vectors is b times one, plus w one x one, and so on.
+
+00:05:32.339 --> 00:05:34.832
+That is exactly w dot x plus b.
+
+00:05:35.532 --> 00:05:37.527
+Check with the same numbers.
+
+00:05:37.527 --> 00:05:43.512
+The new weights are three, two, minus one, and the new features are one, four, five.
+
+00:05:43.512 --> 00:05:47.217
+Three plus eight minus five is six, the same answer.
+
+00:05:47.217 --> 00:05:51.634
+The lecturer's words: it is just notation, it changes nothing.
+
+00:05:51.634 --> 00:05:58.260
+From now on, w dot x usually means the new vectors, with the bias hidden in the first weight.
+
+00:05:58.960 --> 00:06:01.602
+Now our running example, with two features.
+
+00:06:01.602 --> 00:06:07.193
+We want to diagnose pneumonia from the temperature t and the number of coughs per minute c.
+
+00:06:07.193 --> 00:06:08.483
+Sick means class one.
+
+00:06:08.483 --> 00:06:11.248
+Suppose a doctor gives us two rules of thumb.
+
+00:06:11.948 --> 00:06:18.091
+Rule one: if the temperature is above thirty-eight, the patient is sick, even with no cough at all.
+
+00:06:18.091 --> 00:06:22.124
+So the boundary should pass through the point thirty-eight, zero.
+
+00:06:22.824 --> 00:06:29.767
+Rule two: if the cough rate is above ten, the patient is sick, even with a normal temperature of thirty-six.
+
+00:06:29.767 --> 00:06:33.432
+So the boundary should also pass through thirty-six, ten.
+
+00:06:34.132 --> 00:06:41.801
+A straight line through both points is a linear rule: w zero plus w one times t plus w two times c.
+
+00:06:41.801 --> 00:06:43.660
+Now we find its weights.
+
+00:06:44.360 --> 00:06:51.022
+Plug the first point, thirty-eight and zero, into the rule and ask for the result to be zero.
+
+00:06:51.022 --> 00:06:58.472
+The cough weight w two is multiplied by zero and disappears: w zero plus thirty-eight w one equals zero.
+
+00:06:59.172 --> 00:07:08.700
+The second point, thirty-six and ten, gives a second equation: w zero plus thirty-six w one plus ten w two equals zero.
+
+00:07:09.400 --> 00:07:15.262
+That is two equations for three unknowns, so there is a whole family of answers.
+
+00:07:15.262 --> 00:07:17.387
+We choose w one equal to one.
+
+00:07:17.387 --> 00:07:19.878
+Then w zero is minus thirty-eight.
+
+00:07:19.878 --> 00:07:30.136
+The second equation becomes minus thirty-eight plus thirty-six plus ten w two equals zero, so ten w two is two, and w two is zero point two.
+
+00:07:30.836 --> 00:07:34.089
+So w is minus thirty-eight, one, zero point two.
+
+00:07:34.089 --> 00:07:41.340
+The slide itself says this can yield sensible results, but it is just guess work: we picked a line by hand.
+
+00:07:41.340 --> 00:07:44.660
+Learning will mean finding the weights from data.
+
+00:07:45.360 --> 00:07:49.140
+Worked example from the lecture: reading a linear rule.
+
+00:07:49.140 --> 00:07:57.870
+The weights minus thirty-eight, one, zero point two mean: w dot x equals minus thirty-eight plus t plus zero point two times c.
+
+00:07:57.870 --> 00:08:00.275
+The boundary is where this is zero.
+
+00:08:00.275 --> 00:08:05.568
+The upper right side, with high temperature or many coughs, is the sick side.
+
+00:08:06.268 --> 00:08:09.688
+Patient one: temperature thirty-seven, eight coughs.
+
+00:08:09.688 --> 00:08:17.975
+Minus thirty-eight plus thirty-seven plus zero point two times eight is minus one plus one point six, which is zero point six.
+
+00:08:17.975 --> 00:08:19.159
+Positive, so sick.
+
+00:08:19.159 --> 00:08:26.788
+Notice: the temperature alone is below the threshold of thirty-eight, but the coughs push the patient over the line.
+
+00:08:27.488 --> 00:08:31.024
+Patient two: temperature thirty-seven, no cough.
+
+00:08:31.024 --> 00:08:35.445
+Minus thirty-eight plus thirty-seven plus zero is minus one.
+
+00:08:35.445 --> 00:08:36.992
+Negative, so healthy.
+
+00:08:37.692 --> 00:08:38.420
+One detail.
+
+00:08:38.420 --> 00:08:47.821
+The point thirty-six, ten from rule two lies exactly on the boundary: the value is minus thirty-eight plus thirty-six plus two, which is zero.
+
+00:08:47.821 --> 00:08:53.580
+Zero is not greater than zero, so under the strict rule that patient is called healthy.
+
+00:08:54.280 --> 00:08:56.275
+A last remark from the slide.
+
+00:08:56.275 --> 00:09:02.052
+If we multiply all the weights by any positive number k, we get the same classifier.
+
+00:09:02.052 --> 00:09:08.104
+For example, k equal to five turns the weights into minus one hundred ninety, five, one.
+
+00:09:08.804 --> 00:09:10.265
+Check with patient one.
+
+00:09:10.265 --> 00:09:14.967
+Minus one hundred ninety plus five times thirty-seven plus eight is three.
+
+00:09:14.967 --> 00:09:19.860
+That is five times the old zero point six, with the same sign, so still sick.
+
+00:09:19.860 --> 00:09:25.006
+Only the sign matters, so the weights are determined only up to a positive scale.
+
+00:09:25.006 --> 00:09:28.628
+This is why two equations were enough for three unknowns.
+
+00:09:29.328 --> 00:09:33.672
+Linear is not always the right choice, and the lecturer made this point.
+
+00:09:33.672 --> 00:09:40.792
+Suppose a patient is sick only when the temperature is above thirty-six and the cough rate is above ten, both at once.
+
+00:09:40.792 --> 00:09:44.472
+The healthy patients then form an L-shape around that corner.
+
+00:09:45.172 --> 00:09:51.196
+A tree solves this with just two cuts, and its axis aligned structure matches the data exactly.
+
+00:09:51.896 --> 00:09:53.834
+But no straight line works here.
+
+00:09:53.834 --> 00:09:57.771
+Take two sick points and two healthy points whose segments cross.
+
+00:09:57.771 --> 00:10:07.582
+A half-plane containing both sick points contains the whole segment between them, and likewise for the healthy pair, so the crossing point would need both labels.
+
+00:10:07.582 --> 00:10:11.942
+The lesson: choose the hypothesis class by what you know about the data.
+
+00:10:11.942 --> 00:10:16.424
+Diagonal boundaries favour linear models, box-shaped regions favour trees.
+
+00:10:17.124 --> 00:10:18.235
+Here is a question.
+
+00:10:18.235 --> 00:10:27.358
+With the weights minus thirty-eight, one, zero point two, what does the rule predict for a patient with temperature thirty-six and twelve coughs per minute?
+
+00:10:27.358 --> 00:10:29.580
+Pause the video if you need more time.
+
+00:10:34.580 --> 00:10:39.924
+Compute minus thirty-eight plus thirty-six plus zero point two times twelve.
+
+00:10:39.924 --> 00:10:45.479
+Zero point two times twelve is two point four, so the total is zero point four.
+
+00:10:45.479 --> 00:10:48.503
+That is above zero, so the patient is sick.
+
+00:10:48.503 --> 00:10:49.628
+The answer is B.
+
+00:10:50.328 --> 00:10:52.325
+How do we learn a linear model?
+
+00:10:52.325 --> 00:10:53.936
+There are two challenges.
+
+00:10:53.936 --> 00:10:57.028
+First: can we learn from a finite sample at all?
+
+00:10:57.028 --> 00:11:03.599
+There are infinitely many lines, so the counting argument from week one is useless, as with the stump.
+
+00:11:03.599 --> 00:11:08.752
+Second: how do we find the empirical risk minimizer among infinitely many lines?
+
+00:11:08.752 --> 00:11:10.234
+We cannot try them all.
+
+00:11:10.234 --> 00:11:13.648
+The VC dimension answers the first, and we do it now.
+
+00:11:13.648 --> 00:11:16.032
+The second needs convex optimization.
+
+00:11:16.732 --> 00:11:19.922
+Start with the VC dimension of lines in the plane.
+
+00:11:19.922 --> 00:11:23.432
+The short answer to challenge one is yes, we can learn.
+
+00:11:23.432 --> 00:11:26.686
+The question is how many points a line can shatter.
+
+00:11:26.686 --> 00:11:28.855
+Take three points not on one line.
+
+00:11:28.855 --> 00:11:34.661
+Here are the first four of the eight labelings: all zero, one point labeled one, and so on.
+
+00:11:34.661 --> 00:11:40.276
+For each, a line, shown in orange, puts the ones on one side and the zeros on the other.
+
+00:11:40.976 --> 00:11:42.742
+Here are all eight labelings.
+
+00:11:42.742 --> 00:11:46.335
+Each has a green frame and an orange line that produces it.
+
+00:11:46.335 --> 00:11:52.304
+So lines shatter these three points, and the VC dimension of lines in the plane is at least three.
+
+00:11:53.004 --> 00:11:54.068
+Now four points.
+
+00:11:54.068 --> 00:11:59.788
+We must show that every set of four points has some labeling that no line can produce.
+
+00:11:59.788 --> 00:12:01.251
+There are three cases.
+
+00:12:01.251 --> 00:12:06.572
+First, the four points form a convex quadrilateral, say the corners of a square.
+
+00:12:06.572 --> 00:12:10.629
+Label one diagonal with one and the other diagonal with zero.
+
+00:12:10.629 --> 00:12:14.220
+The two diagonals cross, so no line can separate them.
+
+00:12:14.920 --> 00:12:19.517
+Second case: one point lies inside the triangle formed by the other three.
+
+00:12:19.517 --> 00:12:23.120
+Label the three outer points one and the inner point zero.
+
+00:12:23.120 --> 00:12:31.072
+Any half-plane holding the three outer points also holds the whole triangle, including the inner point, so it cannot be cut off.
+
+00:12:31.772 --> 00:12:34.962
+Third case: three of the points lie on one line.
+
+00:12:34.962 --> 00:12:37.288
+Label them one, zero, one along it.
+
+00:12:37.288 --> 00:12:41.541
+A line can cross the middle one only once, so it cannot do that.
+
+00:12:41.541 --> 00:12:50.114
+The lecturer remarked: three collinear points that cannot be labeled plus, minus, plus do NOT contradict a VC dimension of three.
+
+00:12:50.114 --> 00:12:56.228
+To show it is at least three, one shattered set of three points is enough, and we found one.
+
+00:12:56.928 --> 00:13:00.181
+So in the plane the VC dimension of lines is three.
+
+00:13:00.181 --> 00:13:04.199
+In general, for linear models in d dimensions it is d plus one.
+
+00:13:04.199 --> 00:13:09.492
+The class is infinite, yet its VC dimension is finite, and that makes it learnable.
+
+00:13:09.492 --> 00:13:19.824
+Now we prove d plus one with the two-part recipe from video six: first a shattered set of d plus one points exists, then no set of d plus two points is shattered.
+
+00:13:20.524 --> 00:13:21.789
+Lower bound first.
+
+00:13:21.789 --> 00:13:29.798
+Take d plus one points: the origin, and the d unit vectors, each with a one in one coordinate and zeros elsewhere.
+
+00:13:29.798 --> 00:13:35.068
+For d equal to two, these are the points zero zero, one zero, and zero one.
+
+00:13:35.768 --> 00:13:39.327
+Pick any labeling, written with plus one and minus one.
+
+00:13:39.327 --> 00:13:45.152
+For example: plus one at the origin, minus one at the first point, plus one at the second.
+
+00:13:45.852 --> 00:13:55.369
+The recipe builds the line straight from the labels: the bias b is the label of the origin, and each weight w i is twice the label y i.
+
+00:13:55.369 --> 00:13:59.035
+Here b is one, w one is minus two, and w two is two.
+
+00:13:59.035 --> 00:14:07.212
+The line is minus two x one plus two x two plus one equals zero, and it puts plus, minus, plus on the correct sides.
+
+00:14:07.912 --> 00:14:14.437
+In general dimension d, the points are the origin x zero and the unit vectors e one up to e d.
+
+00:14:14.437 --> 00:14:16.451
+There are d plus one of them.
+
+00:14:16.451 --> 00:14:20.824
+Let the labels be y zero up to y d, each plus one or minus one.
+
+00:14:21.524 --> 00:14:27.356
+Choose the bias b equal to y zero, and each weight w i equal to two times y i.
+
+00:14:28.056 --> 00:14:35.144
+At the origin, the dot product with w is zero, so the value is just b, which is y zero.
+
+00:14:35.144 --> 00:14:36.692
+Its sign is y zero.
+
+00:14:36.692 --> 00:14:37.344
+Correct.
+
+00:14:38.044 --> 00:14:44.032
+At the point e i, the dot product is w i, which is two y i, plus b, which is y zero.
+
+00:14:44.032 --> 00:14:49.521
+Two y i has size two and y zero has size one, so the sum has the sign of y i.
+
+00:14:49.521 --> 00:14:50.519
+Correct again.
+
+00:14:50.519 --> 00:14:59.572
+All two to the power of d plus one labelings are realized, so the set is shattered and the VC dimension is at least d plus one.
+
+00:15:00.272 --> 00:15:04.476
+Now the upper bound: no set of d plus two points can be shattered.
+
+00:15:04.476 --> 00:15:12.501
+The key tool is Radon's theorem: any d plus two points in d dimensions split into two groups whose convex hulls share a point.
+
+00:15:12.501 --> 00:15:19.380
+The hull of a group is everything between its points: a segment for two points, a filled triangle for three.
+
+00:15:19.380 --> 00:15:21.992
+Label one group plus and the other minus.
+
+00:15:21.992 --> 00:15:29.571
+A half-space with the first group on its plus side has its whole hull there, so the shared point z is on the plus side.
+
+00:15:29.571 --> 00:15:34.348
+But the same half-space puts the second group, and so z, on the minus side.
+
+00:15:34.348 --> 00:15:35.240
+Contradiction.
+
+00:15:35.940 --> 00:15:39.986
+For d equal to two this is exactly the four-point picture.
+
+00:15:39.986 --> 00:15:44.939
+Case one: four points in convex position, like the corners of a square.
+
+00:15:44.939 --> 00:15:53.100
+Split them into the two diagonals: diagonal one is group A, labeled plus, and diagonal two is group B, labeled minus.
+
+00:15:53.800 --> 00:15:58.331
+The hulls are the two diagonal segments, and they cross at a point z.
+
+00:15:58.331 --> 00:16:09.494
+A line that holds the plus diagonal on its plus side has z on its plus side, and the same line holds the minus diagonal on its minus side, which puts z on its minus side.
+
+00:16:09.494 --> 00:16:10.216
+Impossible.
+
+00:16:10.916 --> 00:16:14.889
+Case two: one point inside the triangle of the other three.
+
+00:16:14.889 --> 00:16:20.679
+Group A is the triangle, labeled plus, and group B is the inside point, labeled minus.
+
+00:16:20.679 --> 00:16:24.585
+The hull of A contains B itself, so z is the inside point.
+
+00:16:24.585 --> 00:16:27.413
+Collinear points are handled the same way.
+
+00:16:27.413 --> 00:16:33.136
+So no four points in the plane can be shattered, and in general no d plus two points.
+
+00:16:33.136 --> 00:16:37.580
+Together: the VC dimension of linear models is exactly d plus one.
+
+00:16:38.280 --> 00:16:40.377
+What does this mean in practice?
+
+00:16:40.377 --> 00:16:46.014
+When the classes can be separated by a line, as in figure A, a linear model fits them.
+
+00:16:46.014 --> 00:16:48.504
+We say the data is linearly separable.
+
+00:16:49.204 --> 00:16:54.804
+In figure B, one class sits inside a circle of the other, and no line separates them.
+
+00:16:54.804 --> 00:17:02.908
+The lecture's summary: the class is infinite, but gives a very strong inductive bias, and its expressivity is very limited.
+
+00:17:02.908 --> 00:17:09.892
+Still, it is probably the most useful model class there is: simple, fast, and good when features are rich.
+
+00:17:10.592 --> 00:17:15.410
+Challenge one is now settled, with the fundamental theorem from video six.
+
+00:17:15.410 --> 00:17:24.656
+The number of examples needed grows like the VC dimension plus the log of one over delta, divided by epsilon squared, up to a constant factor.
+
+00:17:25.356 --> 00:17:26.473
+A concrete feel.
+
+00:17:26.473 --> 00:17:29.128
+Ten features give VC dimension eleven.
+
+00:17:29.128 --> 00:17:35.623
+With delta zero point zero five and epsilon zero point one, the log of twenty is about three.
+
+00:17:35.623 --> 00:17:43.515
+Eleven plus three is fourteen, divided by zero point zero one: about fourteen hundred examples, up to a constant.
+
+00:17:43.515 --> 00:17:49.452
+The sample size grows linearly with the number of features, which is very reasonable.
+
+00:17:50.152 --> 00:17:51.108
+Pause question.
+
+00:17:51.108 --> 00:17:58.313
+What is the VC dimension of linear classifiers in three dimensions, that is, planes in space with three features?
+
+00:17:58.313 --> 00:18:00.736
+Pause the video if you need more time.
+
+00:18:05.736 --> 00:18:10.216
+The VC dimension of linear models in d dimensions is d plus one.
+
+00:18:10.216 --> 00:18:12.736
+With d equal to three, that is four.
+
+00:18:12.736 --> 00:18:18.056
+The origin and the three unit vectors are shattered, and no five points are.
+
+00:18:18.056 --> 00:18:19.176
+The answer is B.
+
+00:18:19.876 --> 00:18:22.972
+Challenge two: how do we find the best line?
+
+00:18:22.972 --> 00:18:25.787
+We need a new idea, convex optimization.
+
+00:18:25.787 --> 00:18:32.332
+The picture on the slide: a convex function is a single bowl, with one valley and one bottom.
+
+00:18:33.032 --> 00:18:35.891
+A non-convex function can have several valleys.
+
+00:18:35.891 --> 00:18:37.837
+Imagine a ball rolling downhill.
+
+00:18:37.837 --> 00:18:40.453
+In a bowl it always ends at the one bottom.
+
+00:18:40.453 --> 00:18:48.056
+With two valleys it may get stuck in the local minimum on the left, while the global minimum, the real best, is on the right.
+
+00:18:48.756 --> 00:18:55.164
+Here is the precise definition, from slide twenty-four, using the function w squared as a picture.
+
+00:18:55.864 --> 00:18:59.361
+Pick two points on the graph, here at minus one and two.
+
+00:18:59.361 --> 00:19:02.608
+The straight segment between them is called a chord.
+
+00:19:03.308 --> 00:19:11.505
+Halfway between them, the curve is at zero point two five, while the chord is at the average of the two heights, two point five.
+
+00:19:11.505 --> 00:19:13.362
+The chord is above the curve.
+
+00:19:13.362 --> 00:19:17.204
+A function is convex if this holds for every pair of points.
+
+00:19:17.904 --> 00:19:32.212
+In symbols: for every two points w one and w two, and every t between zero and one, L of t w one plus one minus t times w two is at most t times L of w one plus one minus t times L of w two.
+
+00:19:32.212 --> 00:19:36.580
+The left side is the curve at a mixture of the two points.
+
+00:19:36.580 --> 00:19:38.689
+The right side is the chord.
+
+00:19:38.689 --> 00:19:41.400
+With t one half, it is the midpoint.
+
+00:19:42.100 --> 00:19:48.353
+With w squared, minus one, two, and t one half, the mixture point is zero point five.
+
+00:19:48.353 --> 00:19:57.548
+The left side is zero point two five, and the right side is a half times one plus a half times four, which is two point five.
+
+00:19:57.548 --> 00:19:57.916
+True.
+
+00:19:58.616 --> 00:20:11.610
+For a function of one variable that can be differentiated twice, there is a shortcut: it is convex exactly when the second derivative is never negative, meaning the curve always bends upward.
+
+00:20:11.610 --> 00:20:14.604
+For w squared, the second derivative is two.
+
+00:20:14.604 --> 00:20:15.080
+Convex.
+
+00:20:15.780 --> 00:20:18.855
+Worked example two: the absolute value of w.
+
+00:20:18.855 --> 00:20:20.042
+The graph is a V.
+
+00:20:20.042 --> 00:20:26.331
+At zero it has a corner, so there is no second derivative there and we use the chord test.
+
+00:20:26.331 --> 00:20:34.926
+Between minus one and two the midpoint is at zero point five: the curve is zero point five and the chord is one point five.
+
+00:20:34.926 --> 00:20:39.468
+Every chord sits above the V, so it is convex, though not smooth.
+
+00:20:40.168 --> 00:20:41.862
+Example three: w cubed.
+
+00:20:41.862 --> 00:20:46.060
+Take minus one and zero, with heights minus one and zero.
+
+00:20:46.060 --> 00:20:55.341
+At the midpoint, minus zero point five, the curve is minus zero point one two five, but the chord is at minus zero point five.
+
+00:20:55.341 --> 00:21:00.202
+The chord is below the curve, so the inequality fails: not convex.
+
+00:21:00.202 --> 00:21:05.800
+The second derivative test agrees: six w is negative whenever w is negative.
+
+00:21:06.500 --> 00:21:09.851
+Example four: w squared minus one, all squared.
+
+00:21:09.851 --> 00:21:14.272
+It has two valleys, at minus one and one, both at height zero.
+
+00:21:14.272 --> 00:21:21.901
+The chord between them is flat at height zero, but at w equal to zero the curve is at one, above the chord.
+
+00:21:21.901 --> 00:21:24.825
+The chord is below the curve: not convex.
+
+00:21:24.825 --> 00:21:33.452
+The second derivative, twelve w squared minus four, is negative whenever w is within about zero point five eight of zero.
+
+00:21:34.152 --> 00:21:36.393
+Let's put the test in one place.
+
+00:21:36.393 --> 00:21:44.728
+A function is convex if no chord lies below its graph, or, in one variable, if the second derivative is never negative.
+
+00:21:44.728 --> 00:21:48.160
+W squared and the absolute value of w are convex.
+
+00:21:48.160 --> 00:21:51.662
+W cubed and w squared minus one, squared, are not.
+
+00:21:51.662 --> 00:22:01.887
+The big payoff: in a convex function every local minimum is a global minimum, so a method that slides downhill cannot get stuck in a wrong valley.
+
+00:22:01.887 --> 00:22:06.790
+Important for the exam: you may be asked whether a function is convex.
+
+00:22:06.790 --> 00:22:13.584
+Older exams ask exactly this, with the second derivative or Hessian test, which we practise next.
+
+00:22:14.284 --> 00:22:15.200
+Pause question.
+
+00:22:15.200 --> 00:22:19.717
+Which of these functions of one variable is convex on the whole real line?
+
+00:22:19.717 --> 00:22:22.036
+Pause the video if you need more time.
+
+00:22:27.036 --> 00:22:34.933
+The absolute value of w is convex, and w squared is convex, and the sum of two convex functions is convex.
+
+00:22:34.933 --> 00:22:36.348
+So the answer is C.
+
+00:22:36.348 --> 00:22:45.660
+W cubed and w squared minus one squared fail the chord test, and minus w squared has a negative second derivative, minus two.
+
+00:22:46.360 --> 00:22:48.006
+Let's refresh what we need.
+
+00:22:48.006 --> 00:22:55.201
+For a function f of several variables, the gradient is the vector of partial derivatives, one slope for each variable.
+
+00:22:55.201 --> 00:23:00.628
+A partial derivative is the slope when you change one variable and keep the others fixed.
+
+00:23:00.628 --> 00:23:04.531
+The gradient points in the direction of steepest ascent, uphill.
+
+00:23:04.531 --> 00:23:05.872
+We prove that shortly.
+
+00:23:06.572 --> 00:23:09.141
+A tiny example from recitation one.
+
+00:23:09.141 --> 00:23:17.804
+For x squared plus x y plus three y squared, the partial derivative in x is two x plus y, and in y it is x plus six y.
+
+00:23:18.504 --> 00:23:22.399
+At the point one, two, the gradient is four and thirteen.
+
+00:23:22.399 --> 00:23:29.232
+Moving in y changes f much faster than moving in x, so the steepest uphill direction leans toward y.
+
+00:23:29.932 --> 00:23:35.076
+Recitation two builds a small toolbox for recognizing convex functions.
+
+00:23:35.076 --> 00:23:36.453
+First, convex sets.
+
+00:23:36.453 --> 00:23:43.699
+A set S is convex if for any two points x and y in S, the whole segment between them stays inside S.
+
+00:23:43.699 --> 00:23:45.438
+The left blob is convex.
+
+00:23:45.438 --> 00:23:52.828
+Sets matter because a function can only be convex if its domain, where it is defined, is a convex set.
+
+00:23:53.528 --> 00:23:55.510
+The right shape is not convex.
+
+00:23:55.510 --> 00:24:01.256
+Take x and y at the two tips: the segment between them leaves the set, through the gap.
+
+00:24:01.956 --> 00:24:11.187
+In symbols: for every x and y in S, and every alpha between zero and one, the mixture alpha x plus one minus alpha times y is in S.
+
+00:24:11.187 --> 00:24:16.260
+As alpha goes from one to zero, it slides from x to y along the segment.
+
+00:24:16.960 --> 00:24:21.804
+Example: the unit ball, all vectors whose norm is at most one, is convex.
+
+00:24:21.804 --> 00:24:23.463
+Take u and v in the ball.
+
+00:24:23.463 --> 00:24:30.232
+The norm of the mixture is at most the sum of the norms of the two pieces, by the triangle inequality.
+
+00:24:30.932 --> 00:24:33.249
+Pull the non-negative scalars out.
+
+00:24:33.249 --> 00:24:39.585
+Both norms are at most one, so the total is at most alpha plus one minus alpha, which is one.
+
+00:24:39.585 --> 00:24:41.697
+The mixture is inside the ball.
+
+00:24:41.697 --> 00:24:43.196
+So the ball is convex.
+
+00:24:43.896 --> 00:24:47.091
+Theorem: convexity survives three operations.
+
+00:24:47.091 --> 00:24:51.776
+One: the intersection of convex sets, shown as the orange overlap.
+
+00:24:51.776 --> 00:24:58.094
+A segment between two points of the overlap lies in both sets, so it lies in the overlap.
+
+00:24:58.094 --> 00:25:04.057
+Two: the vector sum of two convex sets, C one plus C two, all sums c one plus c two.
+
+00:25:04.057 --> 00:25:07.536
+Three: scaling a convex set by any number lambda.
+
+00:25:08.236 --> 00:25:09.697
+A proof for the sum.
+
+00:25:09.697 --> 00:25:12.618
+Take two points of the sum set, v and u.
+
+00:25:12.618 --> 00:25:16.780
+Each splits into a part from C one and a part from C two.
+
+00:25:17.480 --> 00:25:20.641
+Mixing v and u mixes the parts separately.
+
+00:25:20.641 --> 00:25:26.136
+The first bracket is a mixture of two points of C one, so it is in C one.
+
+00:25:26.136 --> 00:25:27.868
+The second is in C two.
+
+00:25:27.868 --> 00:25:30.352
+Their sum is in C one plus C two.
+
+00:25:30.352 --> 00:25:30.728
+Done.
+
+00:25:31.428 --> 00:25:32.919
+Now convex functions.
+
+00:25:32.919 --> 00:25:35.545
+Recitation two lists the common ones.
+
+00:25:35.545 --> 00:25:38.242
+First, e to the a x, for every real a.
+
+00:25:38.242 --> 00:25:43.210
+Its second derivative is a squared times e to the a x, never negative.
+
+00:25:43.210 --> 00:25:49.031
+Second, x to the power a on x at least zero, for a at least one or a at most zero.
+
+00:25:49.031 --> 00:25:55.348
+Its second derivative, a times a minus one times x to the a minus two, is never negative.
+
+00:25:55.348 --> 00:26:01.452
+For a between zero and one, like the square root, the function is concave, not convex.
+
+00:26:02.152 --> 00:26:07.751
+Third, an affine map, A x plus b, is both convex and concave: a straight line.
+
+00:26:07.751 --> 00:26:11.125
+Fourth, the L p norm, for every p at least one.
+
+00:26:11.125 --> 00:26:17.514
+For p equal to one it is the sum of absolute values, for p equal to two the usual length.
+
+00:26:17.514 --> 00:26:23.184
+A slide error to note: the formula must contain absolute values of the entries.
+
+00:26:23.184 --> 00:26:25.984
+For p below one the norm is not convex.
+
+00:26:26.684 --> 00:26:31.066
+These rules combine convex functions into new convex functions.
+
+00:26:31.066 --> 00:26:38.021
+One: a non-negative combination of convex functions, such as x squared plus the absolute value of x.
+
+00:26:38.021 --> 00:26:42.125
+Two: the supremum, the upper envelope, of convex functions.
+
+00:26:42.125 --> 00:26:47.828
+For example, the maximum of x one up to x d is convex, because each x i is linear.
+
+00:26:48.528 --> 00:26:53.909
+Three: if h is convex and non-decreasing and g is convex, then h of g is convex.
+
+00:26:53.909 --> 00:26:56.061
+For example, e to the norm of x.
+
+00:26:56.061 --> 00:27:00.971
+Four: the same with k inner functions, h non-decreasing in each argument.
+
+00:27:00.971 --> 00:27:10.051
+A caveat: x squared as the outer function is not non-decreasing on all the reals, so the rule does not directly cover the norm squared.
+
+00:27:10.051 --> 00:27:16.104
+It still holds, because the norm is never negative, and x squared is non-decreasing there.
+
+00:27:16.804 --> 00:27:19.887
+A useful application, needed in video ten.
+
+00:27:19.887 --> 00:27:24.365
+The squared error of one example is w dot x minus y, squared.
+
+00:27:24.365 --> 00:27:30.237
+Its matrix of second derivatives, the Hessian, is two times x times x transpose.
+
+00:27:30.237 --> 00:27:38.092
+The recitation's example is similar: the Hessian of the norm of A x minus y, squared, is two A transpose A.
+
+00:27:38.792 --> 00:27:46.307
+For any direction v, v transpose times that matrix times v equals two times x dot v, squared, never negative.
+
+00:27:46.307 --> 00:27:50.582
+So the matrix is positive semidefinite and the loss is convex.
+
+00:27:50.582 --> 00:27:57.477
+The mean squared error is an average of such terms, a non-negative combination, so it is convex too.
+
+00:27:57.477 --> 00:28:03.200
+A linear model with squared loss has one bottom, and gradient descent will find it.
+
+00:28:03.900 --> 00:28:10.383
+Now the theorem we used all along: in a convex function, every local minimum is a global minimum.
+
+00:28:10.383 --> 00:28:12.389
+The proof is by contradiction.
+
+00:28:12.389 --> 00:28:17.268
+Suppose x is a local minimum, but some other point y has a smaller value.
+
+00:28:17.968 --> 00:28:23.199
+By convexity, the value at the mixture is at most the same mixture of the values.
+
+00:28:23.199 --> 00:28:28.882
+And because f of y is smaller than f of x, that mixture is strictly smaller than f of x.
+
+00:28:28.882 --> 00:28:31.336
+This holds for every alpha above zero.
+
+00:28:32.036 --> 00:28:33.982
+Now let alpha shrink to zero.
+
+00:28:33.982 --> 00:28:39.620
+The mixture gets arbitrarily close to x, and it always has a strictly smaller value.
+
+00:28:39.620 --> 00:28:41.700
+So x cannot be a local minimum.
+
+00:28:41.700 --> 00:28:42.640
+Contradiction.
+
+00:28:42.640 --> 00:28:50.492
+Important for the exam: this is exactly why gradient descent on a convex function cannot get stuck in a wrong valley.
+
+00:28:51.192 --> 00:28:53.049
+Two more characterizations.
+
+00:28:53.049 --> 00:28:54.699
+First, with derivatives.
+
+00:28:54.699 --> 00:29:05.976
+Take f of x equals x squared and its tangent line at v equals one: the tangent is y equals f of one plus f prime of one times x minus one, which is two x minus one.
+
+00:29:06.676 --> 00:29:11.543
+For a convex function the curve always lies above each of its tangent lines.
+
+00:29:11.543 --> 00:29:18.268
+At u equal to minus one point five, the curve is at two point two five, and the tangent is at minus four.
+
+00:29:18.968 --> 00:29:30.848
+In symbols, for a differentiable function of one variable: f is convex exactly when f of u is at least f of v plus f prime of v times u minus v, for all u and v.
+
+00:29:31.548 --> 00:29:38.340
+For several variables, the gradient replaces the slope, and the dot product replaces the multiplication.
+
+00:29:39.040 --> 00:29:39.987
+A consequence.
+
+00:29:39.987 --> 00:29:46.484
+If the gradient at v is zero, the extra term vanishes, so f of u is at least f of v for every u.
+
+00:29:46.484 --> 00:29:51.695
+A stationary point of a convex differentiable function is a global minimizer.
+
+00:29:51.695 --> 00:29:54.808
+Setting the gradient to zero finds the answer.
+
+00:29:55.508 --> 00:29:57.782
+Second, with second derivatives.
+
+00:29:57.782 --> 00:30:05.527
+For one variable, a twice differentiable f is convex exactly when f double prime is at least zero everywhere.
+
+00:30:05.527 --> 00:30:15.405
+For several variables, the Hessian, the matrix of all second derivatives, must be positive semidefinite: all its eigenvalues at least zero.
+
+00:30:15.405 --> 00:30:18.887
+Example: x squared plus x y plus three y squared.
+
+00:30:18.887 --> 00:30:22.724
+The Hessian is the constant matrix two, one, one, six.
+
+00:30:23.424 --> 00:30:29.012
+Its trace is eight and its determinant is two times six minus one, which is eleven.
+
+00:30:29.012 --> 00:30:40.928
+So the eigenvalues solve lambda squared minus eight lambda plus eleven, which gives four plus or minus the square root of five: about six point two four and one point seven six.
+
+00:30:40.928 --> 00:30:44.496
+Both are positive, so the function is convex, a bowl.
+
+00:30:45.196 --> 00:30:47.949
+Now two examples that older exams ask.
+
+00:30:47.949 --> 00:30:55.265
+The function x times y has the Hessian zero, one, one, zero, with eigenvalues plus one and minus one.
+
+00:30:55.265 --> 00:31:02.509
+One is negative, so x y is not convex; along the direction one, minus one it equals minus t squared.
+
+00:31:02.509 --> 00:31:08.449
+The function x squared plus six y squared has the Hessian two, zero, zero, twelve.
+
+00:31:08.449 --> 00:31:12.143
+Both eigenvalues are non-negative, so it is convex.
+
+00:31:12.143 --> 00:31:16.924
+Important for the exam: this exact pair appeared in an older exam.
+
+00:31:17.624 --> 00:31:18.901
+Now the real topic.
+
+00:31:18.901 --> 00:31:26.158
+Optimization means finding the input with the best output: w star is the argument that minimizes the loss L.
+
+00:31:26.158 --> 00:31:34.088
+Recitation five motivates it: the loss measures how bad a model is on the training set, and we want the smallest risk.
+
+00:31:34.088 --> 00:31:39.464
+Sometimes that is easy, as in linear regression next video, but often it is not.
+
+00:31:40.164 --> 00:31:48.908
+For a tiny problem like minimizing w minus one, squared, calculus is enough: differentiate, set to zero, and get w star equal to one.
+
+00:31:48.908 --> 00:31:57.324
+But the lecturer stressed that we look for a general method, because later we meet functions that cannot be solved analytically.
+
+00:31:58.024 --> 00:32:00.491
+The simplest approach is brute force.
+
+00:32:00.491 --> 00:32:06.160
+Quantize each weight to a grid of B values, try every combination, and keep the best.
+
+00:32:06.860 --> 00:32:07.729
+Two problems.
+
+00:32:07.729 --> 00:32:10.471
+First, the answer is limited by the grid.
+
+00:32:10.471 --> 00:32:16.824
+Here the true minimum is at one point five, but we only test whole numbers, so we never see it.
+
+00:32:16.824 --> 00:32:22.308
+The lecturer's remark: maybe one point five is the minimum and we did not test it.
+
+00:32:22.308 --> 00:32:28.460
+Second, the cost: with d weights and B values each, there are B to the power d combinations.
+
+00:32:29.160 --> 00:32:37.798
+With a hundred values per weight, one weight costs a hundred evaluations, two weights ten thousand, and ten weights ten to the power twenty.
+
+00:32:37.798 --> 00:32:40.204
+Modern models have millions of weights.
+
+00:32:40.204 --> 00:32:43.536
+Brute force is hopeless: exponential in the dimension.
+
+00:32:44.236 --> 00:32:47.799
+The better idea, from slide twenty-eight: use the slope.
+
+00:32:47.799 --> 00:32:52.951
+Picture a bowl: the horizontal axis is the weight, the vertical axis is the cost.
+
+00:32:52.951 --> 00:32:56.132
+Start at some initial weight, which can be random.
+
+00:32:56.132 --> 00:33:02.812
+The everyday picture is a hiker in fog who cannot see the valley but can feel the slope under their feet.
+
+00:33:03.512 --> 00:33:08.222
+At the current point, compute the gradient, the slope of the tangent line.
+
+00:33:08.222 --> 00:33:13.568
+Here the slope is positive: the cost rises to the right, so downhill is to the left.
+
+00:33:14.268 --> 00:33:20.177
+So move in the direction opposite to the gradient, a small step, and repeat from the new point.
+
+00:33:20.177 --> 00:33:22.666
+The steps lead down to the minimum cost.
+
+00:33:22.666 --> 00:33:24.096
+That is the whole idea.
+
+00:33:24.096 --> 00:33:26.460
+The details are the size of each step.
+
+00:33:27.160 --> 00:33:29.194
+Why does the gradient point uphill?
+
+00:33:29.194 --> 00:33:30.705
+Take any unit direction u.
+
+00:33:30.705 --> 00:33:41.224
+The rate at which f changes when we move along u equals the dot product of the gradient with u, which is the length of the gradient times the cosine of the angle theta between them.
+
+00:33:41.924 --> 00:33:47.570
+The cosine is largest when theta is zero, so moving along the gradient goes up fastest.
+
+00:33:47.570 --> 00:33:55.229
+It is smallest, minus one, when theta is one hundred eighty degrees, so moving against the gradient goes down fastest.
+
+00:33:55.229 --> 00:33:58.604
+That is why gradient descent subtracts the gradient.
+
+00:33:58.604 --> 00:34:07.820
+Geometrically, the gradient holds the d slopes of the tangent, one per axis, as the recitation's picture of the tangent at x equals one shows.
+
+00:34:08.520 --> 00:34:13.854
+Check with the earlier example, where the gradient at one, two is four, thirteen.
+
+00:34:13.854 --> 00:34:26.498
+Moving along x gives rate four, along y gives thirteen, and along the gradient direction gives the length of the gradient, the square root of one hundred eighty-five, about thirteen point six.
+
+00:34:26.498 --> 00:34:27.288
+The largest.
+
+00:34:27.988 --> 00:34:34.105
+First attempt, slide twenty-nine: always move the same distance in the downhill direction.
+
+00:34:34.105 --> 00:34:40.494
+The new w is the old w minus alpha times the sign of the gradient, which is plus or minus one.
+
+00:34:40.494 --> 00:34:43.756
+Slide twenty-nine says plainly: not a good idea.
+
+00:34:44.456 --> 00:34:48.817
+The example is L of w equals w squared, with gradient two w.
+
+00:34:48.817 --> 00:34:54.704
+The slide does not write the step size, but its table shows it is zero point one.
+
+00:34:55.404 --> 00:35:02.330
+Start at w equal to one: the loss is one, the gradient is two, so we move to zero point nine.
+
+00:35:02.330 --> 00:35:07.692
+Then zero point eight, zero point seven, and so on, one tenth at a time.
+
+00:35:08.392 --> 00:35:13.920
+After ten steps we land exactly on zero, where the gradient is zero and we stop.
+
+00:35:13.920 --> 00:35:20.346
+It worked, but only because the start, one, is an exact multiple of the step, zero point one.
+
+00:35:20.346 --> 00:35:23.456
+As the lecturer said, this is the lucky case.
+
+00:35:23.456 --> 00:35:24.976
+Now a different start.
+
+00:35:25.676 --> 00:35:28.980
+Slide thirty: start at zero point nine five.
+
+00:35:28.980 --> 00:35:36.788
+The same rule gives zero point eight five, zero point seven five, and so on, in steps of zero point one.
+
+00:35:37.488 --> 00:35:45.167
+At step ten we are at zero point zero five, and the next step jumps to minus zero point zero five, past the minimum.
+
+00:35:45.167 --> 00:35:48.345
+Then back to plus zero point zero five, forever.
+
+00:35:48.345 --> 00:35:51.919
+We never reach zero, even though the gradient is tiny.
+
+00:35:51.919 --> 00:35:54.964
+The moral: a constant step cannot settle down.
+
+00:35:54.964 --> 00:35:57.480
+The step must shrink near the minimum.
+
+00:35:58.180 --> 00:36:02.666
+The fix, slide thirty-one: make the step proportional to the gradient.
+
+00:36:02.666 --> 00:36:08.306
+The new weights equal the old weights minus alpha times the gradient at the old weights.
+
+00:36:08.306 --> 00:36:12.151
+Far from the minimum the slope is steep, so the step is big.
+
+00:36:12.151 --> 00:36:15.932
+Near the minimum the slope is gentle, so the step is small.
+
+00:36:15.932 --> 00:36:17.662
+The step shrinks by itself.
+
+00:36:17.662 --> 00:36:22.084
+Alpha is the step size, or learning rate, a hyperparameter we choose.
+
+00:36:22.784 --> 00:36:24.570
+Here is the lecture's code.
+
+00:36:24.570 --> 00:36:32.705
+The function GD takes the starting weights, the loss, a function that returns the gradient, the number of steps, and alpha.
+
+00:36:32.705 --> 00:36:39.584
+In a loop, it updates w equals w minus alpha times the gradient, and returns the final weights and loss.
+
+00:36:40.284 --> 00:36:51.492
+Recitation five writes the same algorithm in words: initialize a random weight vector, then while not converged, compute the gradient and update, and return the last weights.
+
+00:36:52.192 --> 00:36:57.934
+Note the names: alpha in the lecture and eta in the recitation are the same learning rate.
+
+00:36:57.934 --> 00:37:01.188
+In the version we learn, it is fixed for all steps.
+
+00:37:01.188 --> 00:37:07.504
+Stopping rules: the gradient is almost zero, the weights barely change, or a fixed number of steps.
+
+00:37:08.204 --> 00:37:11.305
+Let's run gradient descent on w squared.
+
+00:37:11.305 --> 00:37:19.755
+The gradient is two w, so the update is w minus alpha times two w, which equals one minus two alpha, times w.
+
+00:37:19.755 --> 00:37:24.716
+Every step multiplies w by the same factor, one minus two alpha.
+
+00:37:25.416 --> 00:37:30.408
+After t steps, w equals w zero times that factor to the power t.
+
+00:37:30.408 --> 00:37:34.776
+If the factor has size less than one, w shrinks to zero.
+
+00:37:35.476 --> 00:37:39.821
+With alpha equal to zero point one the factor is zero point eight.
+
+00:37:39.821 --> 00:37:49.892
+Starting from zero point nine five, as in the failing example: zero point seven six, then zero point six zero eight, then zero point four eight six four.
+
+00:37:49.892 --> 00:37:53.908
+Compare with the constant step: the same start now converges.
+
+00:37:54.608 --> 00:37:57.825
+Here is the table from slide thirty-two.
+
+00:37:57.825 --> 00:38:03.697
+Each row shows w, the loss w squared, the gradient two w, and the next w.
+
+00:38:03.697 --> 00:38:13.832
+The first row: zero point nine five, loss zero point nine zero two five, gradient one point nine, next w zero point seven six.
+
+00:38:14.532 --> 00:38:18.866
+After eighteen steps w is about zero point zero two one four.
+
+00:38:18.866 --> 00:38:24.123
+Check: zero point nine five times zero point eight to the power seventeen.
+
+00:38:24.123 --> 00:38:28.314
+In the graph, cyan is gradient descent, shrinking smoothly.
+
+00:38:28.314 --> 00:38:33.074
+Orange is the constant step, which bounces at zero point zero five.
+
+00:38:33.074 --> 00:38:35.916
+Gradient descent gets closer and closer.
+
+00:38:36.616 --> 00:38:41.003
+Worked example from slide thirty-three: which step size?
+
+00:38:41.003 --> 00:38:47.661
+Loss w squared, start at w equal to one, so w times one minus two alpha at each step.
+
+00:38:47.661 --> 00:38:51.264
+Alpha zero point one: factor zero point eight.
+
+00:38:51.264 --> 00:38:56.043
+W goes one, point eight, point six four, sliding down slowly.
+
+00:38:56.043 --> 00:39:01.996
+Alpha zero point five: factor zero, and w lands exactly on zero in one step.
+
+00:39:01.996 --> 00:39:04.816
+The lecturer said he was very lucky.
+
+00:39:05.516 --> 00:39:09.418
+Alpha zero point nine: factor minus zero point eight.
+
+00:39:09.418 --> 00:39:20.314
+W goes one, minus zero point eight, zero point six four: it overshoots to the other side each time, but the distance shrinks, so it still converges.
+
+00:39:20.314 --> 00:39:24.363
+The check mark on the slide means converges, not ideal.
+
+00:39:24.363 --> 00:39:27.970
+Alpha one point two: factor minus one point four.
+
+00:39:27.970 --> 00:39:34.081
+W goes one, minus one point four, one point nine six: each step lands farther away.
+
+00:39:34.081 --> 00:39:34.964
+It diverges.
+
+00:39:35.664 --> 00:39:37.388
+Let's collect the pattern.
+
+00:39:37.388 --> 00:39:41.168
+The error is multiplied by one minus two alpha each step.
+
+00:39:41.168 --> 00:39:48.064
+It shrinks if the size of that factor is less than one, which means alpha strictly between zero and one.
+
+00:39:48.064 --> 00:39:54.298
+Alpha equal to one gives factor minus one: w bounces between plus and minus its start forever.
+
+00:39:54.298 --> 00:39:55.823
+Above one, it diverges.
+
+00:39:55.823 --> 00:40:02.321
+Important for the exam: you may be asked which step sizes converge, or to compute the first steps.
+
+00:40:02.321 --> 00:40:05.040
+Both the initialization and alpha matter.
+
+00:40:05.740 --> 00:40:13.901
+In symbols: converges exactly when the size of one minus two alpha is less than one, which is when alpha is between zero and one.
+
+00:40:13.901 --> 00:40:19.910
+For a different loss the border moves: it depends on the curvature, how sharply the bowl bends.
+
+00:40:19.910 --> 00:40:29.020
+The lecturer's Moed B asks the practical version: a loss that falls and then fluctuates wildly means the learning rate is too high, so you decrease it.
+
+00:40:29.720 --> 00:40:32.145
+Pause question, from an older exam.
+
+00:40:32.145 --> 00:40:41.220
+Gradient descent on f of x equals x squared, with a fixed step eta of zero point seven five, starting at x zero equal to minus two.
+
+00:40:41.220 --> 00:40:43.575
+What are x one, x two and x three?
+
+00:40:43.575 --> 00:40:46.208
+Pause the video if you need more time.
+
+00:40:51.208 --> 00:41:00.644
+The derivative is two x, so the update is x minus zero point seven five times two x, which is minus zero point five times x.
+
+00:41:00.644 --> 00:41:07.720
+From minus two: x one is one, x two is minus zero point five, x three is zero point two five.
+
+00:41:07.720 --> 00:41:08.938
+The answer is A.
+
+00:41:08.938 --> 00:41:13.960
+The factor is minus zero point five, so it flips sign and shrinks.
+
+00:41:14.660 --> 00:41:15.864
+Now two weights.
+
+00:41:15.864 --> 00:41:25.876
+The loss on slide thirty-four is a sum of two squares: w one plus w two minus one, squared, plus w one minus w two plus two, squared.
+
+00:41:25.876 --> 00:41:31.220
+The gradient now has two components, one partial derivative per weight.
+
+00:41:31.920 --> 00:41:42.843
+For the first partial derivative, differentiate each square with the chain rule: two times the bracket times the derivative of the bracket, which is one for w one in both.
+
+00:41:42.843 --> 00:41:44.568
+We get four w one plus two.
+
+00:41:45.268 --> 00:41:55.804
+For the second, the derivative of the first bracket is plus one and of the second is minus one, so the two terms subtract, and we get four w two minus six.
+
+00:41:56.504 --> 00:42:01.699
+The gradient is the vector four w one plus two, four w two minus six.
+
+00:42:01.699 --> 00:42:10.208
+Setting both to zero gives the minimizer, w one equal to minus zero point five and w two equal to one point five.
+
+00:42:10.908 --> 00:42:18.669
+A nice insight: shift the coordinates, u equal to w one plus a half and v equal to w two minus one and a half.
+
+00:42:18.669 --> 00:42:25.231
+Then the loss is two u squared plus two v squared, a perfectly round bowl centered at w star.
+
+00:42:25.231 --> 00:42:27.348
+Its contour lines are circles.
+
+00:42:28.048 --> 00:42:30.470
+Worked example, slide thirty-five.
+
+00:42:30.470 --> 00:42:34.460
+Start at the origin, with alpha equal to zero point one.
+
+00:42:34.460 --> 00:42:37.096
+The gradient there is two, minus six.
+
+00:42:37.796 --> 00:42:44.116
+Step one: subtract zero point one times the gradient, coordinate by coordinate.
+
+00:42:44.116 --> 00:42:48.116
+Zero minus zero point two is minus zero point two.
+
+00:42:48.116 --> 00:42:53.316
+Zero minus zero point one times minus six is plus zero point six.
+
+00:42:53.316 --> 00:42:57.236
+So w one is minus zero point two, zero point six.
+
+00:42:57.936 --> 00:43:00.989
+Now recompute the gradient at the new point.
+
+00:43:00.989 --> 00:43:05.153
+Four times minus zero point two, plus two, is one point two.
+
+00:43:05.153 --> 00:43:09.525
+Four times zero point six, minus six, is minus three point six.
+
+00:43:09.525 --> 00:43:13.272
+The gradient got smaller: we are closer to the bottom.
+
+00:43:13.972 --> 00:43:20.068
+Step two: minus zero point two minus zero point one two is minus zero point three two.
+
+00:43:20.068 --> 00:43:24.605
+Zero point six plus zero point three six is zero point nine six.
+
+00:43:24.605 --> 00:43:33.819
+So w two is minus zero point three two, zero point nine six, moving toward the minimizer at minus zero point five, one point five.
+
+00:43:33.819 --> 00:43:41.120
+Important for the exam: running two or three steps by hand with exact arithmetic is a typical question.
+
+00:43:41.120 --> 00:43:44.452
+Always recompute the gradient at the new point.
+
+00:43:45.152 --> 00:43:47.508
+Here is the picture from the slide.
+
+00:43:47.508 --> 00:43:56.192
+The circles are the level sets of the loss, with values zero point two five, one, two point two five, three point five, and five.
+
+00:43:56.192 --> 00:43:58.884
+The star in the middle is the minimizer.
+
+00:43:58.884 --> 00:44:02.048
+We start at the origin, where the loss is five.
+
+00:44:02.748 --> 00:44:08.412
+Step one moves to minus zero point two, zero point six, where the loss is one point eight.
+
+00:44:08.412 --> 00:44:15.084
+The step is perpendicular to the circle, because the gradient is always perpendicular to the contour line.
+
+00:44:15.784 --> 00:44:20.455
+Step two moves to minus zero point three two, zero point nine six.
+
+00:44:20.455 --> 00:44:24.136
+The steps get shorter, because the gradient shrinks.
+
+00:44:24.836 --> 00:44:32.999
+Because the loss is a round bowl, each step multiplies the distance to the minimizer by the same factor, one minus four alpha.
+
+00:44:32.999 --> 00:44:36.692
+With alpha zero point one, that factor is zero point six.
+
+00:44:37.392 --> 00:44:39.600
+For which alpha does it converge?
+
+00:44:39.600 --> 00:44:46.759
+The factor one minus four alpha must have size less than one, so alpha is between zero and zero point five.
+
+00:44:46.759 --> 00:44:52.647
+Alpha equal to zero point two five gives factor zero, and we land on w star in one step.
+
+00:44:52.647 --> 00:44:57.063
+A note on the slide: it says alpha above zero point five diverges.
+
+00:44:57.063 --> 00:45:04.892
+At exactly zero point five the factor is minus one and the iterates bounce forever, so that does not converge either.
+
+00:45:04.892 --> 00:45:12.720
+Compared with the one-variable bowl, whose limit was one, the curvature here is twice as large, so the limit is half.
+
+00:45:13.420 --> 00:45:16.969
+Recitation five shows the same idea in three dimensions.
+
+00:45:16.969 --> 00:45:19.567
+On the left, a bumpy, non-convex surface.
+
+00:45:19.567 --> 00:45:28.123
+On the right, the field of negative gradients: at every point an arrow points downhill, and arrows are short where the surface is flat.
+
+00:45:28.123 --> 00:45:35.284
+Following the arrows leads downhill, but with several valleys, different starting points end in different minima.
+
+00:45:35.984 --> 00:45:42.129
+For a convex bowl, every arrow points to the single minimum, and the arrows are longer farther away.
+
+00:45:42.129 --> 00:45:47.722
+From any start, with a suitable learning rate, gradient descent goes to the global minimum.
+
+00:45:47.722 --> 00:45:49.688
+That is the payoff of convexity.
+
+00:45:50.388 --> 00:45:54.087
+Recitation five lists three issues with gradient descent.
+
+00:45:54.087 --> 00:46:02.652
+First, small gradients give small steps and many iterations: near a flat region the steps shrink, and convergence takes a long time.
+
+00:46:03.352 --> 00:46:15.362
+Second, a high learning rate may speed things up but can overshoot and even diverge, as with alpha one point one here: the factor is minus one point two, so each step lands farther away.
+
+00:46:15.362 --> 00:46:21.174
+Third, with large datasets, computing the gradient over all training samples is expensive.
+
+00:46:21.174 --> 00:46:25.048
+That motivates stochastic gradient descent, in video eleven.
+
+00:46:25.748 --> 00:46:37.832
+The recitation's code example runs gradient descent for linear regression, with three interesting parameters: the learning rate, the initial weight and bias, and the number of iterations.
+
+00:46:37.832 --> 00:46:43.389
+A tiny version: data one, two; minus one, minus two; one, two; the best weight is two.
+
+00:46:43.389 --> 00:46:50.756
+With learning rate zero point one, the error shrinks by zero point eight each step, so it converges quite quickly.
+
+00:46:51.456 --> 00:46:55.483
+Learning rate zero point eight: factor minus zero point six.
+
+00:46:55.483 --> 00:46:59.711
+The weight overshoots, then corrects, with the error shrinking.
+
+00:46:59.711 --> 00:47:06.556
+Learning rate one: factor minus one, so w bounces between zero and four forever and completely misses.
+
+00:47:06.556 --> 00:47:10.113
+Exactly the three behaviors the recitation describes.
+
+00:47:10.113 --> 00:47:16.488
+On the recitation's data the exact limits depend on the curvature, but the pattern is the same.
+
+00:47:17.188 --> 00:47:21.768
+One last slide, which belongs to video eleven, so only briefly.
+
+00:47:21.768 --> 00:47:25.402
+So far we measured risk by the number of mistakes.
+
+00:47:25.402 --> 00:47:34.852
+The zero-one loss is one when y times w dot x is negative, a mistake, with labels plus or minus one, and zero when it is positive.
+
+00:47:35.552 --> 00:47:39.417
+On the wrong side, the loss is one and the gradient is zero.
+
+00:47:39.417 --> 00:47:43.347
+On the right side, the loss is zero and the gradient is zero.
+
+00:47:43.347 --> 00:47:46.052
+At the boundary the gradient is undefined.
+
+00:47:46.052 --> 00:47:49.788
+So gradient descent never moves from its starting weights.
+
+00:47:49.788 --> 00:47:54.942
+Important for the exam: gradient descent cannot move where the gradient is zero.
+
+00:47:54.942 --> 00:48:01.448
+This is why we need smooth losses, like the squared loss next video and the logistic loss after that.
+
+00:48:02.148 --> 00:48:03.254
+Common mix-ups.
+
+00:48:03.254 --> 00:48:08.561
+One: multiplying w and b by a positive number gives the same classifier.
+
+00:48:08.561 --> 00:48:17.481
+Two: the VC dimension of linear models is d plus one, not d, and collinear points labeled one, zero, one do not lower it.
+
+00:48:17.481 --> 00:48:21.609
+Three: an infinite class can have a finite VC dimension.
+
+00:48:21.609 --> 00:48:28.980
+Four: convex means the chord is above the graph, so the absolute value is convex and w cubed is not.
+
+00:48:28.980 --> 00:48:34.656
+Five: gradient descent subtracts the gradient, recomputed at every new point.
+
+00:48:34.656 --> 00:48:43.133
+For w squared it converges for alpha between zero and one, and in our two-variable example between zero and a half.
+
+00:48:43.133 --> 00:48:48.588
+Six: the zero-one loss has gradient zero, so gradient descent never moves.
+
+00:48:49.288 --> 00:48:49.840
+Summary.
+
+00:48:49.840 --> 00:48:56.597
+A linear model predicts with the sign of w dot x plus b, with the bias hidden in the first weight.
+
+00:48:56.597 --> 00:49:05.354
+Its VC dimension is d plus one: the origin and the unit vectors are shattered, and Radon's theorem rules out d plus two points.
+
+00:49:05.354 --> 00:49:13.214
+A convex function has chords above its graph, or a positive semidefinite Hessian, and its local minima are global.
+
+00:49:13.214 --> 00:49:16.800
+Gradient descent subtracts alpha times the gradient.
+
+00:49:16.800 --> 00:49:31.624
+For w squared it converges exactly when alpha is between zero and one, and our two-variable example went from the origin to minus zero point two, zero point six, then minus zero point three two, zero point nine six.
+
+00:49:32.324 --> 00:49:34.852
+Before video ten, answer from memory.
+
+00:49:34.852 --> 00:49:43.460
+One: write the linear rule with the bias trick, give the VC dimension of linear models, and sketch the lower and upper bounds.
+
+00:49:43.460 --> 00:49:50.907
+Two: state the chord definition of convexity, and say whether w cubed and the absolute value of w are convex.
+
+00:49:50.907 --> 00:49:59.310
+Three: write the gradient descent update; for w squared, what is the factor per step, and for which alpha does it converge?
+
+00:49:59.310 --> 00:50:01.838
+Why does the zero-one loss defeat it?
+
+00:50:01.838 --> 00:50:04.844
+Next video: gradient descent for regression.
+

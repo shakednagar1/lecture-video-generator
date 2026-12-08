@@ -1,0 +1,1129 @@
+{
+ "id": "v17-exam-workshop",
+ "number": 17,
+ "lecture": "1-7",
+ "lecture_title": "Exam practice",
+ "title": "Exam workshop: how an exam in this course works, and where every question lives",
+ "subtitle": "The rules, the 'I do not know' rule (20%), a time plan, the Hebrew command words, how answers are marked, typical mistakes, and a map from every question of Moed A and Moed B to the video that solves it",
+ "source": "2026 Moed A and Moed B",
+ "recitation": "The matching questions in the exams folder",
+ "duration": 833.9,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "How the exam works",
+   "start": 48.93
+  },
+  {
+   "title": "Time plan and question types",
+   "start": 179.29
+  },
+  {
+   "title": "Hebrew exam words",
+   "start": 258.0
+  },
+  {
+   "title": "Marking and typical mistakes",
+   "start": 348.62
+  },
+  {
+   "title": "Map: question to video",
+   "start": 448.49
+  },
+  {
+   "title": "Summary",
+   "start": 757.06
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.84,
+   "Welcome back."
+  ],
+  [
+   0.84,
+   3.63,
+   "This is video seventeen, the exam workshop."
+  ],
+  [
+   3.63,
+   6.03,
+   "You have now seen weeks one to seven."
+  ],
+  [
+   6.03,
+   19.85,
+   "Here we learn how an exam in this course works: the rules, the I do not know rule, a time plan, the Hebrew command words, how answers are marked, and a map from every question of both 2026 exams to the video that solves it."
+  ],
+  [
+   19.85,
+   25.82,
+   "Each question is solved step by step in its topic video, so here we do not solve them again."
+  ],
+  [
+   26.82,
+   27.65,
+   "Where we are."
+  ],
+  [
+   27.65,
+   35.2,
+   "Weeks one to seven are done, and every exam question you can already answer has a full walkthrough in its topic video."
+  ],
+  [
+   35.2,
+   44.59,
+   "This video is the exam guide: the rules, the time plan, the Hebrew words, marking and typical mistakes, and then the maps from questions to videos."
+  ],
+  [
+   44.59,
+   48.23,
+   "Next comes video eighteen, with new calculation problems."
+  ],
+  [
+   48.93,
+   52.51,
+   "This is the first page of the exam, the instructions."
+  ],
+  [
+   52.51,
+   54.47,
+   "Hebrew on top, English below."
+  ],
+  [
+   54.47,
+   60.34,
+   "Important for the exam: read these rules now, because they change how you should write."
+  ],
+  [
+   60.34,
+   61.15,
+   "Three hours."
+  ],
+  [
+   61.15,
+   63.65,
+   "Twelve questions, one hundred points."
+  ],
+  [
+   63.65,
+   65.54,
+   "No aids except a calculator."
+  ],
+  [
+   65.54,
+   70.27,
+   "So there is no formula sheet, and you must know the formulas by heart."
+  ],
+  [
+   70.97,
+   72.26,
+   "The rules in short."
+  ],
+  [
+   72.26,
+   75.86,
+   "The points are printed at the start of each question."
+  ],
+  [
+   75.86,
+   76.94,
+   "Calculator only."
+  ],
+  [
+   76.94,
+   81.97,
+   "Answers must be clear and concise: a long, convoluted answer loses points."
+  ],
+  [
+   81.97,
+   87.06,
+   "Moed B adds: justify each answer, so even a one-word answer needs a reason."
+  ],
+  [
+   87.06,
+   91.95,
+   "You write in the exam notebook; nothing on the question sheet is graded."
+  ],
+  [
+   91.95,
+   99.7,
+   "You may answer in English or Hebrew, in black or blue pen: the scan is black and white, so do not rely on colours."
+  ],
+  [
+   100.4,
+   102.55,
+   "Now the rule that surprises people."
+  ],
+  [
+   102.55,
+   109.06,
+   "In each section, one lettered part of a question, you may write the words I do not know, and nothing else."
+  ],
+  [
+   109.06,
+   111.95,
+   "You get twenty percent of the section's points."
+  ],
+  [
+   111.95,
+   113.67,
+   "Leaving it blank gives zero."
+  ],
+  [
+   114.37,
+   120.03,
+   "For a six point section, that is one point two: a consolation prize, but free."
+  ],
+  [
+   120.73,
+   126.46,
+   "A real attempt can earn anything from zero to six, with partial credit for each correct idea."
+  ],
+  [
+   126.46,
+   131.63,
+   "So one honest, correct sentence is almost always better than the I do not know line."
+  ],
+  [
+   132.33,
+   137.36,
+   "One warning: if you add any text next to I do not know, the rule no longer applies."
+  ],
+  [
+   137.36,
+   144.76,
+   "And twelve questions answered only with I do not know would give twenty points, so never leave a section completely empty."
+  ],
+  [
+   145.46,
+   147.05,
+   "Here is a first question."
+  ],
+  [
+   147.05,
+   149.54,
+   "A three point section looks impossible."
+  ],
+  [
+   149.54,
+   150.94,
+   "What is the best move?"
+  ],
+  [
+   150.94,
+   153.36,
+   "Pause the video if you need more time."
+  ],
+  [
+   158.36,
+   161.99,
+   "The best move is B: write I do not know and nothing else."
+  ],
+  [
+   161.99,
+   166.59,
+   "It gives twenty percent, which is point six of a point, instead of zero."
+  ],
+  [
+   166.59,
+   170.48,
+   "Answer C breaks the rule, because you may write nothing else."
+  ],
+  [
+   170.48,
+   174.82,
+   "Answer D wastes time, and concise answers are what the grader wants."
+  ],
+  [
+   174.82,
+   178.59,
+   "If you can think of one correct sentence, write it instead."
+  ],
+  [
+   179.29,
+   182.53,
+   "Now a time plan: my suggestion, not an official rule."
+  ],
+  [
+   182.53,
+   186.5,
+   "Three hours is one hundred eighty minutes for one hundred points."
+  ],
+  [
+   186.5,
+   191.46,
+   "At one and a half minutes per point, you spend one hundred fifty minutes solving."
+  ],
+  [
+   192.16,
+   199.79,
+   "That leaves thirty minutes to read every answer again: check the arithmetic, that every part is answered, and that you justified."
+  ],
+  [
+   200.49,
+   206.88,
+   "Points tell you how long to stay: nine minutes for a six point question, eighteen for a twelve point one."
+  ],
+  [
+   206.88,
+   211.82,
+   "A part is worth two to six points, so it needs a decisive sentence, not an essay."
+  ],
+  [
+   212.52,
+   213.79,
+   "Two rules of thumb."
+  ],
+  [
+   213.79,
+   215.28,
+   "Stuck for two minutes?"
+  ],
+  [
+   215.28,
+   217.83,
+   "Write one honest sentence and move on."
+  ],
+  [
+   217.83,
+   225.71,
+   "And collect the sure points first: in Moed B the calculations, K-means, the sigmoid, the CNN shapes, are the fastest."
+  ],
+  [
+   225.71,
+   229.34,
+   "Cover all twelve questions before you perfect any one."
+  ],
+  [
+   230.04,
+   232.55,
+   "What kinds of question does the lecturer ask?"
+  ],
+  [
+   232.55,
+   238.97,
+   "Mostly short conceptual questions: explain why, in two to four sentences that name the mechanism."
+  ],
+  [
+   238.97,
+   249.03,
+   "Then calculations by hand with small numbers, comparisons of two models, and prove or derive questions, such as a VC dimension or the ridge closed form."
+  ],
+  [
+   249.03,
+   252.74,
+   "And a few diagram questions, procedures and definitions."
+  ],
+  [
+   252.74,
+   257.3,
+   "So know the mechanisms in words, and practise the small calculations."
+  ],
+  [
+   258.0,
+   259.77,
+   "Now the Hebrew exam words."
+  ],
+  [
+   259.77,
+   270.02,
+   "Every question is printed in Hebrew and then repeated in English, so you can always read the English copy, but it helps to recognise the command words."
+  ],
+  [
+   270.02,
+   278.85,
+   "The table shows each word as printed, with its meaning: justify, explain, compute, prove or disprove, describe, state, and sketch."
+  ],
+  [
+   278.85,
+   284.21,
+   "Justify is the word to expect in every Moed B answer, so always add the reason."
+  ],
+  [
+   284.21,
+   289.04,
+   "The word for briefly also appears: it means a short answer is expected."
+  ],
+  [
+   289.74,
+   290.46,
+   "More words."
+  ],
+  [
+   290.46,
+   296.69,
+   "A section is a lettered part of a question: the unit of points, and of the I do not know rule."
+  ],
+  [
+   296.69,
+   314.24,
+   "Then scoring; the I do not know line itself, written with a slash so it fits a man or a woman; Moed A and Moed B, the first and second sitting; auxiliary material, meaning aids, which are not allowed except a calculator; and the exam notebook, where all answers go."
+  ],
+  [
+   314.24,
+   322.78,
+   "Notice the last row: technical terms like Dropout, Uniform and Self-Attention are written in English even inside the Hebrew text."
+  ],
+  [
+   323.48,
+   332.37,
+   "This is how a question looks: the Hebrew copy first, with the English words Non-Linear RNN inside it, then the same text in English."
+  ],
+  [
+   332.37,
+   338.29,
+   "Notice a typo: the English copy labels the parts b and c, while the Hebrew says a and b."
+  ],
+  [
+   338.29,
+   341.12,
+   "They are parts a and b, three points each."
+  ],
+  [
+   341.12,
+   347.92,
+   "If something looks inconsistent, answer the question as asked, and state your assumption in one line."
+  ],
+  [
+   348.62,
+   350.87,
+   "Marking, from the official answers."
+  ],
+  [
+   350.87,
+   359.35,
+   "Each part is worth two to six points, so write one decisive sentence plus the reason: the official answers are short numbered lists."
+  ],
+  [
+   359.35,
+   369.83,
+   "Name the key line: the mean in K-means, the product of many factors for vanishing gradients, set the gradient to zero for ridge, the inclusion for VC monotonicity."
+  ],
+  [
+   369.83,
+   375.8,
+   "In calculations show the rule and the numbers, so a slip costs one point, not the whole part."
+  ],
+  [
+   375.8,
+   382.42,
+   "State your assumptions: Moed A question five accepted two conventions because both were clearly stated."
+  ],
+  [
+   382.42,
+   384.74,
+   "And in Moed B, justify every answer."
+  ],
+  [
+   385.44,
+   386.55,
+   "Typical mistakes."
+  ],
+  [
+   386.55,
+   393.19,
+   "VC questions: writing only the number, or only one direction, or trying to disprove a true statement."
+  ],
+  [
+   393.19,
+   401.73,
+   "Ridge: forgetting the identity matrix, or swapping the two lambdas on the plots: a big lambda gives a smooth curve with high bias."
+  ],
+  [
+   401.73,
+   410.6,
+   "CNN: counting parameters for pooling, which has none, forgetting the bias, or forgetting that the channels equal the number of filters."
+  ],
+  [
+   410.6,
+   421.64,
+   "Moed A question two: the same letter k means tree depth in one model, where bigger overfits more, and the number of neighbours in the other, where bigger overfits less."
+  ],
+  [
+   421.64,
+   424.01,
+   "For imbalance, never quote accuracy."
+  ],
+  [
+   424.01,
+   427.03,
+   "And never write I do not know plus extra text."
+  ],
+  [
+   427.73,
+   428.85,
+   "Two more habits."
+  ],
+  [
+   428.85,
+   439.68,
+   "When a question says with reference to the state update equation, write the equation, s t equals sigma of W C x t plus W D s t minus one, and point at W D."
+  ],
+  [
+   439.68,
+   447.79,
+   "And do not confuse the eigenvalue lambda of the vanishing gradient question with the regularization lambda of ridge."
+  ],
+  [
+   448.49,
+   456.05,
+   "Here is Moed B on one page: twelve questions, one hundred points, each with the video that solves it."
+  ],
+  [
+   456.05,
+   459.27,
+   "Question one, one K-means step: video five."
+  ],
+  [
+   459.27,
+   465.94,
+   "Question two, vanishing and exploding gradients in a recurrent network: video nineteen a."
+  ],
+  [
+   465.94,
+   469.16,
+   "Question five, the VC dimension: video six."
+  ],
+  [
+   469.16,
+   472.3,
+   "Question six, random forests: video eight."
+  ],
+  [
+   472.3,
+   479.04,
+   "Questions seven and twelve, logistic regression, softmax and mini-batch SGD: video eleven."
+  ],
+  [
+   479.04,
+   484.73,
+   "Question eight, CNN shapes, parameters and receptive field: video sixteen b."
+  ],
+  [
+   484.73,
+   490.13,
+   "Question nine, self-attention and positional encoding: video nineteen b."
+  ],
+  [
+   490.13,
+   494.47,
+   "Question ten, precision, recall and F one: video thirteen."
+  ],
+  [
+   494.47,
+   499.71,
+   "Question eleven, the ridge closed form and SGD: videos ten and eleven."
+  ],
+  [
+   499.71,
+   504.65,
+   "Questions three and four, seventeen points, are on later lectures."
+  ],
+  [
+   505.35,
+   509.51,
+   "The key line of each Moed B question you can already answer."
+  ],
+  [
+   509.51,
+   514.02,
+   "Question one: assign to the nearest centroid, update to the mean."
+  ],
+  [
+   514.02,
+   522.0,
+   "Question two: the same matrix W D at every step, so a power of it; eigenvalues below one vanish, above one explode."
+  ],
+  [
+   522.0,
+   528.04,
+   "Question five: all functions give infinity, and a bigger class keeps the shattered set."
+  ],
+  [
+   528.04,
+   534.21,
+   "Question six: without feature subsets the trees are more correlated, and the error grows."
+  ],
+  [
+   534.21,
+   543.23,
+   "Question seven: cross entropy, accuracy from the argmax of the logits, and sigmoid of one point four is zero point eight zero two."
+  ],
+  [
+   543.23,
+   554.95,
+   "Question eight: thirty-two by thirty-two by sixteen, then sixteen by sixteen by sixteen, four hundred forty-eight parameters, pooling none, receptive field five by five."
+  ],
+  [
+   554.95,
+   559.46,
+   "Question ten: recall, F one, and a lower threshold raises recall."
+  ],
+  [
+   559.46,
+   564.04,
+   "Question eleven: gradient zero, and the closed form costs d cubed."
+  ],
+  [
+   564.04,
+   569.31,
+   "Question twelve: memory, speed, noise, and a learning rate that is too high."
+  ],
+  [
+   570.01,
+   570.63,
+   "And Moed A."
+  ],
+  [
+   570.63,
+   573.88,
+   "Question one, the VC dimension of unit squares: video six."
+  ],
+  [
+   573.88,
+   578.48,
+   "Question two, a decision tree against k nearest neighbours: videos four and seven."
+  ],
+  [
+   578.48,
+   582.35,
+   "Question three, ridge with two lambdas, bias and variance: video ten."
+  ],
+  [
+   582.35,
+   585.71,
+   "Question four, backpropagation on a graph: video fourteen b."
+  ],
+  [
+   585.71,
+   590.31,
+   "Question five, one-dimensional convolution and a parameter count: video sixteen a."
+  ],
+  [
+   590.31,
+   594.63,
+   "Questions six and nine, windowed and masked self-attention: video nineteen b."
+  ],
+  [
+   594.63,
+   600.12,
+   "Question eight, logistic regression against a hard SVM, and imbalance: videos twelve and thirteen."
+  ],
+  [
+   600.12,
+   608.53,
+   "Questions seven, ten, eleven and twelve, thirty-five points, come in later videos: normalization layers, PCA, text generation, and momentum with Adam."
+  ],
+  [
+   609.23,
+   611.2,
+   "And the key lines of Moed A."
+  ],
+  [
+   611.2,
+   615.13,
+   "Question one: the VC dimension of unit squares is three."
+  ],
+  [
+   615.13,
+   623.36,
+   "Question two: kNN trains faster, the tree predicts faster, a deeper tree overfits more, and a larger k overfits less."
+  ],
+  [
+   623.36,
+   636.35,
+   "Question three: the smooth plot is the large lambda, ten, with high bias; the wiggly one is lambda zero point zero zero zero five, with high variance; choose lambda on a validation set."
+  ],
+  [
+   636.35,
+   641.2,
+   "Question four: backpropagation, where plus copies and multiply swaps."
+  ],
+  [
+   641.2,
+   648.44,
+   "Question five: two, minus three, two, minus three, and six thousand four hundred and twenty parameters."
+  ],
+  [
+   648.44,
+   658.77,
+   "Question eight: a far point deep inside its class leaves the hard SVM unchanged but moves logistic regression, and accuracy fails on rare diseases."
+  ],
+  [
+   658.77,
+   664.6,
+   "Questions six and nine are attention, in video nineteen b, and the rest come later."
+  ],
+  [
+   665.3,
+   669.04,
+   "Moed B question three, six points, is on a later lecture."
+  ],
+  [
+   669.04,
+   671.01,
+   "Part a, three points: dropout."
+  ],
+  [
+   671.01,
+   677.25,
+   "What does a dropout layer do to its input during training, and why does it prevent overfitting?"
+  ],
+  [
+   677.25,
+   679.81,
+   "Part b, three points: stochastic depth."
+  ],
+  [
+   679.81,
+   687.29,
+   "Define it, explain how it helps to train very deep networks, and explain the difference between training and test."
+  ],
+  [
+   687.29,
+   692.02,
+   "The one prerequisite you have is the skip connection from video fifteen."
+  ],
+  [
+   692.02,
+   694.77,
+   "The full answer comes with those lectures."
+  ],
+  [
+   695.47,
+   699.39,
+   "Question four is the biggest of Moed B: eleven points."
+  ],
+  [
+   699.39,
+   703.01,
+   "A target q is uniform on the interval from a to b."
+  ],
+  [
+   703.01,
+   711.06,
+   "We approximate it by a Gaussian with parameters mu and sigma squared, minimizing the KL divergence of q from p."
+  ],
+  [
+   711.06,
+   716.28,
+   "Part a, five points: write the integral to minimize, dropping constants."
+  ],
+  [
+   716.28,
+   718.75,
+   "Part b, three points: the best mu."
+  ],
+  [
+   718.75,
+   723.89,
+   "Part c, three points: the best sigma squared, both in terms of a and b."
+  ],
+  [
+   723.89,
+   728.53,
+   "It is a calculus question: derivatives set to zero, as in ridge."
+  ],
+  [
+   728.53,
+   733.54,
+   "The KL divergence comes in a later lecture, with the full derivation."
+  ],
+  [
+   734.24,
+   735.79,
+   "How to use these two exams."
+  ],
+  [
+   735.79,
+   742.3,
+   "Sit the questions you have already watched without notes, with the time plan of one and a half minutes per point."
+  ],
+  [
+   742.3,
+   747.03,
+   "Then compare with the official answer: did you name the key line, did you justify?"
+  ],
+  [
+   747.03,
+   751.12,
+   "The questions on later lectures get their walkthroughs in later videos."
+  ],
+  [
+   751.12,
+   756.36,
+   "And video eighteen gives you fresh exam style calculation problems with the same structure."
+  ],
+  [
+   757.06,
+   758.11,
+   "Let's summarize."
+  ],
+  [
+   758.11,
+   766.5,
+   "The lecturer's exam: three hours, twelve questions, calculator only, clear and concise answers, justify each answer, English or Hebrew."
+  ],
+  [
+   766.5,
+   771.87,
+   "The I do not know line alone gives twenty percent, so never leave a section blank."
+  ],
+  [
+   771.87,
+   776.52,
+   "Plan one and a half minutes per point and keep thirty minutes to check."
+  ],
+  [
+   776.52,
+   778.55,
+   "Learn the Hebrew command words."
+  ],
+  [
+   778.55,
+   784.19,
+   "Marking rewards the key line, the numbers and the reason, and your stated assumptions."
+  ],
+  [
+   784.19,
+   793.42,
+   "The typical mistakes: one direction of a VC proof, forgetting the identity in ridge, parameters for pooling, and accuracy on imbalanced data."
+  ],
+  [
+   793.42,
+   796.57,
+   "And the maps tell you where each question lives."
+  ],
+  [
+   797.27,
+   801.75,
+   "Before video eighteen, close your notes and answer three questions."
+  ],
+  [
+   801.75,
+   806.89,
+   "One: what does the I do not know rule give, and what must you not do with it?"
+  ],
+  [
+   806.89,
+   814.78,
+   "Two: plan the three hours: the solving and checking minutes, and the time for a six point and a twelve point question."
+  ],
+  [
+   814.78,
+   823.86,
+   "Three: name the video for Moed B questions one, five, eight and eleven, and Moed A questions one, four and five, and say what each asks."
+  ],
+  [
+   823.86,
+   830.28,
+   "Then sit Moed B questions one, five and six alone, timed, and compare with the official answers."
+  ],
+  [
+   830.28,
+   833.22,
+   "In the next video, new calculation problems."
+  ]
+ ],
+ "file": "videos/v17-exam-workshop.mp4",
+ "captions": "videos/v17-exam-workshop.vtt",
+ "questions": [
+  {
+   "q": "In an exam in this course you cannot solve a section. Which line gives you 20% of that section's points?",
+   "options": [
+    "Leaving it blank",
+    "Writing \"I do not know\" and nothing else",
+    "Writing \"I do not know\" followed by a guess",
+    "Writing a long answer"
+   ],
+   "answer": 1,
+   "explain": "Only \"I do not know\" with no additional text gives 20%. Blank gives 0, and extra text breaks the rule. (Rule printed in both 2026 exams.)",
+   "exam": true
+  },
+  {
+   "q": "Which of these is NOT allowed or required in the lecturer's 2026 exams?",
+   "options": [
+    "A calculator",
+    "Answering in English or Hebrew",
+    "A formula sheet",
+    "Writing answers in the exam notebook"
+   ],
+   "answer": 2,
+   "explain": "No auxiliary material except a calculator: there is no formula sheet, so you must know the formulas. Nothing written on the question sheet is graded.",
+   "exam": true
+  },
+  {
+   "q": "Moed B adds a rule to the instructions of Moed A. Which one?",
+   "options": [
+    "Justify each answer",
+    "Use only English",
+    "Answers must be long",
+    "Two questions only"
+   ],
+   "answer": 0,
+   "explain": "Moed B: 'justify each answer'. Even a one-word answer needs a reason. (Both exams also say: clear and concise.)",
+   "exam": true
+  },
+  {
+   "q": "An exam is 3 hours for 100 points. With a plan of 150 minutes solving and 30 minutes checking, about how long for a 12-point question?",
+   "options": [
+    "6 minutes",
+    "18 minutes",
+    "36 minutes",
+    "60 minutes"
+   ],
+   "answer": 1,
+   "explain": "150 minutes / 100 points = 1.5 minutes per point, so 12 points is about 18 minutes. (A suggested plan, not an official rule.)"
+  },
+  {
+   "q": "Moed B Q2(b): why do gradients vanish or explode in an RNN?",
+   "options": [
+    "The loss function is not convex",
+    "The same matrix W_D is multiplied in at every time step, so BPTT gives a power of W_D: eigenvalues below 1 vanish, above 1 explode",
+    "The learning rate is too small",
+    "There are too many training examples"
+   ],
+   "answer": 1,
+   "explain": "(Like 2026 Moed B, Q2b.) Parameter sharing plus the chain rule gives a product of L factors, about (W_D)^L.",
+   "exam": true
+  },
+  {
+   "q": "Moed B Q5.1: for X = R^d and Y = {-1, +1}, what is the VC dimension of the class of ALL functions?",
+   "options": [
+    "d",
+    "d + 1",
+    "2^d",
+    "infinity"
+   ],
+   "answer": 3,
+   "explain": "(2026 Moed B, Q5.1.) Every labeling of every finite set is realized by some function, so sets of any size are shattered.",
+   "exam": true
+  },
+  {
+   "q": "Prove or disprove (Moed B Q5.2 style): H1 is contained in H2 and VCdim(H1) = d. Then VCdim(H2) >= d.",
+   "open": true,
+   "explain": "(Like 2026 Moed B, Q5.2.) True. H1 shatters some set C of d points, so every label vector on C is produced by some h in H1. Since H1 is contained in H2, the same h is in H2. So H2 shatters C and VCdim(H2) >= d. Do not look for a counterexample.",
+   "exam": true
+  },
+  {
+   "q": "Moed B Q7-style: z = 0.5 x 4 + 1.2 x 2 - 3. What is P(spam) = sigmoid(z), roughly?",
+   "options": [
+    "0.50",
+    "0.80",
+    "0.20",
+    "0.99"
+   ],
+   "answer": 1,
+   "explain": "(Like 2026 Moed B, Q7.3.) z = 1.4, e^(-1.4) = 0.2466, probability 1 / 1.2466 = 0.802.",
+   "exam": true
+  },
+  {
+   "q": "Moed B Q7.2: a 10-class logistic regression printed its logits but crashed before the softmax. Can he compute the accuracy?",
+   "options": [
+    "Yes: softmax is monotonic, so the argmax of the logits is the predicted class",
+    "No: the probabilities are needed",
+    "Only for two classes",
+    "Only after normalizing the logits"
+   ],
+   "answer": 0,
+   "explain": "(2026 Moed B, Q7.2.) Softmax never changes the order of the numbers; accuracy only needs the predicted class.",
+   "exam": true
+  },
+  {
+   "q": "Moed B Q10(c): the threshold of a probabilistic classifier is lowered from 0.5 to 0.1. What generally happens?",
+   "options": [
+    "Recall goes up, precision goes down",
+    "Recall goes down, precision goes up",
+    "Both go up",
+    "Both are unchanged"
+   ],
+   "answer": 0,
+   "explain": "(2026 Moed B, Q10c.) More examples are called positive: more true positives (recall up), but many more false positives (precision down). Say 'generally'.",
+   "exam": true
+  },
+  {
+   "q": "Moed B Q10(b): 1% of the population is sick and a model says 'healthy' for everybody. What are its accuracy and F1?",
+   "options": [
+    "Accuracy 99%, F1 0",
+    "Accuracy 1%, F1 99%",
+    "Accuracy 99%, F1 99%",
+    "Accuracy 50%, F1 50%"
+   ],
+   "answer": 0,
+   "explain": "(Like 2026 Moed B, Q10b and Moed A Q8b.) TP = 0, so recall = 0 and F1 = 0, while accuracy is 99%.",
+   "exam": true
+  },
+  {
+   "q": "Moed B Q11(b): with millions of features, why is the ridge closed form impractical?",
+   "options": [
+    "Inverting the d x d matrix costs O(d^3) time and O(d^2) memory",
+    "Ridge has no closed form",
+    "lambda must be zero",
+    "X^T X is not symmetric"
+   ],
+   "answer": 0,
+   "explain": "(2026 Moed B, Q11b.) SGD costs O(d) per step and never inverts a matrix.",
+   "exam": true
+  },
+  {
+   "q": "Moed A Q8(a): a point far from the boundary, deep inside its class, is added and both models are retrained. Which one does not change?",
+   "options": [
+    "Hard SVM: only the support vectors matter",
+    "Logistic regression: it ignores far points",
+    "Both change a lot",
+    "Neither changes at all"
+   ],
+   "answer": 0,
+   "explain": "(2026 Moed A, Q8a.) A far correct point has hinge loss 0 and is not a support vector. Logistic regression sums the loss over all points, so it may shift slightly.",
+   "exam": true
+  },
+  {
+   "q": "Write the answer to Moed B Q10(a) and (c): a model detects a fatal, contagious disease present in 1% of the population. Which metric do you maximize, and what happens when you lower the threshold from 0.5 to 0.1?",
+   "open": true,
+   "explain": "(Like 2026 Moed B, Q10.) Maximize recall: a missed sick person (false negative) is extremely costly, and we accept more false alarms (lower precision). Lowering the threshold makes 'sick' easier to predict: recall goes up (more TP, fewer FN), precision goes down (many more healthy people flagged: FP up).",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Rules: 3 hours, 12 questions, 100 points, calculator only, no formula sheet. Clear and concise; Moed B: justify each answer. English or Hebrew.",
+  "'I do not know' alone in a section = 20% of its points. Blank = 0. Extra text next to it cancels the rule.",
+  "Time plan: 1.5 min per point (150 min), 30 min to check. 6 points = 9 min, 12 points = 18 min.",
+  "Hebrew command words: נמקו justify, הסבירו explain, חשבו compute, הוכיחו או הפריכו prove or disprove, תארו describe, ציינו state, סעיף section, ניקוד points.",
+  "Marking: key line + the numbers + the reason; 2 to 6 points per part; proofs in numbered steps; state assumptions; Moed B: justify every answer.",
+  "Typical mistakes: one VC direction only; forgetting I; pooling parameters; accuracy on imbalanced data; 'I do not know' plus text.",
+  "Moed B map: Q1 K-means (video 5), Q2 RNN gradients (19a), Q3 dropout and Q4 KL (later), Q5 VC (6), Q6 forest (8), Q7 and Q12 logistic and SGD (11), Q8 CNN (16b), Q9 attention (19b), Q10 metrics (13), Q11 ridge (10, 11).",
+  "Moed A map: Q1 VC squares (6), Q2 tree vs kNN (4, 7), Q3 ridge (10), Q4 backprop (14b), Q5 1D conv (16a), Q6 and Q9 attention (19b), Q8 logistic vs SVM (12, 13); later: Q7 normalization, Q10 PCA, Q11 text generation, Q12 optimizers.",
+  "Habits: with reference to the equation means write the equation; the eigenvalue lambda is not the ridge lambda."
+ ],
+ "exam_focus": [
+  "The rules: calculator only, no formula sheet, clear and concise, justify each answer (Moed B), the 'I do not know' line gives 20% only if nothing else is written.",
+  "A time plan: about 1.5 minutes per point, 30 minutes to check; cover all twelve questions before perfecting any.",
+  "Write each answer as: the key line, the numbers, the reason. Proofs in numbered steps; state your assumptions.",
+  "How answers are marked: key line, numbers, reason; proofs in numbered steps; state assumptions; justify every answer in Moed B.",
+  "Typical mistakes: VC with only one direction, forgetting the identity in lambda I, counting parameters for pooling, quoting accuracy on imbalanced data, writing 'I do not know' plus text.",
+  "The map: every Moed B and Moed A question has a topic video (Moed B Q3, Q4 and Moed A Q7, Q10, Q11, Q12 come in later videos)."
+ ],
+ "exam_practice": [
+  "2026 Moed B, Question 1 (K-means) (exams/IML_2026_Moed_B.pdf, page 2); official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed B, Question 2 (vanishing and exploding gradients in an RNN: part a and the general argument of part b) (exams/IML_2026_Moed_B.pdf, page 3); official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed B, Question 5 (VC dimension) and Question 6 (random forest) (exams/IML_2026_Moed_B.pdf); official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed B, Questions 7, 8, 10, 11 and 12 (exams/IML_2026_Moed_B.pdf); official answer: exams/IML_2026_Moed_B_Answer.pdf. Sit them in one sitting, timed at 1.5 minutes per point (about 90 minutes).",
+  "2026 Moed A, Questions 1 to 5 and 8 (exams/IML_2026_Moed_A.pdf); official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "Later (not yet taught): 2026 Moed B Questions 3 and 4 (dropout, stochastic depth, KL divergence); Moed A Questions 7, 10, 11 and 12 (exams/IML_2026_Moed_A.pdf)."
+ ],
+ "recitation_practice": [
+  "Recitation 4, slides 18-26: VC dimension proofs (shattering and impossible labelings), the style of Moed B Q5 and Moed A Q1.",
+  "Recitation 2 (or the K-means exercise in Ex/): one K-means step by hand on a small 1D set, the style of Moed B Q1.",
+  "Write out by hand, closed book, the notebook answers of this video for Moed B Q1, Q2, Q5 and Q6, then compare with the official answers.",
+  "Recitation 1 (math toolkit): gradient of a squared norm, the tool behind Moed B Q11(a) and (c).",
+  "Recitation 7, slides 5-25: backpropagation by hand, the style of Moed A Q4.",
+  "Write out by hand, closed book, the notebook answers of this video for Moed B Q7, Q10 and Q11, then compare with the official answers."
+ ],
+ "flashcards": [
+  {
+   "front": "What does 'I do not know' give in an exam in this course?",
+   "back": "Writing \"I do not know\" and NOTHING else in a section gives 20% of that section's points. Blank gives 0. Extra text cancels the rule.",
+   "exam": true
+  },
+  {
+   "front": "The lecturer exam format?",
+   "back": "3 hours, 12 questions, 100 points, calculator only (no formula sheet). Clear and concise answers. Moed B: justify each answer. English or Hebrew, notebook only.",
+   "exam": true
+  },
+  {
+   "front": "Time plan for a 3-hour, 100-point exam?",
+   "back": "About 1.5 minutes per point = 150 minutes, plus 30 minutes to check. 6 points about 9 min, 12 points about 18 min. Stuck 2 minutes: write one sentence and move on.",
+   "exam": false
+  },
+  {
+   "front": "Hebrew exam words: נמקו, הסבירו, חשבו, הוכיחו או הפריכו?",
+   "back": "justify, explain, compute, prove or disprove. (Also תארו describe, ציינו state, שרטטו סקיצה sketch, סעיף section, ניקוד points.)",
+   "exam": false
+  },
+  {
+   "front": "Why read the English copy of a question?",
+   "back": "Every question is printed in Hebrew and then repeated in English. Technical terms (Dropout, Uniform, Self-Attention) are in English anyway. Typos exist (Moed B Q2 labels the parts b, c in English: they are a, b).",
+   "exam": false
+  },
+  {
+   "front": "Moed B Q1: K-means, X = {2,3,8,12}, c1 = 2, c2 = 10?",
+   "back": "Clusters {2,3} and {8,12}. New centroids: means 2.5 and 10. L2 gives the mean update. Converged.",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q2: why do gradients vanish or explode in an RNN?",
+   "back": "The same W_D is used at every step (parameter sharing); BPTT multiplies L factors, about (W_D)^L. Eigenvalues < 1: goes to 0 (vanishing). > 1: goes to infinity (exploding).",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q2(a): define vanishing and exploding gradients.",
+   "back": "Vanishing: the gradient tends to 0 going backward, the early parts stop learning. Exploding: the gradient becomes huge or NaN, updates are aggressive and unstable.",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q5: VC dimension of all functions; H1 subset of H2?",
+   "back": "Infinity (every labeling of any finite set). True: VCdim(H2) >= VCdim(H1); the d-set shattered by H1 is shattered by H2.",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q6: remove feature subsampling in a random forest?",
+   "back": "Correlation between trees increases, generalization error increases (averaging less effective). The other decorrelating factor: bagging.",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q7: three answers?",
+   "back": "Cross-entropy loss. Yes, accuracy from logits: softmax is monotonic, take argmax. z = 0.5*4 + 1.2*2 - 3 = 1.4, P = sigmoid(1.4) = 0.802.",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q8: shapes and parameters?",
+   "back": "Conv: 32x32x16; pool: 16x16x16. Parameters: 16 x (3*3*3 + 1) = 448, pooling 0. Receptive field of two 3x3 layers: 5x5.",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q10: metrics for a rare fatal disease?",
+   "back": "Maximize recall (a missed sick person is costly). F1 over accuracy (all-healthy has 99% accuracy but recall 0, F1 0). Lower threshold: recall up, precision down.",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q11(a): derive the ridge solution.",
+   "back": "grad = 2X^T(Xw - y) + 2 lambda w = 0, so X^T X w - X^T y + lambda w = 0; factor (X^T X + lambda I) w = X^T y (do not forget the I); w = (X^T X + lambda I)^(-1) X^T y.",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q11(b, c): closed form versus SGD?",
+   "back": "Closed form inverts a d x d matrix: O(d^3) time, O(d^2) memory. SGD costs O(d) per step: w <- w - eta [2 (x_i^T w - y_i) x_i + 2 lambda w].",
+   "exam": true
+  },
+  {
+   "front": "Moed B Q12: mini-batch and a fluctuating loss?",
+   "back": "Advantages: memory, faster updates, helpful noise. Loss falls then jumps: learning rate too high; decrease it, e.g. with a scheduler.",
+   "exam": true
+  },
+  {
+   "front": "What earns points in the lecturer's marking?",
+   "back": "The key line, the numbers and the reason; each part is 2 to 6 points; proofs in numbered steps; clearly stated assumptions are accepted (Moed A Q5); Moed B: justify every answer.",
+   "exam": true
+  },
+  {
+   "front": "Typical mistakes in the lecturer's exam questions?",
+   "back": "VC: one direction only. Ridge: forgetting I, swapping the lambdas. CNN: parameters for pooling, forgetting the bias. Moed A Q2: k = depth vs k = neighbours go opposite ways. Accuracy on imbalanced data.",
+   "exam": true
+  },
+  {
+   "front": "Which video solves each Moed B question?",
+   "back": "Q1 K-means: video 5. Q2 RNN gradients: 19a. Q5 VC: 6. Q6 forest: 8. Q7 and Q12: 11. Q8 CNN: 16b. Q9 attention: 19b. Q10 metrics: 13. Q11 ridge: 10 and 11. Later: Q3 dropout and stochastic depth, Q4 KL divergence.",
+   "exam": true
+  },
+  {
+   "front": "Which video solves each Moed A question?",
+   "back": "Q1 VC squares: 6. Q2 tree vs kNN: 4 and 7. Q3 ridge: 10. Q4 backprop: 14b. Q5 1D conv: 16a. Q6 and Q9 attention: 19b. Q8 logistic vs SVM: 12 and 13. Later: Q7 normalization, Q10 PCA, Q11 text generation, Q12 momentum and Adam.",
+   "exam": true
+  }
+ ]
+}

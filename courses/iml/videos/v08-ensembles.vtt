@@ -1,0 +1,929 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.792
+Welcome to Introduction to Machine Learning.
+
+00:00:02.792 --> 00:00:06.345
+This is lectures three and four, video eight: ensembles.
+
+00:00:06.345 --> 00:00:08.439
+Last time we grew decision trees.
+
+00:00:08.439 --> 00:00:15.546
+If one prophet is not good enough, what happens when a whole crowd votes, and what must be true about the crowd?
+
+00:00:15.546 --> 00:00:21.384
+Then three recipes for building a good crowd, and the lecturer's Moed B question on random forests.
+
+00:00:22.384 --> 00:00:23.137
+Let's recap.
+
+00:00:23.137 --> 00:00:33.737
+A prophet is any rule mapping an example to a label; its true risk is the chance of being wrong on fresh data, its empirical risk the fraction wrong on the training set.
+
+00:00:33.737 --> 00:00:45.592
+A decision tree is built from stumps: each node asks about one feature, each leaf predicts the majority label of the examples reaching it, and we grow it greedily, one best split at a time.
+
+00:00:46.292 --> 00:00:47.307
+Now overfitting.
+
+00:00:47.307 --> 00:00:56.124
+A very deep tree reaches zero training error but memorizes noise; a very shallow tree is too simple; we pick the depth on a validation set.
+
+00:00:56.124 --> 00:01:04.244
+Today we try something different: instead of searching for one perfect tree, we use many simple trees and combine their answers.
+
+00:01:04.944 --> 00:01:11.683
+The picture from the recitation: about twelve hundred points, mostly red, with a diagonal band of blue.
+
+00:01:11.683 --> 00:01:18.683
+An unrestricted tree, one sample per leaf, carves the plane into tiny boxes that isolate individual points.
+
+00:01:18.683 --> 00:01:19.992
+That is overfitting.
+
+00:01:20.692 --> 00:01:28.709
+With depth twelve and at least eight samples per leaf, we get fewer, larger boxes that follow the blue band much better.
+
+00:01:28.709 --> 00:01:31.582
+The recitation asks: can we do even better?
+
+00:01:31.582 --> 00:01:33.052
+Yes, with a committee.
+
+00:01:33.752 --> 00:01:35.854
+The everyday analogy: a committee.
+
+00:01:35.854 --> 00:01:40.369
+People with different opinions usually decide better together than alone.
+
+00:01:40.369 --> 00:01:47.418
+In machine learning this is an ensemble: instead of one prophet we collect the predictions of p prophets and vote.
+
+00:01:47.418 --> 00:01:53.416
+Three doctors look at the same X-ray: two say sick, one says healthy, so the committee says sick.
+
+00:01:53.416 --> 00:01:59.909
+Slide four motivates it: what if no prophet has a low enough true error, or several share the joint best?
+
+00:01:59.909 --> 00:02:01.208
+Then we combine them.
+
+00:02:01.908 --> 00:02:04.695
+But why not just grow one very good tree?
+
+00:02:04.695 --> 00:02:15.165
+Slide fifty-eight: a binary tree doubles at every level: one box, two, four, eight, sixteen; over a thousand at depth ten, over a million at depth twenty.
+
+00:02:15.165 --> 00:02:29.917
+With one thousand features, a tree that can use every feature needs depth at least one thousand: two to the power of one thousand boxes, about ten to the three hundred and one, far more than the atoms in the universe.
+
+00:02:29.917 --> 00:02:30.665
+Infeasible.
+
+00:02:30.665 --> 00:02:35.628
+The fix on slide fifty-nine: many shallow trees, say depth six, combined.
+
+00:02:36.328 --> 00:02:38.216
+Now the precise definition.
+
+00:02:38.216 --> 00:02:42.973
+We have p prophets, h one up to h p, each seeing the same example x.
+
+00:02:42.973 --> 00:02:50.526
+In the binary case each answers plus one or minus one: say plus one, minus one, plus one, with sum plus one.
+
+00:02:50.526 --> 00:02:59.759
+The committee's answer is the sign of the sum, a majority vote: y tilde equals the sign of the sum over k from one to p of h k of x.
+
+00:02:59.759 --> 00:03:03.955
+If p is even the sum can be zero, a tie, so we use an odd p.
+
+00:03:03.955 --> 00:03:08.152
+For more classes, count votes per class and pick the winner.
+
+00:03:08.852 --> 00:03:20.487
+The recitation's general form: a committee is a set of k prophets, and the prediction is the label with the most votes, the arg max over labels of the number of prophets saying it.
+
+00:03:20.487 --> 00:03:22.361
+With cat, dog, cat, cat wins.
+
+00:03:22.361 --> 00:03:32.186
+Committees work best when the prophets are good, with binary accuracy above one half, since a foolish committee amplifies foolishness, and uncorrelated.
+
+00:03:32.186 --> 00:03:34.772
+Those two words decide everything today.
+
+00:03:35.472 --> 00:03:39.388
+Slide five lists three cases where a committee does not help.
+
+00:03:39.388 --> 00:03:43.111
+One: you already have a prophet with no errors, so use it.
+
+00:03:43.111 --> 00:03:49.081
+Two: all prophets have no predictive power; a hundred coin flips voting is still a coin flip.
+
+00:03:49.081 --> 00:03:57.682
+Three, the subtle one: the prophets are perfectly correlated, all making the same predictions, so you just have copies of one prophet.
+
+00:03:57.682 --> 00:03:59.544
+We now see this with numbers.
+
+00:04:00.244 --> 00:04:02.175
+A small committee that helps.
+
+00:04:02.175 --> 00:04:06.037
+Eleven points, six red and five blue, and decision stumps.
+
+00:04:06.037 --> 00:04:09.034
+Stump one says red everywhere: six of eleven.
+
+00:04:09.034 --> 00:04:18.090
+Stump two says blue if x one is below five and a half: wrong on three red points on the left and one blue on the right: seven of eleven.
+
+00:04:18.090 --> 00:04:25.948
+Stump three says blue if x two is below three and a half: wrong on two red points at the bottom right: nine of eleven.
+
+00:04:26.648 --> 00:04:28.850
+Now take the majority of the three.
+
+00:04:28.850 --> 00:04:41.120
+Stump one always votes red, so the committee says blue only when both stump two and stump three say blue: that is the box where x one is below five and a half and x two is below three and a half.
+
+00:04:41.820 --> 00:04:45.616
+Only one point, the blue one at six, three, is wrong.
+
+00:04:45.616 --> 00:04:48.767
+Ten out of eleven, better than every member.
+
+00:04:48.767 --> 00:04:50.772
+And notice the shape: a box.
+
+00:04:50.772 --> 00:04:55.284
+No single stump can draw a box, but a vote of three stumps can.
+
+00:04:55.984 --> 00:04:58.876
+Now the central experiment, slides six to nine.
+
+00:04:58.876 --> 00:05:03.676
+Three prophets predict a thousand football matches, each wrong on one hundred.
+
+00:05:03.676 --> 00:05:07.738
+We write one when a prophet is correct and minus one when it errs.
+
+00:05:07.738 --> 00:05:13.338
+Suppose they are perfectly correlated: every match is either all plus one or all minus one.
+
+00:05:13.338 --> 00:05:22.384
+The vote is the sign of the sum: for all minus one the sum is minus three, the vote is wrong; for all plus one the sum is three, the vote is right.
+
+00:05:23.084 --> 00:05:24.865
+How many matches in each row?
+
+00:05:24.865 --> 00:05:31.193
+All three are wrong on the same one hundred matches, and all three are right on the other nine hundred.
+
+00:05:31.193 --> 00:05:35.370
+So the committee is wrong on one hundred of a thousand: ten percent.
+
+00:05:35.370 --> 00:05:37.581
+Exactly as bad as one prophet alone.
+
+00:05:37.581 --> 00:05:40.100
+Three copies of one prophet give no gain.
+
+00:05:40.800 --> 00:05:42.149
+Now the opposite case.
+
+00:05:42.149 --> 00:05:51.227
+Each prophet is still wrong ten percent of the time, but the errors are independent: what one prophet gets wrong tells you nothing about the others.
+
+00:05:51.227 --> 00:05:56.072
+There are now eight possible rows, one for each combination of right and wrong.
+
+00:05:56.072 --> 00:06:02.328
+Look at the sums: minus three, then minus one three times, then plus one three times, then plus three.
+
+00:06:03.028 --> 00:06:07.561
+The vote is wrong whenever the sum is negative: that is the first four rows.
+
+00:06:07.561 --> 00:06:12.988
+In words, the committee is wrong exactly when at least two of the three prophets are wrong.
+
+00:06:13.688 --> 00:06:15.525
+How many matches per row?
+
+00:06:15.525 --> 00:06:18.831
+Independence means we multiply probabilities.
+
+00:06:18.831 --> 00:06:23.753
+All three wrong: zero point one cubed, times a thousand: one match.
+
+00:06:23.753 --> 00:06:32.128
+Two wrong, one right: zero point one squared times zero point nine, times a thousand: nine matches, in three rows.
+
+00:06:32.128 --> 00:06:40.136
+One wrong, two right: zero point one times zero point nine squared, times a thousand: eighty-one, three rows.
+
+00:06:40.136 --> 00:06:46.160
+None wrong: zero point nine cubed times a thousand: seven hundred and twenty-nine.
+
+00:06:46.860 --> 00:06:51.307
+Add the wrong rows: one plus nine plus nine plus nine is twenty-eight.
+
+00:06:51.307 --> 00:06:54.737
+Twenty-eight of a thousand is two point eight percent.
+
+00:06:54.737 --> 00:07:01.915
+As a check, the counts add up: one, twenty-seven, two hundred forty-three, seven hundred twenty-nine, a thousand.
+
+00:07:01.915 --> 00:07:10.236
+Same prophets, each wrong ten percent, but with independent errors the committee is wrong only two point eight percent of the time.
+
+00:07:10.936 --> 00:07:13.839
+Slide eight puts the two cases side by side.
+
+00:07:13.839 --> 00:07:15.818
+Correlated: ten percent wrong.
+
+00:07:15.818 --> 00:07:18.655
+Independent: two point eight percent wrong.
+
+00:07:18.655 --> 00:07:25.384
+The lesson of the slide: good ensembles are made of prophets that make mistakes on DIFFERENT examples.
+
+00:07:26.084 --> 00:07:31.654
+As bars: the independent committee makes about three and a half times fewer mistakes.
+
+00:07:31.654 --> 00:07:39.190
+Important for the exam: The lecturer's Moed B question six asks exactly why decorrelating the trees helps a random forest.
+
+00:07:39.190 --> 00:07:45.284
+Keep this picture in mind: the prophets' accuracy did not change; only their correlation did.
+
+00:07:45.984 --> 00:07:47.357
+Counting rows is slow.
+
+00:07:47.357 --> 00:07:49.541
+Slide nine turns it into a formula.
+
+00:07:49.541 --> 00:07:54.096
+The committee is wrong when at least two of the three prophets are wrong.
+
+00:07:54.796 --> 00:07:57.739
+Either exactly two are wrong, or exactly three.
+
+00:07:57.739 --> 00:08:05.003
+The symbol 3 choose 2 means the number of ways to choose which two of the three prophets are wrong: it equals three.
+
+00:08:05.003 --> 00:08:07.320
+For all three wrong there is one way.
+
+00:08:07.320 --> 00:08:14.020
+Each way has probability zero point one for every wrong prophet, times zero point nine for every right one.
+
+00:08:14.720 --> 00:08:25.809
+Plugging in: three times zero point zero one times zero point nine is zero point zero two seven, plus zero point zero zero one, gives zero point zero two eight.
+
+00:08:25.809 --> 00:08:29.552
+That is two point eight percent, the same as counting.
+
+00:08:30.252 --> 00:08:35.749
+With five prophets, the committee is wrong when three, four or five are wrong.
+
+00:08:35.749 --> 00:08:39.343
+Five choose three is ten, five choose four is five.
+
+00:08:39.343 --> 00:08:55.692
+Ten times zero point zero zero one times zero point eight one, plus five times zero point zero zero zero one times zero point nine, plus zero point zero zero zero zero one, is about zero point zero zero eight six: under one percent.
+
+00:08:56.392 --> 00:09:03.374
+The plot from slide nine: horizontally the number of odd prophets, vertically the vote error in percent.
+
+00:09:03.374 --> 00:09:07.603
+The correlated case, the red dashed line, stays at ten percent.
+
+00:09:07.603 --> 00:09:19.015
+For independent prophets the error falls fast: ten percent for one, two point eight for three, zero point eight six for five, zero point two seven for seven, toward zero.
+
+00:09:19.015 --> 00:09:29.018
+The general formula for odd p and error epsilon: the sum over k above p over two of p choose k, epsilon to the k, one minus epsilon to the p minus k.
+
+00:09:29.018 --> 00:09:33.784
+But the curve needs independent errors and prophets better than chance.
+
+00:09:34.484 --> 00:09:39.718
+Suppose independent voters are each right with probability zero point six.
+
+00:09:39.718 --> 00:09:51.459
+For three voters, the majority is right when exactly two are right, or all three: three times zero point three six times zero point four, plus zero point two one six.
+
+00:09:51.459 --> 00:09:55.844
+That is zero point six four eight: better than a single voter.
+
+00:09:56.544 --> 00:09:59.848
+Five voters give zero point six eight two six.
+
+00:09:59.848 --> 00:10:01.787
+More voters, more accuracy.
+
+00:10:01.787 --> 00:10:06.528
+Now flip it: voters that are right only forty percent of the time.
+
+00:10:07.228 --> 00:10:14.971
+With accuracy zero point four, three voters are right only zero point three five two of the time, worse than one voter.
+
+00:10:14.971 --> 00:10:18.355
+A committee of foolish voters amplifies foolishness.
+
+00:10:18.355 --> 00:10:22.780
+The two conditions are real: better than chance, and not correlated.
+
+00:10:23.480 --> 00:10:24.553
+Pause and think.
+
+00:10:24.553 --> 00:10:28.978
+Three independent prophets, each wrong twenty percent of the time.
+
+00:10:28.978 --> 00:10:32.197
+What is the chance their majority vote is wrong?
+
+00:10:32.197 --> 00:10:38.164
+Zero point two, zero point one zero four, zero point zero zero eight, or zero point four?
+
+00:10:38.164 --> 00:10:40.712
+Pause the video if you need more time.
+
+00:10:45.712 --> 00:10:49.382
+The vote is wrong when at least two prophets are wrong.
+
+00:10:49.382 --> 00:10:55.120
+Three times zero point two squared times zero point eight is zero point zero nine six.
+
+00:10:55.120 --> 00:10:58.656
+Add zero point two cubed, zero point zero zero eight.
+
+00:10:58.656 --> 00:11:00.724
+Total zero point one zero four.
+
+00:11:00.724 --> 00:11:09.064
+Better than zero point two, but not as good as zero point zero zero eight, which is only the chance that all three are wrong.
+
+00:11:09.764 --> 00:11:11.194
+So we want a committee of good, different prophets.
+
+00:11:11.194 --> 00:11:11.727
+How do we find one?
+
+00:11:11.727 --> 00:11:14.729
+The ERM idea from week one: pick the committee with the smallest training error, from a pool of m prophets.
+
+00:11:14.729 --> 00:11:21.404
+It chooses the p prophets that minimize the average, over the n training examples, of an indicator that the vote is wrong: one when the label times the sum of the votes is negative, exactly when the majority disagrees with the true label.
+
+00:11:22.104 --> 00:11:25.872
+The catch: we must try every group of p prophets out of m.
+
+00:11:25.872 --> 00:11:29.835
+That is m choose p groups, which grows like m to the power p.
+
+00:11:29.835 --> 00:11:34.837
+With a hundred prophets and a committee of five, seventy-five million groups.
+
+00:11:34.837 --> 00:11:37.826
+And if the pool is infinite, it is impossible.
+
+00:11:37.826 --> 00:11:39.970
+So we need clever approximations.
+
+00:11:39.970 --> 00:11:43.608
+Slides eleven and twelve give two: bagging and boosting.
+
+00:11:44.308 --> 00:11:46.808
+Idea one, many trees from one data set.
+
+00:11:46.808 --> 00:11:50.527
+The naive way is to run the training algorithm many times.
+
+00:11:50.527 --> 00:11:57.259
+That is useless: tree training is deterministic, so the same data gives exactly the same tree every time.
+
+00:11:57.259 --> 00:12:01.298
+Three identical trees vote like one tree, with correlation one.
+
+00:12:01.298 --> 00:12:07.132
+We must make the trees different, and the simplest way is to give each tree different data.
+
+00:12:07.832 --> 00:12:09.170
+Idea one is bagging.
+
+00:12:09.170 --> 00:12:17.129
+The analogy on slide eleven: three gift bags of different sweets, each its own small collection with its own expertise.
+
+00:12:17.129 --> 00:12:19.804
+We train one prophet per bag, then vote.
+
+00:12:19.804 --> 00:12:23.015
+Recitation five gives two ways to make the bags.
+
+00:12:23.015 --> 00:12:27.563
+Option one: cut the data into k batches; each tree sees little data.
+
+00:12:27.563 --> 00:12:32.245
+Option two, the standard one: draw examples randomly with replacement.
+
+00:12:32.245 --> 00:12:40.472
+That is bootstrapping, and bagging means ERM on bootstrap samples; the learning algorithm just has to cope with duplicates.
+
+00:12:41.172 --> 00:12:44.805
+A bootstrap: ten training examples, numbered one to ten.
+
+00:12:44.805 --> 00:12:51.292
+For each tree we draw ten times with replacement: pick a random example, write it down, put it back.
+
+00:12:51.292 --> 00:12:55.378
+So the same example can come up twice or more, the orange ones.
+
+00:12:55.378 --> 00:12:59.076
+Each tree gets a different training set of the same size.
+
+00:12:59.776 --> 00:13:05.449
+Some examples are never drawn for a given tree, shown in red: each tree is blind to a few.
+
+00:13:05.449 --> 00:13:06.016
+How many?
+
+00:13:06.016 --> 00:13:07.655
+That is slide sixty-three.
+
+00:13:07.655 --> 00:13:14.463
+The trees are trained on different data, so they are different trees, so their mistakes are less correlated.
+
+00:13:14.463 --> 00:13:15.976
+That is the whole point.
+
+00:13:16.676 --> 00:13:17.770
+Fix one example.
+
+00:13:17.770 --> 00:13:25.292
+In a single draw, we pick it with probability one over N, so we miss it with probability one minus one over N.
+
+00:13:25.992 --> 00:13:33.264
+We draw N times, each draw independent, so we multiply: one minus one over N, to the power N.
+
+00:13:33.964 --> 00:13:41.226
+For ten examples, zero point nine to the power ten is about zero point three four nine: thirty-five percent.
+
+00:13:41.226 --> 00:13:48.220
+For a hundred examples, zero point nine nine to the power one hundred is about zero point three six six.
+
+00:13:48.920 --> 00:13:53.513
+As N grows, this converges to one over e, about zero point three six eight.
+
+00:13:53.513 --> 00:14:02.576
+So each tree misses about thirty-seven percent of the examples, and sees about sixty-three percent of the distinct ones, some of them twice or more.
+
+00:14:03.276 --> 00:14:20.820
+The plot from the slide: the chance of never being drawn rises from zero at N equals one, since with one example you always draw it, passes zero point three four nine at N equals ten, and levels off at one over e, zero point three six eight, the dashed line.
+
+00:14:21.520 --> 00:14:23.616
+The left-out examples are a gift.
+
+00:14:23.616 --> 00:14:25.965
+Here are four trees and six examples.
+
+00:14:25.965 --> 00:14:31.744
+A filled circle means the tree trained on that example; a ring means the tree never saw it.
+
+00:14:32.444 --> 00:14:33.677
+Take example three.
+
+00:14:33.677 --> 00:14:36.078
+Only trees two and four never saw it.
+
+00:14:36.078 --> 00:14:41.789
+So we predict example three using only those two trees, and compare with its true label.
+
+00:14:41.789 --> 00:14:44.969
+Do that for every example and count the mistakes.
+
+00:14:44.969 --> 00:14:49.772
+This is the out-of-bag error: a validation score that costs no extra data.
+
+00:14:50.472 --> 00:14:53.502
+Idea two, from slide sixty: the random forest.
+
+00:14:53.502 --> 00:14:59.363
+Bagging gives each tree different examples; a random forest also randomizes the features.
+
+00:14:59.363 --> 00:15:10.296
+With eight features, at the root the tree is offered only a random subset, here three, instead of scanning all eight, and picks the best split among those three only.
+
+00:15:10.996 --> 00:15:16.406
+At the next node, a NEW random subset is drawn, and so on at every node of every tree.
+
+00:15:16.406 --> 00:15:20.620
+A common choice is about the square root of the number of features.
+
+00:15:21.320 --> 00:15:22.563
+Why does this help?
+
+00:15:22.563 --> 00:15:30.023
+Without the subset, a dominant feature would win the root in almost every tree and the trees would come out alike.
+
+00:15:30.023 --> 00:15:34.014
+The subset forces variety, and variety means low correlation.
+
+00:15:34.014 --> 00:15:40.558
+Important for the exam: bagging and the random feature subset are the two sources of tree diversity.
+
+00:15:40.558 --> 00:15:43.568
+The lecturer asked about both in Moed B question six.
+
+00:15:44.268 --> 00:15:46.425
+A small warning about the lecture.
+
+00:15:46.425 --> 00:15:58.162
+The slides, and Breiman's original forest, draw the random feature subset at every node; the spoken lecture also described it per tree, each tree getting its own random set of features.
+
+00:15:58.162 --> 00:16:04.506
+For the exam, follow the slides and the lecturer's wording: at each split, a random subset of the features.
+
+00:16:04.506 --> 00:16:10.596
+Both aim at less correlated trees, and with only two features there is little room to randomize.
+
+00:16:11.296 --> 00:16:12.936
+Now we have many trees.
+
+00:16:12.936 --> 00:16:14.576
+How do we combine them?
+
+00:16:14.576 --> 00:16:16.786
+Slide sixty-one gives two ways.
+
+00:16:16.786 --> 00:16:20.779
+Idea one: majority label among the trees, the hard vote.
+
+00:16:20.779 --> 00:16:26.911
+Idea two: average the probabilistic predictions, then take the arg max, the soft vote.
+
+00:16:26.911 --> 00:16:35.824
+Here is the worked example: three trees say the probability of plus is zero point nine, zero point four, and zero point four.
+
+00:16:36.524 --> 00:16:44.243
+Hard vote: tree one says plus; trees two and three say minus, since zero point four is below one half.
+
+00:16:44.243 --> 00:16:45.756
+Two of three: minus.
+
+00:16:45.756 --> 00:16:57.940
+Soft vote: the average is zero point nine plus zero point four plus zero point four, one point seven, over three: zero point five seven, above one half, so plus.
+
+00:16:57.940 --> 00:17:01.724
+The confident tree wins the average, not the vote.
+
+00:17:02.424 --> 00:17:05.584
+Two methods, two different answers on this example.
+
+00:17:05.584 --> 00:17:14.136
+In practice they give almost the same error rate, a result by Breiman in nineteen ninety-six, and scikit-learn averages the probabilities.
+
+00:17:14.836 --> 00:17:15.879
+Pause and think.
+
+00:17:15.879 --> 00:17:19.923
+A tree is trained on a bootstrap sample of a hundred examples.
+
+00:17:19.923 --> 00:17:23.444
+About how many distinct training examples does it see?
+
+00:17:23.444 --> 00:17:27.814
+All hundred, about sixty-three, about thirty-seven, or about fifty?
+
+00:17:27.814 --> 00:17:30.292
+Pause the video if you need more time.
+
+00:17:35.292 --> 00:17:36.436
+About sixty-three.
+
+00:17:36.436 --> 00:17:47.052
+Each example is missed with probability zero point three six six, so about thirty-seven are never drawn, and the rest appear at least once, some of them twice or more.
+
+00:17:47.752 --> 00:17:47.777
+Now boosting.
+
+00:17:47.777 --> 00:17:47.962
+Bagging trained the trees independently, in parallel; boosting builds the committee step by step.
+
+00:17:47.962 --> 00:17:48.012
+Analogy: a team of tutors.
+
+00:17:48.012 --> 00:17:48.187
+The first does their best, the second is chosen to fix what the first left wrong, and so on.
+
+00:17:48.187 --> 00:17:48.580
+Technically it is greedy ERM: find the single best prophet and fix it; then find the prophet that, with the first, gives the smallest committee error; fix that, and repeat until the committee has p members.
+
+00:17:48.580 --> 00:17:48.832
+The prophets are typically weak learners, like stumps or small trees, which resist overfitting, and the committee size stays modest.
+
+00:17:49.532 --> 00:17:55.383
+Step one: search the whole pool of m prophets and keep the single best one, h one star.
+
+00:17:55.383 --> 00:18:01.706
+Step two: keep it fixed and search again for the partner that gives the best committee of two.
+
+00:18:01.706 --> 00:18:05.270
+Step three: keep both fixed and search for the third.
+
+00:18:05.270 --> 00:18:06.548
+And so on, up to p.
+
+00:18:07.248 --> 00:18:20.896
+The formula says: h p star is the arg min, over the one new prophet h p, of the average training error of the committee made from the old fixed prophets, h one star up to h p minus one star, plus the new h p.
+
+00:18:20.896 --> 00:18:25.555
+The indicator is one when the label times the sum of votes is negative.
+
+00:18:25.555 --> 00:18:27.720
+Only the new prophet is searched.
+
+00:18:28.420 --> 00:18:33.587
+The cost: we do p searches, each over m prophets, so p times m evaluations.
+
+00:18:33.587 --> 00:18:36.963
+Full committee ERM needed about m to the power p.
+
+00:18:36.963 --> 00:18:43.784
+With m equals a hundred and p equals five, that is about five hundred against seventy-five million.
+
+00:18:43.784 --> 00:18:48.124
+The price: greedy is not guaranteed to find the best committee.
+
+00:18:48.824 --> 00:18:52.004
+A worked example from recitation five.
+
+00:18:52.004 --> 00:18:58.614
+Four points: red at (1,2), (1,1), (2,1); blue at (2,2); on a tie, predict blue.
+
+00:18:58.614 --> 00:19:07.651
+Stump one says blue if x one is above one and a half: right on (2,2) but it calls (2,1) blue: three of four.
+
+00:19:07.651 --> 00:19:14.679
+Stump two says blue if x two is above one and a half: wrong on (1,2): three of four.
+
+00:19:14.679 --> 00:19:22.712
+Stump three says blue if x one is above two: red everywhere, wrong only on (2,2): three of four.
+
+00:19:23.412 --> 00:19:24.555
+Now the committee.
+
+00:19:24.555 --> 00:19:27.919
+A point is blue only if at least two stumps say blue.
+
+00:19:27.919 --> 00:19:36.171
+Stump three never does, so both stump one and stump two must say blue: x one above one and a half, AND x two above one and a half.
+
+00:19:36.171 --> 00:19:38.964
+That is the small blue box at the top right.
+
+00:19:39.664 --> 00:19:41.150
+Check with votes.
+
+00:19:41.150 --> 00:19:44.208
+Blue is plus one, red is minus one.
+
+00:19:44.208 --> 00:19:50.762
+Point one-two: minus one, plus one, minus one, sum minus one, red, correct.
+
+00:19:50.762 --> 00:19:54.345
+Point one-one: minus three, red, correct.
+
+00:19:54.345 --> 00:20:00.812
+Point two-two: plus one, plus one, minus one, sum plus one, blue, correct.
+
+00:20:00.812 --> 00:20:07.016
+Point two-one: plus one, minus one, minus one, minus one, red, correct.
+
+00:20:07.016 --> 00:20:08.152
+Four of four.
+
+00:20:08.852 --> 00:20:11.063
+Why does the slide mention ties?
+
+00:20:11.063 --> 00:20:20.250
+Stumps one and two alone disagree at (1,2) and (2,1), giving sums of zero; with blue on ties both would be called blue, two mistakes.
+
+00:20:20.250 --> 00:20:23.497
+The third stump breaks the ties and fixes both.
+
+00:20:23.497 --> 00:20:37.244
+Two caveats: the slide's three stumps are illustrative, not exactly the greedy path, and the boosting formula counts a tie as not an error while the example says blue on ties, so state your tie rule.
+
+00:20:37.944 --> 00:20:38.874
+Let's compare.
+
+00:20:38.874 --> 00:20:44.257
+Bagging trains trees independently on different bootstrap samples, then all vote.
+
+00:20:44.257 --> 00:20:50.438
+A random forest adds a random feature subset at every node, lowering the correlation further.
+
+00:20:50.438 --> 00:20:55.755
+Boosting adds prophets one by one, each fixing the committee's current mistakes.
+
+00:20:55.755 --> 00:21:00.872
+Cost: exhaustive committee ERM is about m to the p, boosting about p times m.
+
+00:21:00.872 --> 00:21:08.448
+Slide thirteen: a deep tree overfits, so use shallow trees and combine them by a vote or by averaging proportions.
+
+00:21:09.148 --> 00:21:10.862
+One last slide, fourteen.
+
+00:21:10.862 --> 00:21:16.349
+Trees cut the space with vertical and horizontal lines only: axis-aligned rules.
+
+00:21:16.349 --> 00:21:24.167
+When the true boundary is diagonal, a tree, or even a forest, must approximate it with a staircase of many splits.
+
+00:21:24.167 --> 00:21:29.859
+Trees work very well on axis aligned data and have a poor inductive bias otherwise.
+
+00:21:29.859 --> 00:21:32.534
+A single slanted line would do the job.
+
+00:21:32.534 --> 00:21:38.020
+That is the next video: linear models, their VC dimension, and gradient descent.
+
+00:21:38.720 --> 00:21:40.252
+Important for the exam.
+
+00:21:40.252 --> 00:21:44.716
+A real question from the lecturer's Moed B exam: question six, six points.
+
+00:21:44.716 --> 00:21:52.910
+In a random forest, at each split a random subset of the d features is chosen, and the best split is selected only from it.
+
+00:21:52.910 --> 00:21:58.106
+Suppose we remove this restriction and consider all d features at every split.
+
+00:21:58.106 --> 00:22:03.236
+Part one, two points: how does this affect the correlation between the trees?
+
+00:22:03.236 --> 00:22:07.632
+Part two, two points: how does it affect the generalization error?
+
+00:22:07.632 --> 00:22:14.761
+Part three, two points: what other factor in the training process influences the correlation between trees?
+
+00:22:14.761 --> 00:22:15.560
+Explain how.
+
+00:22:16.260 --> 00:22:16.845
+Part one.
+
+00:22:16.845 --> 00:22:21.848
+Without the restriction, every tree looks at all the features at every split.
+
+00:22:21.848 --> 00:22:26.462
+Say f one is the strongest feature, with the biggest entropy reduction.
+
+00:22:26.462 --> 00:22:30.231
+Then f one is chosen at the top node of nearly every tree.
+
+00:22:30.231 --> 00:22:36.924
+On the right, with a random subset, f one is only sometimes on offer, so other features reach the root.
+
+00:22:37.624 --> 00:22:39.910
+Answer: the correlation increases.
+
+00:22:39.910 --> 00:22:47.036
+The dominant features win the top nodes in the vast majority of trees, which makes the trees very similar.
+
+00:22:47.036 --> 00:22:47.776
+Two points.
+
+00:22:48.476 --> 00:22:49.081
+Part two.
+
+00:22:49.081 --> 00:22:55.202
+First, an intuition that goes slightly beyond the slides, but explains the official answer.
+
+00:22:55.202 --> 00:23:05.762
+Averaging B trees, each with variance sigma squared and pairwise correlation rho, gives variance rho sigma squared plus, one minus rho, sigma squared over B.
+
+00:23:05.762 --> 00:23:09.260
+This is a known fact, not something you must derive.
+
+00:23:09.960 --> 00:23:15.455
+If the correlation is one, the variance stays sigma squared: averaging does nothing.
+
+00:23:15.455 --> 00:23:24.024
+If the correlation is one half, even with a hundred trees the variance is only zero point five zero five sigma squared, about half.
+
+00:23:24.724 --> 00:23:32.025
+If the correlation is zero, the variance is sigma squared over B: a hundred times smaller with a hundred trees.
+
+00:23:32.025 --> 00:23:35.116
+Lower correlation is what makes averaging work.
+
+00:23:35.816 --> 00:23:37.430
+How to write the answers.
+
+00:23:37.430 --> 00:23:40.336
+Part two: the generalization error increases.
+
+00:23:40.336 --> 00:23:55.379
+The power of a random forest, and of ensembles, comes from reducing variance by averaging low-correlation models; the higher the correlation, the less the averaging cancels the trees' individual errors, so the ensemble overfits more.
+
+00:23:55.379 --> 00:23:58.155
+Part three: bagging, bootstrap aggregation.
+
+00:23:58.155 --> 00:24:04.483
+Each tree trains on a different bootstrap sample, which creates diversity and reduces correlation.
+
+00:24:04.483 --> 00:24:08.744
+State the direction, then the mechanism, in two to four sentences.
+
+00:24:09.444 --> 00:24:13.905
+A word about older exams, which went further than this year's slides.
+
+00:24:13.905 --> 00:24:26.963
+They ask about AdaBoost, a boosting method that reweights the examples: after each round the weight of the examples the new prophet got wrong goes up, so the next weak learner is forced to be different.
+
+00:24:26.963 --> 00:24:30.001
+The final answer is the sign of a weighted sum.
+
+00:24:30.001 --> 00:24:44.417
+If every weak learner has error at most one half minus gamma, the training error after T rounds is at most e to the minus two gamma squared T: with gamma zero point one and a hundred rounds, about zero point one three five.
+
+00:24:44.417 --> 00:24:49.524
+It appeared in 2018 and 2019 on both dates, and in 2022 with a modified update.
+
+00:24:50.224 --> 00:24:57.386
+Other older questions ask why averaging many trees lowers variance, and why identical trees vote like one tree.
+
+00:24:57.386 --> 00:25:05.130
+In 2019, the single tree that is best on the training set has a lower training error but a larger gap to its test error.
+
+00:25:05.130 --> 00:25:14.873
+In 2022, a majority of identical trees is just one tree, random rotations make the trees different, and positive rescaling of features changes nothing.
+
+00:25:14.873 --> 00:25:22.552
+You do not need these for this year's slides, but they rest on this video's ideas: diversity, correlation and variance.
+
+00:25:23.252 --> 00:25:24.215
+Common mix-ups.
+
+00:25:24.215 --> 00:25:31.343
+Plus one and minus one in the tables mean correct and mistake, not class labels; use an odd number of prophets.
+
+00:25:31.343 --> 00:25:40.976
+The same individual error does not mean the same committee error: it depends on correlation, and prophets must be better than chance and uncorrelated.
+
+00:25:40.976 --> 00:25:50.480
+Bagging is bootstrap sampling with replacement, not cutting the data into pieces, and thirty-seven percent is a limit: thirty-five for N equals ten.
+
+00:25:50.480 --> 00:25:54.975
+A random forest is bagging plus a random feature subset at each split.
+
+00:25:54.975 --> 00:25:57.094
+Hard and soft votes can disagree.
+
+00:25:57.094 --> 00:26:01.268
+Boosting is greedy and sequential; bagging trees are independent.
+
+00:26:01.968 --> 00:26:02.989
+Let's summarize.
+
+00:26:02.989 --> 00:26:06.755
+One deep tree overfits, so we vote with many shallow trees.
+
+00:26:06.755 --> 00:26:18.944
+A committee helps only if the prophets are better than chance and make different mistakes: with ten percent error each, correlated prophets give ten percent, independent ones two point eight.
+
+00:26:18.944 --> 00:26:35.665
+Exhaustive committee ERM is about m to the p, so we use bagging, with about thirty-seven percent of examples left out and the out-of-bag error as free validation; random forests, with a random feature subset at each split; and boosting, about p times m searches.
+
+00:26:35.665 --> 00:26:44.664
+On the lecturer's Moed B question, removing the feature subset raises the correlation and the generalization error, and bagging is the other factor.
+
+00:26:45.364 --> 00:26:47.720
+Before video nine, answer from memory.
+
+00:26:47.720 --> 00:26:56.836
+One: three prophets are each wrong ten percent of the time; why is the majority wrong ten percent if correlated but two point eight if independent?
+
+00:26:56.836 --> 00:27:01.735
+Show the calculation, and name the three cases where an ensemble does not help.
+
+00:27:01.735 --> 00:27:10.540
+Two: how does a bootstrap sample differ from the training set, why add a random feature subset, and how does boosting choose its next prophet?
+
+00:27:10.540 --> 00:27:18.540
+Three: on Moed B question six, what happens if every split may use all features, and which other factor controls the correlation?
+
+00:27:18.540 --> 00:27:19.780
+Next: linear models.
+

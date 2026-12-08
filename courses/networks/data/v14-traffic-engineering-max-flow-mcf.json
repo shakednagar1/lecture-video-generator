@@ -1,0 +1,2045 @@
+{
+ "id": "v14-traffic-engineering-max-flow-mcf",
+ "number": 14,
+ "lecture": 5,
+ "lecture_title": "Topologies + intradomain routing",
+ "title": "Traffic engineering I: max-flow and multicommodity flow",
+ "subtitle": "How to ask 'what is the best possible use of this network?', and how to PROVE an answer is optimal",
+ "source": "Lecture 5, slides 53-62",
+ "recitation": null,
+ "duration": 1709.8,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 62.8
+  },
+  {
+   "title": "Layering",
+   "start": 140.53
+  },
+  {
+   "title": "Measure, model, control",
+   "start": 229.85
+  },
+  {
+   "title": "Max-flow and min-cut",
+   "start": 406.34
+  },
+  {
+   "title": "Multicommodity flow",
+   "start": 669.12
+  },
+  {
+   "title": "Prove optimality",
+   "start": 1055.14
+  },
+  {
+   "title": "Summary",
+   "start": 1596.54
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.81,
+   "Welcome back."
+  ],
+  [
+   0.81,
+   5.05,
+   "This is lecture five, video fourteen: traffic engineering, part one."
+  ],
+  [
+   5.05,
+   8.6,
+   "Suppose you run the network of a university or a company."
+  ],
+  [
+   8.6,
+   12.15,
+   "You have links of different sizes and thousands of users."
+  ],
+  [
+   12.15,
+   17.2,
+   "Is there a best way to use that network, and how would you know you had found it?"
+  ],
+  [
+   17.2,
+   26.62,
+   "In this video you learn to ask that question precisely, using flows and cuts, and, most important for the exam, how to prove that an answer is optimal."
+  ],
+  [
+   27.62,
+   28.41,
+   "Where are we?"
+  ],
+  [
+   28.41,
+   31.99,
+   "Still the network layer, and still inside one organization."
+  ],
+  [
+   31.99,
+   38.55,
+   "In video thirteen you saw how routers compute shortest paths from link weights that the operator configures."
+  ],
+  [
+   38.55,
+   47.71,
+   "Today we step back and ask: what is the best way the traffic could be spread over the network at all, ignoring for a moment how routers actually do it."
+  ],
+  [
+   47.71,
+   51.84,
+   "Next video we compare that ideal with what link weights can achieve."
+  ],
+  [
+   51.84,
+   55.3,
+   "Remember our running story: your laptop opens a web page."
+  ],
+  [
+   55.3,
+   62.1,
+   "Your packets cross some organization's network, and how well that network is run decides if the page loads fast."
+  ],
+  [
+   62.8,
+   65.57,
+   "First, three ideas you already know."
+  ],
+  [
+   65.57,
+   67.57,
+   "One: a network is a graph."
+  ],
+  [
+   67.57,
+   72.26,
+   "Routers are nodes, also called vertices, and links are edges."
+  ],
+  [
+   72.96,
+   79.73,
+   "Each link has a capacity, written c: the most traffic it can carry, for example in megabits per second."
+  ],
+  [
+   79.73,
+   82.03,
+   "Think of it as the width of a pipe."
+  ],
+  [
+   82.73,
+   86.18,
+   "The traffic actually flowing over a link is its load."
+  ],
+  [
+   86.18,
+   90.94,
+   "Load divided by capacity is the congestion, or utilization, of that link."
+  ],
+  [
+   90.94,
+   99.67,
+   "In this picture the link in red carries six units on a capacity of four, so it is overloaded, and the other links have plenty of room."
+  ],
+  [
+   99.67,
+   102.53,
+   "A good operator wants to avoid exactly this."
+  ],
+  [
+   103.23,
+   105.27,
+   "Two: how routers pick paths today."
+  ],
+  [
+   105.27,
+   107.72,
+   "The operator sets a weight on every link."
+  ],
+  [
+   107.72,
+   116.63,
+   "Each router computes shortest paths using these weights, with Dijkstra's algorithm, and forwards all traffic for a destination along a shortest path."
+  ],
+  [
+   116.63,
+   122.19,
+   "Three: the old ARPAnet tried to set the weights automatically from the current queue lengths."
+  ],
+  [
+   122.19,
+   133.31,
+   "Everybody switched to the uncongested road at the same time and then back again, so the network oscillated, like drivers who all react to the same radio announcement about a traffic jam."
+  ],
+  [
+   133.31,
+   139.83,
+   "That history is why the weights in this lecture are static: they are set once by the operator and stay fixed."
+  ],
+  [
+   140.53,
+   143.67,
+   "Now the lecture's new topic: traffic management."
+  ],
+  [
+   143.67,
+   146.03,
+   "Picture a city's traffic department."
+  ],
+  [
+   146.03,
+   154.6,
+   "It cannot tell people where to drive each minute, but it can decide which streets are one-way and how the traffic lights are timed."
+  ],
+  [
+   154.6,
+   157.68,
+   "Network traffic management works in two layers."
+  ],
+  [
+   157.68,
+   165.59,
+   "At the network layer, layer three, we have traffic engineering: inside one organization, we optimize static link weights."
+  ],
+  [
+   165.59,
+   172.33,
+   "At the transport layer, layer four, TCP and UDP, we have congestion control, which is the next lecture."
+  ],
+  [
+   173.03,
+   175.03,
+   "Why split the work between layers?"
+  ],
+  [
+   175.03,
+   178.27,
+   "Because the two problems live on different time scales."
+  ],
+  [
+   178.27,
+   180.22,
+   "Traffic engineering works slowly."
+  ],
+  [
+   180.22,
+   186.58,
+   "Operators look at how traffic behaves over hours and days and adjust the routing configuration now and then."
+  ],
+  [
+   186.58,
+   191.18,
+   "That is the lesson of the ARPAnet: do not chase the instant load with routing."
+  ],
+  [
+   191.88,
+   197.52,
+   "Congestion control reacts fast, every round trip, in the end hosts' transport protocol."
+  ],
+  [
+   197.52,
+   204.14,
+   "So fast, small changes are left to layer four, and slow, network-wide planning is left to layer three."
+  ],
+  [
+   204.14,
+   208.48,
+   "Layering to the rescue means each layer does the job it is good at."
+  ],
+  [
+   209.18,
+   211.45,
+   "Here is the definition from the slide."
+  ],
+  [
+   211.45,
+   220.87,
+   "Traffic engineering is tuning the routing protocol configuration, in practice the link weights inside the network, to optimize the performance of the network."
+  ],
+  [
+   220.87,
+   229.15,
+   "Notice what is being tuned: not the traffic, which comes from the users, and not the routers' software, but only the configuration numbers."
+  ],
+  [
+   229.85,
+   232.48,
+   "How does an operator do that in practice?"
+  ],
+  [
+   232.48,
+   236.27,
+   "The slides give a three-step loop: measure, model, control."
+  ],
+  [
+   236.27,
+   248.21,
+   "An analogy: a city traffic planner counts the cars on every street, builds a computer simulation of the city, asks 'what if I make this street one-way?', and only then changes the signs."
+  ],
+  [
+   248.21,
+   250.2,
+   "Here is the loop for a network."
+  ],
+  [
+   250.2,
+   255.27,
+   "At the bottom is the operational network, the real thing carrying real traffic."
+  ],
+  [
+   255.97,
+   257.19,
+   "Step one, measure."
+  ],
+  [
+   257.19,
+   258.69,
+   "We measure two things."
+  ],
+  [
+   258.69,
+   263.18,
+   "The topology: which routers and links exist, and their capacities."
+  ],
+  [
+   263.18,
+   268.9,
+   "And the traffic pattern: how much traffic goes from each source to each destination."
+  ],
+  [
+   269.6,
+   270.6,
+   "Step two, model."
+  ],
+  [
+   270.6,
+   273.02,
+   "Both measurements feed a what-if model."
+  ],
+  [
+   273.02,
+   280.6,
+   "The operator can ask: if I set the weights like this, which paths will the traffic take, and how loaded will each link be?"
+  ],
+  [
+   280.6,
+   286.26,
+   "Asking in a model is safe, because an experiment on the real network could hurt real users."
+  ],
+  [
+   286.96,
+   288.13,
+   "Step three, control."
+  ],
+  [
+   288.13,
+   298.34,
+   "When the model finds a better configuration, the operator tunes the routing protocol, that is, changes some link weights, and that is applied back to the operational network."
+  ],
+  [
+   298.34,
+   301.22,
+   "Then the loop starts again with new measurements."
+  ],
+  [
+   301.92,
+   303.99,
+   "Slide fifty-seven lists the parts."
+  ],
+  [
+   303.99,
+   307.09,
+   "Measurement: the topology, and the traffic pattern."
+  ],
+  [
+   307.09,
+   315.68,
+   "The traffic pattern is gathered by passive measurement, meaning we only watch the traffic that is already there and do not send extra probes."
+  ],
+  [
+   315.68,
+   322.32,
+   "The result is a table with one number for every pair of routers: how much traffic goes from one to the other."
+  ],
+  [
+   322.32,
+   327.62,
+   "This table is called the demand matrix, and it is the input to everything that follows."
+  ],
+  [
+   328.32,
+   334.4,
+   "Network-wide models: representations of topology and traffic, and a what-if model of routing."
+  ],
+  [
+   334.4,
+   338.52,
+   "Given weights, the model predicts the paths and the link loads."
+  ],
+  [
+   339.22,
+   347.52,
+   "Network optimization: algorithms that search for a good configuration, together with operational experience that tells us the constraints."
+  ],
+  [
+   347.52,
+   351.72,
+   "For example, an operator may not want to change fifty weights at once."
+  ],
+  [
+   351.72,
+   359.12,
+   "The rest of this video and the next are about this last box: what does 'good' mean, and what is the best we could hope for?"
+  ],
+  [
+   359.82,
+   360.65,
+   "A quick check."
+  ],
+  [
+   360.65,
+   364.0,
+   "Why does the ARPAnet lesson lead to static link weights?"
+  ],
+  [
+   364.0,
+   375.23,
+   "Because routers are slow at arithmetic, because reacting to instant load makes traffic flip-flop between paths, because static weights are always optimal, or because layer four forbids it?"
+  ],
+  [
+   375.23,
+   377.5,
+   "Pause the video if you need more time."
+  ],
+  [
+   382.5,
+   383.5,
+   "The answer is B."
+  ],
+  [
+   383.5,
+   392.67,
+   "If weights follow the load, everyone moves away from the congested path at the same moment and overloads the other path, so the network oscillates."
+  ],
+  [
+   392.67,
+   398.09,
+   "Static weights are tuned slowly, and the fast reactions are left to congestion control."
+  ],
+  [
+   398.09,
+   401.65,
+   "Option C is wrong: static weights are not always optimal."
+  ],
+  [
+   401.65,
+   405.64,
+   "How far from optimal they can be is the topic of the next video."
+  ],
+  [
+   406.34,
+   409.78,
+   "Now the theory part of the lecture: flow optimization."
+  ],
+  [
+   409.78,
+   412.46,
+   "This picture comes from the divider slide."
+  ],
+  [
+   412.46,
+   414.76,
+   "Think of water in a system of pipes."
+  ],
+  [
+   414.76,
+   419.42,
+   "Water enters at the source, called s, and drains at the target, called t."
+  ],
+  [
+   419.42,
+   426.37,
+   "Each pipe can carry only so much, and each edge here is labelled with the flow it carries, over its capacity."
+  ],
+  [
+   426.37,
+   428.35,
+   "Let's check this flow together."
+  ],
+  [
+   429.05,
+   431.1,
+   "Two rules define a legal flow."
+  ],
+  [
+   431.1,
+   435.68,
+   "Rule one, capacity: the flow on an edge never exceeds its capacity."
+  ],
+  [
+   435.68,
+   442.72,
+   "Rule two, conservation: at every node other than s and t, the flow coming in equals the flow going out."
+  ],
+  [
+   442.72,
+   445.53,
+   "Nothing is created or lost in the middle."
+  ],
+  [
+   445.53,
+   451.34,
+   "Look at the top-left node: three units come in from s, and three go out to the right."
+  ],
+  [
+   451.34,
+   452.36,
+   "Zero goes down."
+  ],
+  [
+   452.36,
+   456.67,
+   "The bottom-left node receives two from s and sends two onwards."
+  ],
+  [
+   457.37,
+   463.66,
+   "The value of the flow is how much leaves s, which must equal how much arrives at t."
+  ],
+  [
+   463.66,
+   466.02,
+   "From s: three plus two is five."
+  ],
+  [
+   466.02,
+   468.37,
+   "Into t: two plus three is five."
+  ],
+  [
+   468.37,
+   470.72,
+   "The value of this flow is five."
+  ],
+  [
+   471.42,
+   473.22,
+   "Is five the best we can do?"
+  ],
+  [
+   473.22,
+   482.69,
+   "The edge from the top-right node down has capacity four but carries only one, so there is room, and one edge, the middle one, carries nothing."
+  ],
+  [
+   482.69,
+   484.29,
+   "Yet we cannot push more."
+  ],
+  [
+   484.29,
+   486.82,
+   "To see why, we need the idea of a cut."
+  ],
+  [
+   487.52,
+   489.69,
+   "Look at the two edges entering t."
+  ],
+  [
+   489.69,
+   491.99,
+   "They have capacities two and three."
+  ],
+  [
+   491.99,
+   499.41,
+   "Everything must arrive through these two edges, so no flow can ever be bigger than two plus three, which is five."
+  ],
+  [
+   499.41,
+   504.01,
+   "We found a flow of five and a barrier of five, so five is the maximum."
+  ],
+  [
+   504.01,
+   505.45,
+   "That barrier is a cut."
+  ],
+  [
+   506.15,
+   508.36,
+   "Here is the general definition."
+  ],
+  [
+   508.36,
+   513.64,
+   "First, the graph, with capacities on the edges, a source s and a target t."
+  ],
+  [
+   514.34,
+   522.39,
+   "A cut splits the nodes into two groups: a set U that contains the source s, and the rest, W, which contains the target t."
+  ],
+  [
+   522.39,
+   524.79,
+   "Imagine drawing a line between them."
+  ],
+  [
+   524.79,
+   528.45,
+   "Everything that flows from s to t must cross this line."
+  ],
+  [
+   529.15,
+   535.15,
+   "The capacity of the cut is the sum of the capacities of the edges that cross between the two groups."
+  ],
+  [
+   535.15,
+   540.31,
+   "Edges inside one group do not count, because flow moving inside U has not crossed yet."
+  ],
+  [
+   541.01,
+   549.23,
+   "In the picture, the edges crossing from U to W are the two red ones, with capacities two and three, so this cut has capacity five."
+  ],
+  [
+   549.23,
+   557.26,
+   "The flow from s to t can never be bigger than the capacity of any cut: like water through the narrowest place in a pipe system."
+  ],
+  [
+   557.96,
+   560.95,
+   "Slide fifty-nine states the max-flow problem."
+  ],
+  [
+   560.95,
+   566.08,
+   "The input is an undirected capacitated graph, with a source s and a target t."
+  ],
+  [
+   566.08,
+   568.8,
+   "The output is a maximum flow from s to t."
+  ],
+  [
+   568.8,
+   573.53,
+   "And the slide gives the key theorem in orange: max-flow equals min-cut."
+  ],
+  [
+   573.53,
+   578.25,
+   "The biggest possible flow is equal to the smallest capacity of any cut."
+  ],
+  [
+   578.25,
+   581.58,
+   "The dashed blue line on the slide is one such cut."
+  ],
+  [
+   582.28,
+   583.73,
+   "Here is how you use it."
+  ],
+  [
+   583.73,
+   588.71,
+   "Any flow is at most the capacity of any cut, so every cut gives an upper bound."
+  ],
+  [
+   588.71,
+   594.32,
+   "The theorem adds that the best cut, the smallest, is exactly tight: some flow reaches it."
+  ],
+  [
+   594.32,
+   598.8,
+   "So to prove that a flow is maximum, you show a cut with the same value."
+  ],
+  [
+   598.8,
+   600.76,
+   "We will use this over and over."
+  ],
+  [
+   600.76,
+   604.16,
+   "One detail: in this lecture the graphs are undirected."
+  ],
+  [
+   604.16,
+   610.97,
+   "Flow may go in either direction over an edge, but the capacity limits the total of both directions together."
+  ],
+  [
+   610.97,
+   617.03,
+   "Exam questions say this in words: the load on an edge is the sum of the flow in both directions."
+  ],
+  [
+   617.73,
+   618.65,
+   "Try this one."
+  ],
+  [
+   618.65,
+   620.21,
+   "Source s and target t."
+  ],
+  [
+   620.21,
+   631.0,
+   "The edges are: s to a with capacity four, s to b with capacity two, a to t with capacity three, b to t with capacity five, and a to b with capacity one."
+  ],
+  [
+   631.0,
+   633.63,
+   "What is the maximum flow from s to t?"
+  ],
+  [
+   633.63,
+   636.33,
+   "Pause the video if you need more time."
+  ],
+  [
+   641.33,
+   642.79,
+   "The answer is six."
+  ],
+  [
+   642.79,
+   648.24,
+   "Look at the cut with s and a on one side, and b and t on the other."
+  ],
+  [
+   648.24,
+   653.7,
+   "The crossing edges are s to b, two, a to t, three, and a to b, one."
+  ],
+  [
+   653.7,
+   654.67,
+   "That is six."
+  ],
+  [
+   654.67,
+   659.39,
+   "And a flow of six exists: s sends four to a, and two to b."
+  ],
+  [
+   659.39,
+   662.65,
+   "From a, three go to t and one goes to b."
+  ],
+  [
+   662.65,
+   666.06,
+   "Then b has three and sends all three to t."
+  ],
+  [
+   666.06,
+   668.42,
+   "Cut six and flow six: proved."
+  ],
+  [
+   669.12,
+   671.81,
+   "Max-flow has one source and one target."
+  ],
+  [
+   671.81,
+   678.9,
+   "A real network carries many conversations at once: your laptop to a web server, a phone call, a backup."
+  ],
+  [
+   678.9,
+   685.24,
+   "An analogy: many drivers, each with their own start and destination, sharing the same roads."
+  ],
+  [
+   685.24,
+   689.85,
+   "One driver's route uses up road capacity that another driver needs."
+  ],
+  [
+   689.85,
+   691.78,
+   "This is multicommodity flow."
+  ],
+  [
+   692.48,
+   699.9,
+   "The input, from slide sixty: an undirected capacitated graph, as before, and a demand matrix D with entries d i j."
+  ],
+  [
+   699.9,
+   704.07,
+   "Each entry says how much traffic node i wants to send to node j."
+  ],
+  [
+   704.07,
+   710.0,
+   "In this picture, the first conversation wants to send six units from node one to node four."
+  ],
+  [
+   710.7,
+   715.75,
+   "And a second conversation wants to send three units from node three to node five."
+  ],
+  [
+   715.75,
+   717.68,
+   "Both must share the same links."
+  ],
+  [
+   718.38,
+   724.94,
+   "Each conversation is called a commodity, written as three things: source, destination, demand."
+  ],
+  [
+   724.94,
+   731.98,
+   "The exams write it like this, in parentheses: A, C, 2 means node A wants to send two units to node C."
+  ],
+  [
+   731.98,
+   739.52,
+   "The output is a flow that sends each commodity along paths, and it may split a commodity over several paths."
+  ],
+  [
+   739.52,
+   740.7,
+   "'Such that' what?"
+  ],
+  [
+   740.7,
+   744.4,
+   "That depends on the objective, and there are several."
+  ],
+  [
+   745.1,
+   747.55,
+   "Slide sixty-one gives two objectives."
+  ],
+  [
+   747.55,
+   757.84,
+   "First, maximum multicommodity flow: maximize the total amount of traffic sent, the sum of what every source sends, without exceeding capacities or demands."
+  ],
+  [
+   757.84,
+   770.24,
+   "Second, minimize congestion: minimize the load on the most congested edge, the maximum over edges of flow divided by capacity, while satisfying all demands, possibly exceeding capacities."
+  ],
+  [
+   770.24,
+   774.09,
+   "And the slide mentions other objectives, such as fairness."
+  ],
+  [
+   774.79,
+   776.92,
+   "Let's name them as the exams do."
+  ],
+  [
+   776.92,
+   780.05,
+   "MAX-MCF, short for maximum multicommodity flow."
+  ],
+  [
+   780.05,
+   783.38,
+   "We want to push as much total traffic as possible."
+  ],
+  [
+   783.38,
+   788.78,
+   "Every commodity may send at most its demand, and no edge may exceed its capacity."
+  ],
+  [
+   788.78,
+   795.17,
+   "Think of it as: the network is the boss; use it as fully as you can, with no promises to anyone."
+  ],
+  [
+   795.17,
+   801.1,
+   "Important for the exam: you are asked for the optimal total, a proof, and the flow split."
+  ],
+  [
+   801.8,
+   805.09,
+   "Min congestion, written MinCong-MCF in the exams."
+  ],
+  [
+   805.09,
+   807.64,
+   "Now every demand must be sent in full."
+  ],
+  [
+   807.64,
+   816.92,
+   "Capacities are allowed to be exceeded, and we measure by how much: the congestion is the biggest load divided by capacity, over all edges."
+  ],
+  [
+   816.92,
+   819.47,
+   "If it is one or less, everything fits."
+  ],
+  [
+   819.47,
+   824.18,
+   "If it is four, the busiest link carries four times what it can handle."
+  ],
+  [
+   824.18,
+   826.93,
+   "We want that number as small as possible."
+  ],
+  [
+   826.93,
+   832.11,
+   "Important for the exam: this is asked as a number, a proof, and a flow split."
+  ],
+  [
+   832.81,
+   838.95,
+   "Max concurrent flow, which the exam defines in its own text, because it is not on the slides."
+  ],
+  [
+   838.95,
+   843.84,
+   "Every commodity gets the same fraction m of its demand, and we maximize m."
+  ],
+  [
+   843.84,
+   845.82,
+   "Capacities are never exceeded."
+  ],
+  [
+   845.82,
+   850.11,
+   "Example from the exam: demands X to Y of four, and W to Z of two."
+  ],
+  [
+   850.11,
+   859.02,
+   "If a flow sends one unit for each, they get twenty-five percent and fifty percent, so the fraction is twenty-five percent, the minimum."
+  ],
+  [
+   859.02,
+   864.64,
+   "If it sends one for the first and three for the second, the minimum is fifty percent."
+  ],
+  [
+   864.64,
+   866.81,
+   "We want to maximize that minimum."
+  ],
+  [
+   866.81,
+   870.78,
+   "Important for the exam: it appeared in the 2023 Moed A exam."
+  ],
+  [
+   871.48,
+   872.14,
+   "A warning."
+  ],
+  [
+   872.14,
+   875.37,
+   "These three are easy to mix up, so use this rule."
+  ],
+  [
+   875.37,
+   878.67,
+   "In MAX-MCF the demand is a ceiling: send up to it."
+  ],
+  [
+   878.67,
+   883.89,
+   "In MinCong the demand is a must: send exactly it, and capacities can be broken."
+  ],
+  [
+   883.89,
+   887.58,
+   "In max concurrent flow, everyone gets the same fraction."
+  ],
+  [
+   887.58,
+   891.48,
+   "And in all of them, flow can be split across several paths."
+  ],
+  [
+   891.48,
+   896.63,
+   "This is stated in the exam text, usually in a note at the top of the question."
+  ],
+  [
+   897.33,
+   899.21,
+   "Back to the slide for a second."
+  ],
+  [
+   899.21,
+   905.24,
+   "See that it does not mark a source and a target any more: the demand matrix says who sends to whom."
+  ],
+  [
+   905.24,
+   912.23,
+   "A single max-flow is the special case with only one commodity, and then the min-cut theorem gives the exact answer."
+  ],
+  [
+   912.23,
+   918.14,
+   "With many commodities, a cut still gives an upper bound, but the bound may not always be reached."
+  ],
+  [
+   918.14,
+   922.46,
+   "That is why the exam always asks for both a bound and an explicit flow."
+  ],
+  [
+   923.16,
+   924.48,
+   "Here is the toolbox."
+  ],
+  [
+   924.48,
+   926.4,
+   "Pick a cut: a set of nodes U."
+  ],
+  [
+   926.4,
+   930.97,
+   "Commodities with one endpoint inside U and one outside must cross it."
+  ],
+  [
+   930.97,
+   937.12,
+   "For MAX-MCF the total sent by the crossing commodities cannot exceed the capacity of the cut."
+  ],
+  [
+   937.82,
+   942.23,
+   "For min congestion, the crossing demand has to fit through the cut edges."
+  ],
+  [
+   942.23,
+   948.76,
+   "Their combined load is at least the crossing demand, and their combined capacity is the capacity of the cut."
+  ],
+  [
+   948.76,
+   956.06,
+   "The busiest edge is at least as loaded as the average, so congestion is at least crossing demand divided by cut capacity."
+  ],
+  [
+   956.76,
+   965.95,
+   "For max concurrent flow, the fraction m times the crossing demand must fit in the cut, so m is at most cut capacity divided by crossing demand."
+  ],
+  [
+   965.95,
+   969.62,
+   "These three one-line facts are the whole proof technique."
+  ],
+  [
+   969.62,
+   970.32,
+   "Learn them."
+  ],
+  [
+   971.02,
+   973.94,
+   "Slide sixty-two connects theory and Internet."
+  ],
+  [
+   973.94,
+   983.14,
+   "A multicommodity flow computation optimizes two things: one, the routes from sources to targets, and two, how traffic is split between routes."
+  ],
+  [
+   983.14,
+   985.99,
+   "The slide asks: does IP routing do the same?"
+  ],
+  [
+   985.99,
+   992.8,
+   "Remember that shortest-path routing sends all traffic of a destination along one path, with no splitting."
+  ],
+  [
+   992.8,
+   995.52,
+   "So it has only the link weights as a tool."
+  ],
+  [
+   995.52,
+   1003.88,
+   "Whether that is enough is exactly what the exams ask in every traffic engineering question, and it is the topic of video fifteen."
+  ],
+  [
+   1004.58,
+   1005.7,
+   "Check yourself."
+  ],
+  [
+   1005.7,
+   1012.56,
+   "A network must carry two commodities: from P to Q, three units, and from R to S, five units."
+  ],
+  [
+   1012.56,
+   1017.4,
+   "A cut U contains P and R, but not Q and S, and has capacity four."
+  ],
+  [
+   1017.4,
+   1020.76,
+   "What does this say about the MAX-MCF optimum?"
+  ],
+  [
+   1020.76,
+   1024.86,
+   "At least four, at most four, exactly eight, or nothing?"
+  ],
+  [
+   1024.86,
+   1027.69,
+   "Pause the video if you need more time."
+  ],
+  [
+   1032.69,
+   1034.57,
+   "The answer is B, at most four."
+  ],
+  [
+   1034.57,
+   1045.98,
+   "Both commodities start inside U and end outside U, so both must cross the cut, and together they can send at most the cut's capacity of four, even though the demands add up to eight."
+  ],
+  [
+   1045.98,
+   1047.86,
+   "But it is only an upper bound."
+  ],
+  [
+   1047.86,
+   1052.93,
+   "To claim that four is the optimum, you still need an explicit flow of value four."
+  ],
+  [
+   1052.93,
+   1054.44,
+   "That's the next chapter."
+  ],
+  [
+   1055.14,
+   1057.84,
+   "Now the most important part of this video."
+  ],
+  [
+   1057.84,
+   1066.14,
+   "Traffic engineering appears on eight of the eleven exams in the folder, often as a whole question worth twenty-five or so points."
+  ],
+  [
+   1066.14,
+   1069.55,
+   "And the part that costs the most points is the proof."
+  ],
+  [
+   1069.55,
+   1072.31,
+   "The pattern is always the same three steps."
+  ],
+  [
+   1072.31,
+   1073.66,
+   "Step one: find a cut."
+  ],
+  [
+   1074.16,
+   1079.9,
+   "Step two: compute the bound from the cut: the capacity, and how much demand has to cross."
+  ],
+  [
+   1079.9,
+   1082.8,
+   "This is the claim that nothing can do better."
+  ],
+  [
+   1083.3,
+   1091.83,
+   "Step three: build an explicit flow that reaches the bound, writing the paths and the amounts, and check every edge and every demand."
+  ],
+  [
+   1091.83,
+   1092.41,
+   "Why both?"
+  ],
+  [
+   1092.41,
+   1096.28,
+   "The bound alone does not show that the value can be reached."
+  ],
+  [
+   1096.28,
+   1099.9,
+   "The flow alone does not show that nothing better exists."
+  ],
+  [
+   1099.9,
+   1101.9,
+   "Together they prove optimality."
+  ],
+  [
+   1101.9,
+   1104.54,
+   "Important for the exam: write both parts."
+  ],
+  [
+   1104.54,
+   1109.97,
+   "A flow without a bound loses most of the points, and so does a bound without a flow."
+  ],
+  [
+   1110.67,
+   1112.29,
+   "How do you choose the cut?"
+  ],
+  [
+   1112.29,
+   1118.85,
+   "Look for a vertex, or a small set of vertices, that has a lot of demand but few or thin edges leaving it."
+  ],
+  [
+   1118.85,
+   1121.54,
+   "Check that the commodities really cross it."
+  ],
+  [
+   1121.54,
+   1125.72,
+   "In exam graphs the cut is usually a single vertex, or two vertices."
+  ],
+  [
+   1125.72,
+   1132.65,
+   "If you cannot build a flow that reaches your bound, try another cut: the bound is only tight for the right one."
+  ],
+  [
+   1133.35,
+   1135.28,
+   "Let's do it on a real exam."
+  ],
+  [
+   1135.28,
+   1140.65,
+   "This is 2023 Moed A, question three, with the official solution to compare."
+  ],
+  [
+   1140.65,
+   1151.03,
+   "The graph is complete bipartite: three nodes A, B, C at the bottom, three nodes D, E, F on top, and every bottom node connects to every top node."
+  ],
+  [
+   1151.03,
+   1152.67,
+   "All capacities are one."
+  ],
+  [
+   1152.67,
+   1156.96,
+   "The load on an edge is the flow in both directions together."
+  ],
+  [
+   1156.96,
+   1163.69,
+   "There are two commodities: A wants to send two units to C, and D wants to send two units to F."
+  ],
+  [
+   1163.69,
+   1167.84,
+   "Part a: solve MAX-MCF, and prove your solution is optimal."
+  ],
+  [
+   1168.54,
+   1169.93,
+   "Step one, the cut."
+  ],
+  [
+   1169.93,
+   1171.93,
+   "Choose U equal to A and D."
+  ],
+  [
+   1171.93,
+   1176.54,
+   "The edges leaving U are: A to E, A to F, D to B, and D to C."
+  ],
+  [
+   1176.54,
+   1180.39,
+   "The edge A to D is inside U, so it does not count."
+  ],
+  [
+   1180.39,
+   1185.39,
+   "That makes four edges of capacity one: the cut has capacity four."
+  ],
+  [
+   1185.39,
+   1191.7,
+   "Both commodities cross it: A is in U and C is outside; D is in U and F is outside."
+  ],
+  [
+   1191.7,
+   1196.24,
+   "So the total traffic that can be delivered is at most four."
+  ],
+  [
+   1196.24,
+   1197.63,
+   "The bound is four."
+  ],
+  [
+   1198.33,
+   1199.79,
+   "Step three, the flow."
+  ],
+  [
+   1199.79,
+   1201.68,
+   "Can we actually reach four?"
+  ],
+  [
+   1201.68,
+   1210.12,
+   "A natural try: send A's traffic as one unit through E and one through F, and D's as one unit through B and one through C."
+  ],
+  [
+   1210.12,
+   1215.91,
+   "But look: A's unit through F travels F to C, and D's unit through C travels C to F."
+  ],
+  [
+   1215.91,
+   1218.98,
+   "It is the same edge, in opposite directions."
+  ],
+  [
+   1218.98,
+   1222.4,
+   "The load adds up to two, and the capacity is one."
+  ],
+  [
+   1222.4,
+   1224.91,
+   "This attempt overloads the edge C-F."
+  ],
+  [
+   1224.91,
+   1227.78,
+   "So we need a smarter split, using halves."
+  ],
+  [
+   1228.48,
+   1231.1,
+   "Here is the official solution."
+  ],
+  [
+   1231.1,
+   1233.82,
+   "A sends one unit along A, E, C."
+  ],
+  [
+   1233.82,
+   1238.64,
+   "And one half along A, D, C, and one half along A, F, C."
+  ],
+  [
+   1238.64,
+   1241.0,
+   "That is two units in total."
+  ],
+  [
+   1241.7,
+   1250.68,
+   "Symmetrically, D sends one unit along D, B, F, one half along D, A, F, and one half along D, C, F."
+  ],
+  [
+   1250.68,
+   1256.35,
+   "Now four edges carry traffic from both: A-D, A-F, D-C and C-F."
+  ],
+  [
+   1256.35,
+   1262.85,
+   "Each carries one half from A's flow and one half from D's, exactly one."
+  ],
+  [
+   1262.85,
+   1265.42,
+   "Full, but not over capacity."
+  ],
+  [
+   1266.12,
+   1270.77,
+   "Check every edge: all loads are at most one, and edge B-E is unused."
+  ],
+  [
+   1270.77,
+   1272.9,
+   "A delivers two, D delivers two."
+  ],
+  [
+   1272.9,
+   1275.5,
+   "The total is four, equal to the bound."
+  ],
+  [
+   1275.5,
+   1281.73,
+   "So four is the optimum, and the proof has both halves: the cut bound and the explicit flow."
+  ],
+  [
+   1281.73,
+   1287.07,
+   "Important for the exam: this is exactly the format the official solution uses."
+  ],
+  [
+   1287.07,
+   1291.39,
+   "Write the bound, write the paths with amounts, check the loads."
+  ],
+  [
+   1292.09,
+   1300.58,
+   "Now the same graph with a different problem: max concurrent flow, with commodities A to C, two units, and D to C, two units."
+  ],
+  [
+   1300.58,
+   1304.76,
+   "We want the largest fraction m that every commodity can send."
+  ],
+  [
+   1304.76,
+   1308.38,
+   "Notice that both commodities end at the same node, C."
+  ],
+  [
+   1309.08,
+   1311.36,
+   "The cut is the node C by itself."
+  ],
+  [
+   1311.36,
+   1317.96,
+   "It has three edges, to D, to E and to F, each of capacity one, so the cut has capacity three."
+  ],
+  [
+   1317.96,
+   1321.08,
+   "The demand entering C is two plus two, four."
+  ],
+  [
+   1321.08,
+   1327.33,
+   "So m times four is at most three, and m is at most three quarters, seventy-five percent."
+  ],
+  [
+   1327.33,
+   1329.24,
+   "That is the official bound."
+  ],
+  [
+   1329.94,
+   1330.66,
+   "The flow."
+  ],
+  [
+   1330.66,
+   1336.59,
+   "With m equal to three quarters, each commodity sends one and a half units."
+  ],
+  [
+   1336.59,
+   1343.07,
+   "The official solution: A sends one unit along A, F, C and one half along A, E, C."
+  ],
+  [
+   1343.07,
+   1348.91,
+   "D sends one unit on the direct edge D to C and one half along D, B, E, C."
+  ],
+  [
+   1348.91,
+   1358.92,
+   "Check the three edges into C: C-F carries one, C-D carries one, and C-E carries one half from A plus one half from D, so one."
+  ],
+  [
+   1358.92,
+   1359.64,
+   "All full."
+  ],
+  [
+   1359.64,
+   1361.72,
+   "Three quarters is optimal."
+  ],
+  [
+   1362.42,
+   1365.34,
+   "Your turn, before I show the solution."
+  ],
+  [
+   1365.34,
+   1373.33,
+   "In 2025 Moed A, the network has capacity two on edges A-D, B-D, B-F and C-E, and capacity one elsewhere."
+  ],
+  [
+   1373.33,
+   1378.41,
+   "We must send all of B to A, twelve units, and B to E, eight units."
+  ],
+  [
+   1378.41,
+   1382.1,
+   "B has three edges, of capacity two, one and two."
+  ],
+  [
+   1382.1,
+   1384.94,
+   "What is the best possible congestion?"
+  ],
+  [
+   1384.94,
+   1387.86,
+   "Pause the video if you need more time."
+  ],
+  [
+   1393.86,
+   1395.3,
+   "The answer is B, four."
+  ],
+  [
+   1395.3,
+   1397.13,
+   "Take the cut around B alone."
+  ],
+  [
+   1397.13,
+   1405.52,
+   "Twenty units must leave through edges of total capacity five, so some edge has congestion at least twenty divided by five, four."
+  ],
+  [
+   1405.52,
+   1408.6,
+   "Next we build a flow that reaches exactly four."
+  ],
+  [
+   1409.3,
+   1415.31,
+   "This is question three, part A, item one, of 2025 Moed A, with the official solution."
+  ],
+  [
+   1415.31,
+   1418.85,
+   "Capacity two on the bold edges, one on the others."
+  ],
+  [
+   1418.85,
+   1427.42,
+   "We minimize congestion, so all demands must be sent in full, and we measure the busiest edge as load divided by capacity."
+  ],
+  [
+   1428.12,
+   1429.4,
+   "The cut is B alone."
+  ],
+  [
+   1429.4,
+   1433.31,
+   "Its edges have capacities two, one and two: capacity five."
+  ],
+  [
+   1433.31,
+   1435.0,
+   "All twenty units leave B."
+  ],
+  [
+   1435.0,
+   1441.14,
+   "So some edge on the cut has load over capacity of at least twenty over five, which is four."
+  ],
+  [
+   1441.14,
+   1442.76,
+   "That is the lower bound."
+  ],
+  [
+   1443.46,
+   1449.62,
+   "The flow: for B to A, eight units along B, D, A and four along B, F, A."
+  ],
+  [
+   1449.62,
+   1455.79,
+   "For B to E, four units directly on edge B-E, and four along B, F, C, E."
+  ],
+  [
+   1455.79,
+   1459.01,
+   "Now divide each load by its capacity."
+  ],
+  [
+   1459.01,
+   1461.26,
+   "B-D: eight over two, four."
+  ],
+  [
+   1461.26,
+   1463.52,
+   "D-A: eight over two, four."
+  ],
+  [
+   1463.52,
+   1467.43,
+   "B-F: four plus four is eight, over two, four."
+  ],
+  [
+   1467.43,
+   1469.6,
+   "F-A: four over one, four."
+  ],
+  [
+   1469.6,
+   1471.78,
+   "F-C: four over one, four."
+  ],
+  [
+   1471.78,
+   1473.95,
+   "B-E: four over one, four."
+  ],
+  [
+   1473.95,
+   1476.81,
+   "And C-E: four over two, only two."
+  ],
+  [
+   1476.81,
+   1480.98,
+   "So the largest ratio is four and none is bigger."
+  ],
+  [
+   1480.98,
+   1485.94,
+   "Congestion four equals the lower bound, so it is optimal."
+  ],
+  [
+   1485.94,
+   1489.58,
+   "The official solution gives the same flow."
+  ],
+  [
+   1490.28,
+   1494.85,
+   "One more, for practice, from the same exam: part A, item three."
+  ],
+  [
+   1494.85,
+   1498.76,
+   "The link B-E has failed, and A-E now has capacity two."
+  ],
+  [
+   1498.76,
+   1505.21,
+   "We want MAX-MCF for commodities B to E, two and a half units, and C to A, two and a half."
+  ],
+  [
+   1505.21,
+   1509.12,
+   "Pause and find the cut and the flow before I continue."
+  ],
+  [
+   1515.12,
+   1517.4,
+   "The cut: U equal to C and E."
+  ],
+  [
+   1517.4,
+   1524.23,
+   "The edges leaving U are C-D, capacity one, C-F, capacity one, and A-E, capacity two."
+  ],
+  [
+   1524.23,
+   1525.12,
+   "Total four."
+  ],
+  [
+   1525.12,
+   1530.24,
+   "B to E ends inside U and C to A starts inside U, so both cross."
+  ],
+  [
+   1530.24,
+   1532.36,
+   "The total is at most four."
+  ],
+  [
+   1533.06,
+   1540.34,
+   "The flow: B sends one unit along B, F, C, E and one unit along B, F, A, E."
+  ],
+  [
+   1540.34,
+   1545.07,
+   "C sends one along C, E, A and one along C, D, A."
+  ],
+  [
+   1545.07,
+   1548.72,
+   "Check: B-F carries two, capacity two."
+  ],
+  [
+   1548.72,
+   1551.67,
+   "C-E carries two, capacity two."
+  ],
+  [
+   1551.67,
+   1554.63,
+   "A-E carries two, capacity two."
+  ],
+  [
+   1554.63,
+   1556.69,
+   "The others carry one."
+  ],
+  [
+   1556.69,
+   1559.75,
+   "Total four, equal to the bound."
+  ],
+  [
+   1559.75,
+   1560.54,
+   "Optimal."
+  ],
+  [
+   1561.24,
+   1564.11,
+   "Here is the checklist to copy into your exam."
+  ],
+  [
+   1564.11,
+   1567.05,
+   "One: name the cut and list the crossing edges."
+  ],
+  [
+   1567.05,
+   1572.6,
+   "Two: add up their capacities, and state which commodities cross and their total demand."
+  ],
+  [
+   1572.6,
+   1576.69,
+   "Three: state the bound, with the right formula for your problem."
+  ],
+  [
+   1576.69,
+   1580.71,
+   "Four: write the flow as paths with amounts for every commodity."
+  ],
+  [
+   1580.71,
+   1585.37,
+   "Five: check every edge, remembering that flow in both directions adds up."
+  ],
+  [
+   1585.37,
+   1589.78,
+   "Six: conclude that the bound equals the flow value, so it is optimal."
+  ],
+  [
+   1589.78,
+   1595.84,
+   "If the question says show the flow split, the paths with amounts in step four are exactly that."
+  ],
+  [
+   1596.54,
+   1597.53,
+   "Common mix-ups."
+  ],
+  [
+   1597.53,
+   1602.67,
+   "First, a cut bound alone is not a proof; you also need a flow that reaches it."
+  ],
+  [
+   1602.67,
+   1609.06,
+   "Second, flow in opposite directions on the same edge adds up, in these exams, it does not cancel."
+  ],
+  [
+   1609.06,
+   1614.19,
+   "Third, in MAX-MCF the demand is a ceiling, in MinCong it must be sent exactly."
+  ],
+  [
+   1614.19,
+   1620.84,
+   "Fourth, the lower bound for congestion is a ratio, demand divided by capacity, and not a plain total."
+  ],
+  [
+   1620.84,
+   1626.18,
+   "Fifth, make sure your cut separates each commodity's source from its destination."
+  ],
+  [
+   1626.18,
+   1636.65,
+   "And sixth, max-flow equals min-cut is exact only for a single commodity; with many commodities the cut is an upper bound that you must still show is reachable."
+  ],
+  [
+   1637.35,
+   1638.43,
+   "Let's summarize."
+  ],
+  [
+   1638.43,
+   1646.52,
+   "Traffic engineering tunes static link weights at layer three, while congestion control works at layer four, much faster."
+  ],
+  [
+   1646.52,
+   1648.94,
+   "The loop is measure, model, control."
+  ],
+  [
+   1648.94,
+   1655.68,
+   "Max-flow: a legal flow obeys capacity and conservation, and the maximum flow equals the minimum cut."
+  ],
+  [
+   1655.68,
+   1666.47,
+   "Multicommodity flow: a commodity is a source, a destination and a demand, and the three objectives are MAX-MCF, minimum congestion, and maximum concurrent flow."
+  ],
+  [
+   1666.47,
+   1671.59,
+   "The proof pattern is a cut bound plus an explicit flow, checking every edge."
+  ],
+  [
+   1671.59,
+   1677.93,
+   "And in the next video we ask whether the link weights of OSPF and ECMP can reach these optima."
+  ],
+  [
+   1678.63,
+   1683.52,
+   "Before video fifteen, close your notes and answer these from memory, out loud."
+  ],
+  [
+   1683.52,
+   1687.46,
+   "One: the three steps of an optimality proof and the cut bounds."
+  ],
+  [
+   1687.46,
+   1690.53,
+   "Two: the difference between the three objectives."
+  ],
+  [
+   1690.53,
+   1695.04,
+   "Three: why the load on an undirected edge is the sum of both directions."
+  ],
+  [
+   1695.04,
+   1697.42,
+   "Then try the questions on the website."
+  ],
+  [
+   1697.42,
+   1708.26,
+   "In the next video we meet ECMP, which splits traffic evenly among equally short paths, and we see exactly why it often cannot reach the optimum you learned to compute today."
+  ],
+  [
+   1708.26,
+   1709.14,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v14-traffic-engineering-max-flow-mcf.mp4",
+ "captions": "videos/v14-traffic-engineering-max-flow-mcf.vtt",
+ "questions": [
+  {
+   "q": "In the 'measure, model, control' loop, what does the 'what if' model do?",
+   "options": [
+    "Measures live traffic by sending probes",
+    "Predicts paths and link loads for a proposed set of weights",
+    "Replaces TCP congestion control",
+    "Computes the demand matrix from packet headers"
+   ],
+   "answer": 1,
+   "explain": "The model takes the measured topology and traffic pattern and answers: if I set these weights, which paths will traffic use and how loaded will each link be?"
+  },
+  {
+   "q": "Which statement about the layering of traffic management is correct?",
+   "options": [
+    "Traffic engineering is at layer 4 and congestion control at layer 3",
+    "Traffic engineering tunes static link weights at layer 3; congestion control (TCP) works at layer 4 and reacts much faster",
+    "Both are at layer 3",
+    "Both change link weights every few milliseconds"
+   ],
+   "answer": 1,
+   "explain": "Slide 54: traffic engineering is network layer, within an organization, optimizing STATIC link weights. Congestion control is the transport layer: TCP, UDP."
+  },
+  {
+   "q": "A flow sends 3 units into a node (not s or t) from the left. Which is a legal total going out?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "Any amount up to the capacity"
+   ],
+   "answer": 1,
+   "explain": "Flow conservation: at every node other than s and t, flow in equals flow out."
+  },
+  {
+   "q": "A cut of a graph (U contains s, W contains t) has crossing edges with capacities 4, 3 and 2. A flow of value 7 exists. What can you conclude?",
+   "options": [
+    "The flow is maximum",
+    "The max flow is at most 9, and the flow is not proven maximum by this cut alone",
+    "The flow is illegal",
+    "The cut is minimum"
+   ],
+   "answer": 1,
+   "explain": "The cut capacity is 9, only an upper bound. To prove 7 is maximum you would need a cut of capacity 7."
+  },
+  {
+   "q": "Which problem requires every commodity to be sent in full, allowing capacities to be exceeded?",
+   "options": [
+    "MAX-MCF",
+    "Minimum congestion (MinCong-MCF)",
+    "Max concurrent flow",
+    "Single-source max-flow"
+   ],
+   "answer": 1,
+   "explain": "In MinCong every demand is satisfied exactly and we minimize the largest load/capacity. In MAX-MCF capacities are strict and demands are ceilings. (Like 2025 Moed A, Q3.)",
+   "exam": true
+  },
+  {
+   "q": "Cut U = {B} has capacity 5. Commodities (B,A,12) and (B,E,8) leave B. What lower bound does the cut give on the congestion?",
+   "options": [
+    "5",
+    "12",
+    "4",
+    "20"
+   ],
+   "answer": 2,
+   "explain": "Demand 20 must cross a cut of capacity 5, so some edge has load/capacity of at least 20/5 = 4. (Like 2025 Moed A, Q3 A1.)",
+   "exam": true
+  },
+  {
+   "q": "Complete bipartite graph, all capacities 1. Commodities (A,C,2) and (D,F,2). The cut U = {A,D} has crossing edges A-E, A-F, D-B, D-C. What is the MAX-MCF optimum?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "8"
+   ],
+   "answer": 2,
+   "explain": "The cut gives an upper bound of 4, and an explicit flow of value 4 exists (A and D each use half-splits). (Like 2023 Moed A, Q3a.)",
+   "exam": true
+  },
+  {
+   "q": "Same graph, commodities (A,C,2) and (D,C,2). What is the max concurrent flow fraction m?",
+   "options": [
+    "1/2",
+    "3/4",
+    "1",
+    "1/4"
+   ],
+   "answer": 1,
+   "explain": "Cut {C} has capacity 3 (edges to D, E, F), demand into C is 4, so m <= 3/4, and a flow with m = 3/4 exists. (Like 2023 Moed A, Q3 part c.)",
+   "exam": true
+  },
+  {
+   "q": "An optimality proof for MAX-MCF should contain:",
+   "options": [
+    "Only a feasible flow",
+    "Only a cut",
+    "A cut giving an upper bound and an explicit flow reaching it",
+    "A drawing of the network"
+   ],
+   "answer": 2,
+   "explain": "Bound + flow together prove optimality. This is the structure of the official solutions.",
+   "exam": true
+  },
+  {
+   "q": "On an undirected edge of capacity 1, one commodity sends 1 unit one way and another sends 1 unit the other way. Is this allowed in the exam's model?",
+   "options": [
+    "Yes, directions cancel",
+    "Yes, each direction has its own capacity 1",
+    "No, the load is 1 + 1 = 2 > 1",
+    "Only if weights are positive"
+   ],
+   "answer": 2,
+   "explain": "The exam says the load on an edge is the flow in both directions together. This is exactly why the naive flow in the 2023 example fails.",
+   "exam": true
+  },
+  {
+   "q": "Explain the three steps of proving that a multicommodity flow solution is optimal, and say which formula you use for MAX-MCF and for minimum congestion.",
+   "open": true,
+   "explain": "1) Pick a cut U separating the sources of (some of) the commodities from their destinations; list the crossing edges and add their capacities. 2) Bound: MAX-MCF: total delivered traffic of the crossing commodities <= capacity of the cut. Min congestion: congestion >= (demand crossing the cut) / (capacity of the cut). 3) Give an explicit flow (paths with amounts for every commodity) that reaches the bound, and check each edge's load (both directions added) against its capacity. Bound equals flow value, so the solution is optimal."
+  },
+  {
+   "q": "Compare MAX-MCF, minimum congestion and max concurrent flow: what is optimized, and what is fixed?",
+   "open": true,
+   "explain": "MAX-MCF: maximize the total traffic sent; each commodity sends at most its demand; capacities are strict. Min congestion: all demands sent in full; capacities may be exceeded; minimize the largest load/capacity over edges. Max concurrent flow: every commodity gets the same fraction m of its demand; capacities strict; maximize m."
+  }
+ ],
+ "cheatsheet": [
+  "Traffic engineering (L3): tune STATIC link weights, slowly. Congestion control (L4, TCP): fast. Loop: measure (topology, traffic) - model ('what if') - control.",
+  "Flow rules: capacity (flow <= c on every edge) and conservation (in = out at every node except s and t). Value = flow out of s.",
+  "Cut (U, W): s in U, t in W. Capacity of the cut = sum of capacities of crossing edges. Max-flow = min-cut (single commodity, exact).",
+  "Commodity = (source, destination, demand). Demand matrix D = {d_ij}.",
+  "MAX-MCF: maximize total sent, each commodity at most its demand, capacities strict. Cut bound: total <= capacity of cut.",
+  "MinCong: all demands sent exactly; minimize max over edges of load / capacity. Cut bound: congestion >= crossing demand / cut capacity.",
+  "Max concurrent flow: maximize m, every commodity gets m x its demand. Cut bound: m <= cut capacity / crossing demand.",
+  "Undirected edge: load = flow in both directions added. Opposite flows do not cancel.",
+  "Optimality proof = cut bound + explicit flow (paths with amounts) that reaches it. Check every edge.",
+  "2023A: K(3,3), (A,C,2),(D,F,2): cut {A,D} = 4, optimum 4. (A,C,2),(D,C,2): cut {C} = 3, m = 3/4. 2025A: cut {B}: 20/5 = 4."
+ ],
+ "exam_focus": [
+  "Prove optimality with a CUT BOUND plus an EXPLICIT FEASIBLE FLOW (paths and amounts, every edge checked). Both halves earn points.",
+  "Know the three problems and their cut bounds: MAX-MCF (total <= cut capacity), MinCong (congestion >= crossing demand / cut capacity), max concurrent (m <= cut capacity / crossing demand).",
+  "Load on an undirected edge = flow in BOTH directions added. Demands: ceiling in MAX-MCF, exact in MinCong.",
+  "Typical graphs: small complete bipartite graphs, capacities 1 or 2, two commodities; the cut is one vertex or two vertices."
+ ],
+ "exam_practice": [
+  "2023 Moed A, Question 3 (Traffic Engineering, 25 pts) parts a and c (MAX-MCF and max concurrent flow on K(3,3)) (exam/67594_2023_1_1_1.pdf); official solution: exam/exam - solved/Exam_2023A_-_solution.pdf, pages 8-9.",
+  "2025 Moed A, Question 3 Part A items 1 and 3 (min congestion with cut {B}; MAX-MCF with cut {C,E}) (exam/67594_2025_1_1_1.pdf); official solution: exam/exam - solved/moed-a-sol.pdf, pages 9-10.",
+  "Also the same pattern in 2017, 2018, 2019 Moed B and 2020 Moed B Question 3 (exam folder; no official solutions in the folder): use the checklist and compare with your own proof."
+ ]
+}

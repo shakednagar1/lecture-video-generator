@@ -1,0 +1,1385 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.857
+Welcome back.
+
+00:00:00.857 --> 00:00:05.008
+This is lecture three, video seven: the Spanning Tree Protocol.
+
+00:00:05.008 --> 00:00:07.117
+Last video ended with a problem.
+
+00:00:07.117 --> 00:00:11.203
+Extra cables give you backup, but active loops break switches.
+
+00:00:11.203 --> 00:00:15.552
+So how can you keep every cable, and still never let a frame loop?
+
+00:00:16.552 --> 00:00:17.366
+Where are we?
+
+00:00:17.366 --> 00:00:18.869
+Still at the link layer.
+
+00:00:18.869 --> 00:00:24.754
+In video six, a switch learned where hosts are, and it worked perfectly on a tree of switches.
+
+00:00:24.754 --> 00:00:28.385
+But extra cables make loops, and loops break the learning.
+
+00:00:28.385 --> 00:00:32.831
+In this video, we meet the protocol that turns any network into a tree.
+
+00:00:32.831 --> 00:00:38.528
+And an important warning: question one of every exam asks you to run this protocol by hand.
+
+00:00:38.528 --> 00:00:43.600
+In the second half of the video, we practise exactly that, on a real exam figure.
+
+00:00:44.300 --> 00:00:45.096
+Quick recap.
+
+00:00:45.096 --> 00:00:47.285
+A graph is nodes joined by edges.
+
+00:00:47.285 --> 00:00:52.260
+Here the nodes are switches and LAN segments, and the edges are the cables.
+
+00:00:52.260 --> 00:00:56.439
+A cycle, a loop, is a path that comes back to where it started.
+
+00:00:56.439 --> 00:00:59.292
+A tree is a connected graph with no cycles.
+
+00:00:59.292 --> 00:01:03.803
+A spanning tree reaches every node, but uses only some of the edges.
+
+00:01:03.803 --> 00:01:09.043
+And a shortest path is the path with the fewest hops, or the lowest total cost.
+
+00:01:09.043 --> 00:01:12.692
+Finally, remember flooding and learning from video six.
+
+00:01:12.692 --> 00:01:14.019
+Those do not change.
+
+00:01:14.019 --> 00:01:17.468
+STP only decides which ports are allowed to forward.
+
+00:01:18.168 --> 00:01:21.842
+Think of a building with many corridors between the rooms.
+
+00:01:21.842 --> 00:01:26.339
+For the fire drill, each room gets one assigned route to the main exit.
+
+00:01:26.339 --> 00:01:29.126
+The other doors are locked during the drill.
+
+00:01:29.126 --> 00:01:30.773
+The doors are not removed.
+
+00:01:30.773 --> 00:01:35.206
+If a corridor gets blocked, the locks change, and another route opens.
+
+00:01:35.206 --> 00:01:40.274
+And the main exit is chosen by a fixed rule, for example the lowest room number.
+
+00:01:40.274 --> 00:01:45.024
+That's STP: keep the cables, lock some doors, choose the root by lowest ID.
+
+00:01:45.724 --> 00:01:48.541
+Here is the lecture's picture.
+
+00:01:48.541 --> 00:01:55.867
+Three LANs, drawn as red bars, with hosts A, B, C, then D, E, F, then G, H, I.
+
+00:01:55.867 --> 00:01:58.684
+Two switches connect the bars.
+
+00:01:59.384 --> 00:02:06.027
+Because both switches connect all three LANs, there are redundant, alternative paths from source to destination.
+
+00:02:06.027 --> 00:02:09.408
+If one switch fails, the other still connects everything.
+
+00:02:09.408 --> 00:02:12.848
+This is the increased reliability that the slide mentions.
+
+00:02:13.548 --> 00:02:16.371
+But with multiple paths, cycles result.
+
+00:02:16.371 --> 00:02:22.380
+Switches may duplicate and forward a frame forever, exactly as we saw in video six.
+
+00:02:23.080 --> 00:02:30.311
+The solution on the slide: organize the switches in a spanning tree, by disabling a subset of interfaces.
+
+00:02:30.311 --> 00:02:33.616
+The cables stay, but some ports stop forwarding.
+
+00:02:34.316 --> 00:02:44.207
+Slide twenty gives the goal: allow communication between every two LAN segments, the broadcast domains, without causing loops: a loop-free environment.
+
+00:02:44.207 --> 00:02:50.430
+The switches communicate with special configuration messages, called BPDUs, which we meet soon.
+
+00:02:50.430 --> 00:02:53.443
+The standard is IEEE eight oh two point one D.
+
+00:02:53.443 --> 00:02:57.111
+It uses the older word bridge for what we call a switch.
+
+00:02:57.111 --> 00:03:01.565
+And the red note on the slide says it all: redundant paths are good.
+
+00:03:01.565 --> 00:03:03.596
+Active redundant paths are bad.
+
+00:03:04.296 --> 00:03:07.771
+Slide twenty-two splits the protocol into three problems.
+
+00:03:07.771 --> 00:03:09.844
+One: how do we find a root switch?
+
+00:03:09.844 --> 00:03:13.197
+Two: how do we compute a spanning tree of the switches?
+
+00:03:13.197 --> 00:03:17.221
+Three: how do we compute a spanning tree of the broadcast domains?
+
+00:03:17.221 --> 00:03:18.806
+We'll solve them in order.
+
+00:03:18.806 --> 00:03:25.452
+And remember that the switches must do it all by themselves, with each switch talking only to its neighbours.
+
+00:03:25.452 --> 00:03:26.976
+Nobody has the whole map.
+
+00:03:27.676 --> 00:03:31.329
+The lecture adds one concept, called self-stabilization.
+
+00:03:31.329 --> 00:03:36.221
+Switches fail, cables get cut, and new switches are plugged in at any time.
+
+00:03:36.221 --> 00:03:43.071
+A self-stabilizing protocol reaches a correct state from any starting state, without anyone resetting it.
+
+00:03:43.071 --> 00:03:47.180
+STP is built this way: keep sending messages and keep updating.
+
+00:03:47.180 --> 00:03:50.833
+Wrong information gets overwritten by right information.
+
+00:03:50.833 --> 00:03:55.726
+That's why STP still works after a switch dies, or is replaced, or reboots.
+
+00:03:55.726 --> 00:04:05.380
+Keep this in mind: in the exam, you'll be asked to redo STP after a change, and the answer is simply to run the same rules again on the new network.
+
+00:04:06.080 --> 00:04:07.131
+Check yourself.
+
+00:04:07.131 --> 00:04:12.105
+Why do we keep the redundant cables, instead of removing them for good?
+
+00:04:12.105 --> 00:04:14.346
+A: they make the network faster.
+
+00:04:14.346 --> 00:04:19.040
+B: if an active link or switch fails, a blocked port can take over.
+
+00:04:19.040 --> 00:04:21.562
+C: STP needs them to elect the root.
+
+00:04:21.562 --> 00:04:24.154
+Or D: hosts cannot work without them.
+
+00:04:24.154 --> 00:04:26.816
+Pause the video if you need more time.
+
+00:04:31.816 --> 00:04:32.871
+The answer is B.
+
+00:04:32.871 --> 00:04:35.312
+Blocked ports still listen for BPDUs.
+
+00:04:35.312 --> 00:04:41.447
+When something fails, the protocol recomputes the tree, and a blocked port may become active.
+
+00:04:41.447 --> 00:04:43.888
+That's the whole point of redundancy.
+
+00:04:44.588 --> 00:04:46.875
+Step one: choosing a root switch.
+
+00:04:46.875 --> 00:04:50.409
+We assume that each switch has a unique identifier.
+
+00:04:50.409 --> 00:04:55.538
+Each switch remembers the best, meaning the lowest, ID it has seen so far.
+
+00:04:55.538 --> 00:04:57.062
+We call it my root ID.
+
+00:04:57.062 --> 00:05:02.468
+At the start, every switch thinks it is the root, so my root ID is its own ID.
+
+00:05:03.168 --> 00:05:07.655
+Periodically, every switch sends its my root ID to all its neighbours.
+
+00:05:07.655 --> 00:05:08.681
+That's flooding.
+
+00:05:08.681 --> 00:05:12.143
+When a switch receives an ID, it updates if necessary.
+
+00:05:12.143 --> 00:05:17.592
+After one round, each switch has taken the lowest ID among itself and its neighbours.
+
+00:05:18.292 --> 00:05:24.031
+After one more round, the lowest ID in the network, here two, has reached everybody.
+
+00:05:24.031 --> 00:05:26.423
+Everyone agrees: S two is the root.
+
+00:05:26.423 --> 00:05:31.684
+The rule to remember for the exam: the root is the switch with the lowest ID.
+
+00:05:32.384 --> 00:05:36.426
+Step two: given the root, compute a spanning tree of the switches.
+
+00:05:36.426 --> 00:05:43.960
+The idea: each switch finds its shortest path to the root, and all these shortest paths together form a shortest-path tree.
+
+00:05:43.960 --> 00:05:50.697
+The output is, at each switch, a parent pointer, which says which neighbour leads to the root, and a distance.
+
+00:05:50.697 --> 00:05:55.352
+The algorithm is called Bellman-Ford, and here it runs in a distributed way.
+
+00:05:56.052 --> 00:05:57.660
+Distributed Bellman-Ford.
+
+00:05:57.660 --> 00:05:59.719
+Assume there's a unique root, s.
+
+00:05:59.719 --> 00:06:04.479
+Each node, periodically, tells all its neighbours its own distance from s.
+
+00:06:04.479 --> 00:06:06.860
+But how can a node know its distance?
+
+00:06:06.860 --> 00:06:09.883
+The root is easy: its distance is zero, always.
+
+00:06:09.883 --> 00:06:15.287
+Any other node v takes the minimum, over its neighbours u, of u's distance plus one.
+
+00:06:15.287 --> 00:06:19.404
+And the neighbour that gave the minimum is marked as the parent.
+
+00:06:20.104 --> 00:06:21.263
+Why does this work?
+
+00:06:21.263 --> 00:06:24.923
+Let's watch it run, on the lecture's graph with eight nodes.
+
+00:06:24.923 --> 00:06:31.144
+Suppose all nodes start with distance infinity, except the root, and updates are sent every time unit.
+
+00:06:31.844 --> 00:06:40.999
+After one time unit, the root's four neighbours, C, D, G and F, hear zero, so each becomes zero plus one, which is one.
+
+00:06:40.999 --> 00:06:45.923
+Their parent pointer, the thick green arrow, points to the root.
+
+00:06:45.923 --> 00:06:48.308
+A, B and E still have infinity.
+
+00:06:49.008 --> 00:06:53.080
+After two time units, A hears one from C, and becomes two.
+
+00:06:53.080 --> 00:06:56.379
+E hears one from both D and G, and becomes two.
+
+00:06:56.379 --> 00:06:58.696
+The slide picked D as its parent.
+
+00:06:58.696 --> 00:07:02.698
+When two neighbours tie, either is a legal shortest path.
+
+00:07:02.698 --> 00:07:04.944
+B still has no finite neighbour.
+
+00:07:05.644 --> 00:07:10.515
+After three time units, B hears two from A and two from E, and becomes three.
+
+00:07:10.515 --> 00:07:13.678
+It could go through either, and the slide picks A.
+
+00:07:13.678 --> 00:07:19.434
+Now every node knows its distance, which is the number of hops to the root, and its parent.
+
+00:07:19.434 --> 00:07:23.356
+The distances spread outward from the root, one hop per round.
+
+00:07:24.056 --> 00:07:26.519
+Slide thirty-one lists three properties.
+
+00:07:26.519 --> 00:07:34.954
+It works for any non-negative link weights: distance of v is the minimum, over neighbours u, of u's distance plus the weight of the link.
+
+00:07:34.954 --> 00:07:37.786
+It works asynchronously, with no common clock.
+
+00:07:37.786 --> 00:07:40.803
+And it works regardless of the initial distances.
+
+00:07:40.803 --> 00:07:47.822
+That last property is why it is self-stabilizing: even if the starting numbers are garbage, the right numbers win.
+
+00:07:47.822 --> 00:07:51.824
+In STP, the weights are the port costs, which are one by default.
+
+00:07:52.524 --> 00:07:55.435
+Let's check one by hand, on the same graph.
+
+00:07:55.435 --> 00:08:02.002
+Node E has neighbours D, at distance one, and G, at distance one, and B, which is still infinity.
+
+00:08:02.002 --> 00:08:07.891
+So E is the minimum of one plus one, one plus one, and infinity plus one, which is two.
+
+00:08:07.891 --> 00:08:15.812
+If the link from E to D had weight five instead of one, then E would use G: one plus one is two, beats one plus five.
+
+00:08:15.812 --> 00:08:19.332
+The parent pointer simply follows the cheaper total.
+
+00:08:20.032 --> 00:08:21.701
+Pause and think.
+
+00:08:21.701 --> 00:08:25.248
+Three switches in a line: X, Y, Z.
+
+00:08:25.248 --> 00:08:28.899
+Their IDs are five, two, and eight.
+
+00:08:28.899 --> 00:08:31.298
+All port costs are one.
+
+00:08:31.298 --> 00:08:34.949
+What are the distances to the root?
+
+00:08:34.949 --> 00:08:37.452
+A: X one, Y zero, Z one.
+
+00:08:37.452 --> 00:08:39.956
+B: X zero, Y one, Z two.
+
+00:08:39.956 --> 00:08:42.460
+C: X two, Y zero, Z one.
+
+00:08:42.460 --> 00:08:45.276
+Or D: X one, Y zero, Z two.
+
+00:08:45.276 --> 00:08:49.240
+Pause the video if you need more time.
+
+00:08:54.240 --> 00:08:55.349
+The answer is A.
+
+00:08:55.349 --> 00:08:58.814
+The root is the lowest ID, which is Y with ID two.
+
+00:08:58.814 --> 00:09:04.080
+Its distance is zero, and both of its neighbours, X and Z, are one hop away.
+
+00:09:04.080 --> 00:09:10.248
+Notice that X and Z do not care that their own IDs are bigger or smaller than each other.
+
+00:09:10.948 --> 00:09:14.046
+Step three: the spanning tree of the LAN segments.
+
+00:09:14.046 --> 00:09:16.524
+We assume the spanning tree of switches.
+
+00:09:16.524 --> 00:09:22.411
+But a LAN may have several switches attached, and if all of them forward, we have a loop again.
+
+00:09:22.411 --> 00:09:28.483
+So each broadcast domain has exactly one switch that forwards for it: the one closest to the root.
+
+00:09:28.483 --> 00:09:33.563
+Ties are broken by the lowest switch ID, and if still tied, by the lowest port ID.
+
+00:09:33.563 --> 00:09:38.272
+In practice, switches listen to all the distance announcements on each port.
+
+00:09:38.272 --> 00:09:42.052
+A port is marked designated if it is the best one on its LAN.
+
+00:09:42.752 --> 00:09:48.200
+Here is one LAN with three switches attached: S three, S five and S nine.
+
+00:09:48.900 --> 00:09:52.295
+Each one announces its distance to the root.
+
+00:09:52.295 --> 00:09:53.607
+S three says two.
+
+00:09:53.607 --> 00:09:54.841
+S five says one.
+
+00:09:54.841 --> 00:09:56.076
+S nine says one.
+
+00:09:56.776 --> 00:09:59.240
+S five and S nine tie on distance.
+
+00:09:59.240 --> 00:10:05.036
+The lower switch ID breaks the tie: S five is the designated switch on this LAN.
+
+00:10:05.036 --> 00:10:08.152
+S three and S nine block their ports on it.
+
+00:10:08.852 --> 00:10:10.667
+Now the concepts, one by one.
+
+00:10:10.667 --> 00:10:14.548
+Link cost: a cost is associated with each port on each switch.
+
+00:10:14.548 --> 00:10:18.116
+It is the weight of the connection to a broadcast domain.
+
+00:10:18.116 --> 00:10:19.305
+The default is one.
+
+00:10:19.305 --> 00:10:29.383
+It can be assigned manually or automatically, and it can be used to alter the path to the root switch: give the slow link a big cost, and the protocol avoids it.
+
+00:10:29.383 --> 00:10:34.891
+When costs are not one, replace hop counting by adding up the port costs along the path.
+
+00:10:34.891 --> 00:10:36.644
+Everything else is the same.
+
+00:10:37.344 --> 00:10:37.947
+Root port.
+
+00:10:37.947 --> 00:10:42.948
+Each non-root switch has a root port: the port on the path towards the root switch.
+
+00:10:42.948 --> 00:10:45.600
+That's the parent pointer from Bellman-Ford.
+
+00:10:45.600 --> 00:10:48.673
+It's part of the lowest-cost path towards the root.
+
+00:10:48.673 --> 00:10:53.735
+If two ports offer the same cost, the port with the lowest ID becomes the root port.
+
+00:10:53.735 --> 00:10:59.640
+In the exams, you may also see the rule phrased as: the neighbour with the lowest ID wins the tie.
+
+00:11:00.340 --> 00:11:01.344
+Designated port.
+
+00:11:01.344 --> 00:11:09.380
+Each broadcast domain has a single designated port: the port reporting the minimum-cost path to the root switch for that domain.
+
+00:11:09.380 --> 00:11:14.214
+And now the key sentence: only designated ports and root ports remain active.
+
+00:11:14.214 --> 00:11:15.909
+Everything else is blocked.
+
+00:11:15.909 --> 00:11:25.828
+And slide forty-one adds a detail that matters in the exam: if a switch has no designated port, there is no forwarding at all, so you block its root port too.
+
+00:11:26.528 --> 00:11:28.597
+Let's summarize the three roles.
+
+00:11:28.597 --> 00:11:32.153
+A root port: one per non-root switch, towards the root.
+
+00:11:32.153 --> 00:11:35.580
+A designated port: one per LAN, the best on that LAN.
+
+00:11:35.580 --> 00:11:40.429
+A blocked port: all the rest, no forwarding, but it still listens to BPDUs.
+
+00:11:40.429 --> 00:11:45.602
+Remember the difference: the root port is where a switch sends towards the root.
+
+00:11:45.602 --> 00:11:49.352
+The designated port is where a LAN sends towards the root.
+
+00:11:50.052 --> 00:11:54.867
+Let's see the lecture's example, on slides thirty-five to thirty-eight.
+
+00:11:54.867 --> 00:11:59.140
+Eight switches, S one to S eight, joined by thick LAN segments.
+
+00:11:59.140 --> 00:12:01.920
+There are cycles, so there is redundancy.
+
+00:12:01.920 --> 00:12:04.022
+The protocol: one, pick a root.
+
+00:12:04.022 --> 00:12:06.396
+Two, each switch picks a root port.
+
+00:12:07.096 --> 00:12:11.064
+Slide thirty-six: S one has the lowest ID, so it is the root.
+
+00:12:11.064 --> 00:12:17.635
+Each other switch picks its root port, shown by an arrow towards the segment on its path to the root.
+
+00:12:17.635 --> 00:12:25.442
+The pink inset is the resulting spanning tree of the switches: one on top, with children two, four, five, six and seven.
+
+00:12:25.442 --> 00:12:28.304
+Three hangs under two, and eight under five.
+
+00:12:28.304 --> 00:12:32.728
+The dotted lines are attachments that were not chosen as root ports.
+
+00:12:33.428 --> 00:12:36.348
+Slide thirty-eight adds the designated ports.
+
+00:12:36.348 --> 00:12:43.616
+The red crosses mark the blocked ports: both ports of S three, the top port of S seven, and both ports of S six.
+
+00:12:43.616 --> 00:12:49.261
+S three and S six are not the best switch for any LAN segment, so they forward nothing.
+
+00:12:49.261 --> 00:12:53.090
+The yellow note says it: S three and S six forward nothing.
+
+00:12:53.090 --> 00:13:02.953
+The forwarding tree in the pink inset is smaller than the spanning tree of switches: one, with children two, four, five and seven, and eight under five.
+
+00:13:02.953 --> 00:13:08.404
+So the spanning tree of the switches and the final forwarding tree are not the same.
+
+00:13:08.404 --> 00:13:13.076
+The forwarding tree drops the switches that are not designated anywhere.
+
+00:13:13.776 --> 00:13:15.738
+What does the protocol require?
+
+00:13:15.738 --> 00:13:18.016
+Each switch has a unique identifier.
+
+00:13:18.016 --> 00:13:21.812
+And a unique port identifier for every port on every switch.
+
+00:13:21.812 --> 00:13:25.989
+Switch ID plus port number is a globally unique ID for every port.
+
+00:13:25.989 --> 00:13:28.773
+That's what makes the last tie-breaker work.
+
+00:13:28.773 --> 00:13:35.480
+Some exams state a convention for numbering the ports, for example clockwise starting from twelve o'clock.
+
+00:13:35.480 --> 00:13:39.024
+Then port numbers decide ties that nothing else decides.
+
+00:13:39.724 --> 00:13:41.256
+How is it implemented?
+
+00:13:41.256 --> 00:13:46.759
+Each switch keeps pumping a single message: my root ID, my cost to root, my ID.
+
+00:13:46.759 --> 00:13:50.659
+This message is the BPDU, the Bridge Protocol Data Unit.
+
+00:13:50.659 --> 00:13:54.351
+When it receives one, a switch updates two variables.
+
+00:13:54.351 --> 00:13:56.788
+My root ID: the lowest seen so far.
+
+00:13:56.788 --> 00:14:02.221
+My cost to root: the lowest cost received towards my root, plus the link cost.
+
+00:14:02.221 --> 00:14:03.753
+Ties are broken by ID.
+
+00:14:03.753 --> 00:14:09.604
+The slide says it in one line: that's enough, the best switch wins, and it knows it!
+
+00:14:10.304 --> 00:14:12.852
+Here's a tiny example with numbers.
+
+00:14:12.852 --> 00:14:19.259
+Switch S eight believes it is the root, so its my root ID is eight and its cost is zero.
+
+00:14:19.259 --> 00:14:23.846
+Switch S one sends the BPDU: root one, cost zero, sender S one.
+
+00:14:23.846 --> 00:14:25.448
+The link has cost one.
+
+00:14:26.148 --> 00:14:27.292
+S eight reads it.
+
+00:14:27.292 --> 00:14:31.264
+Root one is lower than eight, so it adopts one as the root.
+
+00:14:31.264 --> 00:14:34.899
+Its cost is zero plus the link cost one, which is one.
+
+00:14:34.899 --> 00:14:43.380
+The port the message came in on becomes its root port, and now S eight sends BPDUs saying: root one, cost one, sender S eight.
+
+00:14:44.080 --> 00:14:47.285
+Slide forty-one: forwarding and blocking states.
+
+00:14:47.285 --> 00:14:51.758
+One: only root and designated ports are active for data forwarding.
+
+00:14:51.758 --> 00:14:55.297
+Other ports are in the blocking state: no forwarding.
+
+00:14:55.297 --> 00:15:01.907
+If a switch has no designated port, there is no forwarding at all, and you block the root port too.
+
+00:15:01.907 --> 00:15:05.979
+Two: all ports, both blocking and active, send BPDU messages.
+
+00:15:05.979 --> 00:15:09.184
+That allows adjusting to changes in the network.
+
+00:15:09.884 --> 00:15:14.437
+Slide forty-two shows the protocol executing on the same network.
+
+00:15:14.437 --> 00:15:21.162
+The root, S one, sends messages: S one, root equals S one, distance zero, to all its neighbours.
+
+00:15:21.162 --> 00:15:27.746
+S six and S four reply with their own messages: sender S six, root equals S one, distance one.
+
+00:15:27.746 --> 00:15:34.541
+The format of each message is: sender ID, the root it believes in, and its distance to that root.
+
+00:15:34.541 --> 00:15:37.693
+A dark red cross blocks one of S six's ports.
+
+00:15:37.693 --> 00:15:42.596
+And all this is just the BPDU, repeated by every switch on every port.
+
+00:15:43.296 --> 00:15:44.554
+Check yourself.
+
+00:15:44.554 --> 00:15:47.238
+Which ports forward data frames?
+
+00:15:47.238 --> 00:15:49.671
+A: all ports of all switches.
+
+00:15:49.671 --> 00:15:52.606
+B: root ports and designated ports.
+
+00:15:52.606 --> 00:15:54.703
+C: only designated ports.
+
+00:15:54.703 --> 00:15:56.549
+Or D: only root ports.
+
+00:15:56.549 --> 00:15:59.736
+Pause the video if you need more time.
+
+00:16:04.736 --> 00:16:05.813
+The answer is B.
+
+00:16:05.813 --> 00:16:08.706
+Root ports and designated ports are active.
+
+00:16:08.706 --> 00:16:14.896
+All other ports are in the blocking state: no data, but they still send and listen to BPDUs.
+
+00:16:14.896 --> 00:16:19.808
+One detail: a switch that has no designated port forwards nothing at all.
+
+00:16:20.508 --> 00:16:23.347
+Now the most valuable part of this video.
+
+00:16:23.347 --> 00:16:29.510
+Every exam has a question one built on a big figure, and it starts, every time, with STP.
+
+00:16:29.510 --> 00:16:34.149
+Item one, worth six points: how many spanning trees does STP build?
+
+00:16:34.149 --> 00:16:36.642
+Draw them and mark the root of each.
+
+00:16:36.642 --> 00:16:41.974
+Item two, worth three points: a switch is replaced by a new switch, S twelve.
+
+00:16:41.974 --> 00:16:43.359
+Do the trees change?
+
+00:16:43.359 --> 00:16:46.267
+Draw the updated trees and mark the roots.
+
+00:16:46.267 --> 00:16:50.907
+Older exams used a failing switch or a changed edge weight instead.
+
+00:16:50.907 --> 00:17:00.324
+The conventions are always: all costs are one, standard STP with the lowest ID as root, and the router R zero does not take part in STP.
+
+00:17:01.324 --> 00:17:03.278
+Here is the five-step recipe.
+
+00:17:03.278 --> 00:17:05.703
+One: split the figure at the router.
+
+00:17:05.703 --> 00:17:09.139
+Two: the root of each side is its lowest switch ID.
+
+00:17:09.139 --> 00:17:12.912
+Three: compute the distance to the root of every switch.
+
+00:17:12.912 --> 00:17:18.032
+Four: find each switch's root port, then the designated switch of every LAN.
+
+00:17:18.032 --> 00:17:24.432
+Five: draw the tree with LANs and switches as nodes, leaving out switches that forward nothing.
+
+00:17:24.432 --> 00:17:27.868
+We'll do it now, slowly, on the 2025 Moed A figure.
+
+00:17:28.568 --> 00:17:30.350
+Here is the figure again.
+
+00:17:30.350 --> 00:17:33.416
+Step one: R zero is a router, not a switch.
+
+00:17:33.416 --> 00:17:43.681
+It's attached to LAN A on the left and LAN H on the right, but it doesn't forward frames between them at layer two, and it takes no part in STP.
+
+00:17:43.681 --> 00:17:46.319
+So, STP runs separately on each side.
+
+00:17:46.319 --> 00:17:50.454
+The left side has switches S one to S six and LANs A to G.
+
+00:17:50.454 --> 00:17:54.375
+The right side has S seven to S eleven and LANs H to M.
+
+00:17:54.375 --> 00:17:55.444
+How many trees?
+
+00:17:55.444 --> 00:17:58.153
+One tree per side: two spanning trees.
+
+00:17:58.153 --> 00:18:02.288
+That is the answer to the first half of the question: two.
+
+00:18:02.988 --> 00:18:04.440
+Step two: the roots.
+
+00:18:04.440 --> 00:18:08.579
+On the left, the lowest ID among S one to S six is S one.
+
+00:18:08.579 --> 00:18:12.572
+On the right, among S seven to S eleven, it is S seven.
+
+00:18:12.572 --> 00:18:15.404
+So the two roots are S one and S seven.
+
+00:18:15.404 --> 00:18:17.292
+Mark them on your drawing.
+
+00:18:17.992 --> 00:18:19.583
+Step three: distances.
+
+00:18:19.583 --> 00:18:21.537
+The root has distance zero.
+
+00:18:21.537 --> 00:18:25.877
+A switch that shares a LAN with the root is at distance one.
+
+00:18:25.877 --> 00:18:34.847
+On the left, S three shares LAN F with S one, S four shares LAN A, and S six shares LAN G, so all three are at distance one.
+
+00:18:34.847 --> 00:18:37.958
+S two and S five are not on a LAN of S one.
+
+00:18:37.958 --> 00:18:42.805
+S two shares LAN B with S three and S four, so its distance is two.
+
+00:18:42.805 --> 00:18:46.856
+S five shares LAN E with S three and S six, so also two.
+
+00:18:46.856 --> 00:18:58.792
+On the right, S eight, S ten and S eleven share LANs with S seven, so they're at distance one, and S nine, which touches only S eight, S ten and S eleven, is at two.
+
+00:18:59.492 --> 00:19:00.309
+Step four.
+
+00:19:00.309 --> 00:19:07.987
+For every LAN, list the switches attached, with their distances, and pick the lowest distance.
+
+00:19:07.987 --> 00:19:11.091
+If there is a tie, the lowest ID wins.
+
+00:19:11.091 --> 00:19:12.643
+The table shows it.
+
+00:19:12.643 --> 00:19:15.991
+LAN A: S one at zero beats S four at one.
+
+00:19:15.991 --> 00:19:21.546
+LAN B: S three and S four both have distance one, and S two has two.
+
+00:19:21.546 --> 00:19:26.610
+A tie between three and four, and the lower ID, S three, wins.
+
+00:19:26.610 --> 00:19:32.246
+LAN C and D: S two and S five both have distance two, and S two wins.
+
+00:19:32.246 --> 00:19:36.412
+LAN E: S three and S six both at one, S three wins.
+
+00:19:36.412 --> 00:19:38.372
+LAN F and G: S one wins.
+
+00:19:39.072 --> 00:19:40.269
+The right side.
+
+00:19:40.269 --> 00:19:45.454
+LAN K, L and M touch the root S seven, so S seven wins all three.
+
+00:19:45.454 --> 00:19:50.320
+LAN H: S eight and S eleven tie at one, and S nine is at two.
+
+00:19:50.320 --> 00:19:52.634
+S eight wins by its lower ID.
+
+00:19:52.634 --> 00:19:55.825
+LAN J: S ten at one beats S nine at two.
+
+00:19:55.825 --> 00:20:01.728
+LAN I has only one switch attached, S eleven, so S eleven wins by default.
+
+00:20:02.428 --> 00:20:04.236
+Now give every port a role.
+
+00:20:04.236 --> 00:20:08.655
+A switch's port on a LAN where it was the winner is designated: D.
+
+00:20:08.655 --> 00:20:14.814
+The port that points towards the root, on the path of minimum distance, is the root port: R.
+
+00:20:14.814 --> 00:20:16.689
+Every other port is blocked.
+
+00:20:16.689 --> 00:20:22.916
+For example, S two has its root port on LAN B, towards S three, and is designated on C and D.
+
+00:20:22.916 --> 00:20:30.481
+S three beats S four for the root port because S three has the lower ID among the two neighbours at distance one.
+
+00:20:30.481 --> 00:20:31.486
+Look at S four.
+
+00:20:31.486 --> 00:20:32.959
+Its root port is on A.
+
+00:20:32.959 --> 00:20:34.565
+On B it lost to S three.
+
+00:20:34.565 --> 00:20:37.244
+So S four has no designated port at all.
+
+00:20:37.244 --> 00:20:42.734
+S five and S six, on the left, and S nine on the right, are in the same situation.
+
+00:20:42.734 --> 00:20:46.684
+They forward nothing, and their root ports are blocked too.
+
+00:20:47.384 --> 00:20:52.131
+Here are the active ports, solid blue, and the blocked ones, dashed.
+
+00:20:52.131 --> 00:20:57.856
+S four, S five, S six and S nine are greyed: no designated port, so no forwarding.
+
+00:20:57.856 --> 00:21:03.162
+This is exactly the picture that you used in video six for the UDP messages.
+
+00:21:03.162 --> 00:21:11.888
+Everything fits together: STP tells you which ports forward, and the switch learning of video six runs on top of those ports.
+
+00:21:12.588 --> 00:21:14.453
+Step five: draw the tree.
+
+00:21:14.453 --> 00:21:20.270
+The recommended form, from the 2025 solution: LANs and switches are the nodes.
+
+00:21:20.270 --> 00:21:22.209
+Start with the root S one.
+
+00:21:22.209 --> 00:21:26.236
+Below it, the LANs where it is designated: A, F and G.
+
+00:21:26.236 --> 00:21:30.488
+Under LAN F, the switch whose root port is on F: S three.
+
+00:21:30.488 --> 00:21:32.949
+S three is designated on E and B.
+
+00:21:32.949 --> 00:21:38.766
+Under B hangs S two, whose root port is on B, and it is designated on C and D.
+
+00:21:38.766 --> 00:21:43.912
+S four, S five and S six do not appear, because they forward nothing.
+
+00:21:43.912 --> 00:21:48.313
+R zero is attached to LAN A, but it isn't part of the tree.
+
+00:21:48.313 --> 00:21:50.028
+That is the first tree.
+
+00:21:50.728 --> 00:21:52.021
+The second tree.
+
+00:21:52.021 --> 00:21:55.737
+The root is S seven, designated on M, K and L.
+
+00:21:55.737 --> 00:21:59.292
+Under M, S eleven, which is designated on I.
+
+00:21:59.292 --> 00:22:01.877
+Under K, S ten, designated on J.
+
+00:22:01.877 --> 00:22:06.724
+Under L, S eight, designated on H, where R zero is attached.
+
+00:22:06.724 --> 00:22:09.956
+S nine forwards nothing and is left out.
+
+00:22:09.956 --> 00:22:16.096
+So the answer to item one: two spanning trees, with roots S one and S seven.
+
+00:22:16.796 --> 00:22:17.917
+Check yourself.
+
+00:22:17.917 --> 00:22:22.851
+In the 2025 Moed A figure, why does S four appear in neither tree?
+
+00:22:22.851 --> 00:22:24.719
+A: it has the highest ID.
+
+00:22:24.719 --> 00:22:27.111
+B: it is attached to the router.
+
+00:22:27.111 --> 00:22:31.521
+C: it is not designated on any LAN, so it forwards nothing.
+
+00:22:31.521 --> 00:22:33.540
+Or D: it has a failed link.
+
+00:22:33.540 --> 00:22:36.380
+Pause the video if you need more time.
+
+00:22:41.380 --> 00:22:42.497
+The answer is C.
+
+00:22:42.497 --> 00:22:49.197
+S four lost the designated election on both of its LANs: S one won LAN A, and S three won LAN B.
+
+00:22:49.197 --> 00:22:55.060
+A switch with no designated port forwards nothing, and its root port is blocked too.
+
+00:22:55.760 --> 00:22:56.396
+Item two.
+
+00:22:56.396 --> 00:23:00.989
+The network manager replaces S seven with a new switch, S twelve.
+
+00:23:00.989 --> 00:23:05.653
+S twelve is plugged into the same LANs as S seven was: M, K and L.
+
+00:23:05.653 --> 00:23:08.339
+The only thing that changed is the ID.
+
+00:23:08.339 --> 00:23:11.236
+And twelve is larger than every other ID.
+
+00:23:11.236 --> 00:23:12.649
+Do the trees change?
+
+00:23:12.649 --> 00:23:18.303
+The procedure is exactly the same: run all five steps again, on the new network.
+
+00:23:18.303 --> 00:23:21.200
+But you can be smart about where to look.
+
+00:23:21.900 --> 00:23:23.421
+Here is what to expect.
+
+00:23:23.421 --> 00:23:26.793
+S twelve has the highest ID, so it loses every tie.
+
+00:23:26.793 --> 00:23:34.001
+If it replaces the root, a new root is elected, the next lowest ID, and that side is recomputed from scratch.
+
+00:23:34.001 --> 00:23:39.621
+If it replaces some other switch, the tree may still change, because IDs decide ties.
+
+00:23:39.621 --> 00:23:43.324
+And the other side of the router does not change at all.
+
+00:23:43.324 --> 00:23:47.556
+Whatever you expect, redraw the affected side and mark its root.
+
+00:23:48.256 --> 00:23:50.336
+Let's redo the right side.
+
+00:23:50.336 --> 00:23:55.057
+The switches are now S eight, nine, ten, eleven and twelve.
+
+00:23:55.057 --> 00:23:59.058
+The lowest ID is S eight: S eight is the new root.
+
+00:23:59.058 --> 00:24:05.219
+Distances: S eight shares LAN H with S nine and S eleven, so they are at one.
+
+00:24:05.219 --> 00:24:09.460
+It shares LAN L with S twelve, so S twelve is at one.
+
+00:24:09.460 --> 00:24:14.501
+S ten shares J with S nine and K with S twelve, so it's at two.
+
+00:24:14.501 --> 00:24:17.381
+Designated switches: LAN H: S eight.
+
+00:24:17.381 --> 00:24:19.782
+LAN L: S eight beats S twelve.
+
+00:24:19.782 --> 00:24:22.982
+LAN J: S nine at one beats S ten at two.
+
+00:24:22.982 --> 00:24:25.783
+LAN K: S twelve at one beats S ten.
+
+00:24:25.783 --> 00:24:31.784
+LAN M: S eleven and S twelve tie at one, and S eleven wins by its lower ID.
+
+00:24:31.784 --> 00:24:33.064
+LAN I: S eleven.
+
+00:24:33.764 --> 00:24:34.733
+The new tree.
+
+00:24:34.733 --> 00:24:37.418
+Root S eight, designated on H and L.
+
+00:24:37.418 --> 00:24:42.935
+Under H hang S nine, designated on J, and S eleven, designated on I and M.
+
+00:24:42.935 --> 00:24:45.918
+Under L hangs S twelve, designated on K.
+
+00:24:45.918 --> 00:24:47.931
+S ten now forwards nothing.
+
+00:24:47.931 --> 00:24:49.795
+So yes, the trees change.
+
+00:24:49.795 --> 00:24:54.418
+The right tree has a new root, S eight, and a different shape.
+
+00:24:54.418 --> 00:24:56.655
+The left tree does not change.
+
+00:24:56.655 --> 00:25:03.068
+That matches the official solution: S twelve hanging under the new tree, root S eight.
+
+00:25:03.768 --> 00:25:08.880
+Here is a different replacement, to show that it isn't only about the root.
+
+00:25:08.880 --> 00:25:11.607
+Suppose S three is replaced by S twelve.
+
+00:25:11.607 --> 00:25:16.583
+The root is still S one, but S three used to win LAN B and LAN E on ties.
+
+00:25:16.583 --> 00:25:21.422
+Now S twelve loses those ties: S four wins LAN B, and S six wins LAN E.
+
+00:25:21.422 --> 00:25:25.853
+S twelve is left with no designated port, so it forwards nothing.
+
+00:25:25.853 --> 00:25:28.920
+The tree changed even though the root didn't.
+
+00:25:29.620 --> 00:25:37.465
+Here are the roots in four official solutions, so that you can check yourself on the exam figures.
+
+00:25:37.465 --> 00:25:44.429
+2025 Moed A: roots S one and S seven, and after replacing S seven, the root is S eight.
+
+00:25:44.429 --> 00:25:49.953
+2025 Moed B: roots S six and S one, and after replacing S one, S two.
+
+00:25:49.953 --> 00:25:55.557
+2023 Moed A: roots S seven and S one, and replacing S one gives S two.
+
+00:25:55.557 --> 00:26:01.480
+2023 Moed B: roots S seven and S one, and replacing S seven gives S eight.
+
+00:26:01.480 --> 00:26:07.324
+Notice the pattern: the replaced root is succeeded by the next-lowest ID.
+
+00:26:08.024 --> 00:26:10.087
+Older exams used other changes.
+
+00:26:10.087 --> 00:26:13.482
+A switch fails: remove it and rerun the five steps.
+
+00:26:13.482 --> 00:26:19.871
+In our figure, if S four, S five or S six fail, nothing changes, because they forwarded nothing.
+
+00:26:19.871 --> 00:26:26.194
+If S one, the root, fails, S two becomes the root of the left side, and the tree is recomputed.
+
+00:26:26.194 --> 00:26:34.913
+A failure can also disconnect LANs, so check whether the picture splits into more components, and then there is more than one tree.
+
+00:26:34.913 --> 00:26:39.639
+If an edge weight rises, replace hop counting by the sum of port costs.
+
+00:26:39.639 --> 00:26:43.632
+And the 2020 Moed B asked: what do the STP messages contain?
+
+00:26:43.632 --> 00:26:51.752
+They are sent by switches, to the neighbouring switches, and carry the root ID, the cost to the root, and the sender's ID.
+
+00:26:52.452 --> 00:27:01.753
+Recitation five has a complete worked example on a smaller network, with seven switches, numbered zero to six, and five LANs, A to E.
+
+00:27:01.753 --> 00:27:05.179
+Switch zero has the lowest ID, so it is the root.
+
+00:27:05.179 --> 00:27:06.578
+Let's run STP on it.
+
+00:27:06.578 --> 00:27:14.340
+This example is useful because the recitation also solves it with a second method that many people find faster.
+
+00:27:15.040 --> 00:27:21.022
+Switch zero sends its HELLO, which is the BPDU, on LANs A and B: root zero, cost zero.
+
+00:27:21.022 --> 00:27:26.935
+Switches two, one, four and five hear it, and each sets root zero, with distance one.
+
+00:27:26.935 --> 00:27:32.013
+Since switch zero is the root, it is the designated switch on A and on B.
+
+00:27:32.013 --> 00:27:42.448
+Remember the note on the slide: the root port is where a switch sends towards the root, and the designated port is where a LAN sends towards the root.
+
+00:27:43.148 --> 00:27:43.948
+Now LAN C.
+
+00:27:43.948 --> 00:27:47.866
+Switches one, two, four and six send HELLOs on C.
+
+00:27:47.866 --> 00:27:55.062
+Switches one, two and four already know the root with cost one, so they learn nothing new.
+
+00:27:55.062 --> 00:27:59.460
+Switch six updates its root to zero, with distance two.
+
+00:27:59.460 --> 00:28:01.299
+Who is designated on C?
+
+00:28:01.299 --> 00:28:07.296
+The comparison order is: one, cost to root; two, switch ID; three, port ID.
+
+00:28:07.296 --> 00:28:14.732
+Switches one, two and four tie on cost, so the lowest ID wins: switch one is designated on C.
+
+00:28:15.432 --> 00:28:18.285
+LAN D has switches three, four and five.
+
+00:28:18.285 --> 00:28:21.638
+Switch three learns the root with distance two.
+
+00:28:21.638 --> 00:28:29.341
+Switches four and five both have distance one, and four has the lower ID, so switch four is designated on D.
+
+00:28:29.341 --> 00:28:31.695
+LAN E has switches three and six.
+
+00:28:31.695 --> 00:28:38.400
+They are both at distance two, and three has the lower ID, so switch three is designated on E.
+
+00:28:39.100 --> 00:28:40.865
+Now mark all the ports.
+
+00:28:40.865 --> 00:28:43.704
+Switch zero is designated on A and B.
+
+00:28:43.704 --> 00:28:47.081
+Switch one: root port on B, designated on C.
+
+00:28:47.081 --> 00:28:51.609
+Switch four: root port on B, designated on D, blocked on C.
+
+00:28:51.609 --> 00:28:55.139
+Switch three: root port on D, designated on E.
+
+00:28:55.139 --> 00:28:59.360
+Switch two has its root port on A, and is blocked on C.
+
+00:28:59.360 --> 00:29:03.657
+Switch five has its root port on B, and is blocked on D.
+
+00:29:03.657 --> 00:29:07.801
+Switch six has its root port on C and is blocked on E.
+
+00:29:07.801 --> 00:29:10.564
+Those three have no designated port.
+
+00:29:11.264 --> 00:29:18.792
+Disable the ports that are neither root nor designated, and switches that forward nothing.
+
+00:29:18.792 --> 00:29:29.833
+The final tree: LAN A, switch zero, LAN B; then LAN B, switch one, LAN C; LAN B, switch four, LAN D; and LAN D, switch three, LAN E.
+
+00:29:29.833 --> 00:29:32.761
+Five LANs, four switches, no loops.
+
+00:29:32.761 --> 00:29:36.776
+That is exactly the form the exam solutions use.
+
+00:29:37.476 --> 00:29:42.122
+The recitation also shows an alternative method that starts with the LANs.
+
+00:29:42.122 --> 00:29:43.252
+Draw all the LANs.
+
+00:29:43.252 --> 00:29:44.947
+Add the root with its LANs.
+
+00:29:44.947 --> 00:29:53.737
+Then go to the next unconnected LAN, here C, and connect it through the switch with the lowest distance to the root, with ties broken by ID.
+
+00:29:53.737 --> 00:29:54.868
+That's switch one.
+
+00:29:54.868 --> 00:29:57.002
+Then connect D and E the same way.
+
+00:29:57.002 --> 00:29:59.639
+When all LANs are connected, you are done.
+
+00:29:59.639 --> 00:30:05.604
+It gives the same answer, with less bookkeeping, but be careful to compute distances correctly.
+
+00:30:06.304 --> 00:30:08.153
+What if switch zero crashes?
+
+00:30:08.153 --> 00:30:11.389
+The next lowest ID, switch one, becomes the root.
+
+00:30:11.389 --> 00:30:15.813
+Switch two is now alone on LAN A, so it replaces switch zero there.
+
+00:30:15.813 --> 00:30:20.700
+Switch six, at distance one from the new root, replaces switch three on E.
+
+00:30:20.700 --> 00:30:28.426
+And switch four has two equally good routes to the root, so the lower port number decides which one is its root port.
+
+00:30:28.426 --> 00:30:35.096
+The recitation also shows that if switch one crashes instead, switch two simply replaces it on LAN C.
+
+00:30:35.096 --> 00:30:39.256
+The method is always the same: rerun the rules on what remains.
+
+00:30:39.956 --> 00:30:43.441
+The recitation ends with a question from a previous exam.
+
+00:30:43.441 --> 00:30:52.611
+You run STP twice, once with some dotted links disconnected, and once with them connected, and mark the roots, the disabled ports, and the root ports.
+
+00:30:52.611 --> 00:30:56.401
+In that question, connecting the dotted links changed nothing.
+
+00:30:56.401 --> 00:31:03.065
+Then you fill in the switching tables of two switches, after all the end nodes have talked to all the others.
+
+00:31:03.065 --> 00:31:09.790
+That second part uses video six: along the tree, each switch's entry for a host is the port towards that host.
+
+00:31:09.790 --> 00:31:12.908
+I suggest solving it from the PDF after this video.
+
+00:31:13.608 --> 00:31:15.644
+Let's list the common mix-ups.
+
+00:31:15.644 --> 00:31:20.666
+R zero is a router: it is not in the tree, and there is one tree per side.
+
+00:31:20.666 --> 00:31:22.430
+The root is the lowest ID.
+
+00:31:22.430 --> 00:31:28.674
+The root port is one per switch, the designated port is one per LAN, and they are different.
+
+00:31:28.674 --> 00:31:33.153
+A switch with no designated port forwards nothing, so draw it out.
+
+00:31:33.153 --> 00:31:37.021
+A replaced switch gets a higher ID, so redo the protocol.
+
+00:31:37.021 --> 00:31:41.568
+And the order of tie-breaks is: cost, then switch ID, then port ID.
+
+00:31:42.268 --> 00:31:42.829
+Summary.
+
+00:31:42.829 --> 00:31:47.524
+STP turns any network into a loop-free tree by blocking some ports.
+
+00:31:47.524 --> 00:31:49.696
+The cables stay for redundancy.
+
+00:31:49.696 --> 00:31:53.340
+Step one: the root is the switch with the lowest ID.
+
+00:31:53.340 --> 00:31:58.877
+Step two: each switch's distance and root port, using distributed Bellman-Ford.
+
+00:31:58.877 --> 00:32:06.725
+Step three: each LAN's designated port, the lowest distance, then the lowest switch ID, then the lowest port ID.
+
+00:32:06.725 --> 00:32:09.879
+Only root ports and designated ports forward.
+
+00:32:09.879 --> 00:32:16.396
+The switches exchange BPDUs, carrying the root ID, the cost to the root, and the sender's ID.
+
+00:32:16.396 --> 00:32:26.908
+In the exam: split at R zero, find the roots, the distances and the designated switches, draw LANs and switches, and redo it after replacing a switch.
+
+00:32:27.608 --> 00:32:32.905
+Before you start video eight, close your notes and answer these questions from memory.
+
+00:32:32.905 --> 00:32:38.387
+Then redo the 2025 Moed A figure from scratch and check it against the official solution.
+
+00:32:38.387 --> 00:32:45.778
+In the next video, we leave the link layer and move up to the network layer: IP addresses, and how your laptop gets one.
+
+00:32:45.778 --> 00:32:46.640
+See you there.
+

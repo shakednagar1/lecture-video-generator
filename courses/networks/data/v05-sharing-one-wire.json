@@ -1,0 +1,2493 @@
+{
+ "id": "v05-sharing-one-wire",
+ "number": 5,
+ "label": "5a",
+ "lecture": 2,
+ "lecture_title": "Layers + broadcast",
+ "title": "Sharing one wire, part 1: TDMA, FDMA and ALOHA",
+ "subtitle": "Part 1 of 2: the link layer, the multiple access problem, TDMA and FDMA, slotted and pure ALOHA (CSMA, Ethernet and WiFi follow in part 2)",
+ "source": "Lecture 2, slides 34-48 and 68-75 (part 1 of 2; slides 76-103 are in part 2, video 5b)",
+ "recitation": "Unit B: Recitations/Recitation 2.pdf and Recitation 3.pdf (ALOHA)",
+ "duration": 2361.6,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Need first",
+   "start": 88.94
+  },
+  {
+   "title": "Link layer",
+   "start": 208.02
+  },
+  {
+   "title": "Multiple access",
+   "start": 441.41
+  },
+  {
+   "title": "TDMA, FDMA",
+   "start": 624.75
+  },
+  {
+   "title": "Slotted ALOHA",
+   "start": 785.46
+  },
+  {
+   "title": "Pure ALOHA",
+   "start": 1297.6
+  },
+  {
+   "title": "Examples",
+   "start": 1590.26
+  },
+  {
+   "title": "Summary",
+   "start": 2213.16
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   9.18,
+   "This is video five A of the course Introduction to Communication Networks, and it is part one of two videos about sharing one wire."
+  ],
+  [
+   9.18,
+   19.82,
+   "Today we meet the multiple access problem, the simple schemes called TDMA and FDMA, and the famous random protocols called slotted ALOHA and pure ALOHA."
+  ],
+  [
+   19.82,
+   25.29,
+   "Part two, video five B, comes next and continues with CSMA, Ethernet and WiFi."
+  ],
+  [
+   25.29,
+   27.6,
+   "Video six starts only after that."
+  ],
+  [
+   28.6,
+   30.73,
+   "Here is the question for this video."
+  ],
+  [
+   30.73,
+   33.98,
+   "Your home WiFi has twenty devices on one radio channel."
+  ],
+  [
+   33.98,
+   38.66,
+   "If two of them transmit at the same instant, nobody understands either of them."
+  ],
+  [
+   38.66,
+   41.91,
+   "And there is no boss telling the devices who goes next."
+  ],
+  [
+   41.91,
+   46.05,
+   "So how can a group of devices share one channel with nobody in charge?"
+  ],
+  [
+   46.05,
+   48.12,
+   "And how efficient can that ever be?"
+  ],
+  [
+   48.12,
+   56.1,
+   "At the end you will be able to compute the answer: the best simple random protocol uses only about thirty-seven percent of the channel."
+  ],
+  [
+   56.8,
+   57.67,
+   "Where are we?"
+  ],
+  [
+   57.67,
+   60.07,
+   "We are at layer two, the link layer."
+  ],
+  [
+   60.07,
+   67.79,
+   "Video three introduced the layers, and video four gave us a probability toolkit, which we will use constantly today."
+  ],
+  [
+   67.79,
+   76.05,
+   "In our running story your laptop opens a web page over WiFi, and the radio channel is shared with every other device nearby."
+  ],
+  [
+   76.05,
+   80.85,
+   "The first job of the link layer is to decide who may transmit, and when."
+  ],
+  [
+   80.85,
+   82.85,
+   "This video is part one of two."
+  ],
+  [
+   82.85,
+   88.24,
+   "Part two, video five B, covers listening before talking: CSMA, Ethernet and WiFi."
+  ],
+  [
+   88.94,
+   90.52,
+   "Let's recap what we need."
+  ],
+  [
+   90.52,
+   92.29,
+   "The link layer is layer two."
+  ],
+  [
+   92.29,
+   96.64,
+   "It moves a packet from one node to the next node on the same network."
+  ],
+  [
+   96.64,
+   101.56,
+   "Its unit of data is the frame, which carries a packet, also called a datagram."
+  ],
+  [
+   101.56,
+   106.8,
+   "From video one: transmission time equals the size in bits divided by the bandwidth."
+  ],
+  [
+   106.8,
+   112.42,
+   "A frame of thirty bits on a five bit per second link takes thirty over five, six seconds."
+  ],
+  [
+   112.42,
+   121.57,
+   "A real frame of fifteen hundred bytes, which is twelve thousand bits, on a hundred megabit per second link takes only point one two milliseconds."
+  ],
+  [
+   121.57,
+   124.85,
+   "We call this time T, and it will be our slot length."
+  ],
+  [
+   125.55,
+   128.18,
+   "Careful: bandwidth means bits per second."
+  ],
+  [
+   128.18,
+   131.14,
+   "It is not the propagation speed of the signal."
+  ],
+  [
+   131.84,
+   134.48,
+   "And from video four we need four tools."
+  ],
+  [
+   134.48,
+   136.37,
+   "Independent events multiply."
+  ],
+  [
+   136.37,
+   146.11,
+   "The chance that exactly one of N senders transmits, when each sends with probability p, is N times p times one minus p to the power N minus one."
+  ],
+  [
+   146.11,
+   151.79,
+   "If each try succeeds with probability P, the expected number of tries is one over P."
+  ],
+  [
+   151.79,
+   156.52,
+   "And the law of total probability: split into cases, multiply, and add."
+  ],
+  [
+   156.52,
+   164.36,
+   "We also saw that one minus one over N, to the power N minus one, settles at about point three six eight, one over e."
+  ],
+  [
+   164.36,
+   167.74,
+   "Today we find out why that number is so important."
+  ],
+  [
+   168.44,
+   173.84,
+   "One more recap, from the first recitation: the layer table from video three."
+  ],
+  [
+   173.84,
+   178.02,
+   "There are seven layers, or five if you merge the top three."
+  ],
+  [
+   178.02,
+   186.89,
+   "Each layer has its own data unit: a bit at layer one, a frame at layer two, a packet at layer three, a segment at layer four."
+  ],
+  [
+   186.89,
+   196.19,
+   "Examples: DNS and HTTP at the application layer, TCP and UDP at transport, IP at the network layer, and MAC at the data link layer."
+  ],
+  [
+   196.19,
+   205.41,
+   "The recitation lists WiFi at layer one, which is a simplification, because WiFi's NIC covers both the physical and the link layer."
+  ],
+  [
+   205.41,
+   207.32,
+   "Today we live at layer two."
+  ],
+  [
+   208.02,
+   209.72,
+   "Now the link layer itself."
+  ],
+  [
+   209.72,
+   212.27,
+   "Some terminology from slide thirty-six."
+  ],
+  [
+   212.27,
+   217.03,
+   "End hosts and relays, meaning routers and switches, are all called nodes."
+  ],
+  [
+   217.03,
+   221.99,
+   "A communication channel that connects adjacent nodes along a path is a link."
+  ],
+  [
+   221.99,
+   229.23,
+   "Links can be wired, wireless, or logical links, which means broadcast domains, a term we will meet in a moment."
+  ],
+  [
+   229.23,
+   236.15,
+   "A layer two packet is called a frame, and it encapsulates a datagram, which is the network layer's packet."
+  ],
+  [
+   236.15,
+   244.43,
+   "The key sentence: the data-link layer is responsible for transferring a datagram from one node to an adjacent node over a link."
+  ],
+  [
+   245.13,
+   247.95,
+   "Slide thirty-seven gives a lovely analogy."
+  ],
+  [
+   247.95,
+   251.03,
+   "You want to travel from Honolulu to Jerusalem."
+  ],
+  [
+   251.03,
+   259.89,
+   "The trip has four legs: a taxi from Honolulu to the airport, a plane to Newark, another plane to Tel Aviv, and a train to Jerusalem."
+  ],
+  [
+   259.89,
+   266.46,
+   "Each leg uses a different mode of transport with different rules, and the traveller does not care."
+  ],
+  [
+   266.46,
+   272.9,
+   "In the same way, one datagram may cross Ethernet on the first link, and 802.11 WiFi on the next."
+  ],
+  [
+   273.6,
+   274.89,
+   "Here is the mapping."
+  ],
+  [
+   274.89,
+   276.83,
+   "The passenger is the datagram."
+  ],
+  [
+   276.83,
+   279.88,
+   "Each leg of the trip is one communication link."
+  ],
+  [
+   279.88,
+   284.53,
+   "The mode of transport, taxi, plane or train, is the link layer protocol."
+  ],
+  [
+   284.53,
+   291.52,
+   "And the travel agent who plans the whole route is the routing algorithm, which belongs to the network layer."
+  ],
+  [
+   291.52,
+   298.9,
+   "Each link protocol provides different services: for example, it may or may not provide reliability over that link."
+  ],
+  [
+   299.6,
+   302.14,
+   "What services can a single link offer?"
+  ],
+  [
+   302.14,
+   304.15,
+   "Slide thirty-eight lists them."
+  ],
+  [
+   304.15,
+   306.43,
+   "First, link access and addressing."
+  ],
+  [
+   306.43,
+   313.32,
+   "If the channel is shared, each frame must say who it comes from and who it is for, using a MAC address."
+  ],
+  [
+   313.32,
+   317.87,
+   "A MAC address is not an IP address; we meet it properly in part two."
+  ],
+  [
+   317.87,
+   325.17,
+   "Second, reliable delivery between adjacent nodes, with error detection, error correction and retransmissions."
+  ],
+  [
+   325.17,
+   333.41,
+   "This is rarely used on links with few errors, such as fiber, but wireless links have high error rates, so it matters there."
+  ],
+  [
+   333.41,
+   334.68,
+   "We will revisit it."
+  ],
+  [
+   334.68,
+   337.49,
+   "And the slide leaves a third service open."
+  ],
+  [
+   338.19,
+   340.27,
+   "Where does the link layer live?"
+  ],
+  [
+   340.27,
+   347.06,
+   "In every host, in a piece of hardware called the adaptor, or network interface card, abbreviated NIC."
+  ],
+  [
+   347.06,
+   350.08,
+   "It might be an Ethernet card, or a WiFi card."
+  ],
+  [
+   350.08,
+   354.25,
+   "The NIC implements both the link layer and the physical layer."
+  ],
+  [
+   354.25,
+   360.76,
+   "It attaches to the host's system bus, and it is a combination of hardware, software and firmware."
+  ],
+  [
+   360.76,
+   364.86,
+   "So when you buy a laptop, the WiFi chip inside it is the NIC."
+  ],
+  [
+   364.86,
+   370.3,
+   "The upper layers, application, transport and network, run as software on the CPU."
+  ],
+  [
+   371.0,
+   372.38,
+   "How do two NICs talk?"
+  ],
+  [
+   372.38,
+   384.21,
+   "On the sending side, the NIC takes the datagram from the network layer and encapsulates it in a frame: it adds a header, adds error-checking bits, and may do reliable data transfer."
+  ],
+  [
+   384.21,
+   392.39,
+   "On the receiving side, the NIC looks for errors, extracts the datagram from the frame, and passes it up to the network layer."
+  ],
+  [
+   392.39,
+   394.94,
+   "That is the whole job on a single link."
+  ],
+  [
+   394.94,
+   401.87,
+   "The hard part, the subject of this video and the next, is what happens when many NICs share the same wire."
+  ],
+  [
+   402.57,
+   403.42,
+   "Quick check."
+  ],
+  [
+   403.42,
+   406.32,
+   "Which statement about a frame is correct?"
+  ],
+  [
+   406.32,
+   409.15,
+   "A: a frame is a transport-layer segment."
+  ],
+  [
+   409.15,
+   414.11,
+   "B: a frame carries a datagram plus a link-layer header and check bits."
+  ],
+  [
+   414.11,
+   417.08,
+   "C: a frame is only used on wireless links."
+  ],
+  [
+   417.08,
+   421.33,
+   "D: a frame travels end to end across the Internet unchanged."
+  ],
+  [
+   421.33,
+   424.02,
+   "Pause the video if you need more time."
+  ],
+  [
+   429.02,
+   430.12,
+   "The answer is B."
+  ],
+  [
+   430.12,
+   432.3,
+   "A frame is the layer two packet."
+  ],
+  [
+   432.3,
+   438.05,
+   "It wraps a datagram with a header and check bits, and it only travels over one link."
+  ],
+  [
+   438.05,
+   440.71,
+   "The next link builds a brand new frame."
+  ],
+  [
+   441.41,
+   443.63,
+   "Now the main problem of the video."
+  ],
+  [
+   443.63,
+   448.92,
+   "Imagine a single shared broadcast channel: a cable, or the radio waves in a room."
+  ],
+  [
+   448.92,
+   452.38,
+   "Everything one node sends is heard by all the others."
+  ],
+  [
+   452.38,
+   454.14,
+   "The analogy is a classroom."
+  ],
+  [
+   454.14,
+   456.69,
+   "If one student speaks, everybody hears."
+  ],
+  [
+   456.69,
+   460.54,
+   "If two students speak at once, nobody understands anything."
+  ],
+  [
+   460.54,
+   463.8,
+   "Here node one is alone, so its frame gets through."
+  ],
+  [
+   464.5,
+   466.44,
+   "Now node three also transmits."
+  ],
+  [
+   466.44,
+   469.86,
+   "The signals overlap and every receiver hears garbage."
+  ],
+  [
+   469.86,
+   475.09,
+   "This is called a collision: a node receives two or more signals at the same time."
+  ],
+  [
+   475.09,
+   476.57,
+   "Both frames are wasted."
+  ],
+  [
+   476.57,
+   485.41,
+   "A multiple access protocol is a distributed algorithm that decides how nodes share the channel, in other words, when a node may transmit."
+  ],
+  [
+   485.41,
+   490.58,
+   "And there is a catch: the nodes can only coordinate by using the channel itself."
+  ],
+  [
+   490.58,
+   494.58,
+   "There is no separate side channel for saying whose turn it is."
+  ],
+  [
+   495.28,
+   497.37,
+   "Where does this happen in practice?"
+  ],
+  [
+   497.37,
+   504.59,
+   "In wired networks, the old bus topology, popular until the mid nineteen-nineties, had all computers on one coaxial cable."
+  ],
+  [
+   504.59,
+   509.31,
+   "They were all in the same collision domain: they could collide with each other."
+  ],
+  [
+   509.31,
+   511.28,
+   "Today the star topology prevails."
+  ],
+  [
+   511.28,
+   519.52,
+   "An active switch sits in the center, and each connection runs its own separate Ethernet protocol, so nodes do not collide with each other."
+  ],
+  [
+   519.52,
+   521.55,
+   "Switches come in the next lecture."
+  ],
+  [
+   521.55,
+   526.09,
+   "But the rules of sharing are still the foundation, and they live on in WiFi."
+  ],
+  [
+   526.79,
+   528.11,
+   "Wireless is trickier."
+  ],
+  [
+   528.11,
+   534.55,
+   "In this picture A and B hear each other, and B and C hear each other, but the mountain blocks A from C."
+  ],
+  [
+   534.55,
+   538.18,
+   "They cannot hear each other, even though both can reach B."
+  ],
+  [
+   538.18,
+   547.62,
+   "On the right, the signal strength from A falls with distance, and the signal from C rises as you get close to C: this is called fading, or attenuation."
+  ],
+  [
+   547.62,
+   554.13,
+   "These effects make wireless sharing harder, and we come back to the hidden terminal problem in part two."
+  ],
+  [
+   554.83,
+   557.59,
+   "What would a perfect protocol look like?"
+  ],
+  [
+   557.59,
+   562.77,
+   "Slide forty-four lists five wishes for a channel of rate R bits per second."
+  ],
+  [
+   562.77,
+   567.33,
+   "One: when only one node wants to send, it can use the full rate R."
+  ],
+  [
+   567.33,
+   572.03,
+   "Two: when M nodes want to send, each gets on average R divided by M."
+  ],
+  [
+   572.03,
+   577.28,
+   "With a ten megabit channel and five active nodes, that is two megabits each."
+  ],
+  [
+   577.28,
+   581.01,
+   "Three: fully decentralized, no special node in charge."
+  ],
+  [
+   581.01,
+   584.05,
+   "Four: no synchronisation of clocks or slots."
+  ],
+  [
+   584.05,
+   585.22,
+   "And five: simple."
+  ],
+  [
+   585.22,
+   589.44,
+   "No real protocol gets all five, so protocols make trade-offs."
+  ],
+  [
+   590.14,
+   597.0,
+   "Protocols for this job are called MAC protocols, for media access control, and there are two broad classes."
+  ],
+  [
+   597.0,
+   600.78,
+   "Centralized coordination divides the channel up in advance."
+  ],
+  [
+   600.78,
+   608.6,
+   "Channel partitioning cuts it into pieces, such as time slots or frequencies, and gives each node exclusive use of a piece."
+  ],
+  [
+   608.6,
+   612.44,
+   "Taking turns lets nodes with more to send take longer turns."
+  ],
+  [
+   612.44,
+   615.59,
+   "Random access does not divide the channel at all."
+  ],
+  [
+   615.59,
+   618.47,
+   "It allows collisions, and recovers from them."
+  ],
+  [
+   618.47,
+   624.05,
+   "We start with the partitioning protocols, TDMA and FDMA, then move on to random access."
+  ],
+  [
+   624.75,
+   633.54,
+   "TDMA, time division multiple access, is like a classroom where the teacher gives each student exactly one minute per round, in order."
+  ],
+  [
+   633.54,
+   636.52,
+   "Access to the channel is organised in rounds."
+  ],
+  [
+   636.52,
+   639.96,
+   "Each station gets a fixed-length slot in each round."
+  ],
+  [
+   639.96,
+   643.33,
+   "The slot length is the time to transmit one packet."
+  ],
+  [
+   643.33,
+   647.1,
+   "And if a station has nothing to send, its slot goes idle."
+  ],
+  [
+   647.1,
+   650.14,
+   "In the slide's example there are six stations."
+  ],
+  [
+   650.14,
+   658.28,
+   "Stations one, three and four have packets, so slots one, three and four are used, while slots two, five and six stay empty."
+  ],
+  [
+   658.98,
+   660.03,
+   "Now the numbers."
+  ],
+  [
+   660.03,
+   663.47,
+   "Suppose the channel runs at six megabits per second."
+  ],
+  [
+   663.47,
+   667.97,
+   "Three of the six slots are empty, so half of the capacity is wasted."
+  ],
+  [
+   667.97,
+   680.13,
+   "Worse, if only station one has data, it still gets only its own slot in every round, which means one sixth of the channel, one megabit per second, while the other five slots go unused."
+  ],
+  [
+   680.13,
+   688.86,
+   "TDMA is perfectly fair and has no collisions at all, but it violates wish number one: a single active node cannot use the full rate."
+  ],
+  [
+   689.56,
+   695.76,
+   "FDMA, frequency division multiple access, does the same thing in frequency instead of time."
+  ],
+  [
+   695.76,
+   702.44,
+   "The channel's spectrum is divided into frequency bands, and each station is assigned a fixed band."
+  ],
+  [
+   702.44,
+   708.71,
+   "Think of radio stations: each one broadcasts on its own frequency, and they never interfere."
+  ],
+  [
+   708.71,
+   716.42,
+   "The same six-station example applies: bands one, three and four carry data, and bands two, five and six sit idle."
+  ],
+  [
+   716.42,
+   723.37,
+   "Again no collisions, but again wasted capacity, because unused bands cannot be lent to a busy station."
+  ],
+  [
+   724.07,
+   726.36,
+   "Let's compare these with the ideal."
+  ],
+  [
+   726.36,
+   730.75,
+   "The good side: no collisions, perfect fairness, predictable timing."
+  ],
+  [
+   730.75,
+   740.04,
+   "The bad side: unused slots or bands are wasted, and a single busy node can only use one N-th of the channel, even if everybody else is silent."
+  ],
+  [
+   740.04,
+   745.4,
+   "They also need a fixed, known set of stations, and TDMA needs synchronised clocks."
+  ],
+  [
+   745.4,
+   752.27,
+   "This suggests a different idea: why not just let nodes try, and recover from collisions when they happen?"
+  ],
+  [
+   752.27,
+   753.71,
+   "That is random access."
+  ],
+  [
+   754.41,
+   755.52,
+   "Pause and think."
+  ],
+  [
+   755.52,
+   759.98,
+   "A twelve megabit per second channel uses TDMA with six stations."
+  ],
+  [
+   759.98,
+   762.34,
+   "Only station two has data to send."
+  ],
+  [
+   762.34,
+   764.08,
+   "What rate can it achieve?"
+  ],
+  [
+   764.08,
+   766.72,
+   "Pause the video if you need more time."
+  ],
+  [
+   771.72,
+   774.49,
+   "The answer is C, two megabits per second."
+  ],
+  [
+   774.49,
+   779.62,
+   "It owns one slot out of six in every round, so twelve divided by six is two."
+  ],
+  [
+   779.62,
+   784.76,
+   "The five other slots stay idle, which is exactly the waste we want to avoid."
+  ],
+  [
+   785.46,
+   788.44,
+   "Random access protocols, slide forty-eight."
+  ],
+  [
+   788.44,
+   794.89,
+   "A node with a packet simply transmits at the full channel rate R, with no prior coordination."
+  ],
+  [
+   794.89,
+   798.43,
+   "If two or more nodes transmit, that is a collision."
+  ],
+  [
+   798.43,
+   807.32,
+   "The protocol must say how to detect a collision, and how to recover from it, for example by retransmitting after a random delay."
+  ],
+  [
+   807.32,
+   811.83,
+   "The examples are slotted ALOHA, ALOHA, CSMA, CSMA/CD and CSMA/CA."
+  ],
+  [
+   811.83,
+   824.46,
+   "ALOHA is the ancestor of almost all of them: it was built in nineteen sixty-eight to connect terminals across the Hawaiian islands, which shared one radio frequency to the mainframe."
+  ],
+  [
+   825.16,
+   827.4,
+   "Slotted ALOHA makes five assumptions."
+  ],
+  [
+   827.4,
+   829.21,
+   "All frames have the same size."
+  ],
+  [
+   829.21,
+   833.51,
+   "Time is divided into slots, each exactly long enough to send one frame."
+  ],
+  [
+   833.51,
+   837.21,
+   "Nodes may start transmitting only at the beginning of a slot."
+  ],
+  [
+   837.21,
+   841.32,
+   "The nodes are synchronised, so they all agree where the slots begin."
+  ],
+  [
+   841.32,
+   846.47,
+   "And if two or more nodes transmit in the same slot, every node detects the collision."
+  ],
+  [
+   846.47,
+   849.32,
+   "The recitation adds three more simplifications."
+  ],
+  [
+   849.32,
+   855.49,
+   "A node that gets a frame in the middle of a slot waits and sends it at the beginning of the next slot."
+  ],
+  [
+   855.49,
+   859.01,
+   "Propagation delay is ignored, so signals arrive instantly."
+  ],
+  [
+   859.01,
+   863.0,
+   "And a node learns about a collision when it finishes transmitting."
+  ],
+  [
+   863.7,
+   865.91,
+   "Channel noise is ignored too."
+  ],
+  [
+   866.61,
+   867.95,
+   "Here is the operation."
+  ],
+  [
+   867.95,
+   871.9,
+   "When a node gets a fresh frame, it transmits it in the next slot."
+  ],
+  [
+   871.9,
+   878.04,
+   "If there is no collision, the frame is delivered, and the node can send a new frame in the next slot."
+  ],
+  [
+   878.04,
+   884.6,
+   "If there is a collision, the node retransmits the frame in each following slot, but only with probability p."
+  ],
+  [
+   884.6,
+   886.18,
+   "That coin flip is the key."
+  ],
+  [
+   886.18,
+   890.92,
+   "If both colliding nodes retransmitted immediately, they would collide forever."
+  ],
+  [
+   890.92,
+   894.81,
+   "With a random coin, sooner or later one of them transmits alone."
+  ],
+  [
+   895.51,
+   900.0,
+   "Here is the slide's example with three nodes over nine slots."
+  ],
+  [
+   900.0,
+   903.76,
+   "In the first slot all three transmit: collision, C."
+  ],
+  [
+   903.76,
+   906.63,
+   "In slot two nobody transmits: empty, E."
+  ],
+  [
+   906.63,
+   910.45,
+   "In slot three nodes one and two transmit: collision."
+  ],
+  [
+   910.45,
+   914.06,
+   "In slot four only node two transmits: success, S."
+  ],
+  [
+   914.06,
+   915.46,
+   "Slot five is empty."
+  ],
+  [
+   915.46,
+   918.7,
+   "Slot six has nodes one and three: collision."
+  ],
+  [
+   918.7,
+   920.17,
+   "Slot seven is empty."
+  ],
+  [
+   920.17,
+   925.32,
+   "In slot eight node one succeeds, and in slot nine node three succeeds."
+  ],
+  [
+   926.02,
+   926.77,
+   "Let's count."
+  ],
+  [
+   926.77,
+   932.09,
+   "Of the nine slots there are three successes, three collisions, and three empty slots."
+  ],
+  [
+   932.09,
+   935.4,
+   "This lets us define two words from slide seventy-two."
+  ],
+  [
+   935.4,
+   943.22,
+   "Goodput is the long-run fraction of slots that carry a successful transmission: here three out of nine, thirty-three percent."
+  ],
+  [
+   943.22,
+   950.79,
+   "Throughput is the long-run fraction of slots in which something was transmitted, successful or not: here six out of nine."
+  ],
+  [
+   950.79,
+   952.48,
+   "Goodput is the useful part."
+  ],
+  [
+   952.48,
+   956.29,
+   "The difference between them is the part wasted on collisions."
+  ],
+  [
+   956.29,
+   965.24,
+   "The recitation writes goodput with the Greek letter eta: the useful transmission time divided by the total time, a number between zero and one."
+  ],
+  [
+   965.94,
+   971.38,
+   "Be careful: these definitions are for many nodes that all have many frames to send."
+  ],
+  [
+   972.08,
+   973.85,
+   "What are the pros and cons?"
+  ],
+  [
+   973.85,
+   980.59,
+   "On the plus side, a single active node can send continuously at the full rate, which TDMA could not do."
+  ],
+  [
+   980.59,
+   985.9,
+   "It is highly decentralized, only slot times need to be in sync, and it is simple."
+  ],
+  [
+   985.9,
+   997.68,
+   "On the minus side: collisions waste slots, empty slots waste time, nodes might detect a collision in less than a whole slot, which would be faster, and clocks must be synchronised."
+  ],
+  [
+   997.68,
+   1002.13,
+   "The next question is the important one: how much is wasted, exactly?"
+  ],
+  [
+   1002.83,
+   1006.12,
+   "Now the central calculation, slide seventy-three."
+  ],
+  [
+   1006.12,
+   1008.87,
+   "We have N nodes, all with frames to send."
+  ],
+  [
+   1008.87,
+   1013.43,
+   "In each slot, each node transmits with probability p, independently."
+  ],
+  [
+   1013.43,
+   1023.23,
+   "A given node succeeds if it transmits, which has probability p, and all the other N minus one nodes stay quiet, each with probability one minus p."
+  ],
+  [
+   1023.23,
+   1027.39,
+   "So the chance is p times one minus p to the power N minus one."
+  ],
+  [
+   1027.39,
+   1030.67,
+   "Some node succeeds if exactly one node transmits."
+  ],
+  [
+   1030.67,
+   1039.86,
+   "There are N such cases, one per node, and they cannot happen together, so we add them up: N times p times one minus p to the N minus one."
+  ],
+  [
+   1040.56,
+   1053.66,
+   "The recitation says it with expected time: a slot carries useful time T with probability P and zero otherwise, so the expected useful time is T times P, and dividing by the slot length T leaves just P."
+  ],
+  [
+   1053.66,
+   1060.51,
+   "Important for the exam: this is the goodput of slotted ALOHA, and it is the base of every ALOHA question."
+  ],
+  [
+   1061.21,
+   1062.92,
+   "How does this depend on p?"
+  ],
+  [
+   1062.92,
+   1064.04,
+   "Take three nodes."
+  ],
+  [
+   1064.04,
+   1071.2,
+   "If p is point one, the goodput is three times point one times point eight one, which is point two four three."
+  ],
+  [
+   1071.2,
+   1074.23,
+   "If p is one third, it is point four four four."
+  ],
+  [
+   1074.23,
+   1077.71,
+   "If p is point six, it drops to point two eight eight."
+  ],
+  [
+   1077.71,
+   1085.87,
+   "And if p is point nine, everybody is eager, there are collisions all the time, and the goodput is only point zero two seven."
+  ],
+  [
+   1085.87,
+   1093.56,
+   "So a middle value is best: if p is too small the slots stay empty, and if p is too big there are too many collisions."
+  ],
+  [
+   1094.26,
+   1096.75,
+   "Here is the whole curve for ten nodes."
+  ],
+  [
+   1096.75,
+   1100.87,
+   "It rises while p is small, because there are fewer empty slots."
+  ],
+  [
+   1100.87,
+   1105.52,
+   "It peaks at p equal to point one, with goodput point three eight seven."
+  ],
+  [
+   1105.52,
+   1108.67,
+   "And then it falls, because collisions take over."
+  ],
+  [
+   1108.67,
+   1111.61,
+   "The peak is exactly at p equal to one over N."
+  ],
+  [
+   1111.61,
+   1114.23,
+   "On average, one node transmits per slot."
+  ],
+  [
+   1114.23,
+   1115.74,
+   "That is the sweet spot."
+  ],
+  [
+   1116.44,
+   1119.16,
+   "Let's find the peak with a derivative."
+  ],
+  [
+   1119.16,
+   1131.97,
+   "The derivative of N times p times one minus p to the N minus one is N times one minus p to the N minus one, minus N times p times N minus one times one minus p to the N minus two."
+  ],
+  [
+   1131.97,
+   1139.84,
+   "Factor out N times one minus p to the N minus two, and what remains is one minus p, minus N minus one times p."
+  ],
+  [
+   1139.84,
+   1142.64,
+   "That simplifies to one minus N times p."
+  ],
+  [
+   1142.64,
+   1148.58,
+   "The derivative is zero when one minus N p equals zero, so p star equals one over N."
+  ],
+  [
+   1149.28,
+   1153.45,
+   "For ten nodes, that is point one, exactly as in the graph."
+  ],
+  [
+   1154.15,
+   1156.07,
+   "How good is this best choice?"
+  ],
+  [
+   1156.07,
+   1163.23,
+   "Put p equal to one over N into the formula and the goodput becomes one minus one over N, to the N minus one."
+  ],
+  [
+   1163.23,
+   1164.95,
+   "For two nodes, point five."
+  ],
+  [
+   1164.95,
+   1167.0,
+   "For five nodes, point four one."
+  ],
+  [
+   1167.0,
+   1169.19,
+   "For ten, point three eight seven."
+  ],
+  [
+   1169.19,
+   1171.38,
+   "For a hundred, point three seven."
+  ],
+  [
+   1171.38,
+   1177.54,
+   "And as the number of nodes goes to infinity, it settles at one over e, point three six eight."
+  ],
+  [
+   1177.54,
+   1185.09,
+   "The fact that one minus one over N, to the power N, tends to one over e is a standard limit, and you can quote it."
+  ],
+  [
+   1185.79,
+   1191.7,
+   "So at best, the channel is used for useful transmissions only thirty-seven percent of the time."
+  ],
+  [
+   1191.7,
+   1194.5,
+   "That is the headline result of slotted ALOHA."
+  ],
+  [
+   1195.2,
+   1196.63,
+   "Where does the rest go?"
+  ],
+  [
+   1196.63,
+   1204.22,
+   "With p equal to one over N and many nodes, the chance that exactly one node transmits is one over e, thirty-seven percent."
+  ],
+  [
+   1204.22,
+   1210.38,
+   "The chance that nobody transmits is one minus one over N to the N, also about thirty-seven percent."
+  ],
+  [
+   1210.38,
+   1213.93,
+   "Everything else is a collision: about twenty-six percent."
+  ],
+  [
+   1213.93,
+   1220.15,
+   "So the wasted part is split into thirty-seven percent empty slots and twenty-six percent collisions."
+  ],
+  [
+   1220.15,
+   1228.18,
+   "Notice that goodput is the fraction of successful slots, which is thirty-seven percent, and it is not the fraction of collisions."
+  ],
+  [
+   1228.88,
+   1233.27,
+   "There is a second way to see the same result, used in recitation two."
+  ],
+  [
+   1233.27,
+   1235.69,
+   "Each slot succeeds with probability P."
+  ],
+  [
+   1235.69,
+   1241.29,
+   "The number of slots until the next success is geometric, so on average one over P slots."
+  ],
+  [
+   1241.29,
+   1248.36,
+   "Of those one over P slots, exactly one is useful, so the goodput is one divided by one over P, which is just P."
+  ],
+  [
+   1248.36,
+   1255.56,
+   "At the best p, P is one over e, so the network spends about two point seven two slots for each frame it delivers."
+  ],
+  [
+   1255.56,
+   1260.46,
+   "And each of the N nodes gets on average a share of one over N of the goodput."
+  ],
+  [
+   1261.16,
+   1262.18,
+   "Pause and think."
+  ],
+  [
+   1262.18,
+   1266.25,
+   "Four nodes each transmit in a slot with probability one quarter."
+  ],
+  [
+   1266.25,
+   1269.42,
+   "What fraction of slots carries a successful frame?"
+  ],
+  [
+   1269.42,
+   1271.84,
+   "Pause the video if you need more time."
+  ],
+  [
+   1276.84,
+   1281.06,
+   "The answer is B, twenty-seven sixty-fourths, about point four two."
+  ],
+  [
+   1281.06,
+   1287.32,
+   "Plug in N equals four and p equals one quarter: four times one quarter times three quarters cubed."
+  ],
+  [
+   1287.32,
+   1289.49,
+   "That is the best p for four nodes."
+  ],
+  [
+   1289.49,
+   1296.9,
+   "The one over e value of point three seven is only the limit for very many nodes, so it is not the right answer here."
+  ],
+  [
+   1297.6,
+   1301.71,
+   "Slotted ALOHA needs synchronised clocks, and that is expensive."
+  ],
+  [
+   1301.71,
+   1306.21,
+   "Pure ALOHA, also called unslotted ALOHA, removes the synchronisation."
+  ],
+  [
+   1306.21,
+   1315.08,
+   "Each host behaves as if it ran slotted ALOHA, sending with probability p in each of its own slots, but now every host has its own clock."
+  ],
+  [
+   1315.08,
+   1317.89,
+   "The cost is a higher collision probability."
+  ],
+  [
+   1317.89,
+   1328.32,
+   "A frame sent in a slot that starts at time t zero collides with other frames starting anywhere in the window from t zero minus one slot to t zero plus one slot."
+  ],
+  [
+   1329.02,
+   1332.56,
+   "Here is the picture, with the frame length equal to one."
+  ],
+  [
+   1332.56,
+   1334.83,
+   "My frame, in teal, starts at t zero."
+  ],
+  [
+   1334.83,
+   1343.42,
+   "A frame that started earlier, up to one slot earlier, would still be on the air when my frame starts: it overlaps the start of my frame."
+  ],
+  [
+   1343.42,
+   1348.66,
+   "A frame that starts later, up to one slot later, would overlap the end of my frame."
+  ],
+  [
+   1349.36,
+   1355.87,
+   "So any other frame that starts in a window of two slots, one before and one after, destroys mine."
+  ],
+  [
+   1355.87,
+   1360.17,
+   "In slotted ALOHA this window was just one slot, the slot itself."
+  ],
+  [
+   1360.17,
+   1364.47,
+   "That is the whole difference, and it is why Pure ALOHA is worse."
+  ],
+  [
+   1364.47,
+   1369.77,
+   "Important for the exam: the vulnerable period of pure ALOHA is two frame times."
+  ],
+  [
+   1369.77,
+   1372.32,
+   "Many exam questions test exactly this."
+  ],
+  [
+   1373.02,
+   1375.69,
+   "Now the calculation, slide seventy-five."
+  ],
+  [
+   1375.69,
+   1384.57,
+   "A node succeeds if it transmits, with probability p, and no other node starts in the window from t zero minus one to t zero plus one."
+  ],
+  [
+   1384.57,
+   1387.04,
+   "We split this window into two halves."
+  ],
+  [
+   1387.04,
+   1393.12,
+   "In each half, each of the other N minus one nodes stays quiet with probability one minus p."
+  ],
+  [
+   1393.12,
+   1399.53,
+   "So the success probability for a node is p times one minus p to the power two times N minus one."
+  ],
+  [
+   1399.53,
+   1401.46,
+   "For some node, multiply by N."
+  ],
+  [
+   1402.16,
+   1412.74,
+   "Taking a derivative gives the best p equal to one over two N minus one, and in the limit of many nodes the best goodput is one over two e, which is point one eight four."
+  ],
+  [
+   1412.74,
+   1414.62,
+   "Even worse than slotted ALOHA."
+  ],
+  [
+   1415.32,
+   1423.48,
+   "So the price for removing synchronisation is that the best goodput drops from thirty-seven percent to eighteen percent: exactly half."
+  ],
+  [
+   1423.48,
+   1427.03,
+   "Pure ALOHA wastes more than eighty percent of the channel."
+  ],
+  [
+   1427.03,
+   1433.66,
+   "That is why real systems move beyond ALOHA: in part two we will see CSMA, where nodes listen before talking."
+  ],
+  [
+   1434.36,
+   1435.46,
+   "Pause and think."
+  ],
+  [
+   1435.46,
+   1440.2,
+   "Pure ALOHA with three nodes, each sending with probability point one."
+  ],
+  [
+   1440.2,
+   1443.51,
+   "What is the probability that some node succeeds?"
+  ],
+  [
+   1443.51,
+   1447.43,
+   "Option A: three times point one times point nine squared."
+  ],
+  [
+   1447.43,
+   1451.76,
+   "Option B: three times point one times point nine to the fourth."
+  ],
+  [
+   1451.76,
+   1455.27,
+   "Option C: point one times point nine to the fourth."
+  ],
+  [
+   1455.27,
+   1456.99,
+   "Option D: one over two e."
+  ],
+  [
+   1456.99,
+   1459.6,
+   "Pause the video if you need more time."
+  ],
+  [
+   1464.6,
+   1467.69,
+   "The answer is B, about point one nine seven."
+  ],
+  [
+   1467.69,
+   1472.46,
+   "For pure ALOHA the exponent is two times N minus one, which is four."
+  ],
+  [
+   1472.46,
+   1474.7,
+   "Option A is the slotted formula."
+  ],
+  [
+   1474.7,
+   1479.75,
+   "Option C is the success probability of one given node, not of some node."
+  ],
+  [
+   1479.75,
+   1483.32,
+   "And option D is only the limit for very many nodes."
+  ],
+  [
+   1484.02,
+   1489.36,
+   "The recitation also uses a second model of the same protocols, the Poisson model."
+  ],
+  [
+   1489.36,
+   1498.45,
+   "Instead of N nodes each sending with probability p, we have very many nodes in total, whose frames arrive at an average rate g per second."
+  ],
+  [
+   1498.45,
+   1502.66,
+   "Let G be g times T, the average number of frames per frame time."
+  ],
+  [
+   1502.66,
+   1506.68,
+   "The number of frames in a time T is Poisson with parameter G."
+  ],
+  [
+   1506.68,
+   1516.16,
+   "For slotted ALOHA, success means exactly one frame in the slot: G times e to the minus G, which is largest at G equal to one, giving one over e."
+  ],
+  [
+   1516.86,
+   1529.29,
+   "For pure ALOHA the window is two frame times, so the chance of no other frame is e to the minus two G, the goodput is G e to the minus two G, and it peaks at G equal to one half with one over two e."
+  ],
+  [
+   1529.29,
+   1531.93,
+   "The same answers, in a different language."
+  ],
+  [
+   1532.63,
+   1536.27,
+   "Recitation three explains the Poisson model in two ways."
+  ],
+  [
+   1536.27,
+   1546.03,
+   "First the definitions: small g is the rate of all frames offered to the channel per second, new ones and retransmissions together, and G is g times T."
+  ],
+  [
+   1546.03,
+   1551.1,
+   "The slot view asks: what is the chance that exactly one frame is in this slot?"
+  ],
+  [
+   1551.1,
+   1552.86,
+   "That is G e to the minus G."
+  ],
+  [
+   1552.86,
+   1558.51,
+   "The packet view asks: given that a frame is sent, what is the chance nobody else sends?"
+  ],
+  [
+   1558.51,
+   1560.14,
+   "That is e to the minus G."
+  ],
+  [
+   1560.14,
+   1565.99,
+   "Each slot carries G frames on average, each with that chance, so again G e to the minus G."
+  ],
+  [
+   1566.69,
+   1572.75,
+   "For pure ALOHA the packet view needs silence for two frame times, giving e to the minus two G."
+  ],
+  [
+   1572.75,
+   1579.84,
+   "One more tool: independent Poisson counts add, so a Poisson of a plus a Poisson of b is a Poisson of a plus b."
+  ],
+  [
+   1579.84,
+   1583.31,
+   "We use it when two kinds of traffic share the channel."
+  ],
+  [
+   1583.31,
+   1589.56,
+   "Strictly speaking we should say no OTHER frame, but with very many nodes the difference vanishes."
+  ],
+  [
+   1590.26,
+   1594.3,
+   "Now seven worked examples, A to G, in the style of the exams."
+  ],
+  [
+   1594.3,
+   1597.21,
+   "Example A is Question one of recitation two."
+  ],
+  [
+   1597.21,
+   1601.77,
+   "Host C wants to send a message to host D, which never sends anything."
+  ],
+  [
+   1601.77,
+   1603.29,
+   "There are two networks."
+  ],
+  [
+   1603.29,
+   1607.39,
+   "The upper one runs slotted ALOHA and contains two other nodes."
+  ],
+  [
+   1607.39,
+   1611.42,
+   "The lower one runs pure ALOHA and contains three other nodes."
+  ],
+  [
+   1611.42,
+   1617.17,
+   "Other means besides C: the recitation's own answers show this reading, as you will see."
+  ],
+  [
+   1617.17,
+   1624.64,
+   "C first chooses the upper network with probability p, otherwise the lower one, and then sends with probability q."
+  ],
+  [
+   1624.64,
+   1628.81,
+   "Every other node, in every slot, also sends with probability q."
+  ],
+  [
+   1629.51,
+   1632.44,
+   "What is the probability that the message arrives?"
+  ],
+  [
+   1633.14,
+   1636.42,
+   "Let's solve it with the law of total probability."
+  ],
+  [
+   1636.42,
+   1640.24,
+   "Case one, the upper slotted network, has two other nodes."
+  ],
+  [
+   1640.24,
+   1646.41,
+   "C must send, with probability q, and both others must be quiet: q times one minus q squared."
+  ],
+  [
+   1646.41,
+   1655.4,
+   "Case two, the lower pure network, has three other nodes, and each one must stay quiet for two slots, because of the vulnerable window."
+  ],
+  [
+   1655.4,
+   1661.43,
+   "That gives q times, one minus q squared, cubed, which is q times one minus q to the sixth."
+  ],
+  [
+   1661.43,
+   1668.61,
+   "Now combine the cases: with probability p we are in case one, and with probability one minus p in case two."
+  ],
+  [
+   1669.31,
+   1676.83,
+   "So the answer is p times q times one minus q squared, plus one minus p times q times one minus q to the sixth."
+  ],
+  [
+   1676.83,
+   1681.62,
+   "Important for the exam: this split into cases is the standard pattern."
+  ],
+  [
+   1682.32,
+   1685.95,
+   "With numbers: q equals point two, p equals point five."
+  ],
+  [
+   1685.95,
+   1692.01,
+   "The upper network gives point two times point eight squared, which is point one two eight."
+  ],
+  [
+   1692.01,
+   1698.74,
+   "The lower network gives point two times point eight to the sixth, which is point zero five two four."
+  ],
+  [
+   1698.74,
+   1706.82,
+   "Half and half: point zero six four plus point zero two six two, a total of point zero nine zero two, about nine percent."
+  ],
+  [
+   1706.82,
+   1712.2,
+   "See how much worse the pure network is: point zero five against point one three."
+  ],
+  [
+   1712.9,
+   1719.57,
+   "Part b of the same question asks for the goodput of the upper network when C tries to send in every slot."
+  ],
+  [
+   1719.57,
+   1723.13,
+   "Goodput is the chance of exactly one sender in the slot."
+  ],
+  [
+   1723.13,
+   1730.44,
+   "If C chose the upper network, which happens with probability p, there are three active nodes: C and the two others."
+  ],
+  [
+   1730.44,
+   1735.27,
+   "The chance of exactly one sender is three times q times one minus q squared."
+  ],
+  [
+   1735.27,
+   1743.09,
+   "If C chose the lower network, the upper network has only its two own nodes, so the chance is two times q times one minus q."
+  ],
+  [
+   1743.09,
+   1745.06,
+   "Combine with total probability."
+  ],
+  [
+   1745.76,
+   1755.43,
+   "With q equal to point two and p equal to a half: half of point three eight four, plus half of point three two, which is point three five two."
+  ],
+  [
+   1756.13,
+   1765.55,
+   "Example B comes from the same recitation, and it is exactly the structure of 2020 Moed B, question two, item one, parts a, b and c."
+  ],
+  [
+   1765.55,
+   1767.13,
+   "There are two n nodes."
+  ],
+  [
+   1767.13,
+   1770.87,
+   "Half of them run pure ALOHA with frames of length T."
+  ],
+  [
+   1770.87,
+   1774.46,
+   "Half run slotted ALOHA with slots of length two T."
+  ],
+  [
+   1774.46,
+   1776.47,
+   "All send with probability p."
+  ],
+  [
+   1776.47,
+   1780.36,
+   "What is the chance that a given slotted node succeeds?"
+  ],
+  [
+   1780.36,
+   1781.22,
+   "It sends, p."
+  ],
+  [
+   1781.22,
+   1784.6,
+   "The other n minus one slotted nodes stay quiet."
+  ],
+  [
+   1785.3,
+   1795.38,
+   "And each of the n pure nodes must be quiet for three of its slots: the two inside our long slot, plus the one just before it, whose frame would spill over into it."
+  ],
+  [
+   1795.38,
+   1800.58,
+   "That gives p times one minus p to the n minus one, times one minus p to the three n."
+  ],
+  [
+   1801.28,
+   1803.25,
+   "Part b asks for a pure node."
+  ],
+  [
+   1803.25,
+   1813.83,
+   "Its frame lasts T, but the slotted nodes use slots of length 2T, so our frame either fits inside one slotted slot, or straddles the border between two."
+  ],
+  [
+   1813.83,
+   1816.91,
+   "We separate the two cases, as the exam does."
+  ],
+  [
+   1816.91,
+   1819.71,
+   "In case one, we need: our node sends, p."
+  ],
+  [
+   1819.71,
+   1824.61,
+   "All n slotted nodes stay quiet in that one slot: one minus p to the n."
+  ],
+  [
+   1824.61,
+   1832.53,
+   "And the other n minus one pure nodes stay quiet for two of their slots: one minus p to the two times n minus one."
+  ],
+  [
+   1833.23,
+   1842.36,
+   "In case two, the slotted nodes must be quiet in both slots, so one minus p to the two n, and the pure nodes are the same as before."
+  ],
+  [
+   1842.36,
+   1850.8,
+   "With n equal to two and p equal to point one: case one is point zero six five six, case two is point zero five three one."
+  ],
+  [
+   1851.5,
+   1858.16,
+   "Part c: now the pure nodes switch to slots of length T that are synchronised with the long slots."
+  ],
+  [
+   1858.16,
+   1860.77,
+   "Look at one long slot of length two T."
+  ],
+  [
+   1860.77,
+   1862.76,
+   "The useful outcomes are four."
+  ],
+  [
+   1862.76,
+   1864.68,
+   "A: a slotted frame succeeds."
+  ],
+  [
+   1864.68,
+   1876.56,
+   "Exactly one slotted node sends, which has probability x equal to n p one minus p to the n minus one, and all n pure nodes stay quiet for two slots: one minus p to the two n."
+  ],
+  [
+   1876.56,
+   1884.45,
+   "D: a pure frame succeeds in each of the two halves: x squared, times all slotted nodes quiet, one minus p to the n."
+  ],
+  [
+   1885.15,
+   1894.16,
+   "B: a pure frame succeeds in the first half only: x, times the slotted nodes quiet, times one minus x for the second half."
+  ],
+  [
+   1894.16,
+   1896.7,
+   "C is the same for the second half."
+  ],
+  [
+   1896.7,
+   1898.56,
+   "Now weigh by useful time."
+  ],
+  [
+   1898.56,
+   1900.64,
+   "A fills the whole long slot."
+  ],
+  [
+   1900.64,
+   1902.36,
+   "B or C fill half of it."
+  ],
+  [
+   1902.36,
+   1904.59,
+   "D fills all of it, two halves."
+  ],
+  [
+   1904.59,
+   1908.09,
+   "So eta is A plus a half B plus a half C plus D."
+  ],
+  [
+   1908.09,
+   1913.3,
+   "With n equal to two and p point one, that is about point two six four."
+  ],
+  [
+   1914.0,
+   1920.1,
+   "Example C comes from the week seven recap, and it uses conditional probability from video four."
+  ],
+  [
+   1920.1,
+   1928.11,
+   "In slotted ALOHA, three sensors each send with probability one fifth, and two cameras each send with probability one quarter."
+  ],
+  [
+   1928.11,
+   1935.87,
+   "The chance that nobody sends is four fifths cubed, times three quarters squared: thirty-six over one hundred twenty-five."
+  ],
+  [
+   1935.87,
+   1937.99,
+   "Success means exactly one sender."
+  ],
+  [
+   1937.99,
+   1941.71,
+   "A sensor alone: twenty-seven over one hundred twenty-five."
+  ],
+  [
+   1941.71,
+   1945.36,
+   "A camera alone: twenty-four over one hundred twenty-five."
+  ],
+  [
+   1945.36,
+   1954.66,
+   "So the success probability is fifty-one over one hundred twenty-five, and collisions are the remaining thirty-eight over one hundred twenty-five."
+  ],
+  [
+   1955.36,
+   1963.81,
+   "Given that the channel was busy, meaning someone sent, the chance of success is fifty-one over eighty-nine, about fifty-seven percent."
+  ],
+  [
+   1964.51,
+   1969.74,
+   "Example D is modelled on part a and b of the 2023 Moed A exam, question two."
+  ],
+  [
+   1969.74,
+   1977.87,
+   "Each unit sends its message on a slotted network B with probability q B, and on a pure network C with probability q C."
+  ],
+  [
+   1977.87,
+   1981.66,
+   "The message is delivered if at least one copy succeeds."
+  ],
+  [
+   1981.66,
+   1987.72,
+   "On the slotted network, a unit succeeds with q B times one minus q B to the n minus one."
+  ],
+  [
+   1987.72,
+   1993.16,
+   "On the pure network, with q C times one minus q C to the two times n minus one."
+  ],
+  [
+   1993.16,
+   1997.36,
+   "At least one succeeds is one minus the chance that both fail."
+  ],
+  [
+   1998.06,
+   2005.35,
+   "Then the expected number of attempts is one over that probability, because the number of attempts is geometric."
+  ],
+  [
+   2005.35,
+   2016.56,
+   "With three units and both probabilities point two, P B is point one two eight, P C is point zero eight two, success is point one nine nine, and five attempts are expected."
+  ],
+  [
+   2016.56,
+   2020.43,
+   "Do not add the two probabilities: both can happen together."
+  ],
+  [
+   2021.13,
+   2025.43,
+   "Last example, from recitation three, using the Poisson model."
+  ],
+  [
+   2025.43,
+   2030.14,
+   "In slotted ALOHA, the slot length is L, the length of a long frame."
+  ],
+  [
+   2030.14,
+   2036.41,
+   "A frame is short, of length S, with probability p, and long with probability one minus p."
+  ],
+  [
+   2036.41,
+   2042.53,
+   "Exactly one frame in the slot has probability G e to the minus G, where G is g times L."
+  ],
+  [
+   2042.53,
+   2052.81,
+   "But a short frame uses only a fraction S over L of the slot, so goodput measured in time is G e to the minus G, times p S over L plus one minus p."
+  ],
+  [
+   2053.51,
+   2066.9,
+   "With G equal to one, S over L equal to a half, and p equal to a half, the bracket is point seven five, and the goodput is point three six eight times point seven five, point two seven six."
+  ],
+  [
+   2067.6,
+   2071.83,
+   "Recitation three then asks the same question for pure ALOHA."
+  ],
+  [
+   2071.83,
+   2079.59,
+   "Frames are short, S, with probability p, or long, L, with probability one minus p, and nobody is synchronised."
+  ],
+  [
+   2079.59,
+   2091.44,
+   "A long frame starting at time zero is destroyed by any long frame starting in the window from minus L to plus L, and by any short frame starting from minus S to plus L."
+  ],
+  [
+   2091.44,
+   2102.93,
+   "Long frames arrive at rate one minus p times g, short ones at rate p times g, so the chance of being safe is e to the minus g times, two L minus p times L minus S."
+  ],
+  [
+   2103.63,
+   2118.22,
+   "A short frame is destroyed by long frames starting from minus L to plus S, and by short frames starting from minus S to plus S, so it is safe with probability e to the minus g times, L plus S minus p times L minus S."
+  ],
+  [
+   2118.22,
+   2124.43,
+   "Multiply each by how often that kind of frame is sent, and by its length as a fraction of L."
+  ],
+  [
+   2124.43,
+   2132.4,
+   "The slide's last line drops two factors, g L and g S; the check is that S equal to L must give G e to the minus two G."
+  ],
+  [
+   2132.4,
+   2137.81,
+   "With numbers, the goodput is about point one five nine, much worse than slotted."
+  ],
+  [
+   2138.51,
+   2144.44,
+   "The last recitation question splits the nodes into two groups with separate frequencies."
+  ],
+  [
+   2144.44,
+   2149.37,
+   "Group X sends short frames of size S and owns a quarter of the bandwidth."
+  ],
+  [
+   2149.37,
+   2155.84,
+   "Group Y sends frames of size alpha times S, with alpha bigger than one, and owns three quarters."
+  ],
+  [
+   2155.84,
+   2161.17,
+   "Because their frequencies do not overlap, each group only competes with itself."
+  ],
+  [
+   2161.17,
+   2164.01,
+   "The system is slotted, with slot length S."
+  ],
+  [
+   2164.01,
+   2170.15,
+   "For X, success means exactly one short frame in the slot: p g S times e to the minus p g S."
+  ],
+  [
+   2170.15,
+   2174.87,
+   "A long frame of group Y occupies k slots, where k is alpha rounded up."
+  ],
+  [
+   2175.57,
+   2186.79,
+   "To succeed, nobody else of that group may start in the k minus one slots before it or the k minus one slots after it, so the quiet window is two k minus one slots."
+  ],
+  [
+   2186.79,
+   2192.98,
+   "That gives one minus p, g S, times e to the minus one minus p, g S, times two k minus one."
+  ],
+  [
+   2192.98,
+   2204.95,
+   "For the goodput, each long frame carries alpha times more useful time than a short one, and the groups are weighted by their bandwidth shares, three quarters and one quarter."
+  ],
+  [
+   2204.95,
+   2208.88,
+   "So eta is three quarters, alpha, P Y, plus a quarter P X."
+  ],
+  [
+   2208.88,
+   2212.46,
+   "With the numbers on the slide, about point two four."
+  ],
+  [
+   2213.16,
+   2215.36,
+   "Let's collect the common mix-ups."
+  ],
+  [
+   2215.36,
+   2224.57,
+   "One: p times one minus p to the N minus one is for one given node, while N times that is for some node, and the goodput is the second one."
+  ],
+  [
+   2224.57,
+   2232.45,
+   "Two: slotted ALOHA has a window of one slot, pure ALOHA has two frame times, so the exponent is two times N minus one."
+  ],
+  [
+   2232.45,
+   2235.52,
+   "Three: one over e is the limit for many nodes."
+  ],
+  [
+   2235.52,
+   2238.33,
+   "For four nodes the best is point four two."
+  ],
+  [
+   2238.33,
+   2248.68,
+   "Four: goodput counts successful slots; about twenty-six percent of slots are collisions, and sixty-three percent is the total waste, including empty slots."
+  ],
+  [
+   2248.68,
+   2250.81,
+   "Five: goodput is not throughput."
+  ],
+  [
+   2251.51,
+   2258.13,
+   "Six: expected tries are one over P, but expected failures are one over P minus one."
+  ],
+  [
+   2258.13,
+   2263.39,
+   "And seven: TDMA and FDMA have no collisions, but waste idle slots."
+  ],
+  [
+   2264.09,
+   2265.2,
+   "Let's summarize."
+  ],
+  [
+   2265.2,
+   2270.81,
+   "The link layer moves frames between adjacent nodes and is implemented in the NIC."
+  ],
+  [
+   2270.81,
+   2277.25,
+   "When the channel is shared, collisions happen, and a MAC protocol decides who transmits when."
+  ],
+  [
+   2277.25,
+   2286.47,
+   "The ideal protocol gives the full rate to a lone sender, R over M each to M senders, and is decentralized, unsynchronised and simple."
+  ],
+  [
+   2286.47,
+   2291.18,
+   "TDMA and FDMA use fixed slots or bands: no collisions, but wasteful."
+  ],
+  [
+   2291.18,
+   2299.63,
+   "Slotted ALOHA has goodput N p one minus p to the N minus one, a best p of one over N, and a limit of thirty-seven percent."
+  ],
+  [
+   2299.63,
+   2305.44,
+   "Pure ALOHA has no synchronisation, a window of two, and a limit of eighteen percent."
+  ],
+  [
+   2306.14,
+   2312.89,
+   "And the exam variants combine these with total probability and the geometric expected value."
+  ],
+  [
+   2312.89,
+   2319.06,
+   "In part two, video five B, we add listening before talking: CSMA, Ethernet and WiFi."
+  ],
+  [
+   2319.76,
+   2325.1,
+   "Before you continue, close your notes and answer three questions from memory."
+  ],
+  [
+   2325.1,
+   2329.69,
+   "First: why does a single active node get only R over N under TDMA?"
+  ],
+  [
+   2329.69,
+   2338.44,
+   "Second: derive the slotted ALOHA success probability for N nodes, and explain where the best p equal to one over N comes from."
+  ],
+  [
+   2338.44,
+   2344.2,
+   "Third: why is the pure ALOHA window two frame times, and what goodput does it give?"
+  ],
+  [
+   2344.2,
+   2349.48,
+   "Then try the understanding questions under this video on the course website."
+  ],
+  [
+   2349.48,
+   2357.75,
+   "Part two of this topic, video five B, replaces blind transmission by listening first: CSMA, CSMA/CD, Ethernet and WiFi."
+  ],
+  [
+   2357.75,
+   2359.97,
+   "Video six comes only after that."
+  ],
+  [
+   2359.97,
+   2360.94,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v05-sharing-one-wire.mp4",
+ "captions": "videos/v05-sharing-one-wire.vtt",
+ "questions": [
+  {
+   "q": "On which part of a host is the link layer implemented?",
+   "options": [
+    "The operating system's application code",
+    "The NIC (network adaptor card)",
+    "The router",
+    "The DNS server"
+   ],
+   "answer": 1,
+   "explain": "Link and physical layers live in the NIC: hardware, software and firmware (Ethernet card, 802.11 card)."
+  },
+  {
+   "q": "Under TDMA with 8 stations on a 16 Mbps channel, only one station has data. What rate can it use?",
+   "options": [
+    "16 Mbps",
+    "8 Mbps",
+    "2 Mbps",
+    "1 Mbps"
+   ],
+   "answer": 2,
+   "explain": "It owns 1 of 8 slots per round: 16 / 8 = 2 Mbps. This breaks wish 1 of the ideal MAC protocol."
+  },
+  {
+   "q": "Which of the following is NOT one of the five wishes for an ideal multiple access protocol?",
+   "options": [
+    "A lone node can send at rate R",
+    "M nodes get R/M each on average",
+    "A special node coordinates the transmissions",
+    "It is simple"
+   ],
+   "answer": 2,
+   "explain": "The ideal protocol is fully decentralized: no special coordinating node."
+  },
+  {
+   "q": "Slotted ALOHA, 3 nodes, each sends in a slot with probability 1/3. What fraction of slots has a successful transmission?",
+   "options": [
+    "1/3",
+    "4/9",
+    "8/27",
+    "1/e"
+   ],
+   "answer": 1,
+   "explain": "N p (1-p)^(N-1) = 3 x 1/3 x (2/3)^2 = 4/9. (The slotted-ALOHA success probability, as asked in ALOHA questions such as 2023 Moed A Q2 and 2024 Moed B Q2.)",
+   "exam": true
+  },
+  {
+   "q": "For slotted ALOHA with N nodes, which p maximises the goodput, and what is the limit of the goodput for many nodes?",
+   "options": [
+    "p = 1/2, goodput 1/2",
+    "p = 1/N, goodput 1/e",
+    "p = 1/N, goodput 1/(2e)",
+    "p = 1/(2N-1), goodput 1/e"
+   ],
+   "answer": 1,
+   "explain": "Setting the derivative of N p (1-p)^(N-1) to zero gives p = 1/N, and the goodput tends to 1/e = 0.37.",
+   "exam": true
+  },
+  {
+   "q": "Why is the best goodput of pure ALOHA only half that of slotted ALOHA?",
+   "options": [
+    "Frames are twice as long",
+    "A frame can collide with others starting in a window of two frame times instead of one",
+    "It needs two channels",
+    "Nodes retransmit twice"
+   ],
+   "answer": 1,
+   "explain": "Vulnerable window is [t0 - 1, t0 + 1], two frame times, so the success probability is p(1-p)^(2(N-1)) and the limit is 1/(2e) = 0.18. (Pure-ALOHA reasoning is needed in 2019 Moed B Q2 and 2020 Moed B Q2.1.)",
+   "exam": true
+  },
+  {
+   "q": "Pure ALOHA with 3 nodes, p = 0.1. What is the probability that SOME node succeeds in a given frame time?",
+   "options": [
+    "0.243",
+    "0.197",
+    "0.066",
+    "0.184"
+   ],
+   "answer": 1,
+   "explain": "N p (1-p)^(2(N-1)) = 3 x 0.1 x 0.9^4 = 0.197.",
+   "exam": true
+  },
+  {
+   "q": "A frame is delivered with probability P = 0.2 per attempt (independent). Expected number of attempts until it is delivered?",
+   "options": [
+    "0.2",
+    "4",
+    "5",
+    "0.8"
+   ],
+   "answer": 2,
+   "explain": "Geometric: 1/P = 5. (Like 2023 Moed A Q2 part b: expected attempts = 1/P_suc.)",
+   "exam": true
+  },
+  {
+   "q": "In slotted ALOHA at the best p with many nodes, roughly what fraction of slots are collisions?",
+   "options": [
+    "37%",
+    "26%",
+    "63%",
+    "18%"
+   ],
+   "answer": 1,
+   "explain": "Success 1/e = 37%, empty about 37%, so collisions are 1 - 2/e = 26%."
+  },
+  {
+   "q": "What is the difference between goodput and throughput as defined in the lecture?",
+   "options": [
+    "They are the same",
+    "Goodput counts only successful slots; throughput counts every slot with a transmission, successful or not",
+    "Throughput counts only successful slots",
+    "Goodput is measured in bits per second, throughput in packets"
+   ],
+   "answer": 1,
+   "explain": "Goodput = long-run fraction of successful slots. Throughput = long-run fraction of slots in which there was a transmission."
+  },
+  {
+   "q": "Sketch why p(1-p)^(2(N-1)) is the success probability of a given node in pure ALOHA, and why the optimum p is 1/(2N-1).",
+   "open": true,
+   "explain": "The node must send (p) and none of the other N-1 nodes may start in the window [t0-1, t0+1], which is two frame times; each other node is quiet with probability (1-p) in each of the two halves, giving (1-p)^(2(N-1)). Differentiating N p (1-p)^(2(N-1)) gives (1-p)^(2N-3) (1 - (2N-1)p), zero at p = 1/(2N-1). For large N the goodput tends to 1/(2e) = 0.18."
+  },
+  {
+   "q": "Two networks: network B runs slotted ALOHA, network C runs pure ALOHA, with n units each connected to both. A unit sends its message on B with probability qB and on C with probability qC; it succeeds if at least one copy gets through. Give the success probability and the expected number of attempts.",
+   "open": true,
+   "explain": "(Like 2023 Moed A Q2 a-b.) P_B = qB (1-qB)^(n-1); P_C = qC (1-qC)^(2(n-1)); P_suc = 1 - (1-P_B)(1-P_C); expected attempts = 1/P_suc (geometric)."
+  }
+ ],
+ "cheatsheet": [
+  "Transmission time T = L / B = slot length. Goodput = fraction of slots with a successful frame. Throughput = fraction of slots with any transmission.",
+  "Ideal MAC (rate R): one node gets R; M nodes get R/M each; decentralized; no sync; simple.",
+  "TDMA: fixed slot per station per round. FDMA: fixed frequency band. No collisions, but idle slots are wasted and a lone node gets R/N.",
+  "Slotted ALOHA: P(given node succeeds) = p(1-p)^(N-1); goodput = N p (1-p)^(N-1); best p = 1/N; many nodes: 1/e = 0.37.",
+  "At the best p (many nodes): 37% success, 37% empty, 26% collisions. Each delivered frame costs e = 2.72 slots on average.",
+  "Pure ALOHA: window = 2 frame times; P(given node succeeds) = p(1-p)^(2(N-1)); best p = 1/(2N-1); many nodes: 1/(2e) = 0.18.",
+  "Poisson model (G = gT): slotted G e^(-G), max 1/e at G = 1; pure G e^(-2G), max 1/(2e) at G = 1/2.",
+  "Expected attempts = 1/P_success (geometric). Failures = 1/P - 1. At least one of two = 1 - (1-P1)(1-P2).",
+  "Mixed networks: count how many slots of the other protocol overlap your frame; use total probability over choices. Synchronised mix of T and 2T slots: eta = A + B/2 + C/2 + D.",
+  "Poisson, two frame sizes (short S, long L): slotted eta = G e^(-G) [p S/L + 1 - p]; pure: use windows 2L and L+S, with eta = (1-p) gL e^(-g(2L - p(L-S))) + p gS e^(-g(L+S - p(L-S)))."
+ ],
+ "exam_focus": [
+  "Slotted ALOHA success probability: p(1-p)^(N-1) for a given node, N p (1-p)^(N-1) for some node; best p = 1/N; limit 1/e = 37%.",
+  "Pure ALOHA: vulnerable window of two frame times, exponent 2(N-1), best p = 1/(2N-1), limit 1/(2e) = 18%.",
+  "Exam variants mix networks and use total probability, 'at least one succeeds' = 1 - P(none), and expected attempts = 1/P.",
+  "Mixed slotted/pure networks: count carefully how many slots of the other network overlap (the 3n in the 2T-slot example)."
+ ],
+ "exam_practice": [
+  "2023 Moed A, Question 2, ALOHA (exam/67594_2023_1_1_1.pdf); official solution: exam/exam - solved/Exam_2023A_-_solution.pdf. Parts a-c use this video; parts d-f (frequency split into F1 and F2, new slot pattern) reuse the pure-ALOHA window idea; only part g (CSMA/CD with zero propagation) needs part 2 (video 5b).",
+  "2019 Moed B, Question 2, slotted network A and pure network B with random choice between them (exam/67594_2019_1_2_1.pdf; no official solution in the folder). Items 1-4, 6 and 7 use this video; item 5 (jam signal, zero propagation) needs part 2.",
+  "2020 Moed B, Question 2 item 1 (a-c), mixed pure and slotted units: this is recitation 2 Question 2 (exam/67594_2020_1_2_1.pdf; no official solution in the folder). Item 2 of the same question is Stop-and-Wait (video 4 plus later videos).",
+  "2024 Moed B, Question 2, slotted ALOHA over two channels F1 and F2 (exam/67594_2024_2_2_1.pdf; no official solution in the folder). The slotted and pure items use this video.",
+  "2019 Moed A, Question 4 item 6 (a, b): slotted versus pure ALOHA, conceptual; item 6c is CSMA/CD (exam/67594_2019_1_1_1.pdf).",
+  "2017 Moed B, Question 2 Part A, items 2-3 (success probability and expected wasted time in an unsynchronised slotted protocol) (exam/67594_2017_1_2_1.pdf); items 1 and 4 need part 2.",
+  "Recitation practice: Recitation 2 Questions 1, 1b and 2a-2c; Recitation 3 Questions 1-3 (Recitations/Recitation 2.pdf, Recitations/Recitation 3.pdf)."
+ ]
+}

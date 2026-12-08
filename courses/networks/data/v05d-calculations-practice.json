@@ -1,0 +1,2323 @@
+{
+ "id": "v05d-calculations-practice",
+ "number": 5.7,
+ "label": "5d",
+ "lecture": 2,
+ "lecture_title": "Layers + broadcast",
+ "title": "Calculations practice: probability, ALOHA and CSMA/CD",
+ "subtitle": "A problem-solving session: nine calculation problems from the recitations and past exams, solved step by step, from easy to exam level",
+ "source": "Recitations 2-4, Week 7 Recap, past exams",
+ "recitation": "Recitations 2-4",
+ "duration": 2186.9,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "The method",
+   "start": 93.5
+  },
+  {
+   "title": "Warm-up",
+   "start": 223.2
+  },
+  {
+   "title": "ALOHA exam questions",
+   "start": 506.5
+  },
+  {
+   "title": "CSMA/CD calculation",
+   "start": 868.9
+  },
+  {
+   "title": "Harder ALOHA",
+   "start": 1091.88
+  },
+  {
+   "title": "Expected time and Bayes",
+   "start": 1505.38
+  },
+  {
+   "title": "Cheat sheet",
+   "start": 1968.26
+  },
+  {
+   "title": "Summary",
+   "start": 2091.56
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.88,
+   "Welcome back."
+  ],
+  [
+   0.88,
+   5.88,
+   "This is video five D of the course Introduction to Communication Networks."
+  ],
+  [
+   5.88,
+   9.86,
+   "It is a different kind of video: a problem-solving session."
+  ],
+  [
+   9.86,
+   11.42,
+   "There is no new theory."
+  ],
+  [
+   11.42,
+   21.68,
+   "We take nine calculation problems on probability, ALOHA and CSMA slash CD, from the recitations and from past exams, and we solve each one step by step."
+  ],
+  [
+   21.68,
+   25.13,
+   "This is the video to watch with a pen in your hand."
+  ],
+  [
+   26.13,
+   28.55,
+   "Exam calculation questions look scary."
+  ],
+  [
+   28.55,
+   33.14,
+   "There is a long story, there are many symbols, and the clock is ticking."
+  ],
+  [
+   33.14,
+   36.46,
+   "But underneath, there are only about eight patterns."
+  ],
+  [
+   36.46,
+   40.61,
+   "Today we practise them on nine problems, from easy to exam level."
+  ],
+  [
+   40.61,
+   45.9,
+   "Your skill is to recognise the pattern, write the formula, and plug in the numbers."
+  ],
+  [
+   45.9,
+   50.17,
+   "Remember our running story: your laptop opens a web page over WiFi."
+  ],
+  [
+   50.17,
+   55.4,
+   "Before your frame even reaches the access point, it has to win the shared channel."
+  ],
+  [
+   55.4,
+   58.34,
+   "These calculations measure how well that goes."
+  ],
+  [
+   59.04,
+   59.93,
+   "Where are we?"
+  ],
+  [
+   59.93,
+   64.56,
+   "We are still on the link layer, in the part about sharing one wire."
+  ],
+  [
+   64.56,
+   69.88,
+   "Video five C covered error detection: how a receiver notices a damaged frame."
+  ],
+  [
+   69.88,
+   75.68,
+   "This video is calculation practice for everything in videos four, five A and five B."
+  ],
+  [
+   75.68,
+   78.79,
+   "The next video, video six, is about switches."
+  ],
+  [
+   78.79,
+   90.94,
+   "One promise: the problems solved in videos four, five A and five B, such as the two-network example, the sensors and cameras, and the minimum frame size, are not repeated here."
+  ],
+  [
+   90.94,
+   92.8,
+   "Every problem today is new."
+  ],
+  [
+   93.5,
+   94.88,
+   "First, what you need."
+  ],
+  [
+   94.88,
+   98.43,
+   "From video four, the probability toolkit in six lines."
+  ],
+  [
+   98.43,
+   103.3,
+   "Not A is one minus A, and at least one means one minus the chance of none."
+  ],
+  [
+   103.3,
+   105.14,
+   "Independent events multiply."
+  ],
+  [
+   105.14,
+   109.28,
+   "Total probability splits into cases, and Bayes turns it around."
+  ],
+  [
+   109.28,
+   120.12,
+   "For a geometric process, with success probability P per try, the expected number of tries is one over P, and the expected number of failures is one over P minus one."
+  ],
+  [
+   120.12,
+   127.81,
+   "And the expected time is the expected number of failures times the time of one failure, plus the time of the success."
+  ],
+  [
+   127.81,
+   129.65,
+   "Keep this last line in mind."
+  ],
+  [
+   129.65,
+   131.42,
+   "It appears in problem nine."
+  ],
+  [
+   132.12,
+   134.49,
+   "And from videos five A and five B."
+  ],
+  [
+   134.49,
+   139.08,
+   "Slotted ALOHA success is N p times one minus p to the N minus one."
+  ],
+  [
+   139.08,
+   144.02,
+   "Pure ALOHA doubles the exponent, because the window is two frame times."
+  ],
+  [
+   144.02,
+   152.03,
+   "In the Poisson model, with G equal to g times T, slotted is G e to the minus G, and pure is G e to the minus two G."
+  ],
+  [
+   152.03,
+   164.0,
+   "For CSMA slash CD, propagation time is distance over speed, transmission time is length over bandwidth, and the minimum frame is two times propagation time times bandwidth."
+  ],
+  [
+   164.0,
+   172.42,
+   "The goodput is transmission time divided by transmission time plus two propagation times times the expected wasted slots."
+  ],
+  [
+   173.12,
+   177.2,
+   "Dividing by transmission time gives one over one plus two A a."
+  ],
+  [
+   177.9,
+   180.99,
+   "Here is the method we use for every problem."
+  ],
+  [
+   180.99,
+   188.01,
+   "Step one, the model: is it slotted or pure, binomial or Poisson, and in what units is time measured?"
+  ],
+  [
+   188.01,
+   196.86,
+   "Step two, the event: say in words exactly what has to happen, for example exactly one station sends, or at least one succeeds."
+  ],
+  [
+   196.86,
+   200.3,
+   "Step three, write the formula with symbols first."
+  ],
+  [
+   200.3,
+   204.93,
+   "Step four, plug in numbers, and keep fractions as long as you can."
+  ],
+  [
+   204.93,
+   216.66,
+   "Step five, a sanity check: a probability must be between zero and one, and a limit case, like p equal to zero or one station only, must give an answer you can predict."
+  ],
+  [
+   217.36,
+   220.41,
+   "In an exam, symbols earn most of the points."
+  ],
+  [
+   220.41,
+   222.5,
+   "Numbers are only for checking."
+  ],
+  [
+   223.2,
+   225.58,
+   "Problem one, from the week seven recap."
+  ],
+  [
+   225.58,
+   231.03,
+   "Four saturated stations attempt independently with probability one quarter in every slot."
+  ],
+  [
+   231.03,
+   234.15,
+   "Saturated means they always have something to send."
+  ],
+  [
+   234.15,
+   239.66,
+   "How likely is it that at least one successful transmission occurs in the next three slots?"
+  ],
+  [
+   239.66,
+   243.45,
+   "Take a moment to read it, and think about which model applies."
+  ],
+  [
+   244.15,
+   245.92,
+   "Pause the video and try it."
+  ],
+  [
+   245.92,
+   249.84,
+   "A hint: first find the chance that one single slot succeeds."
+  ],
+  [
+   249.84,
+   253.37,
+   "Then think about what the opposite of at least one is."
+  ],
+  [
+   259.37,
+   260.86,
+   "Step one, the model."
+  ],
+  [
+   260.86,
+   264.76,
+   "This is slotted ALOHA, and each slot is independent."
+  ],
+  [
+   264.76,
+   268.27,
+   "A slot succeeds when exactly one station sends."
+  ],
+  [
+   268.97,
+   274.2,
+   "Step two, the formula for one slot: N p times one minus p to the N minus one."
+  ],
+  [
+   274.2,
+   284.12,
+   "That is four times one quarter times three quarters cubed, which is three quarters cubed: twenty-seven over sixty-four, about zero point four two."
+  ],
+  [
+   284.82,
+   285.58,
+   "Step three."
+  ],
+  [
+   285.58,
+   291.53,
+   "At least one success in three slots is awkward to count directly, so use the opposite."
+  ],
+  [
+   291.53,
+   301.28,
+   "All three slots fail, and the slots are independent, so we multiply: thirty-seven over sixty-four, cubed, is about zero point one nine three."
+  ],
+  [
+   301.98,
+   308.67,
+   "Step four, the answer: one minus zero point one nine three, which is zero point eight zero seven."
+  ],
+  [
+   308.67,
+   316.81,
+   "The sanity check: more slots give more chances, so the answer must be bigger than the single-slot zero point four two."
+  ],
+  [
+   316.81,
+   317.22,
+   "It is."
+  ],
+  [
+   317.92,
+   319.52,
+   "A bonus that exams like."
+  ],
+  [
+   319.52,
+   328.54,
+   "The expected number of slots until the first success is one over S, which is sixty-four over twenty-seven, about two point three seven."
+  ],
+  [
+   328.54,
+   333.49,
+   "So the expected number of failed slots before it is one point three seven."
+  ],
+  [
+   333.49,
+   336.16,
+   "Tries, and failures: do not mix them up."
+  ],
+  [
+   336.86,
+   338.15,
+   "Here is the picture."
+  ],
+  [
+   338.15,
+   342.14,
+   "Each slot fails with probability thirty-seven over sixty-four."
+  ],
+  [
+   342.14,
+   353.47,
+   "The three slots are independent, so all three fail with probability zero point one nine three, and the rest, zero point eight zero seven, is the chance of at least one success."
+  ],
+  [
+   354.17,
+   358.98,
+   "The pattern to remember: at least one equals one minus the chance of none."
+  ],
+  [
+   358.98,
+   365.54,
+   "Compute one slot with N p times one minus p to the N minus one, then multiply over independent slots."
+  ],
+  [
+   366.24,
+   369.16,
+   "Problem two, also from the week seven recap."
+  ],
+  [
+   369.16,
+   374.32,
+   "Frames arrive as a Poisson process of rate g frames per second, in pure ALOHA."
+  ],
+  [
+   374.32,
+   379.76,
+   "Each frame lasts T seconds, and G, which is g times T, equals zero point two five."
+  ],
+  [
+   379.76,
+   384.99,
+   "Now the channel switches to frames of half the duration, and g does not change."
+  ],
+  [
+   384.99,
+   389.69,
+   "What happens to the success probability of a frame, and to the goodput?"
+  ],
+  [
+   390.39,
+   391.59,
+   "Pause and try it."
+  ],
+  [
+   391.59,
+   396.95,
+   "The hint: always convert to G first, with G equal to g times the frame time."
+  ],
+  [
+   396.95,
+   402.87,
+   "And ask yourself how long the vulnerability window is, in seconds, before and after."
+  ],
+  [
+   408.87,
+   410.81,
+   "Step one, before the change."
+  ],
+  [
+   410.81,
+   418.3,
+   "Pure ALOHA with the Poisson model: a frame survives if no other frame starts in a window of two frame times."
+  ],
+  [
+   418.3,
+   425.79,
+   "The probability is e to the minus two G, which is e to the minus zero point five, zero point six zero seven."
+  ],
+  [
+   425.79,
+   429.46,
+   "The goodput is G times that, zero point one five two."
+  ],
+  [
+   430.16,
+   432.16,
+   "Step two, after the change."
+  ],
+  [
+   432.16,
+   440.06,
+   "The frame lasts T over two, and g is the same, so the new G is g times T over two: zero point one two five."
+  ],
+  [
+   440.06,
+   445.3,
+   "The window is two times T over two, which is T, half as long as before."
+  ],
+  [
+   445.3,
+   452.24,
+   "So the success probability is e to the minus zero point two five, zero point seven seven nine."
+  ],
+  [
+   452.24,
+   458.0,
+   "The goodput is zero point one two five times that, zero point zero nine seven."
+  ],
+  [
+   458.7,
+   460.1,
+   "Step three: interpret."
+  ],
+  [
+   460.1,
+   464.42,
+   "Success probability went up from sixty-one to seventy-eight percent."
+  ],
+  [
+   464.42,
+   468.04,
+   "Per second, twenty-eight percent more frames get through."
+  ],
+  [
+   468.74,
+   473.45,
+   "But the goodput, the fraction of time that carries useful frames, went down."
+  ],
+  [
+   473.45,
+   478.1,
+   "Each frame is half as long, and the offered load in time units also halved."
+  ],
+  [
+   478.1,
+   483.19,
+   "Shorter frames collide less, but a smaller share of the channel is even attempted."
+  ],
+  [
+   483.89,
+   485.16,
+   "The picture shows why."
+  ],
+  [
+   485.16,
+   489.32,
+   "The orange bracket is the window where another frame would destroy mine."
+  ],
+  [
+   489.32,
+   493.2,
+   "Halving the frame halves the window, so collisions are less likely."
+  ],
+  [
+   493.9,
+   498.22,
+   "The pattern: first convert to G, which is g times the frame time."
+  ],
+  [
+   498.22,
+   502.41,
+   "The window is measured in time, two frame times for pure ALOHA."
+  ],
+  [
+   502.41,
+   505.8,
+   "And the goodput is G times the success probability."
+  ],
+  [
+   506.5,
+   512.46,
+   "Problem three is a real exam question: 2019 Moed B, question two, items one to three."
+  ],
+  [
+   512.46,
+   521.07,
+   "There is no official solution in the folder, so this is our own careful solution, and I will say where we had to interpret."
+  ],
+  [
+   521.07,
+   522.75,
+   "Two buses share n hosts."
+  ],
+  [
+   522.75,
+   526.32,
+   "Bus A runs slotted ALOHA and bus B runs pure ALOHA."
+  ],
+  [
+   526.32,
+   529.89,
+   "Slots are two T long, but every frame lasts only T."
+  ],
+  [
+   529.89,
+   535.07,
+   "Hosts on B start their slots at a personal offset X i, between zero and T."
+  ],
+  [
+   535.07,
+   541.38,
+   "At each slot a host picks network A with probability q, and then sends with probability p."
+  ],
+  [
+   542.08,
+   552.04,
+   "Items: the success probability of host one, the expected number of attempts, and the probability that two messages succeed in the interval from two T to four T."
+  ],
+  [
+   552.74,
+   553.93,
+   "Pause and try it."
+  ],
+  [
+   553.93,
+   559.53,
+   "A hint: draw the frames of one slot on a time axis, an A frame and two B frames."
+  ],
+  [
+   559.53,
+   562.12,
+   "Can any two of them avoid each other?"
+  ],
+  [
+   568.12,
+   569.9,
+   "Step one, the key picture."
+  ],
+  [
+   569.9,
+   573.05,
+   "A frame of A occupies the first T of the slot."
+  ],
+  [
+   573.05,
+   579.97,
+   "A frame of B starts X after the slot start, with X smaller than T, so it always overlaps the A frame."
+  ],
+  [
+   579.97,
+   583.95,
+   "Two B frames start less than T apart, so they overlap too."
+  ],
+  [
+   583.95,
+   587.44,
+   "At the red line, all three are on the air together."
+  ],
+  [
+   588.14,
+   591.12,
+   "And frames of neighbouring slots never overlap."
+  ],
+  [
+   591.12,
+   598.22,
+   "A B frame of the previous slot ends at most at two T minus something, so it is over before the next slot starts."
+  ],
+  [
+   598.22,
+   604.0,
+   "So the rule is: frames in the same slot always collide, frames in different slots never do."
+  ],
+  [
+   604.0,
+   607.48,
+   "This turns the question into a simple counting problem."
+  ],
+  [
+   608.18,
+   615.16,
+   "Step two: a host sends with probability q times p if it picks A, plus one minus q times p if it picks B."
+  ],
+  [
+   615.16,
+   618.25,
+   "That adds up to p, whichever network it picks."
+  ],
+  [
+   618.25,
+   621.0,
+   "So the choice of network does not matter."
+  ],
+  [
+   621.7,
+   622.32,
+   "Item one."
+  ],
+  [
+   622.32,
+   627.86,
+   "H1 succeeds if H1 sends, and every one of the other n minus one hosts is silent."
+  ],
+  [
+   627.86,
+   631.87,
+   "The probability is p times one minus p to the n minus one."
+  ],
+  [
+   631.87,
+   634.77,
+   "Notice that q disappeared from the answer."
+  ],
+  [
+   634.77,
+   638.64,
+   "Exam questions like to include a parameter that cancels."
+  ],
+  [
+   639.34,
+   639.96,
+   "Item two."
+  ],
+  [
+   639.96,
+   645.94,
+   "The number of attempts is geometric, so the expected value is one over that probability."
+  ],
+  [
+   645.94,
+   654.92,
+   "For four hosts and p equal to zero point three, the probability is zero point one zero two nine, so about nine point seven attempts."
+  ],
+  [
+   654.92,
+   659.89,
+   "We also checked this by simulation, and got zero point one zero two four."
+  ],
+  [
+   660.59,
+   662.03,
+   "Item three is a trap."
+  ],
+  [
+   662.03,
+   668.06,
+   "The interval from two T to four T is exactly one slot, and all frames in a slot overlap."
+  ],
+  [
+   668.06,
+   674.16,
+   "So at most one message can succeed, and the probability of two successes is exactly zero."
+  ],
+  [
+   674.16,
+   677.32,
+   "A three-point question with a one-word answer."
+  ],
+  [
+   678.02,
+   681.4,
+   "The pattern: draw the frames on a time axis first."
+  ],
+  [
+   681.4,
+   691.83,
+   "If any two frames in a slot must overlap, then at most one can succeed per slot, and some probabilities, like the one for two successes, are exactly zero."
+  ],
+  [
+   691.83,
+   694.67,
+   "Also expect parameters, like q, to cancel."
+  ],
+  [
+   695.37,
+   698.91,
+   "Problem four is 2023 Moed A, question two, part c."
+  ],
+  [
+   698.91,
+   703.09,
+   "There is an official solution, and we will compare with it."
+  ],
+  [
+   703.09,
+   710.04,
+   "Same setting as video five A, example D: two networks, slotted B and pure C, with n units on both."
+  ],
+  [
+   710.04,
+   716.27,
+   "Each unit sends on B with probability q B and, independently, on C with probability q C."
+  ],
+  [
+   716.27,
+   726.19,
+   "Part c asks: what is the probability that two different messages start in the interval from T to two T, and both are delivered successfully?"
+  ],
+  [
+   726.89,
+   727.94,
+   "Pause and try it."
+  ],
+  [
+   727.94,
+   731.72,
+   "A hint: on which networks can the two successful messages be?"
+  ],
+  [
+   731.72,
+   734.88,
+   "And are the events on the two networks independent?"
+  ],
+  [
+   740.88,
+   742.24,
+   "Here is the picture."
+  ],
+  [
+   742.24,
+   744.89,
+   "On B, one unit sends alone in the slot."
+  ],
+  [
+   744.89,
+   753.45,
+   "On C, a different unit sends alone, and everybody else, including the first unit, stays silent for two slots around its frame."
+  ],
+  [
+   753.45,
+   756.91,
+   "That is the only way two messages can both succeed."
+  ],
+  [
+   757.61,
+   759.02,
+   "Step one, the model."
+  ],
+  [
+   759.02,
+   762.91,
+   "B is slotted, so at most one message succeeds per slot."
+  ],
+  [
+   762.91,
+   771.24,
+   "On C, frames that start inside the interval from T to two T all overlap each other, so at most one succeeds there too."
+  ],
+  [
+   771.24,
+   775.97,
+   "So two successes means one on B and one on C, from different units."
+  ],
+  [
+   776.67,
+   777.37,
+   "Step two."
+  ],
+  [
+   777.37,
+   782.38,
+   "Unit i is alone on B: q B times one minus q B to the n minus one."
+  ],
+  [
+   782.38,
+   794.19,
+   "Unit j is alone on C: q C times one minus q C to the two times n minus one, because the pure window is two slots, and unit i must be silent on C as well."
+  ],
+  [
+   794.89,
+   795.66,
+   "Step three."
+  ],
+  [
+   795.66,
+   802.88,
+   "The coins on B and the coins on C are independent, so for a fixed pair, the probability is the product."
+  ],
+  [
+   802.88,
+   809.12,
+   "And the pairs are disjoint cases, so we add them: n choices for i, and n minus one for j."
+  ],
+  [
+   809.82,
+   814.36,
+   "The answer is n times n minus one, times P B, times P C."
+  ],
+  [
+   814.36,
+   817.43,
+   "This is exactly the official solution."
+  ],
+  [
+   818.13,
+   819.36,
+   "A numeric check."
+  ],
+  [
+   819.36,
+   833.06,
+   "With five units and both probabilities zero point two, P B is zero point zero eight one nine, P C is zero point zero three three six, and the answer is zero point zero five five."
+  ],
+  [
+   833.06,
+   836.44,
+   "A simulation gave zero point zero five four."
+  ],
+  [
+   837.14,
+   841.35,
+   "Compare with the official solution, shown here on page six."
+  ],
+  [
+   841.35,
+   847.2,
+   "Part c, in yellow: n times n minus one pairs, times the two success probabilities."
+  ],
+  [
+   847.2,
+   848.42,
+   "The same as ours."
+  ],
+  [
+   848.42,
+   855.55,
+   "The Hebrew text just says that H1 is the unit that succeeds on B, and H2 the one that succeeds on C."
+  ],
+  [
+   856.25,
+   861.27,
+   "The pattern: when two different messages must succeed, think about who and where."
+  ],
+  [
+   861.27,
+   868.2,
+   "Count the ordered pairs of units, and multiply the success probabilities, which are independent across networks."
+  ],
+  [
+   868.9,
+   879.22,
+   "Problem five is a CSMA slash CD pipeline, the kind of calculation that appears in the 2017 Moed B exam and in exercise sheet one, question four."
+  ],
+  [
+   879.22,
+   884.73,
+   "The numbers are fresh, written by us, so you cannot just remember the answer."
+  ],
+  [
+   884.73,
+   891.11,
+   "A bus of two and a half kilometers runs CSMA slash CD at one hundred megabits per second."
+  ],
+  [
+   891.11,
+   896.55,
+   "The signal speed is two point five times ten to the eight meters per second."
+  ],
+  [
+   896.55,
+   899.63,
+   "Ten stations, frames of one thousand bytes."
+  ],
+  [
+   899.63,
+   901.99,
+   "Part a: the smallest legal frame."
+  ],
+  [
+   901.99,
+   906.72,
+   "Part b: the success probability, the wasted slots and the goodput."
+  ],
+  [
+   906.72,
+   910.02,
+   "Part c: the upgrade to one gigabit per second."
+  ],
+  [
+   910.72,
+   912.38,
+   "Here are the given numbers."
+  ],
+  [
+   912.38,
+   922.01,
+   "The propagation time is the distance over the speed: two thousand five hundred meters over two point five times ten to the eight, which is ten microseconds."
+  ],
+  [
+   922.01,
+   930.71,
+   "The transmission time of a one thousand byte frame is eight thousand bits over one hundred megabits per second, which is eighty microseconds."
+  ],
+  [
+   930.71,
+   934.91,
+   "And a contention slot is two propagation times: twenty microseconds."
+  ],
+  [
+   935.61,
+   936.76,
+   "Pause and try it."
+  ],
+  [
+   936.76,
+   941.79,
+   "The hint: the minimum frame is two times propagation time times bandwidth."
+  ],
+  [
+   941.79,
+   947.9,
+   "Then the success probability, the wasted slots, and the goodput formula from video five B."
+  ],
+  [
+   953.9,
+   954.35,
+   "Part a."
+  ],
+  [
+   954.35,
+   967.1,
+   "The minimum frame is two times the propagation time times the bandwidth: two times ten microseconds times one hundred megabits per second, which is two thousand bits, or two hundred and fifty bytes."
+  ],
+  [
+   967.1,
+   973.35,
+   "A frame of one thousand bytes has a transmission time of eighty microseconds, longer than twenty."
+  ],
+  [
+   973.35,
+   974.32,
+   "So it is legal."
+  ],
+  [
+   975.02,
+   976.2,
+   "Part b, step one."
+  ],
+  [
+   976.2,
+   990.6,
+   "In the p-persistent model, a slot succeeds when exactly one station sends: ten times zero point one times zero point nine to the nine, which is zero point nine to the nine, about zero point three eight seven."
+  ],
+  [
+   991.3,
+   995.27,
+   "Step two: the number of wasted contention slots is geometric."
+  ],
+  [
+   995.27,
+   1000.35,
+   "Expected failures are one over S minus one, which is one point five eight one."
+  ],
+  [
+   1000.35,
+   1009.54,
+   "Each wasted slot costs two propagation times, twenty microseconds, so about thirty-one point six microseconds of waiting per delivered frame."
+  ],
+  [
+   1010.24,
+   1017.53,
+   "Step three, the goodput: eighty over eighty plus thirty-one point six, which is zero point seven one seven."
+  ],
+  [
+   1017.53,
+   1023.46,
+   "As a check, the parameter a, propagation over transmission, is zero point one two five."
+  ],
+  [
+   1023.46,
+   1031.23,
+   "With very many stations, the formula one over one plus two times e minus one times a gives about zero point seven."
+  ],
+  [
+   1031.23,
+   1032.8,
+   "Close, as it should be."
+  ],
+  [
+   1033.5,
+   1033.96,
+   "Part c."
+  ],
+  [
+   1033.96,
+   1040.51,
+   "At one gigabit, the minimum frame becomes twenty thousand bits, or two thousand five hundred bytes."
+  ],
+  [
+   1040.51,
+   1047.05,
+   "A one thousand byte frame now lasts only eight microseconds, shorter than the round trip of twenty."
+  ],
+  [
+   1047.05,
+   1048.9,
+   "So it is not legal any more."
+  ],
+  [
+   1049.6,
+   1053.33,
+   "Fix one: pad every frame to two thousand five hundred bytes."
+  ],
+  [
+   1053.33,
+   1059.86,
+   "Then the transmission time is twenty microseconds, and the goodput drops to zero point three eight seven."
+  ],
+  [
+   1059.86,
+   1063.28,
+   "We bought a legal frame and paid with half the goodput."
+  ],
+  [
+   1063.98,
+   1065.84,
+   "Fix two: shorten the cable."
+  ],
+  [
+   1065.84,
+   1072.79,
+   "The maximum length is frame bits times speed, over two times bandwidth, which is one thousand meters."
+  ],
+  [
+   1073.49,
+   1075.56,
+   "The pattern, a whole pipeline."
+  ],
+  [
+   1075.56,
+   1077.97,
+   "Minimum frame is two Tprop times B."
+  ],
+  [
+   1077.97,
+   1085.74,
+   "Then the success probability S, the wasted slots one over S minus one, and the goodput one over one plus two A a."
+  ],
+  [
+   1085.74,
+   1091.18,
+   "A larger a, from a faster link or a longer cable, always means a worse goodput."
+  ],
+  [
+   1091.88,
+   1098.13,
+   "Problem six is the next part of the same exam: 2023 Moed A, question two, parts d and e."
+  ],
+  [
+   1098.13,
+   1101.18,
+   "From now on, only the pure network is used."
+  ],
+  [
+   1101.18,
+   1109.99,
+   "Its bandwidth is split into two bands that do not interfere: F one gets a third of the bandwidth, and F two gets two thirds."
+  ],
+  [
+   1109.99,
+   1113.82,
+   "m units use only F one, and the others use only F two."
+  ],
+  [
+   1113.82,
+   1115.81,
+   "Part d: what is the goodput?"
+  ],
+  [
+   1115.81,
+   1121.14,
+   "Part e: choose m and the two sending probabilities to maximise the goodput."
+  ],
+  [
+   1121.84,
+   1123.79,
+   "Picture the spectrum as a bar."
+  ],
+  [
+   1123.79,
+   1127.38,
+   "The left third is F one, the right two thirds is F two."
+  ],
+  [
+   1127.38,
+   1130.63,
+   "Units in different bands never disturb each other."
+  ],
+  [
+   1130.63,
+   1135.13,
+   "Think of two separate pure ALOHA networks, a small one and a big one."
+  ],
+  [
+   1135.83,
+   1136.96,
+   "Pause and try it."
+  ],
+  [
+   1136.96,
+   1139.3,
+   "The hint: which band is worth more?"
+  ],
+  [
+   1139.3,
+   1144.42,
+   "And what is the best a single band could possibly do, and with how few units?"
+  ],
+  [
+   1150.42,
+   1150.91,
+   "Part d."
+  ],
+  [
+   1150.91,
+   1153.69,
+   "Each band is its own pure ALOHA channel."
+  ],
+  [
+   1153.69,
+   1161.73,
+   "In F one, a given unit succeeds with q times one minus q to the two times m minus one, so the band has m times that."
+  ],
+  [
+   1161.73,
+   1164.44,
+   "F two is the same with n minus m units."
+  ],
+  [
+   1164.44,
+   1172.7,
+   "The goodput is the sum, weighted by how much bandwidth each band owns: one third of P F one plus two thirds of P F two."
+  ],
+  [
+   1172.7,
+   1174.64,
+   "This is the official answer."
+  ],
+  [
+   1175.34,
+   1176.46,
+   "Part e, the idea."
+  ],
+  [
+   1176.46,
+   1180.55,
+   "F two is worth twice as much, so we want it to work perfectly."
+  ],
+  [
+   1180.55,
+   1188.12,
+   "A band with one single unit that always sends has success probability one, because there is nobody to collide with."
+  ],
+  [
+   1188.12,
+   1192.47,
+   "So we put exactly one unit in F two, with sending probability one."
+  ],
+  [
+   1192.47,
+   1195.31,
+   "That alone gives two thirds of the goodput."
+  ],
+  [
+   1196.01,
+   1207.67,
+   "The other n minus one units share F one, and they should use the pure ALOHA optimum: sending probability one over two times n minus one, minus one, which is one over two n minus three."
+  ],
+  [
+   1208.37,
+   1210.63,
+   "Why not two or more units in F two?"
+  ],
+  [
+   1210.63,
+   1221.55,
+   "A pure ALOHA band with at least two units has success probability at most eight over twenty-seven, about zero point three, attained with two units and p equal one third."
+  ],
+  [
+   1221.55,
+   1230.27,
+   "So the total would be at most two thirds times point three, plus one third, about zero point five three, which is less than two thirds."
+  ],
+  [
+   1230.27,
+   1232.2,
+   "The single-unit solution wins."
+  ],
+  [
+   1232.9,
+   1240.23,
+   "A numeric check with five units: four units in F one with p equal one seventh, one unit in F two with p equal one."
+  ],
+  [
+   1240.23,
+   1246.26,
+   "The F one success is zero point two two six six, and the goodput is zero point seven four two."
+  ],
+  [
+   1246.26,
+   1251.53,
+   "A brute-force search over all splits and probabilities found exactly this optimum."
+  ],
+  [
+   1252.23,
+   1253.89,
+   "Here is the optimal split."
+  ],
+  [
+   1253.89,
+   1256.9,
+   "One unit alone in the big band, always sending."
+  ],
+  [
+   1256.9,
+   1261.06,
+   "All the others share the small band, with the pure ALOHA optimum."
+  ],
+  [
+   1261.76,
+   1266.53,
+   "And here is the official solution, parts d and e, on page six."
+  ],
+  [
+   1266.53,
+   1270.38,
+   "Part d: one third P F one plus two thirds P F two."
+  ],
+  [
+   1270.38,
+   1281.08,
+   "Part e: one unit in F two with probability one, and n minus one units in F one, with probability one over two times n minus one, minus one."
+  ],
+  [
+   1281.08,
+   1282.93,
+   "Exactly what we derived."
+  ],
+  [
+   1283.63,
+   1285.83,
+   "The pattern for splitting bandwidth."
+  ],
+  [
+   1285.83,
+   1291.89,
+   "Goodput is the sum, over the bands, of the share of bandwidth times the band's success probability."
+  ],
+  [
+   1291.89,
+   1296.78,
+   "To maximise, put a lone node, sending with probability one, in the biggest band."
+  ],
+  [
+   1297.48,
+   1301.23,
+   "Problem seven is 2024 Moed B, question two, item three."
+  ],
+  [
+   1301.23,
+   1308.19,
+   "There is no official solution in the folder, so this is our own solution, and I state the assumptions."
+  ],
+  [
+   1308.19,
+   1312.69,
+   "Slotted ALOHA, N units, each sending in a slot with probability p."
+  ],
+  [
+   1312.69,
+   1319.37,
+   "For items two to four the exam sets q to zero, so a single channel with all the bandwidth is used."
+  ],
+  [
+   1319.37,
+   1332.26,
+   "Now the unusual capture rule from the exam: if one unit sends, it succeeds, and if k units collide, with k bigger than one, exactly two of them, chosen uniformly, succeed and the rest fail."
+  ],
+  [
+   1332.96,
+   1339.0,
+   "Item three: for unit H one, what is the expected number of attempts until its message succeeds?"
+  ],
+  [
+   1339.7,
+   1340.88,
+   "Here is the idea."
+  ],
+  [
+   1340.88,
+   1343.56,
+   "Suppose units one, three and four send."
+  ],
+  [
+   1343.56,
+   1348.73,
+   "With this capture rule, two of the three succeed, say units three and four."
+  ],
+  [
+   1348.73,
+   1356.31,
+   "Now the key trick: by symmetry, every unit is equally likely to be one of the winners, whatever the others do."
+  ],
+  [
+   1356.31,
+   1362.79,
+   "So the chance that H one succeeds is the expected number of successes in a slot, divided by N."
+  ],
+  [
+   1363.49,
+   1364.65,
+   "Pause and try it."
+  ],
+  [
+   1364.65,
+   1368.89,
+   "The hint: how many frames succeed in a slot when k units send?"
+  ],
+  [
+   1368.89,
+   1373.33,
+   "Take the expected value of that, and use symmetry to divide by N."
+  ],
+  [
+   1379.33,
+   1380.85,
+   "Step one, the model."
+  ],
+  [
+   1380.85,
+   1382.76,
+   "Only one channel is used."
+  ],
+  [
+   1382.76,
+   1388.69,
+   "In a slot with k senders, the number of successes is the smaller of k and two."
+  ],
+  [
+   1389.39,
+   1391.29,
+   "Step two, the symmetry trick."
+  ],
+  [
+   1391.29,
+   1401.87,
+   "The N units are identical, so each one gets the same share of the successes: the probability that H one succeeds is the expected number of successes divided by N."
+  ],
+  [
+   1402.57,
+   1403.31,
+   "Step three."
+  ],
+  [
+   1403.31,
+   1410.86,
+   "The smaller of k and two equals the indicator that k is at least one, plus the indicator that k is at least two."
+  ],
+  [
+   1410.86,
+   1418.07,
+   "So its expectation is the probability that at least one sends, plus the probability that at least two send."
+  ],
+  [
+   1418.07,
+   1421.24,
+   "At least one is one minus one minus p to the N."
+  ],
+  [
+   1421.24,
+   1428.52,
+   "At least two is that, minus the probability of exactly one sender, N p times one minus p to the N minus one."
+  ],
+  [
+   1429.22,
+   1438.81,
+   "Putting it together: P suc is two times one minus one minus p to the N, minus N p times one minus p to the N minus one, all over N."
+  ],
+  [
+   1438.81,
+   1447.17,
+   "Sanity check: with N equal two, this gives p, which is right, because with two units, nobody who sends ever fails."
+  ],
+  [
+   1447.87,
+   1448.64,
+   "Step four."
+  ],
+  [
+   1448.64,
+   1459.03,
+   "Counting one attempt per slot, as in 2023 Moed A part b, the number of attempts is geometric, so the expected value is one over P suc."
+  ],
+  [
+   1459.73,
+   1463.29,
+   "Numbers: five units and p equal zero point three."
+  ],
+  [
+   1463.29,
+   1469.18,
+   "P suc is zero point two six zero seven, so about three point eight four attempts."
+  ],
+  [
+   1469.18,
+   1472.66,
+   "A simulation agrees: zero point two six one one."
+  ],
+  [
+   1472.66,
+   1483.78,
+   "The trap: using the ordinary slotted ALOHA formula, p times one minus p to the N minus one, gives zero point zero seven two and nearly fourteen attempts."
+  ],
+  [
+   1483.78,
+   1488.29,
+   "Wrong here, because a collision still lets two frames through."
+  ],
+  [
+   1488.99,
+   1498.6,
+   "The pattern: with a capture rule, count the expected number of successes in a slot, and since the units are identical, each one gets one over N of it."
+  ],
+  [
+   1498.6,
+   1500.2,
+   "Symmetry beats summation."
+  ],
+  [
+   1500.2,
+   1504.68,
+   "And read the capture rule carefully: here two frames succeed, not one."
+  ],
+  [
+   1505.38,
+   1509.0,
+   "Problem eight is 2025 Moed A, question two, item one."
+  ],
+  [
+   1509.0,
+   1517.58,
+   "It is Stop-and-Wait, which comes properly in a later video, but the calculation uses only the geometric distribution you know."
+  ],
+  [
+   1517.58,
+   1521.19,
+   "Station A sends a file of L bits, which is S times k."
+  ],
+  [
+   1521.19,
+   1530.46,
+   "It can send it as one packet of L bits, with error probability p, or as k small packets of S bits, each with error probability p over k."
+  ],
+  [
+   1530.46,
+   1536.25,
+   "ACKs are instant and never lost, and there is no NACK, so A just waits for a timeout."
+  ],
+  [
+   1536.25,
+   1541.43,
+   "The question: for which values of p is the average time smaller if we split?"
+  ],
+  [
+   1542.13,
+   1548.04,
+   "Assume the propagation time equals S over R, and the timeout is twice the propagation time."
+  ],
+  [
+   1548.74,
+   1549.86,
+   "Pause and try it."
+  ],
+  [
+   1549.86,
+   1558.41,
+   "The hint: for each option, write the average time as expected failures times the cost of a failure, plus the cost of the success."
+  ],
+  [
+   1558.41,
+   1559.8,
+   "Then compare the two."
+  ],
+  [
+   1565.8,
+   1567.11,
+   "Step one, the model."
+  ],
+  [
+   1567.11,
+   1575.06,
+   "In Stop-and-Wait with no NACK, a failed attempt costs the transmission time plus the whole timeout, because A just waits."
+  ],
+  [
+   1575.06,
+   1580.91,
+   "The successful attempt costs the transmission plus a round trip of two propagation times."
+  ],
+  [
+   1580.91,
+   1588.0,
+   "The number of failures before the success is geometric, with expected value one over one minus p, minus one."
+  ],
+  [
+   1588.7,
+   1590.65,
+   "Step two, the two formulas."
+  ],
+  [
+   1590.65,
+   1597.72,
+   "For the single packet: expected failures times L over R plus T out, plus L over R plus two T prop."
+  ],
+  [
+   1597.72,
+   1605.52,
+   "For the small packets: k times the same expression, with S instead of L, and the error probability p over k."
+  ],
+  [
+   1605.52,
+   1607.47,
+   "That is the official setup."
+  ],
+  [
+   1608.17,
+   1611.23,
+   "Step three: plug in the special values."
+  ],
+  [
+   1611.23,
+   1615.39,
+   "Let t be the propagation time, which equals S over R."
+  ],
+  [
+   1615.39,
+   1618.69,
+   "The timeout is two t, and L over R is k t."
+  ],
+  [
+   1618.69,
+   1623.55,
+   "The single packet takes k plus two, times t, over one minus p."
+  ],
+  [
+   1624.25,
+   1633.59,
+   "The split version takes three t per attempt, so three k t over one minus p over k, which is three k squared t over k minus p."
+  ],
+  [
+   1634.29,
+   1635.63,
+   "Step four: compare."
+  ],
+  [
+   1635.63,
+   1639.58,
+   "Splitting is better when the single packet takes longer."
+  ],
+  [
+   1639.58,
+   1645.87,
+   "Cross multiply, k plus two times k minus p is at least three k squared times one minus p."
+  ],
+  [
+   1645.87,
+   1653.0,
+   "Collect the p terms: p times three k squared minus k minus two is at least two k squared minus two k."
+  ],
+  [
+   1653.0,
+   1655.19,
+   "The official answer stops here."
+  ],
+  [
+   1655.19,
+   1666.98,
+   "But three k squared minus k minus two factors as three k plus two, times k minus one, so for k bigger than one it simplifies to p at least two k over three k plus two."
+  ],
+  [
+   1667.68,
+   1669.32,
+   "Here are some thresholds."
+  ],
+  [
+   1669.32,
+   1673.73,
+   "For two packets, split only if more than half of the attempts fail."
+  ],
+  [
+   1673.73,
+   1675.9,
+   "For four, above point five seven."
+  ],
+  [
+   1675.9,
+   1680.31,
+   "And no matter how large k is, the threshold stays below two thirds."
+  ],
+  [
+   1680.31,
+   1685.18,
+   "The intuition: each extra small packet pays its own round trip of waiting."
+  ],
+  [
+   1685.18,
+   1689.32,
+   "Splitting saves retransmitted data only if errors are frequent."
+  ],
+  [
+   1690.02,
+   1692.85,
+   "And the official solution, on page six."
+  ],
+  [
+   1692.85,
+   1703.66,
+   "The same two formulas at the top, the substitution, and the final line: p at least two k squared minus two k, over three k squared minus k minus two."
+  ],
+  [
+   1703.66,
+   1706.13,
+   "Ours is the same, only simplified."
+  ],
+  [
+   1706.83,
+   1713.85,
+   "The pattern: average time equals expected failures, times the cost of a failure, plus the cost of the success."
+  ],
+  [
+   1713.85,
+   1718.19,
+   "Write that for each option, then compare the two with plain algebra."
+  ],
+  [
+   1718.19,
+   1720.56,
+   "Factor before you present the result."
+  ],
+  [
+   1721.26,
+   1727.14,
+   "Problem nine is the exam-level finale: 2025 Moed B, question two, items three to five."
+  ],
+  [
+   1727.14,
+   1734.67,
+   "Stop-and-Wait with a NACK: if B sees an error, it sends a negative acknowledgement, and A resends immediately."
+  ],
+  [
+   1734.67,
+   1742.0,
+   "A can transmit at rate R, with error probability p, or at half the rate, with error probability p over two."
+  ],
+  [
+   1742.0,
+   1746.86,
+   "Each transmission picks R with probability q, and R over two otherwise."
+  ],
+  [
+   1746.86,
+   1750.76,
+   "Item three: the probability that a transmission succeeds."
+  ],
+  [
+   1750.76,
+   1756.17,
+   "Item four: given that it failed, the probability that it was sent at half rate."
+  ],
+  [
+   1756.17,
+   1761.58,
+   "Item five: the expected time wasted on failed transmissions before the success."
+  ],
+  [
+   1761.58,
+   1763.98,
+   "The exam keeps everything symbolic."
+  ],
+  [
+   1764.68,
+   1767.63,
+   "We add numbers so that we can check every step."
+  ],
+  [
+   1768.33,
+   1769.52,
+   "Pause and try it."
+  ],
+  [
+   1769.52,
+   1770.99,
+   "A hint for each item."
+  ],
+  [
+   1770.99,
+   1774.56,
+   "Item three is total probability over the two rates."
+  ],
+  [
+   1774.56,
+   1775.88,
+   "Item four is Bayes."
+  ],
+  [
+   1775.88,
+   1783.23,
+   "Item five is the line I told you to keep in mind: expected failures times the expected cost of a failure."
+  ],
+  [
+   1789.23,
+   1790.45,
+   "Here is the tree."
+  ],
+  [
+   1790.45,
+   1798.61,
+   "A transmission first picks a rate, R with probability zero point four, R over two with probability zero point six."
+  ],
+  [
+   1798.61,
+   1803.83,
+   "Then it fails or succeeds, with the error probabilities p and p over two."
+  ],
+  [
+   1803.83,
+   1812.78,
+   "The four leaves have probabilities zero point zero eight, zero point three two, zero point zero six and zero point five four."
+  ],
+  [
+   1813.48,
+   1815.69,
+   "Item three, total probability."
+  ],
+  [
+   1815.69,
+   1822.1,
+   "Add the two branches: q times one minus p, plus one minus q times one minus p over two."
+  ],
+  [
+   1822.1,
+   1829.17,
+   "With our numbers: zero point three two plus zero point five four, which is zero point eight six."
+  ],
+  [
+   1829.87,
+   1831.07,
+   "Item four, Bayes."
+  ],
+  [
+   1831.07,
+   1835.64,
+   "We want the chance that the rate was R over two, given a failure."
+  ],
+  [
+   1835.64,
+   1843.95,
+   "The numerator is the failure probability at that rate, p over two, times the chance of picking that rate, one minus q."
+  ],
+  [
+   1843.95,
+   1845.92,
+   "That is zero point zero six."
+  ],
+  [
+   1845.92,
+   1852.05,
+   "The denominator is the total failure probability, one minus P suc, zero point one four."
+  ],
+  [
+   1852.05,
+   1855.36,
+   "So three sevenths, about zero point four three."
+  ],
+  [
+   1855.36,
+   1862.61,
+   "Notice it is smaller than the prior zero point six: failures come mostly from the less reliable rate R."
+  ],
+  [
+   1863.31,
+   1865.14,
+   "Item five, the wasted time."
+  ],
+  [
+   1865.14,
+   1871.77,
+   "First the cost of one failure: transmission, a round trip, the processing time at B, and the NACK."
+  ],
+  [
+   1871.77,
+   1875.09,
+   "At rate R it is thirteen point five milliseconds."
+  ],
+  [
+   1875.09,
+   1879.56,
+   "At R over two, the transmission doubles, so twenty-one point five."
+  ],
+  [
+   1879.56,
+   1886.74,
+   "Average them with the Bayes weights, four sevenths and three sevenths, not the original q and one minus q."
+  ],
+  [
+   1886.74,
+   1889.85,
+   "That is sixteen point nine three milliseconds."
+  ],
+  [
+   1890.55,
+   1898.36,
+   "Finally, multiply by the expected number of failures, one over P suc minus one, which is zero point one six two eight."
+  ],
+  [
+   1898.36,
+   1902.4,
+   "The expected wasted time is two point seven six milliseconds."
+  ],
+  [
+   1902.4,
+   1905.58,
+   "A simulation of the whole process gave the same."
+  ],
+  [
+   1905.58,
+   1914.45,
+   "The trap: using q instead of the Bayes weights gives eighteen point three milliseconds per failure, and two point nine eight in total."
+  ],
+  [
+   1914.45,
+   1917.96,
+   "Wrong, because failures are not drawn from the prior."
+  ],
+  [
+   1918.66,
+   1919.76,
+   "Back to the tree."
+  ],
+  [
+   1919.76,
+   1922.49,
+   "Only the two red leaves count as failures."
+  ],
+  [
+   1922.49,
+   1935.41,
+   "Their probabilities are zero point zero eight and zero point zero six, total zero point one four, and the Bayes weights are just each red leaf divided by that total: four sevenths and three sevenths."
+  ],
+  [
+   1936.11,
+   1938.96,
+   "And the official solution, page six."
+  ],
+  [
+   1938.96,
+   1940.39,
+   "Item three, P suc."
+  ],
+  [
+   1940.39,
+   1942.68,
+   "Item four, the Bayes formula."
+  ],
+  [
+   1942.68,
+   1951.87,
+   "Item five, expected failures equals one over P suc minus one, times the bracket with the two weighted failure costs."
+  ],
+  [
+   1951.87,
+   1953.61,
+   "Exactly our structure."
+  ],
+  [
+   1954.31,
+   1964.85,
+   "The pattern: when failures come from different cases, average the cost of a failure using the Bayes weights, the chance of each case given a failure, not the prior."
+  ],
+  [
+   1964.85,
+   1967.56,
+   "Then multiply by one over P suc minus one."
+  ],
+  [
+   1968.26,
+   1971.14,
+   "Let's collect everything into a cheat sheet."
+  ],
+  [
+   1971.14,
+   1972.58,
+   "Part one, probability."
+  ],
+  [
+   1972.58,
+   1978.03,
+   "The success of one slot with N senders is N p times one minus p to the N minus one."
+  ],
+  [
+   1978.03,
+   1984.98,
+   "Expected tries are one over p, expected failures one over p minus one, and at least one is one minus none."
+  ],
+  [
+   1984.98,
+   1991.08,
+   "Expected time is expected failures times the cost of a failure, plus the cost of the success."
+  ],
+  [
+   1991.08,
+   2000.13,
+   "Total probability and Bayes turn cases into answers, and when failures come from several cases, average their cost with the Bayes weights."
+  ],
+  [
+   2000.13,
+   2003.61,
+   "A path of n links succeeds with one minus p to the n."
+  ],
+  [
+   2004.31,
+   2013.55,
+   "And for backoff with two units, the expected number of collisions is two with a fixed range, and one point six four with binary exponential backoff."
+  ],
+  [
+   2014.25,
+   2016.72,
+   "Part two: ALOHA and CSMA slash CD."
+  ],
+  [
+   2016.72,
+   2020.78,
+   "Slotted ALOHA is G e to the minus G, at most one over e."
+  ],
+  [
+   2020.78,
+   2025.21,
+   "Pure ALOHA is G e to the minus two G, at most one over two e."
+  ],
+  [
+   2025.21,
+   2030.22,
+   "Remember: the pure window is two frame times, and convert to G first."
+  ],
+  [
+   2030.22,
+   2035.66,
+   "For several slots, at least one success is one minus one minus S, to the m."
+  ],
+  [
+   2035.66,
+   2041.47,
+   "When the bandwidth is split, the goodput is the sum of share times band success."
+  ],
+  [
+   2041.47,
+   2053.22,
+   "For CSMA slash CD, propagation is distance over speed, the minimum frame is two Tprop times B, and the longest allowed cable is frame bits times speed over two B."
+  ],
+  [
+   2053.92,
+   2061.46,
+   "The goodput is one over one plus two A a, where A is one over S minus one, and a is propagation over transmission."
+  ],
+  [
+   2062.16,
+   2063.92,
+   "Common mix-ups from today."
+  ],
+  [
+   2063.92,
+   2069.54,
+   "Three times S is not at least one in three slots: use one minus one minus S, cubed."
+  ],
+  [
+   2069.54,
+   2074.89,
+   "Expected tries are one over p, but expected failures are one over p, minus one."
+  ],
+  [
+   2074.89,
+   2077.8,
+   "The success probability is not the goodput."
+  ],
+  [
+   2077.8,
+   2081.18,
+   "The pure ALOHA window is in time: two frame times."
+  ],
+  [
+   2081.18,
+   2085.11,
+   "Use Bayes weights for the cost of failures, not the prior."
+  ],
+  [
+   2085.11,
+   2090.86,
+   "And a faster link or a longer cable means a larger minimum frame and a worse goodput."
+  ],
+  [
+   2091.56,
+   2092.69,
+   "Let's summarize."
+  ],
+  [
+   2092.69,
+   2103.09,
+   "We solved nine problems: a warm-up, real ALOHA exam questions, a full CSMA slash CD pipeline, bandwidth splitting, capture, expected time and Bayes."
+  ],
+  [
+   2103.09,
+   2109.34,
+   "The method is always the same: model, event, formula with symbols, numbers, sanity check."
+  ],
+  [
+   2109.34,
+   2121.43,
+   "The patterns: at least one is one minus none; two different successes are pairs times a product; a lone node with probability one in the biggest band; symmetry for capture."
+  ],
+  [
+   2121.43,
+   2129.02,
+   "Time equals expected failures times failure cost plus success cost, with Bayes weights when there are cases."
+  ],
+  [
+   2129.02,
+   2136.61,
+   "And for CSMA slash CD, the minimum frame is two Tprop times B, and the goodput is one over one plus two A a."
+  ],
+  [
+   2137.31,
+   2140.1,
+   "Where there is no official solution, we said so."
+  ],
+  [
+   2140.1,
+   2141.9,
+   "Compare with your own solution."
+  ],
+  [
+   2142.6,
+   2147.95,
+   "Before you start video six, close your notes and answer these three questions from memory."
+  ],
+  [
+   2147.95,
+   2155.99,
+   "First, four stations, each sending with probability one quarter: write the chance of at least one success in three slots, with symbols."
+  ],
+  [
+   2155.99,
+   2163.49,
+   "Second, a bus is upgraded from one hundred megabits to one gigabit: what happens to the minimum frame, and what are two fixes?"
+  ],
+  [
+   2163.49,
+   2168.55,
+   "Third, a failure can come from two methods: how do you average the cost of a failure?"
+  ],
+  [
+   2168.55,
+   2173.07,
+   "Then try the understanding questions under this video on the course website."
+  ],
+  [
+   2173.07,
+   2176.94,
+   "And do the exam practice list: those questions are still waiting."
+  ],
+  [
+   2177.64,
+   2185.26,
+   "In the next video, video six, we leave the shared wire and meet the switch: how a LAN learns where everybody is."
+  ],
+  [
+   2185.26,
+   2186.21,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v05d-calculations-practice.mp4",
+ "captions": "videos/v05d-calculations-practice.vtt",
+ "questions": [
+  {
+   "q": "Three stations use slotted ALOHA, each sending with probability 1/3. What is the probability of at least one successful slot in two slots?",
+   "options": [
+    "8/9",
+    "56/81 (about 0.69)",
+    "4/9",
+    "16/81"
+   ],
+   "answer": 1,
+   "explain": "One slot: S = 3 x (1/3) x (2/3)^2 = 4/9. Two slots: 1 - (5/9)^2 = 56/81 = 0.69. Not 2 x 4/9 = 8/9. (Like Week 7 Recap, 'reliability over multiple slots'.)",
+   "exam": true
+  },
+  {
+   "q": "Pure ALOHA with G = g T = 0.5. The frames are halved in length while g stays the same. What is the new success probability of a frame?",
+   "options": [
+    "e^-1 = 0.37",
+    "e^-0.5 = 0.61",
+    "e^-0.25 = 0.78",
+    "e^-2 = 0.14"
+   ],
+   "answer": 1,
+   "explain": "New G' = g T/2 = 0.25, and the success probability is e^(-2G') = e^-0.5 = 0.61 (it was e^-1 = 0.37 before). (Week 7 Recap, 'changing the frame length'.)"
+  },
+  {
+   "q": "In the 2019 Moed B network (slots of 2T, frames of T, B offsets X_i in (0,T)), how many frames can succeed in one slot, at most?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "n"
+   ],
+   "answer": 1,
+   "explain": "All frames that start in the same slot overlap each other, so at most one succeeds per slot. Our reading of 2019 Moed B Q2 item 3 (no official solution).",
+   "exam": true
+  },
+  {
+   "q": "n = 3 units; each sends on slotted network B w.p. 0.5 and on pure network C w.p. 0.5, independently. Probability that two different messages succeed in [T, 2T] (one on B, one on C)?",
+   "options": [
+    "0.0234",
+    "0.0039",
+    "0.156",
+    "0.0469"
+   ],
+   "answer": 0,
+   "explain": "P_B = 0.5 x 0.5^2 = 0.125; P_C = 0.5 x 0.5^4 = 0.03125; n(n-1) = 6 pairs: 6 x 0.125 x 0.03125 = 0.0234. (2023 Moed A Q2c.)",
+   "exam": true
+  },
+  {
+   "q": "A bus has d = 4 km, v = 2 x 10^8 m/s and B = 10 Mbps. What is the smallest legal frame?",
+   "options": [
+    "25 bytes",
+    "50 bytes",
+    "100 bytes",
+    "400 bytes"
+   ],
+   "answer": 1,
+   "explain": "Tprop = 20 us; Lmin = 2 x 20 us x 10 Mbps = 400 bits = 50 bytes."
+  },
+  {
+   "q": "The same bus is upgraded from 10 Mbps to 100 Mbps, same cable. What happens to the minimum frame size?",
+   "options": [
+    "It stays the same",
+    "It becomes 10 times larger",
+    "It becomes 10 times smaller",
+    "It becomes 100 times larger"
+   ],
+   "answer": 1,
+   "explain": "Lmin = 2 Tprop B is proportional to B: ten times faster means a ten times larger minimum frame (500 bytes). Alternatively shorten the cable ten times.",
+   "exam": true
+  },
+  {
+   "q": "n = 4 units run pure ALOHA. Band F1 has 1/3 of the bandwidth and F2 has 2/3. What is the best goodput you can get by choosing the split and the sending probabilities?",
+   "options": [
+    "0.749",
+    "0.667",
+    "0.5",
+    "0.25"
+   ],
+   "answer": 0,
+   "explain": "One unit alone in F2 with p = 1 gives 2/3; 3 units in F1 with p = 1/5 give (1/3) x 3 x 0.2 x 0.8^4 = 0.082. Total 0.749. (2023 Moed A Q2 d-e.)",
+   "exam": true
+  },
+  {
+   "q": "Same setting as the 2025 Moed A question with k = 3 packets: for which p is splitting into 3 packets better (Tprop = S/R, Tout = 2 Tprop)?",
+   "options": [
+    "p >= 1/2",
+    "p >= 6/11 (0.545)",
+    "p >= 2/3",
+    "p >= 3/11"
+   ],
+   "answer": 1,
+   "explain": "p >= 2k/(3k+2) = 6/11 = 0.545. (2025 Moed A Q2 item 1.)",
+   "exam": true
+  },
+  {
+   "q": "Method M1 is used w.p. 0.5 and fails w.p. 0.1. Method M2 is used w.p. 0.5 and fails w.p. 0.3. A transmission failed. What is the probability that it used M2?",
+   "options": [
+    "0.5",
+    "0.3",
+    "0.75",
+    "0.6"
+   ],
+   "answer": 2,
+   "explain": "P(fail) = 0.05 + 0.15 = 0.20. P(M2 | fail) = 0.15 / 0.20 = 0.75. (Bayes, like 2025 Moed A Q2 item 3 and 2025 Moed B Q2 item 4.)",
+   "exam": true
+  },
+  {
+   "q": "A transmission succeeds with probability 0.8, and each failed transmission costs 5 ms. Expected total time wasted on failures before the success?",
+   "options": [
+    "1.25 ms",
+    "1 ms",
+    "5 ms",
+    "6.25 ms"
+   ],
+   "answer": 0,
+   "explain": "Expected failures = 1/0.8 - 1 = 0.25; 0.25 x 5 ms = 1.25 ms. (Pattern of 2025 Moed B Q2 item 5.)"
+  },
+  {
+   "q": "Explain in your own words why 'at least one success in three slots' is 1 - (1 - S)^3 and not 3 S. Give a number for S = 0.4.",
+   "open": true,
+   "explain": "The three events 'slot 1 succeeds', 'slot 2 succeeds', 'slot 3 succeeds' are not disjoint, so their probabilities cannot be added (3 x 0.4 = 1.2 is not even a probability). The opposite event, all three slots fail, is easy because the slots are independent: (1 - 0.4)^3 = 0.216. So the answer is 1 - 0.216 = 0.784."
+  },
+  {
+   "q": "A shared-bus Ethernet is upgraded from 100 Mbps to 1 Gbps with the same cable and 1000-byte frames that were legal before. Explain what breaks and give two fixes and their price.",
+   "open": true,
+   "explain": "Lmin = 2 Tprop B grows ten times, so the old frames can be shorter than the round trip and a sender can finish before it hears a collision. Fix 1: pad to the new minimum frame (more overhead, lower goodput because a = Tprop/Ttrans grows). Fix 2: shorten the cable (d_max = L v / 2B shrinks ten times, so a smaller network). In practice Gigabit Ethernet moved to switches and full-duplex links."
+  }
+ ],
+ "cheatsheet": [
+  "Five steps: model, event, formula with symbols, numbers, sanity check.",
+  "Slotted ALOHA: success of one slot N p (1-p)^(N-1) (best p = 1/N, limit 1/e). Pure: window 2 frame times, p (1-p)^(2(N-1)), limit 1/(2e). Poisson: G e^-G and G e^-2G, G = g x frame time.",
+  "Expected tries = 1/p. Expected failures = 1/p - 1. At least one = 1 - P(none); at least one success in m slots = 1 - (1-S)^m.",
+  "Expected time = (1/P - 1) x (time of one failure) + (time of the success). Several cases: total probability for P, Bayes weights P(case | fail) for the failure cost.",
+  "Two different units must succeed: n(n-1) pairs x product of independent success probabilities. Parameters can cancel (2019B Q2.1) and some answers are exactly 0.",
+  "Split bandwidth: goodput = sum of share x band success; a lone node with p = 1 in the biggest band is the best.",
+  "Capture with N identical units: P(H1 succeeds) = E[successes per slot]/N (symmetry); if min(k,2) frames succeed: [2(1-(1-p)^N) - N p (1-p)^(N-1)]/N. Read the capture rule in the question.",
+  "CSMA/CD: Tprop = d/v, Ttrans = L/B, Lmin = 2 Tprop B, d_max = L v/(2B); S = N p (1-p)^(N-1), A = 1/S - 1, goodput = 1/(1 + 2 A a) with a = Tprop/Ttrans; N large: 1/(1 + 2(e-1) a).",
+  "Backoff, two units, X = collisions until success: fixed {0,1}: E[X] = 2; binary exponential: E[X] = 1.64; P(same choice after m collisions) = 1/2^m.",
+  "Stop-and-Wait split rule (2025A Q2.1): with Tprop = S/R and Tout = 2 Tprop, splitting into k packets pays when p >= 2k/(3k+2)."
+ ],
+ "exam_focus": [
+  "Write the formula with symbols first (model, event, formula, numbers, sanity check): symbols earn most of the points.",
+  "Geometric pattern: expected time = (1/P - 1) x (cost of a failure) + (cost of the success); with several cases use Bayes weights for the failure cost.",
+  "ALOHA: success of one unit, pairs of units (n(n-1)), splitting bandwidth (lone node at p = 1), window = 2 frame times for pure; some probabilities are exactly 0.",
+  "CSMA/CD: Lmin = 2 Tprop B, goodput 1/(1 + 2 A a); a faster link or a longer cable makes things worse."
+ ],
+ "exam_practice": [
+  "2019 Moed B, Question 2 items 4-7 (capture, throughput, jam signal with zero propagation); items 1-3 were solved here, 'our solution' (exam/67594_2019_1_2_1.pdf; no official solution in the folder).",
+  "2020 Moed B, Question 2 item 2 (a-c): Stop-and-Wait over a network with two random routes: success probability per route, expected number of messages and expected time (Bayes over routes) (exam/67594_2020_1_2_1.pdf; no official solution in the folder).",
+  "2017 Moed B, Question 2 Part B: path success probability with a 50/50 split at s2, plus the timeout (exam/67594_2017_1_2_1.pdf; no official solution in the folder).",
+  "2023 Moed B, Question 2 (relay S -> M -> T with buffer): items b and c use geometric expected values (exam/67594_2023_1_2_1.pdf); official solution: exam/exam - solved/Exam 2023B - solution (1).pdf. Needs Stop-and-Wait (later video).",
+  "2024 Moed A, Question 2 Part A items 1-4 (Stop-and-Wait with 2D parity and a three-way error model) (exam/67594_2024_2_1_1.pdf; no official solution in the folder).",
+  "2024 Moed B, Question 2 items 1, 2, 4, 5, 6 (synchronisation messages, pure vs slotted, capture goodput, Stop-and-Wait over ALOHA); item 3 solved here (exam/67594_2024_2_2_1.pdf; no official solution in the folder).",
+  "2025 Moed A, Question 2 items 2-5 (m attempts, two methods with Bayes, Go-Back-N and Selective Repeat with bursts); item 1 solved here (exam/67594_2025_1_1_1.pdf); official solution: exam/exam - solved/moed-a-sol.pdf.",
+  "2025 Moed B, Question 2 items 1-2 (T_avg with rate R/2 and NACK); items 3-5 solved here (exam/67594_2025_1_2_1.pdf); official solution: exam/exam - solved/moed-b-sol.pdf.",
+  "2024 Moed A, Question 4 item 2: pure ALOHA with CSMA and Ttrans > 5 Tprop, reason from the danger window of Tprop (exam/67594_2024_2_1_1.pdf; no official solution in the folder).",
+  "Exercise sheet 1 (exercises/ex1 (3).pdf), Questions 1-3: reservation ALOHA, non-persistent CSMA with mini-slots, mixed pure and slotted Poisson, two copies; Recitation practice: Recitation 3 Questions 1-3 were solved in video 5a."
+ ]
+}

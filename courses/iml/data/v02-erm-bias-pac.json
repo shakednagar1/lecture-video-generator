@@ -1,0 +1,2870 @@
+{
+ "id": "v02-erm-bias-pac",
+ "number": 2,
+ "lecture": 1,
+ "lecture_title": "ERM, bias, estimation error and PAC",
+ "title": "ERM, bias vs estimation error, PAC and how many examples are enough",
+ "subtitle": "The formal dictionary, bias, estimation error, overfitting, the bias-variance trade-off, PAC, the sample-size bound with a full proof, and train, validation and test sets",
+ "source": "Week 1, slides 15-41 (incl. the appendix derivation); Week 2, slides 3-12 (repeat, covered here once)",
+ "recitation": "Recitation 1, slides 14-27; Recitation 2, slides 3-4; Exercise 1, scenarios 3-6 and PAC part",
+ "duration": 2493.3,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 79.3
+  },
+  {
+   "title": "From prophets to formal terms",
+   "start": 134.72
+  },
+  {
+   "title": "Bias and estimation error",
+   "start": 375.65
+  },
+  {
+   "title": "Probably approximately correct",
+   "start": 991.85
+  },
+  {
+   "title": "How many examples?",
+   "start": 1200.28
+  },
+  {
+   "title": "Why the bound holds",
+   "start": 1557.73
+  },
+  {
+   "title": "PAC learnability",
+   "start": 2105.08
+  },
+  {
+   "title": "Train, validation, test",
+   "start": 2205.08
+  },
+  {
+   "title": "Exam practice and wrap-up",
+   "start": 2344.72
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   3.02,
+   "Welcome to Introduction to Machine Learning."
+  ],
+  [
+   3.02,
+   11.81,
+   "This is lecture one, video two: ERM, bias versus estimation error, PAC learning, how many examples are enough, and a full proof."
+  ],
+  [
+   11.81,
+   23.13,
+   "This lecture is the vocabulary of the whole course: bias, estimation error, overfitting and validation come back in almost every later video and many exam questions."
+  ],
+  [
+   23.13,
+   27.46,
+   "We go slowly, with small numbers, and school algebra is enough."
+  ],
+  [
+   28.46,
+   29.68,
+   "Today's questions."
+  ],
+  [
+   29.68,
+   33.5,
+   "Last video, with few matches, a lucky prophet fooled us."
+  ],
+  [
+   33.5,
+   35.27,
+   "Now we want to be precise."
+  ],
+  [
+   35.27,
+   39.37,
+   "If our chosen prophet errs, where do the mistakes come from?"
+  ],
+  [
+   39.37,
+   42.09,
+   "Can we split the error into named parts?"
+  ],
+  [
+   42.09,
+   47.41,
+   "Can we promise, before seeing data, that learning works with high probability?"
+  ],
+  [
+   47.41,
+   49.66,
+   "And how many examples are enough?"
+  ],
+  [
+   49.66,
+   53.75,
+   "The key words: bias, estimation error, overfitting, and PAC."
+  ],
+  [
+   54.45,
+   55.34,
+   "Where are we?"
+  ],
+  [
+   55.34,
+   58.19,
+   "Stage two, foundations, weeks one and two."
+  ],
+  [
+   58.19,
+   60.3,
+   "Last video we met the prophets."
+  ],
+  [
+   60.3,
+   68.67,
+   "This video gives them formal names, derives how many examples are enough, and ends with training, validation and test sets."
+  ],
+  [
+   68.67,
+   70.91,
+   "The next video is a math toolkit."
+  ],
+  [
+   70.91,
+   78.6,
+   "The week two slides repeat the end of week one, which we cover here once, with the first recitation and exercise."
+  ],
+  [
+   79.3,
+   80.32,
+   "A quick refresh."
+  ],
+  [
+   80.32,
+   83.21,
+   "We want the prophet with the fewest mistakes."
+  ],
+  [
+   83.21,
+   88.54,
+   "His true risk is his error rate over all matches in the world, which we never know."
+  ],
+  [
+   88.54,
+   93.54,
+   "His empirical risk is his error rate on the n matches we checked: an estimate."
+  ],
+  [
+   93.54,
+   102.14,
+   "A prophet with true risk zero point three may err twice in ten matches, empirical risk zero point two, or four times, zero point four."
+  ],
+  [
+   102.14,
+   107.66,
+   "With few matches a bad prophet can look good by luck, and choosing him is overfitting."
+  ],
+  [
+   108.36,
+   109.44,
+   "Numbers to reuse."
+  ],
+  [
+   109.44,
+   115.63,
+   "A true prophet against a thirty percent prophet, one game: a clear win thirty percent of the time."
+  ],
+  [
+   115.63,
+   126.25,
+   "Two false prophets at ten and fifteen percent, one game: a clear win for the better one thirteen point five percent, a clear loss eight point five, a tie seventy-eight."
+  ],
+  [
+   126.25,
+   134.02,
+   "At twenty versus twenty-one percent, even a hundred matches pick the better one only about fifty-three percent of the time."
+  ],
+  [
+   134.72,
+   137.55,
+   "Now the story in machine-learning language."
+  ],
+  [
+   137.55,
+   141.77,
+   "A match, with details x and result y, is one example, x comma y."
+  ],
+  [
+   141.77,
+   149.35,
+   "All the games of all times form the data distribution D, and each example is drawn from it: x comma y drawn from D."
+  ],
+  [
+   149.35,
+   155.02,
+   "Think of D as a giant bag of all possible matches, from which we pull a few at random."
+  ],
+  [
+   155.72,
+   157.92,
+   "A prophet is a hypothesis, h."
+  ],
+  [
+   157.92,
+   161.17,
+   "Given match details x, his guess is h of x."
+  ],
+  [
+   161.17,
+   167.22,
+   "The set of all prophets we consider is the hypothesis class, a script capital H."
+  ],
+  [
+   167.22,
+   175.55,
+   "A hypothesis is any function from input to prediction: a rule on a temperature, a line, a huge neural network."
+  ],
+  [
+   175.55,
+   178.04,
+   "H is the pool we may choose from."
+  ],
+  [
+   178.74,
+   184.29,
+   "The error rate on all games is the true risk; on our n matches, the empirical risk."
+  ],
+  [
+   184.29,
+   189.63,
+   "Choosing the prophet with the fewest errors is ERM, empirical risk minimization."
+  ],
+  [
+   189.63,
+   199.45,
+   "The lecture adds that features x can be anything: for a heart attack problem, pulse, weight and blood pressure, with a label y like zero point two."
+  ],
+  [
+   199.45,
+   202.26,
+   "The label is also called the ground truth."
+  ],
+  [
+   202.26,
+   206.46,
+   "In a game, x is the date, time and teams, and y is win or lose."
+  ],
+  [
+   207.16,
+   209.34,
+   "The four formulas of the lecture."
+  ],
+  [
+   209.34,
+   211.06,
+   "First, the true risk of h."
+  ],
+  [
+   211.06,
+   216.22,
+   "The bold one is the indicator: one when the prophet is wrong, zero when right."
+  ],
+  [
+   216.22,
+   220.84,
+   "The big E is the average, the expectation, over examples drawn from D."
+  ],
+  [
+   220.84,
+   229.89,
+   "The average of a zero-one quantity is the probability of one, so the true risk is exactly the probability that h errs on a fresh example."
+  ],
+  [
+   230.59,
+   232.39,
+   "Second, the empirical risk."
+  ],
+  [
+   232.39,
+   237.93,
+   "The big sigma adds up the indicator of a mistake on example i, for i from one to n."
+  ],
+  [
+   237.93,
+   242.2,
+   "We divide by n, so it is the fraction of mistakes on our sample."
+  ],
+  [
+   242.2,
+   245.06,
+   "Two mistakes among ten give zero point two."
+  ],
+  [
+   245.76,
+   246.73,
+   "Third, h star."
+  ],
+  [
+   246.73,
+   251.82,
+   "Arg min means: the argument, here the hypothesis, with the smallest value."
+  ],
+  [
+   251.82,
+   258.63,
+   "So h star is the hypothesis in the class with the smallest true risk, the best prophet in the pool."
+  ],
+  [
+   258.63,
+   262.83,
+   "We can never find it directly, because the true risk needs D."
+  ],
+  [
+   263.53,
+   268.06,
+   "Fourth, h ERM: the hypothesis with the smallest empirical risk."
+  ],
+  [
+   268.06,
+   271.44,
+   "This one we can compute, from our sample alone."
+  ],
+  [
+   271.44,
+   278.34,
+   "The whole lecture is about the gap between the two: h star, the best, and h ERM, the one we get."
+  ],
+  [
+   278.34,
+   285.75,
+   "ERM is the core learning algorithm: evaluate every model on n examples, keep the lowest empirical risk."
+  ],
+  [
+   286.45,
+   293.77,
+   "The first recitation runs ERM on a tiny example: five training points rising from lower left to upper right."
+  ],
+  [
+   293.77,
+   295.93,
+   "The input is x, the target is y."
+  ],
+  [
+   295.93,
+   302.37,
+   "There is a real distribution D, mostly unknown, and we believe a function f can model the data."
+  ],
+  [
+   302.37,
+   303.59,
+   "How do we find it?"
+  ],
+  [
+   304.29,
+   308.43,
+   "We choose from a class of four functions, f one to f four."
+  ],
+  [
+   308.43,
+   310.78,
+   "F one is a steep line, slope two."
+  ],
+  [
+   310.78,
+   312.85,
+   "F two is the line y equals x."
+  ],
+  [
+   312.85,
+   315.85,
+   "F three is steep near zero, then flattens."
+  ],
+  [
+   315.85,
+   322.77,
+   "F four is a wiggly polynomial that goes through all five points, then swings wildly outside them."
+  ],
+  [
+   323.47,
+   330.02,
+   "We use the zero-one loss: a point costs one if the function is wrong, zero if right."
+  ],
+  [
+   330.02,
+   336.73,
+   "F one is right on points two, three and four: two mistakes, empirical risk two fifths."
+  ],
+  [
+   336.73,
+   341.18,
+   "F two is right on points one, three and five: two fifths."
+  ],
+  [
+   341.18,
+   344.53,
+   "F three fits only point three: four fifths."
+  ],
+  [
+   344.53,
+   346.64,
+   "F four fits all five: zero."
+  ],
+  [
+   346.64,
+   347.97,
+   "ERM picks f four."
+  ],
+  [
+   347.97,
+   352.72,
+   "Notice: the most flexible function wins on the training data."
+  ],
+  [
+   353.42,
+   357.95,
+   "Now new data: points six, seven and eight, on the line y equals x."
+  ],
+  [
+   357.95,
+   362.54,
+   "F two passes through them, but f four, our ERM choice, is far away."
+  ],
+  [
+   362.54,
+   367.14,
+   "The best function on the training data is not the best on new data."
+  ],
+  [
+   367.14,
+   374.95,
+   "That is why we define the true risk: the error rate over the full distribution D, which we usually cannot compute."
+  ],
+  [
+   375.65,
+   378.6,
+   "Imagine hiring a doctor from one hospital."
+  ],
+  [
+   378.6,
+   381.47,
+   "That hospital is your hypothesis class H."
+  ],
+  [
+   381.47,
+   387.01,
+   "Even its best doctor is not perfect, and the perfect doctor may not work there."
+  ],
+  [
+   387.01,
+   392.06,
+   "In the picture, the pink point, f real, is the truth, outside the class."
+  ],
+  [
+   392.06,
+   396.55,
+   "The orange point, f star, is the best function inside the class."
+  ],
+  [
+   396.55,
+   400.68,
+   "The green point, f ERM, is what ERM selected from the data."
+  ],
+  [
+   401.38,
+   406.87,
+   "The first kind of error: if ERM did not select the best, it is worse than f star."
+  ],
+  [
+   406.87,
+   412.77,
+   "That gap is the estimation error: the true risk of f ERM minus the true risk of f star."
+  ],
+  [
+   412.77,
+   417.58,
+   "It exists because we judged the candidates from a small, random sample."
+  ],
+  [
+   418.28,
+   422.05,
+   "The second kind: even f star may be far from the truth."
+  ],
+  [
+   422.05,
+   426.01,
+   "Its own true risk is the approximation error, or the bias."
+  ],
+  [
+   426.01,
+   429.09,
+   "It measures how good our choice of class was."
+  ],
+  [
+   429.09,
+   434.56,
+   "If the real function is inside H and the labels have no noise, the bias is zero."
+  ],
+  [
+   434.56,
+   440.99,
+   "A small H tends to have larger bias: fewer candidates, and the best may be far from the truth."
+  ],
+  [
+   441.69,
+   442.84,
+   "Both quantities."
+  ],
+  [
+   442.84,
+   449.16,
+   "The bias, or approximation error, is the true risk of h star, the smallest in the class."
+  ],
+  [
+   449.16,
+   452.46,
+   "It depends only on the class, not on the data."
+  ],
+  [
+   453.16,
+   458.35,
+   "The estimation error is the true risk of the ERM choice minus that of h star."
+  ],
+  [
+   458.35,
+   461.52,
+   "Zero if ERM found the best, positive otherwise."
+  ],
+  [
+   461.52,
+   464.35,
+   "It depends on the data we happened to see."
+  ],
+  [
+   465.05,
+   475.05,
+   "Add a term and subtract it: the true risk of the selected hypothesis equals the true risk of h star, the bias, plus the difference, the estimation error."
+  ],
+  [
+   475.05,
+   482.64,
+   "So the final error splits into a part caused by the class we chose, and a part caused by the randomness of the data."
+  ],
+  [
+   483.34,
+   484.87,
+   "The lecture's example."
+  ],
+  [
+   484.87,
+   492.43,
+   "A pool of four prophets has true errors zero point one, zero point two, zero point three and zero point four."
+  ],
+  [
+   492.43,
+   496.87,
+   "Suppose ERM selected the prophet with true error zero point two."
+  ],
+  [
+   496.87,
+   499.85,
+   "What are the bias and the estimation error?"
+  ],
+  [
+   500.55,
+   505.38,
+   "The bias is the true error of the best prophet in the pool: zero point one."
+  ],
+  [
+   505.38,
+   508.09,
+   "This does not depend on whom ERM selected."
+  ],
+  [
+   508.79,
+   517.7,
+   "The estimation error is the selected prophet's true error, zero point two, minus the best one, zero point one: zero point one."
+  ],
+  [
+   517.7,
+   527.75,
+   "And the check: the selected prophet's total true error, zero point two, equals bias plus estimation error, zero point one plus zero point one."
+  ],
+  [
+   528.45,
+   532.62,
+   "Now the recitation exercise, the best practice for these ideas."
+  ],
+  [
+   532.62,
+   540.57,
+   "Samples one to eight are the whole distribution, each equally likely, and only samples one to five are the training set."
+  ],
+  [
+   540.57,
+   546.86,
+   "Here are the four functions, with a green tick where each is right and a red cross where wrong."
+  ],
+  [
+   546.86,
+   550.9,
+   "Find the approximation error, f ERM and the estimation error."
+  ],
+  [
+   550.9,
+   555.66,
+   "Then repeat for a smaller class, H prime, with f one, f two and f three."
+  ],
+  [
+   556.36,
+   562.57,
+   "Step one: the empirical risk, counted on samples one to five only."
+  ],
+  [
+   562.57,
+   564.35,
+   "F one: two of five."
+  ],
+  [
+   564.35,
+   566.14,
+   "F two: two of five."
+  ],
+  [
+   566.14,
+   568.2,
+   "F three: four of five."
+  ],
+  [
+   568.2,
+   570.18,
+   "F four: zero of five."
+  ],
+  [
+   570.18,
+   571.96,
+   "So f ERM is f four."
+  ],
+  [
+   572.66,
+   576.84,
+   "Step two: the true risk, counted on all eight samples."
+  ],
+  [
+   576.84,
+   581.64,
+   "F one is wrong on five: five eighths, zero point six two five."
+  ],
+  [
+   581.64,
+   587.29,
+   "F two is wrong on samples two and four: two eighths, zero point two five."
+  ],
+  [
+   587.29,
+   590.46,
+   "F three is wrong on seven: seven eighths."
+  ],
+  [
+   590.46,
+   597.58,
+   "F four is wrong on samples six, seven and eight: three eighths, zero point three seven five."
+  ],
+  [
+   598.28,
+   606.59,
+   "Step three: the best function in the class by true risk is f two, so the bias is two eighths, zero point two five."
+  ],
+  [
+   606.59,
+   609.95,
+   "F ERM is f four, with true risk three eighths."
+  ],
+  [
+   609.95,
+   616.74,
+   "The estimation error is three eighths minus two eighths: one eighth, zero point one two five."
+  ],
+  [
+   616.74,
+   621.84,
+   "The total, zero point three seven five, is bias plus estimation error."
+  ],
+  [
+   622.54,
+   624.95,
+   "The smaller class, without f four."
+  ],
+  [
+   624.95,
+   629.63,
+   "The best is still f two, so the bias is still zero point two five."
+  ],
+  [
+   629.63,
+   636.08,
+   "But f one and f two tie at empirical risk two fifths, and the slide does not break the tie."
+  ],
+  [
+   636.08,
+   639.55,
+   "If ERM picks f two, the estimation error is zero."
+  ],
+  [
+   639.55,
+   644.93,
+   "If f one, it is five eighths minus two eighths, zero point three seven five."
+  ],
+  [
+   644.93,
+   649.54,
+   "With a fair coin, the average is zero point one eight seven five."
+  ],
+  [
+   649.54,
+   655.21,
+   "We removed the over-flexible f four: same bias, lower expected estimation error."
+  ],
+  [
+   655.91,
+   657.01,
+   "Pause and think."
+  ],
+  [
+   657.01,
+   663.53,
+   "A pool of prophets has true risks zero point one five, zero point two five and zero point four."
+  ],
+  [
+   663.53,
+   667.31,
+   "ERM selects the prophet with true risk zero point four."
+  ],
+  [
+   667.31,
+   670.27,
+   "What are the bias and the estimation error?"
+  ],
+  [
+   670.27,
+   672.88,
+   "Pause the video if you need more time."
+  ],
+  [
+   677.88,
+   679.03,
+   "The answer is B."
+  ],
+  [
+   679.03,
+   684.42,
+   "The bias depends only on the pool: the best true risk, zero point one five."
+  ],
+  [
+   684.42,
+   691.33,
+   "The estimation error is zero point four minus zero point one five, which is zero point two five."
+  ],
+  [
+   691.33,
+   696.43,
+   "Check: zero point one five plus zero point two five is zero point four."
+  ],
+  [
+   696.43,
+   701.47,
+   "A is wrong because the bias is the best prophet, not the selected one."
+  ],
+  [
+   702.17,
+   703.97,
+   "Overfitting, made precise."
+  ],
+  [
+   703.97,
+   713.3,
+   "The generalization gap of a hypothesis is its true risk minus its empirical risk: how much worse it is on the world than on our sample."
+  ],
+  [
+   713.3,
+   720.01,
+   "Overfitting means ERM selected a hypothesis with a large gap: great on our data, poor in reality."
+  ],
+  [
+   720.01,
+   726.24,
+   "Like f four in the recitation: empirical risk zero, true risk zero point three seven five."
+  ],
+  [
+   726.94,
+   732.53,
+   "With numbers: f four has gap three eighths minus zero, zero point three seven five."
+  ],
+  [
+   732.53,
+   742.29,
+   "F two has true risk two eighths and empirical risk two fifths, so its gap is minus zero point one five: it looked worse on the sample than it is."
+  ],
+  [
+   742.29,
+   744.92,
+   "Only large positive gaps are dangerous."
+  ],
+  [
+   745.62,
+   747.78,
+   "Two rules of thumb from the lecture."
+  ],
+  [
+   747.78,
+   755.92,
+   "More prophets means more overfitting: more candidates, more chance one did well by luck, like the luckiest of a thousand coin flippers."
+  ],
+  [
+   755.92,
+   760.98,
+   "More examples means less overfitting: it is much harder to be lucky on many matches."
+  ],
+  [
+   760.98,
+   767.48,
+   "Fewer prophets also means less overfitting, but then the best prophet in the pool may be far from the truth."
+  ],
+  [
+   768.18,
+   769.63,
+   "The lecture's picture."
+  ],
+  [
+   769.63,
+   777.22,
+   "On the left, a very small class, a single straight line, cannot follow the points: high bias, low estimation error."
+  ],
+  [
+   777.22,
+   781.04,
+   "It is wrong in the same way on every sample: underfitting."
+  ],
+  [
+   781.04,
+   791.27,
+   "On the right, a very flexible curve goes through every point: low bias, but its shape depends on which points were in the sample, so high estimation error."
+  ],
+  [
+   791.27,
+   792.59,
+   "That is overfitting."
+  ],
+  [
+   793.29,
+   794.99,
+   "Let's draw the trade-off."
+  ],
+  [
+   794.99,
+   799.3,
+   "On the horizontal axis, the size or flexibility of the class H."
+  ],
+  [
+   799.3,
+   808.24,
+   "As the class grows, the bias, the orange curve, goes down: there are more candidates, so the best of them gets closer to the truth."
+  ],
+  [
+   808.94,
+   812.37,
+   "But the estimation error, the green curve, goes up."
+  ],
+  [
+   812.37,
+   819.02,
+   "With more candidates and the same number of examples, it is more likely that ERM picks a lucky one."
+  ],
+  [
+   819.02,
+   822.59,
+   "A small class has high bias and low estimation error."
+  ],
+  [
+   822.59,
+   826.15,
+   "A large class has low bias and high estimation error."
+  ],
+  [
+   826.85,
+   835.01,
+   "The error of the selected model is the sum, the blue curve: high at both ends, lowest in the middle, the sweet spot."
+  ],
+  [
+   835.01,
+   838.39,
+   "Finding it is a central job in machine learning."
+  ],
+  [
+   838.39,
+   841.56,
+   "Small class: high bias, low estimation error."
+  ],
+  [
+   841.56,
+   844.73,
+   "Large class: low bias, high estimation error."
+  ],
+  [
+   845.43,
+   849.14,
+   "The recitation calls this the bias-variance tradeoff."
+  ],
+  [
+   849.14,
+   851.37,
+   "Bias is the approximation error."
+  ],
+  [
+   851.37,
+   856.48,
+   "Variance asks: if we change the training set, how much does f ERM change?"
+  ],
+  [
+   856.48,
+   859.56,
+   "Three pictures of house prices against size."
+  ],
+  [
+   859.56,
+   863.69,
+   "A straight line misses the points: high bias, underfitting."
+  ],
+  [
+   863.69,
+   868.86,
+   "A gentle curve is close to all points: low bias, low variance, a good fit."
+  ],
+  [
+   868.86,
+   876.42,
+   "A wiggly degree four curve through every point would change a lot with new data: high variance, overfitting."
+  ],
+  [
+   876.42,
+   883.27,
+   "The lecture says the same: small set, high bias, low variance; large set, low bias, high variance."
+  ],
+  [
+   883.27,
+   888.03,
+   "Here, estimation error and variance are used almost interchangeably."
+  ],
+  [
+   888.73,
+   892.34,
+   "How do we get small estimation error and small bias together?"
+  ],
+  [
+   892.34,
+   897.2,
+   "By choosing the class cleverly, using knowledge about the problem: inductive bias."
+  ],
+  [
+   897.2,
+   901.41,
+   "We select in advance a class that is small but contains something good."
+  ],
+  [
+   901.41,
+   906.27,
+   "Linear functions for a roughly linear relation, convolutional networks for images."
+  ],
+  [
+   906.27,
+   910.3,
+   "Like the doctor: for a back problem, ask only back-pain specialists."
+  ],
+  [
+   910.3,
+   917.41,
+   "The lecturer said choosing the right class is a big part of what practitioners do, and what makes the field interesting."
+  ],
+  [
+   918.11,
+   921.03,
+   "Exercise one lets you see this in simulation."
+  ],
+  [
+   921.03,
+   924.92,
+   "In scenarios three and four, you have five hundred prophets."
+  ],
+  [
+   924.92,
+   933.09,
+   "With ten training games, ERM often picks a lucky prophet, so the generalization gap is big; with a thousand games, it shrinks."
+  ],
+  [
+   933.09,
+   944.43,
+   "In scenario five, you tabulate class sizes against numbers of games: more games lower the estimation error, and a bigger class lowers the bias but raises the estimation error."
+  ],
+  [
+   944.43,
+   953.96,
+   "Scenario six compares a small and a large class in histograms: the large class has the better best prophet, but a more spread out estimation error."
+  ],
+  [
+   954.66,
+   955.69,
+   "Pause and think."
+  ],
+  [
+   955.69,
+   960.22,
+   "You enlarge the hypothesis class a lot, and keep the same training set."
+  ],
+  [
+   960.22,
+   964.38,
+   "What most likely happens to the bias and to the estimation error?"
+  ],
+  [
+   964.38,
+   966.81,
+   "Pause the video if you need more time."
+  ],
+  [
+   971.81,
+   972.85,
+   "The answer is B."
+  ],
+  [
+   972.85,
+   977.1,
+   "A bigger class contains better candidates, so the bias goes down."
+  ],
+  [
+   977.1,
+   984.88,
+   "But with the same number of examples, ERM is more likely to select a lucky hypothesis, so the estimation error goes up."
+  ],
+  [
+   984.88,
+   987.23,
+   "That is the bias-variance trade-off."
+  ],
+  [
+   987.23,
+   991.15,
+   "To lower the estimation error again, you need more examples."
+  ],
+  [
+   991.85,
+   998.19,
+   "Two racehorses neck and neck: does it matter which you bet on, if their speeds differ by a hair?"
+  ],
+  [
+   998.19,
+   998.39,
+   "No."
+  ],
+  [
+   998.39,
+   1003.01,
+   "In learning too, finding exactly the best prophet is not so important."
+  ],
+  [
+   1003.01,
+   1006.04,
+   "Here is a line of true risk, zero on the left."
+  ],
+  [
+   1006.04,
+   1011.39,
+   "The orange point is the best hypothesis in the class, with true risk L of h star."
+  ],
+  [
+   1012.09,
+   1016.83,
+   "We accept any hypothesis whose true risk is within epsilon of the best."
+  ],
+  [
+   1016.83,
+   1022.18,
+   "Epsilon is a small number, like zero point one, a fraction and not a percentage."
+  ],
+  [
+   1022.18,
+   1027.66,
+   "That is the 'approximately correct' part: the estimation error is at most epsilon."
+  ],
+  [
+   1028.36,
+   1035.65,
+   "ERM fails when it selects a hypothesis outside that band, more than epsilon above the best, like the red point."
+  ],
+  [
+   1035.65,
+   1042.42,
+   "But ERM is random, because the sample is random: sometimes it lands inside the band, sometimes outside."
+  ],
+  [
+   1042.42,
+   1047.28,
+   "We cannot demand that it never fails, so we demand that failures are rare."
+  ],
+  [
+   1047.98,
+   1049.83,
+   "That is the 'probably' part."
+  ],
+  [
+   1049.83,
+   1061.74,
+   "We repeat the experiment, drawing a new sample each time, and require failures in at most a fraction delta of the experiments, delta another small number like zero point zero five."
+  ],
+  [
+   1061.74,
+   1074.52,
+   "So: a learning algorithm is PAC, probably approximately correct, if with probability at least one minus delta, the selected hypothesis has true risk at most epsilon above the best in the class."
+  ],
+  [
+   1075.22,
+   1080.41,
+   "To summarize: an experiment succeeds if the estimation error is at most epsilon."
+  ],
+  [
+   1080.41,
+   1084.88,
+   "The algorithm is PAC if it fails in at most delta of the experiments."
+  ],
+  [
+   1084.88,
+   1092.98,
+   "In the examples we use one convention: when two prophets have the same number of errors, ERM breaks the tie with a fair coin."
+  ],
+  [
+   1092.98,
+   1097.52,
+   "Epsilon and delta are fractions, like zero point one, not percentages."
+  ],
+  [
+   1098.22,
+   1099.62,
+   "PAC on the examples from video one."
+  ],
+  [
+   1099.62,
+   1102.54,
+   "Example one: a true prophet h one against h two, who errs thirty percent."
+  ],
+  [
+   1102.54,
+   1104.23,
+   "One training game, epsilon zero point one."
+  ],
+  [
+   1104.23,
+   1107.51,
+   "The gap, zero point three, is bigger than epsilon, so choosing h two is a failure."
+  ],
+  [
+   1107.51,
+   1113.12,
+   "That happens only if h two is right on the game, probability zero point seven, a tie, and the coin picks h two, probability zero point five."
+  ],
+  [
+   1113.12,
+   1115.89,
+   "Failure: zero point seven times zero point five, thirty-five percent."
+  ],
+  [
+   1115.89,
+   1118.13,
+   "That is PAC for delta fifty percent, but not for thirty."
+  ],
+  [
+   1118.13,
+   1120.06,
+   "Any delta of at least thirty-five percent works."
+  ],
+  [
+   1120.76,
+   1124.39,
+   "Example two: the same prophets, a hundred training games."
+  ],
+  [
+   1124.39,
+   1135.37,
+   "Now h two ties with the true prophet only if it makes no error in a hundred games: zero point seven to the power of one hundred, about three times ten to the minus sixteen."
+  ],
+  [
+   1135.37,
+   1137.42,
+   "Then the coin must also pick it."
+  ],
+  [
+   1137.42,
+   1141.95,
+   "Failure probability about one point six times ten to the minus sixteen."
+  ],
+  [
+   1141.95,
+   1145.52,
+   "With more games, we can demand an extremely small delta."
+  ],
+  [
+   1146.22,
+   1148.89,
+   "Example three: ten percent against fifteen percent, one game."
+  ],
+  [
+   1148.89,
+   1153.31,
+   "With epsilon zero point zero two, the gap of zero point zero five is bigger, so choosing h two fails."
+  ],
+  [
+   1153.31,
+   1158.44,
+   "The clear loss, h one wrong and h two right, is zero point one times zero point eight five: eight point five percent."
+  ],
+  [
+   1158.44,
+   1161.54,
+   "A tie, seventy-eight percent, gives half to h two: thirty-nine percent."
+  ],
+  [
+   1161.54,
+   1163.29,
+   "Failure: forty-seven point five percent."
+  ],
+  [
+   1163.29,
+   1168.06,
+   "With epsilon zero point one, the gap is below epsilon, both prophets are acceptable, and there is no failure."
+  ],
+  [
+   1168.76,
+   1174.54,
+   "Example four: twenty against twenty-one percent, epsilon zero point zero zero five."
+  ],
+  [
+   1174.54,
+   1179.06,
+   "The gap, zero point zero one, is bigger, so choosing h two fails."
+  ],
+  [
+   1179.06,
+   1190.68,
+   "With a hundred games, h two is chosen about thirty-nine point six percent of the time, plus half of the six point nine percent ties: about forty-three percent failure."
+  ],
+  [
+   1190.68,
+   1193.74,
+   "With ten thousand games, about four percent."
+  ],
+  [
+   1193.74,
+   1197.35,
+   "With epsilon zero point zero two, no failure at all."
+  ],
+  [
+   1197.35,
+   1199.58,
+   "PAC is about being close enough."
+  ],
+  [
+   1200.28,
+   1206.12,
+   "Like a cake recipe that says how much of each ingredient, the PAC bound is a recipe for data."
+  ],
+  [
+   1206.12,
+   1214.53,
+   "For a pool of m prophets, n matches are enough, where n is at least two times the log of two m over delta, divided by epsilon squared."
+  ],
+  [
+   1214.53,
+   1216.61,
+   "The log is the natural logarithm."
+  ],
+  [
+   1216.61,
+   1223.51,
+   "The matches are drawn independently from the distribution, and ERM selects the prophet with the fewest errors."
+  ],
+  [
+   1223.51,
+   1225.34,
+   "What does each ingredient do?"
+  ],
+  [
+   1226.04,
+   1228.29,
+   "First, m, the number of prophets."
+  ],
+  [
+   1228.29,
+   1232.05,
+   "It sits inside a logarithm, so a big pool costs little."
+  ],
+  [
+   1232.05,
+   1237.32,
+   "A hundred times more prophets costs less than twice the data, as we will see."
+  ],
+  [
+   1237.32,
+   1242.38,
+   "This is the formal version of: more prophets, more overfitting, more data."
+  ],
+  [
+   1243.08,
+   1246.0,
+   "Second, epsilon, the accuracy we ask for."
+  ],
+  [
+   1246.0,
+   1248.7,
+   "It appears squared in the denominator."
+  ],
+  [
+   1248.7,
+   1251.75,
+   "Half the epsilon means four times the data."
+  ],
+  [
+   1251.75,
+   1254.46,
+   "Asking for more accuracy is expensive."
+  ],
+  [
+   1255.16,
+   1257.99,
+   "Third, delta, the failure rate we allow."
+  ],
+  [
+   1257.99,
+   1260.26,
+   "It is also inside the logarithm."
+  ],
+  [
+   1260.26,
+   1266.36,
+   "Asking for much more confidence is cheap: it costs a few more examples, not many more."
+  ],
+  [
+   1267.06,
+   1274.19,
+   "All three go the same direction: more prophets, higher accuracy, and less failure all need more examples."
+  ],
+  [
+   1274.19,
+   1283.82,
+   "And since the formula only says 'at least', it also says that a finite class is always PAC learnable: for any epsilon and delta, some n works."
+  ],
+  [
+   1284.52,
+   1285.65,
+   "Plug in numbers."
+  ],
+  [
+   1285.65,
+   1292.57,
+   "Ten prophets, epsilon zero point one, delta zero point zero five, both fractions, not percentages."
+  ],
+  [
+   1292.57,
+   1297.31,
+   "Two m over delta is twenty over zero point zero five: four hundred."
+  ],
+  [
+   1297.31,
+   1301.9,
+   "The natural log of four hundred is five point nine nine one five."
+  ],
+  [
+   1301.9,
+   1310.24,
+   "Two times that, divided by epsilon squared, zero point zero one, is one thousand one hundred ninety-eight point three."
+  ],
+  [
+   1310.24,
+   1315.12,
+   "We always round up: one thousand one hundred and ninety-nine matches."
+  ],
+  [
+   1315.82,
+   1319.31,
+   "A hundred times more prophets: m equals one thousand."
+  ],
+  [
+   1319.31,
+   1324.38,
+   "Two m over delta is forty thousand, whose log is ten point five nine six six."
+  ],
+  [
+   1324.38,
+   1332.56,
+   "We get two thousand one hundred and twenty: a hundred times more prophets, only about one point seven seven times more data."
+  ],
+  [
+   1332.56,
+   1334.01,
+   "The logarithm at work."
+  ],
+  [
+   1334.71,
+   1339.23,
+   "Twice the accuracy: epsilon zero point zero five, ten prophets."
+  ],
+  [
+   1339.23,
+   1351.8,
+   "The numerator is unchanged, five point nine nine one five times two, but the denominator is zero point zero zero two five, so n is four thousand seven hundred and ninety-four."
+  ],
+  [
+   1351.8,
+   1354.96,
+   "Four times more, because of epsilon squared."
+  ],
+  [
+   1355.66,
+   1361.02,
+   "Less failure: delta zero point zero one, ten prophets, epsilon zero point one."
+  ],
+  [
+   1361.02,
+   1369.75,
+   "Two m over delta is two thousand, the log is seven point six zero zero nine, and n is one thousand five hundred and twenty-one."
+  ],
+  [
+   1369.75,
+   1373.66,
+   "Five times smaller delta, only about a quarter more data."
+  ],
+  [
+   1374.36,
+   1380.54,
+   "A remark from the lecture: the formula gives a sufficient number of examples, not a necessary one."
+  ],
+  [
+   1380.54,
+   1385.15,
+   "It must work for every distribution, so for a friendly one, fewer may do."
+  ],
+  [
+   1385.15,
+   1396.56,
+   "The lecture also states, without proof, a better bound for the realizable case, where one prophet never errs: n at least log of m over delta, divided by epsilon, to the first power."
+  ],
+  [
+   1396.56,
+   1403.5,
+   "For our ten prophets, that is about fifty-three examples, instead of one thousand one hundred and ninety-nine."
+  ],
+  [
+   1404.2,
+   1407.74,
+   "Exercise one has a PAC analysis part using this formula."
+  ],
+  [
+   1407.74,
+   1415.4,
+   "With a hundred prophets, epsilon zero point zero five and delta zero point zero one, two m over delta is twenty thousand."
+  ],
+  [
+   1415.4,
+   1426.6,
+   "Two times its log, divided by zero point zero zero two five, gives seven thousand nine hundred and twenty-two point eight: seven thousand nine hundred and twenty-three examples."
+  ],
+  [
+   1426.6,
+   1431.22,
+   "With two hundred prophets, eight thousand four hundred and seventy-eight."
+  ],
+  [
+   1431.22,
+   1437.99,
+   "Doubling the class added only five hundred and fifty-five examples: the class size is inside the logarithm."
+  ],
+  [
+   1438.69,
+   1440.83,
+   "The exercise asks for two plots."
+  ],
+  [
+   1440.83,
+   1446.1,
+   "First, n against epsilon, for a hundred prophets and delta zero point zero one."
+  ],
+  [
+   1446.1,
+   1459.33,
+   "It falls like one over epsilon squared: epsilon zero point two needs four hundred and ninety-six examples, zero point zero five about eight thousand, zero point zero one almost two hundred thousand."
+  ],
+  [
+   1459.33,
+   1465.4,
+   "Relaxing epsilon beyond about zero point one saves little; tightening it is very expensive."
+  ],
+  [
+   1466.1,
+   1473.23,
+   "Second, n against delta on a logarithmic axis: a straight line, since n depends on the log of one over delta."
+  ],
+  [
+   1473.23,
+   1486.24,
+   "Making delta a thousand times smaller, from zero point one to zero point zero zero zero one, raises n only from six thousand and eighty-one to eleven thousand six hundred and seven: less than double."
+  ],
+  [
+   1486.94,
+   1490.21,
+   "So accuracy is expensive, and confidence is cheap."
+  ],
+  [
+   1490.21,
+   1498.04,
+   "Also, the thousands of examples the bound asks for are far more than the simulations in scenarios three and four needed."
+  ],
+  [
+   1498.04,
+   1501.24,
+   "That is the 'enough, not necessary' remark again."
+  ],
+  [
+   1501.94,
+   1503.04,
+   "Pause and think."
+  ],
+  [
+   1503.04,
+   1505.31,
+   "A class has one hundred prophets."
+  ],
+  [
+   1505.31,
+   1512.72,
+   "Using the PAC bound, how many examples do we need for epsilon zero point one and delta zero point zero five?"
+  ],
+  [
+   1512.72,
+   1518.9,
+   "The options are one sixty-six, eight thirty, sixteen fifty-nine and thirty-three eighteen."
+  ],
+  [
+   1518.9,
+   1521.5,
+   "Pause the video if you need more time."
+  ],
+  [
+   1526.5,
+   1528.96,
+   "The answer is C, sixteen fifty-nine."
+  ],
+  [
+   1528.96,
+   1534.56,
+   "Two m over delta is two hundred over zero point zero five, which is four thousand."
+  ],
+  [
+   1534.56,
+   1538.8,
+   "The natural log of four thousand is eight point two nine four."
+  ],
+  [
+   1538.8,
+   1548.97,
+   "Two times that, sixteen point five eight eight, divided by epsilon squared, zero point zero one, is one thousand six hundred fifty-eight point eight."
+  ],
+  [
+   1548.97,
+   1552.39,
+   "Round up: one thousand six hundred and fifty-nine."
+  ],
+  [
+   1552.39,
+   1557.03,
+   "Forgetting the square on epsilon gives one sixty-six, far too small."
+  ],
+  [
+   1557.73,
+   1558.72,
+   "Now the proof."
+  ],
+  [
+   1558.72,
+   1566.65,
+   "The lecture put it in an appendix, but its own summary slide lists it among the things you should be able to do."
+  ],
+  [
+   1566.65,
+   1567.43,
+   "Five parts."
+  ],
+  [
+   1567.43,
+   1569.05,
+   "One: when can ERM fail?"
+  ],
+  [
+   1569.05,
+   1574.29,
+   "Two: Hoeffding's inequality, how likely a single prophet is to mislead us."
+  ],
+  [
+   1574.29,
+   1577.83,
+   "Three: the union bound, from one prophet to all m."
+  ],
+  [
+   1577.83,
+   1579.95,
+   "Four: put the pieces together."
+  ],
+  [
+   1579.95,
+   1585.26,
+   "Five: require the failure probability to be at most delta, and solve for n."
+  ],
+  [
+   1585.96,
+   1586.6,
+   "Part one."
+  ],
+  [
+   1586.6,
+   1588.9,
+   "Fix epsilon, say zero point two."
+  ],
+  [
+   1588.9,
+   1592.84,
+   "The best prophet, h star, has true risk zero point two."
+  ],
+  [
+   1592.84,
+   1598.71,
+   "A bad prophet, h bad, has true risk zero point four five: more than epsilon worse."
+  ],
+  [
+   1598.71,
+   1612.11,
+   "ERM fails only if it selects such a bad prophet, which happens only if h bad looks at least as good as h star on our sample: its empirical risk is smaller than or equal to that of h star."
+  ],
+  [
+   1612.11,
+   1615.26,
+   "That is the overfitting scenario: pure luck."
+  ],
+  [
+   1615.96,
+   1624.33,
+   "The key idea: give each prophet a luck window, its true risk plus or minus epsilon over two, here plus or minus zero point one."
+  ],
+  [
+   1624.33,
+   1630.71,
+   "The windows of h star and h bad do not touch, because the true risks are more than epsilon apart."
+  ],
+  [
+   1630.71,
+   1635.98,
+   "Can both empirical risks stay inside their windows, and still h bad look better?"
+  ],
+  [
+   1636.68,
+   1636.89,
+   "No."
+  ],
+  [
+   1636.89,
+   1640.83,
+   "If both are inside their windows, the order is preserved."
+  ],
+  [
+   1640.83,
+   1648.15,
+   "In the picture, h star measures zero point two six and h bad zero point four, and h bad still looks worse."
+  ],
+  [
+   1648.15,
+   1654.85,
+   "So ERM could pick h bad only if at least one of the two was misled by more than epsilon over two."
+  ],
+  [
+   1654.85,
+   1657.2,
+   "Let's write this as a short proof."
+  ],
+  [
+   1657.9,
+   1659.22,
+   "The claim in symbols."
+  ],
+  [
+   1659.22,
+   1670.2,
+   "Failure means two things at once: h bad is truly worse than h star by more than epsilon, and ERM may select it because its empirical risk is smaller than or equal to h star's."
+  ],
+  [
+   1670.2,
+   1677.98,
+   "We prove that then at least one of the two has an empirical risk differing from its true risk by more than epsilon over two."
+  ],
+  [
+   1677.98,
+   1681.68,
+   "By contradiction: suppose both are within epsilon over two."
+  ],
+  [
+   1682.38,
+   1683.01,
+   "Step one."
+  ],
+  [
+   1683.01,
+   1687.04,
+   "Suppose h bad is within epsilon over two of its true risk."
+  ],
+  [
+   1687.04,
+   1692.1,
+   "Then its empirical risk is at least its true risk minus epsilon over two."
+  ],
+  [
+   1692.8,
+   1693.46,
+   "Step two."
+  ],
+  [
+   1693.46,
+   1702.31,
+   "We use that h bad is truly worse by more than epsilon: its true risk is greater than the true risk of h star plus epsilon."
+  ],
+  [
+   1702.31,
+   1709.12,
+   "Subtract epsilon over two on both sides: we get the true risk of h star plus epsilon over two."
+  ],
+  [
+   1709.82,
+   1710.59,
+   "Step three."
+  ],
+  [
+   1710.59,
+   1715.41,
+   "Suppose also that h star is within epsilon over two of its true risk."
+  ],
+  [
+   1715.41,
+   1720.36,
+   "Then its empirical risk is at most its true risk plus epsilon over two."
+  ],
+  [
+   1721.06,
+   1726.62,
+   "Chain the three lines: the empirical risk of h bad is strictly bigger than that of h star."
+  ],
+  [
+   1726.62,
+   1729.03,
+   "That contradicts the failure condition."
+  ],
+  [
+   1729.03,
+   1732.8,
+   "So at least one prophet is off by more than epsilon over two."
+  ],
+  [
+   1732.8,
+   1741.08,
+   "That is the reason for the epsilon over two: each of the two prophets can be off by epsilon over two, and together that makes epsilon."
+  ],
+  [
+   1741.78,
+   1743.96,
+   "Part two, Hoeffding's inequality."
+  ],
+  [
+   1743.96,
+   1747.14,
+   "Take one prophet, chosen before we see the data."
+  ],
+  [
+   1747.14,
+   1756.01,
+   "The empirical risk is the average of n numbers, each zero or one, drawn independently, and its average value is exactly the true risk."
+  ],
+  [
+   1756.01,
+   1766.08,
+   "Hoeffding says: the probability that this average is off from the true risk by more than t is at most two times e to the power of minus two n t squared."
+  ],
+  [
+   1766.08,
+   1768.2,
+   "We take this tool without proof."
+  ],
+  [
+   1768.9,
+   1769.95,
+   "A numeric check."
+  ],
+  [
+   1769.95,
+   1780.65,
+   "With a thousand matches and t equal to zero point zero five, the exponent is minus two times one thousand times zero point zero zero two five, which is minus five."
+  ],
+  [
+   1780.65,
+   1785.25,
+   "Two times e to the minus five is about zero point zero one three five."
+  ],
+  [
+   1785.25,
+   1793.0,
+   "So a thousand matches mislead us by more than five percentage points with chance at most one point three five percent."
+  ],
+  [
+   1793.7,
+   1798.9,
+   "The picture shows the bound against n, for t equal to zero point zero five."
+  ],
+  [
+   1798.9,
+   1804.8,
+   "With a hundred matches the bound is one point two one: above one, so it says nothing."
+  ],
+  [
+   1804.8,
+   1809.03,
+   "With a thousand matches it is zero point zero one three five."
+  ],
+  [
+   1809.03,
+   1816.46,
+   "The conditions: the matches are independent and from the same distribution, each term between zero and one."
+  ],
+  [
+   1816.46,
+   1818.06,
+   "The 0-1 loss always is."
+  ],
+  [
+   1818.76,
+   1825.11,
+   "The curve is exponential: every extra two hundred twenty matches or so cuts the bound to a third."
+  ],
+  [
+   1825.11,
+   1828.84,
+   "That is why a bit more data makes bad luck so much rarer."
+  ],
+  [
+   1829.54,
+   1830.23,
+   "Part three."
+  ],
+  [
+   1830.23,
+   1835.77,
+   "Hoeffding handles one prophet, but ERM chooses among m, so any of them might mislead us."
+  ],
+  [
+   1835.77,
+   1839.93,
+   "Think of m fire alarms, each with a small chance of a false alarm."
+  ],
+  [
+   1839.93,
+   1842.83,
+   "What is the chance that at least one goes off?"
+  ],
+  [
+   1842.83,
+   1847.69,
+   "Each circle in the picture is the set of samples where one prophet is misled."
+  ],
+  [
+   1847.69,
+   1849.58,
+   "We want the area of the union."
+  ],
+  [
+   1850.28,
+   1854.66,
+   "The union bound: the area of the union is at most the sum of the areas."
+  ],
+  [
+   1854.66,
+   1860.04,
+   "Overlaps are counted twice in the sum, so the sum can only be too big, never too small."
+  ],
+  [
+   1860.04,
+   1864.36,
+   "That is safe, because we want an upper bound on the chance of trouble."
+  ],
+  [
+   1865.06,
+   1873.59,
+   "A quick number: three alarms, each with a two percent chance of misfiring, give at most a six percent chance that at least one misfires."
+  ],
+  [
+   1873.59,
+   1878.48,
+   "The union bound does not need independence, which is exactly why it is useful."
+  ],
+  [
+   1879.18,
+   1890.18,
+   "In symbols: the probability that some prophet is off by more than t is at most the sum, over the m prophets, of the probability that prophet number i is off by more than t."
+  ],
+  [
+   1890.18,
+   1893.12,
+   "The big sigma is a sum from i equals one to m."
+  ],
+  [
+   1893.82,
+   1899.02,
+   "Apply Hoeffding to each term: each is at most two e to the minus two n t squared."
+  ],
+  [
+   1899.02,
+   1909.21,
+   "Adding m identical terms gives two m times e to the minus two n t squared: the chance that any of our m prophets misleads us, just m times bigger than for one."
+  ],
+  [
+   1909.91,
+   1910.54,
+   "Part four."
+  ],
+  [
+   1910.54,
+   1915.79,
+   "From part one, failure forces some prophet to be off by more than epsilon over two."
+  ],
+  [
+   1915.79,
+   1922.87,
+   "So the probability of failure is at most the probability that some prophet is off by more than epsilon over two."
+  ],
+  [
+   1923.57,
+   1932.71,
+   "From part three, with t equal to epsilon over two, this is at most two m times e to the minus two n times epsilon over two, squared."
+  ],
+  [
+   1933.41,
+   1938.99,
+   "Simplify the exponent: epsilon over two, squared, is epsilon squared over four."
+  ],
+  [
+   1938.99,
+   1942.16,
+   "Times two n gives n epsilon squared over two."
+  ],
+  [
+   1942.16,
+   1948.65,
+   "So the failure probability is at most two m times e to the minus n epsilon squared over two."
+  ],
+  [
+   1949.35,
+   1950.91,
+   "Check with our numbers."
+  ],
+  [
+   1950.91,
+   1963.74,
+   "Ten prophets, epsilon zero point one, n equal to one thousand one hundred ninety-nine: twenty times e to the minus five point nine nine five, which is about zero point zero four nine eight."
+  ],
+  [
+   1963.74,
+   1967.88,
+   "Just under zero point zero five, exactly the delta we wanted."
+  ],
+  [
+   1968.58,
+   1969.28,
+   "Part five."
+  ],
+  [
+   1969.28,
+   1978.87,
+   "We want the failure probability to be at most delta, our budget: two m times e to the minus n epsilon squared over two is at most delta."
+  ],
+  [
+   1978.87,
+   1981.83,
+   "Now solve for n, one small step at a time."
+  ],
+  [
+   1982.53,
+   1985.2,
+   "Step one: divide both sides by two m."
+  ],
+  [
+   1985.2,
+   1990.18,
+   "It is a positive number, so the inequality does not change direction."
+  ],
+  [
+   1990.88,
+   1993.75,
+   "Step two: take the natural log of both sides."
+  ],
+  [
+   1993.75,
+   1997.13,
+   "The log of e to the something is just that something."
+  ],
+  [
+   1997.13,
+   2000.82,
+   "The log is an increasing function, so the direction stays."
+  ],
+  [
+   2001.52,
+   2004.68,
+   "Step three: multiply both sides by minus one."
+  ],
+  [
+   2004.68,
+   2008.48,
+   "Multiplying by a negative number flips the inequality."
+  ],
+  [
+   2008.48,
+   2013.33,
+   "And minus the log of delta over two m is the log of two m over delta."
+  ],
+  [
+   2014.03,
+   2018.37,
+   "Step four: multiply both sides by two over epsilon squared."
+  ],
+  [
+   2018.37,
+   2020.5,
+   "That is positive, so no flip."
+  ],
+  [
+   2020.5,
+   2029.11,
+   "And here is the formula of the lecture: n at least two times the log of two m over delta, divided by epsilon squared."
+  ],
+  [
+   2029.11,
+   2029.63,
+   "Proved."
+  ],
+  [
+   2030.33,
+   2031.98,
+   "The proof in one picture."
+  ],
+  [
+   2031.98,
+   2036.49,
+   "ERM fails only if some prophet is off by more than epsilon over two."
+  ],
+  [
+   2036.49,
+   2040.59,
+   "Hoeffding bounds one prophet; the union bound multiplies by m."
+  ],
+  [
+   2040.59,
+   2043.04,
+   "Demand at most delta and solve for n."
+  ],
+  [
+   2043.04,
+   2056.28,
+   "Check: n equal to one thousand one hundred ninety-nine gives zero point zero four nine eight, below delta; one thousand one hundred ninety-eight gives zero point zero five zero zero seven, just above."
+  ],
+  [
+   2056.28,
+   2060.52,
+   "So one thousand one hundred ninety-nine is the smallest integer."
+  ],
+  [
+   2061.22,
+   2062.17,
+   "Pause and think."
+  ],
+  [
+   2062.17,
+   2065.84,
+   "In the proof of the PAC bound, why do we need the union bound?"
+  ],
+  [
+   2065.84,
+   2069.04,
+   "Is it because Hoeffding only works for n equal to one?"
+  ],
+  [
+   2069.04,
+   2073.02,
+   "Because ERM picks from m prophets, so any of them might mislead us?"
+  ],
+  [
+   2073.02,
+   2075.45,
+   "Because the prophets must be independent?"
+  ],
+  [
+   2075.45,
+   2077.64,
+   "Or because it removes the factor two?"
+  ],
+  [
+   2077.64,
+   2079.89,
+   "Pause the video if you need more time."
+  ],
+  [
+   2084.89,
+   2085.9,
+   "The answer is B."
+  ],
+  [
+   2085.9,
+   2089.87,
+   "Hoeffding bounds the chance that one fixed prophet misleads us."
+  ],
+  [
+   2089.87,
+   2095.74,
+   "But ERM chooses among m prophets, so we must control the chance that any of them misleads us."
+  ],
+  [
+   2095.74,
+   2099.65,
+   "The union bound adds the m chances, even without independence."
+  ],
+  [
+   2099.65,
+   2104.38,
+   "That is where the factor m comes from, and it ends up inside the logarithm."
+  ],
+  [
+   2105.08,
+   2106.94,
+   "A definition from the lecture."
+  ],
+  [
+   2106.94,
+   2116.85,
+   "A class H is PAC learnable if, for every epsilon and every delta greater than zero, some number of matches n guarantees PAC learning, for any data distribution."
+  ],
+  [
+   2116.85,
+   2122.55,
+   "What we just proved shows that every finite class is PAC learnable: take n from the formula."
+  ],
+  [
+   2122.55,
+   2128.93,
+   "What about infinite classes, like a threshold on a temperature, with one prophet for every real number?"
+  ],
+  [
+   2128.93,
+   2133.52,
+   "Counting prophets fails there; in a few videos the VC dimension solves it."
+  ],
+  [
+   2134.22,
+   2138.53,
+   "The recitation writes this formally, as agnostic PAC learnability."
+  ],
+  [
+   2138.53,
+   2160.28,
+   "For every epsilon and delta, and every distribution D over inputs and labels, when the algorithm runs on at least m H of epsilon and delta independent examples, it returns a hypothesis h such that, with probability at least one minus delta over the sample, the true risk of h is at most the best true risk in the class, plus epsilon."
+  ],
+  [
+   2160.28,
+   2165.64,
+   "The best function becomes approximately, and one hundred percent becomes probably."
+  ],
+  [
+   2165.64,
+   2168.44,
+   "Exactly our earlier definition, in symbols."
+  ],
+  [
+   2169.14,
+   2169.84,
+   "Two cases."
+  ],
+  [
+   2169.84,
+   2178.51,
+   "Realizable: the true prophet is inside the class, some hypothesis never errs, and about one over epsilon examples are enough."
+  ],
+  [
+   2178.51,
+   2184.68,
+   "Agnostic: we assume nothing; the truth may be outside the class, and labels may be noisy."
+  ],
+  [
+   2184.68,
+   2187.59,
+   "That needs about one over epsilon squared."
+  ],
+  [
+   2187.59,
+   2196.12,
+   "The recitation's theorem is the bound we proved, written with the size of H, for any loss with values between zero and one."
+  ],
+  [
+   2196.12,
+   2199.52,
+   "Recitation two, slides three and four, repeat it."
+  ],
+  [
+   2199.52,
+   2204.38,
+   "A larger epsilon or delta asks for less, so fewer examples are needed."
+  ],
+  [
+   2205.08,
+   2206.47,
+   "The practical side."
+  ],
+  [
+   2206.47,
+   2210.44,
+   "We split data into training, validation and test sets."
+  ],
+  [
+   2210.44,
+   2214.93,
+   "Training is for ERM: choose the best hypothesis of the class."
+  ],
+  [
+   2214.93,
+   2219.49,
+   "The test set estimates the true risk of the chosen hypothesis."
+  ],
+  [
+   2219.49,
+   2235.15,
+   "The validation set matters with several hypothesis classes, say doctors from Israel, France and the USA: training picks each class's champion, validation picks among the champions, and the test is the final touch."
+  ],
+  [
+   2235.15,
+   2237.07,
+   "The sets must not overlap."
+  ],
+  [
+   2237.07,
+   2241.7,
+   "Typical splits: eighty, ten, ten, or seventy, fifteen, fifteen."
+  ],
+  [
+   2242.4,
+   2244.18,
+   "Why is the test set honest?"
+  ],
+  [
+   2244.18,
+   2249.04,
+   "On the training set we picked the best performer, so luck was on our side."
+  ],
+  [
+   2249.04,
+   2257.98,
+   "On new matches that luck need not repeat, so the test error is close to the true risk, but only if we use the test set once, at the end."
+  ],
+  [
+   2257.98,
+   2259.83,
+   "Tuning on it overfits to it."
+  ],
+  [
+   2259.83,
+   2267.45,
+   "With a single class, no validation set is needed; hyperparameters like lambda or k are chosen on the validation set."
+  ],
+  [
+   2267.45,
+   2275.87,
+   "Important for the exam: The lecturer's Moed A, question three c, asks for the train, validation and test procedure for choosing lambda."
+  ],
+  [
+   2275.87,
+   2279.82,
+   "An older exam asks for two causes of test-set contamination."
+  ],
+  [
+   2280.52,
+   2283.11,
+   "The lecture ends with the doctor analogy."
+  ],
+  [
+   2283.11,
+   2287.79,
+   "Test candidates on enough cases: being right once or twice proves nothing."
+  ],
+  [
+   2287.79,
+   2292.35,
+   "The more doctors you consider, the more likely one looks best by chance."
+  ],
+  [
+   2292.35,
+   2295.96,
+   "Ask who is not much worse than the best: that is epsilon."
+  ],
+  [
+   2295.96,
+   2299.88,
+   "The guarantee holds only with some probability: that is delta."
+  ],
+  [
+   2299.88,
+   2305.7,
+   "And better still, choose a good set of professionals in the first place: the inductive bias."
+  ],
+  [
+   2305.7,
+   2308.74,
+   "Every idea of this lecture is in this one slide."
+  ],
+  [
+   2309.44,
+   2311.05,
+   "The lecture's checklist."
+  ],
+  [
+   2311.05,
+   2316.13,
+   "Define true and empirical risk, ERM, the generalization gap and overfitting."
+  ],
+  [
+   2316.13,
+   2323.22,
+   "Compute the chance that ERM picks the better of two prophets, and the bias and estimation error of a pool."
+  ],
+  [
+   2323.22,
+   2329.11,
+   "State PAC, compute n from the formula, and derive it with Hoeffding and the union bound."
+  ],
+  [
+   2329.11,
+   2333.59,
+   "Explain inductive bias, and use training, validation and test sets."
+  ],
+  [
+   2333.59,
+   2341.88,
+   "The last slide asks what comes next: how to design models, and how to compute ERM efficiently with infinitely many prophets."
+  ],
+  [
+   2341.88,
+   2344.02,
+   "That second one is optimization."
+  ],
+  [
+   2344.72,
+   2353.87,
+   "Practice with an older exam, 2022 Moed B, question two: the agnostic PAC definition and five true or false claims."
+  ],
+  [
+   2353.87,
+   2356.76,
+   "One: it assumes a realizable target."
+  ],
+  [
+   2356.76,
+   2357.24,
+   "False."
+  ],
+  [
+   2357.24,
+   2361.97,
+   "Two: the needed sample size increases as epsilon increases."
+  ],
+  [
+   2361.97,
+   2364.7,
+   "False; a larger epsilon is easier."
+  ],
+  [
+   2364.7,
+   2367.83,
+   "Three: it decreases as delta increases."
+  ],
+  [
+   2367.83,
+   2368.23,
+   "True."
+  ],
+  [
+   2368.23,
+   2372.08,
+   "Four: agnostic PAC needs fewer samples than PAC."
+  ],
+  [
+   2372.08,
+   2373.05,
+   "False; more."
+  ],
+  [
+   2373.05,
+   2375.05,
+   "Five: it can model noise."
+  ],
+  [
+   2375.05,
+   2375.45,
+   "True."
+  ],
+  [
+   2375.45,
+   2386.36,
+   "Also, 2024 Moed B asks for an assumption of agnostic PAC that rarely holds in practice: independent samples from one fixed distribution."
+  ],
+  [
+   2387.06,
+   2388.11,
+   "Common mix-ups."
+  ],
+  [
+   2388.11,
+   2393.89,
+   "Bias is not the error of the selected model: it is the best true risk in the class."
+  ],
+  [
+   2393.89,
+   2397.17,
+   "Low empirical risk does not mean low true risk."
+  ],
+  [
+   2397.17,
+   2402.81,
+   "A small class has high bias and low estimation error; a large class the opposite."
+  ],
+  [
+   2402.81,
+   2406.23,
+   "Epsilon is the approximately, delta the probably."
+  ],
+  [
+   2406.23,
+   2411.45,
+   "The bound is sufficient, not necessary; fractions, natural log, round n up."
+  ],
+  [
+   2411.45,
+   2416.26,
+   "Class size sits inside the log, cheap; epsilon is squared, expensive."
+  ],
+  [
+   2416.26,
+   2421.0,
+   "Hoeffding is for one fixed prophet; the union bound lifts it to all."
+  ],
+  [
+   2421.7,
+   2422.25,
+   "Summary."
+  ],
+  [
+   2422.25,
+   2427.06,
+   "The true risk of the ERM choice is the bias plus the estimation error."
+  ],
+  [
+   2427.06,
+   2432.83,
+   "The generalization gap is true minus empirical risk, and overfitting is a large gap."
+  ],
+  [
+   2432.83,
+   2435.99,
+   "Inductive bias is choosing a good small class."
+  ],
+  [
+   2435.99,
+   2442.99,
+   "PAC: with probability at least one minus delta, the selected hypothesis is within epsilon of the best."
+  ],
+  [
+   2442.99,
+   2452.4,
+   "For m prophets, n at least two log of two m over delta, divided by epsilon squared, is enough, proved with Hoeffding and the union bound."
+  ],
+  [
+   2452.4,
+   2458.59,
+   "Training picks the hypothesis, validation the class, and the test estimates the risk once."
+  ],
+  [
+   2458.59,
+   2460.03,
+   "Next: a math toolkit."
+  ],
+  [
+   2460.73,
+   2463.47,
+   "Answer from memory before video three."
+  ],
+  [
+   2463.47,
+   2466.22,
+   "One: define bias and estimation error."
+  ],
+  [
+   2466.22,
+   2468.46,
+   "Which gets larger when H grows?"
+  ],
+  [
+   2468.46,
+   2477.34,
+   "A pool has true risks zero point two, zero point three and zero point five, and ERM selects zero point five: what are they?"
+  ],
+  [
+   2477.34,
+   2486.44,
+   "Two: write the PAC bound, say which of m, epsilon and delta is squared, and where the factor m and epsilon over two come from."
+  ],
+  [
+   2486.44,
+   2491.28,
+   "Three: what are the jobs of the training, validation and test sets?"
+  ],
+  [
+   2491.28,
+   2492.65,
+   "See you next video."
+  ]
+ ],
+ "file": "videos/v02-erm-bias-pac.mp4",
+ "captions": "videos/v02-erm-bias-pac.vtt",
+ "questions": [
+  {
+   "q": "A pool of prophets has true risks 0.1, 0.2, 0.3 and 0.4. ERM selects the prophet with true risk 0.3. What are the bias and the estimation error?",
+   "options": [
+    "bias 0.3, estimation error 0",
+    "bias 0.1, estimation error 0.2",
+    "bias 0.1, estimation error 0.3",
+    "bias 0.2, estimation error 0.1"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "Bias = the best true risk in the pool = 0.1. Estimation error = selected minus best = 0.3 - 0.1 = 0.2. Check: 0.1 + 0.2 = 0.3."
+  },
+  {
+   "q": "What is the generalization gap of a hypothesis h?",
+   "options": [
+    "empirical risk minus true risk",
+    "true risk minus empirical risk",
+    "true risk of h minus true risk of h*",
+    "the size of H divided by n"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "Gap = true risk - empirical risk. Overfitting means ERM selected a hypothesis with a large gap. (Option C is the estimation error.)"
+  },
+  {
+   "q": "Which statement about the hypothesis class H is correct?",
+   "options": [
+    "A small H has low bias and high estimation error",
+    "A large H has low bias and high estimation error",
+    "A large H has high bias and low estimation error",
+    "The size of H does not affect either"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "A large class contains better candidates (low bias) but ERM is more likely to pick a lucky one (high estimation error). A small class is the opposite: high bias, low estimation error."
+  },
+  {
+   "q": "Two prophets: h1 errs 10% of the time and h2 errs 15%. One game, ties broken by a fair coin, epsilon = 0.02. What is the probability that ERM fails (chooses h2)?",
+   "options": [
+    "8.5%",
+    "39%",
+    "47.5%",
+    "78%"
+   ],
+   "answer": 2,
+   "exam": true,
+   "explain": "h2 is chosen when h2 is clearly better (0.1 x 0.85 = 0.085) or on a tied game (0.78) with the coin choosing h2 (half = 0.39). Total 0.085 + 0.39 = 0.475. (The lecture slide 21.)"
+  },
+  {
+   "q": "In \"probably approximately correct\", which parameter controls \"approximately\" and which controls \"probably\"?",
+   "options": [
+    "delta is approximately, epsilon is probably",
+    "epsilon is approximately, delta is probably",
+    "both are approximately",
+    "n controls both"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "Epsilon: how close the true risk must be to the best in the class. Delta: the allowed probability of failing. Success with probability at least 1 - delta."
+  },
+  {
+   "open": true,
+   "exam": true,
+   "q": "Explain the bias-variance trade-off in terms of the size of the hypothesis class, and say what happens to each part when we add more training data.",
+   "explain": "A small class has high bias (the best hypothesis is far from the truth) but low estimation error (variance): underfitting. A large class has low bias but high estimation error: ERM may pick a hypothesis that is lucky on the sample, overfitting. The error of the selected model is bias + estimation error, so we look for a class in between (inductive bias). More training data reduces the estimation error (less luck), and does not change the bias, which depends only on the class. (Like 2026 Moed A, Q3b, and the older 2022 Moed B bias-variance questions.)"
+  },
+  {
+   "q": "Using n >= 2 log(2m/delta) / epsilon^2, how many examples for m = 10, epsilon = 0.1, delta = 0.05?",
+   "options": [
+    "120",
+    "600",
+    "1199",
+    "4794"
+   ],
+   "answer": 2,
+   "exam": true,
+   "explain": "2m/delta = 20/0.05 = 400, natural log 5.9915, times 2 = 11.983, divided by 0.01 = 1198.3. Round UP: 1199. (4794 is what you get for epsilon = 0.05.)"
+  },
+  {
+   "q": "With everything else fixed, you halve epsilon. By what factor does the PAC bound on n grow?",
+   "options": [
+    "2",
+    "4",
+    "2 log 2",
+    "it does not change"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "epsilon appears squared in the denominator, so halving it multiplies n by 2 squared = 4. (Slide 23: epsilon 0.1 to 0.05 gives 1199 to 4794.)"
+  },
+  {
+   "q": "In the proof, why do we use epsilon/2 as the deviation t?",
+   "options": [
+    "Hoeffding only works for t = epsilon/2",
+    "ERM can fail when the chosen prophet and the best prophet are each off by more than epsilon/2 in opposite directions; together they make epsilon",
+    "To make the bound smaller",
+    "Because delta = epsilon/2"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "If both h_bad and h* are within epsilon/2 of their true risks, then L_emp(h_bad) > L_emp(h*) and ERM cannot choose h_bad. So failure needs at least one prophet off by more than epsilon/2."
+  },
+  {
+   "q": "What does Hoeffding's inequality bound?",
+   "options": [
+    "The probability that ANY of m prophets misleads us",
+    "The probability that ONE fixed prophet's empirical risk is off by more than t from its true risk",
+    "The number of prophets",
+    "The estimation error directly"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "For one prophet fixed before seeing the data and n independent matches: P(|L_emp - L_true| > t) <= 2 e^(-2 n t^2). The union bound then handles all m prophets."
+  },
+  {
+   "q": "Agnostic PAC compared with realizable PAC, for the same epsilon and delta:",
+   "options": [
+    "needs fewer samples",
+    "needs more samples (about 1/epsilon squared instead of 1/epsilon)",
+    "needs the same number",
+    "cannot be defined for finite classes"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "(Like the 2022 Moed B Q2 true/false list.) Agnostic PAC makes no assumption that the truth is in H, and the needed sample size is larger."
+  },
+  {
+   "q": "Which data set may be used to choose the hyperparameter lambda?",
+   "options": [
+    "The training set only",
+    "The validation set",
+    "The test set",
+    "Any of them, it does not matter"
+   ],
+   "answer": 1,
+   "exam": true,
+   "explain": "Train models for each lambda on the training set, choose lambda by the validation error, and look at the test set once at the end. (Like 2026 Moed A, Q3c.)"
+  },
+  {
+   "open": true,
+   "exam": true,
+   "q": "Derive the PAC sample-size bound for a finite class: write the failure probability bound from Hoeffding and the union bound, and solve for n.",
+   "explain": "ERM fails only if some prophet has |L_emp - L_true| > epsilon/2 (if h_bad and h* are both within epsilon/2, then L_emp(h_bad) >= L_true(h_bad) - epsilon/2 > L_true(h*) + epsilon/2 >= L_emp(h*), so h_bad is not chosen). Hoeffding for one prophet: P <= 2 e^(-2 n t^2); with t = epsilon/2 this is 2 e^(-n epsilon^2 / 2). Union bound over the m prophets: P(failure) <= 2m e^(-n epsilon^2 / 2). Demand <= delta: e^(-n epsilon^2/2) <= delta/(2m); take the log: -n epsilon^2/2 <= log(delta/2m); multiply by -1 (flip): n epsilon^2/2 >= log(2m/delta); so n >= 2 log(2m/delta)/epsilon^2. (Lecture 1 appendix, slides 36-41; listed in the \"what you should be able to do\" slide.)"
+  },
+  {
+   "open": true,
+   "exam": true,
+   "q": "Describe a procedure for choosing the best of several hypothesis classes (or the best lambda) and estimating its true risk, saying which data set is used at each step and why the test set is used only once.",
+   "explain": "Split the data into disjoint train, validation and test sets. For each candidate class or lambda, run ERM on the training set to get a champion. Evaluate all champions on the validation set and pick the best one. (Optionally retrain on train + validation.) Finally evaluate the chosen model once on the test set to estimate its true risk. The test set is used once because every choice made by looking at it would add overfitting to the test set, and the estimate would no longer be honest. (Like 2026 Moed A, Q3c, and the 2024 Moed B Q2 test-set contamination question.)"
+  }
+ ],
+ "cheatsheet": [
+  "Example (x, y) ~ D. Hypothesis h, class H. True risk L_true(h) = P[h(x) != y] over D (unknown). Empirical risk L_emp(h) = (1/n) sum 1[h(x_i) != y_i].",
+  "h* = argmin_H L_true (best in the class, not computable). h_ERM = argmin_H L_emp (what we compute).",
+  "Bias (approximation error) = L_true(h*). Estimation error = L_true(h_ERM) - L_true(h*). So L_true(h_ERM) = bias + estimation error.",
+  "Generalization gap = L_true - L_emp. Overfitting = large gap. More prophets or fewer examples: more overfitting.",
+  "Small H: high bias, low estimation error (underfitting). Large H: low bias, high estimation error (overfitting). Variance ~ estimation error.",
+  "PAC: with probability at least 1 - delta, L_true(h_ERM) <= L_true(h*) + epsilon. Epsilon = approximately, delta = probably. Use fractions.",
+  "PAC bound, finite H with m hypotheses: n >= 2 log(2m/delta) / epsilon^2 (natural log, fractions, round UP). m and delta sit inside the log (cheap); epsilon is squared (half the epsilon = 4 times the data). Sufficient, not necessary. Realizable: n >= log(m/delta) / epsilon.",
+  "Numbers: m=10, eps=0.1, delta=0.05 -> 1199; m=1000 -> 2120; eps=0.05 -> 4794; delta=0.01 -> 1521. Exercise: |H|=100, eps=0.05, delta=0.01 -> 7923; |H|=200 -> 8478.",
+  "Proof 1: if h_bad (true risk > L(h*) + eps) is chosen, some prophet is off by more than eps/2 (else L_emp(h_bad) > L_emp(h*)).",
+  "Proof 2: Hoeffding, ONE prophet: P(|L_emp - L_true| > t) <= 2 e^(-2 n t^2). Union bound, m prophets: <= 2m e^(-2 n t^2). With t = eps/2: P(fail) <= 2m e^(-n eps^2 / 2).",
+  "Proof 3: 2m e^(-n eps^2/2) <= delta -> e^(...) <= delta/2m -> -n eps^2/2 <= log(delta/2m) -> n eps^2/2 >= log(2m/delta) (multiply by -1 flips) -> n >= 2 log(2m/delta)/eps^2.",
+  "PAC learnable: for every eps, delta there is n for any D. Every finite class is. Agnostic PAC: L_D(h) <= min L_D(h') + eps w.p. >= 1 - delta, no assumption on the truth; larger eps or delta need fewer samples.",
+  "Train: ERM inside a class. Validation: choose among classes / hyperparameters. Test: estimate the risk ONCE at the end. Never tune on the test set. Splits like 80-10-10.",
+  "Ties in ERM: fair coin. 1 game, true prophet vs 30% error, epsilon 0.1: failure = 0.7 x 0.5 = 0.35."
+ ],
+ "exam_focus": [
+  "Bias (approximation error) and estimation error: define both, compute them from a list of true risks, and know that selected risk = bias + estimation error.",
+  "The bias-variance trade-off with the size of the class: which side underfits, which overfits, and what more data changes (estimation error only). Generalization gap and overfitting: how they depend on the number of prophets and examples.",
+  "PAC in words and as a probability statement (epsilon = how close, delta = how often we fail); computing a failure probability with a coin on ties.",
+  "Compute n from the PAC bound for given m, epsilon, delta (natural log, fractions, round up), and say how n changes when each of them changes.",
+  "Derive the bound: failure forces a deviation above epsilon/2, Hoeffding for one prophet, union bound over m, then solve for n (watch the sign flip).",
+  "The agnostic PAC definition and true/false statements about it; train, validation and test: the procedure for choosing a hyperparameter, and what test-set contamination is."
+ ],
+ "exam_practice": [
+  "2026 Moed A, Question 3b-c (exams/IML_2026_Moed_A.pdf): which model has high bias and which high variance, and the train/validation/test procedure; official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "2026 Moed A, Question 2c (same file): overfitting when K or the depth changes; official answer in the Answer file.",
+  "Older exam (no official solution; our answers are in notes/exams_older.md): 2022 Moed B, Question 4 (bulls-eye diagrams of bias and variance) and Question 5 (effect of regularisation, k, pruning on bias and variance), file exams/67577_2022_2_2_1.pdf.",
+  "Older exam: 2019 Moed B, Question 6 (training loss much lower than validation loss: which statement about approximation and estimation error is true; answer b), file exams/67577_2019_2_2_1.pdf.",
+  "2026 Moed A, Question 3c (exams/IML_2026_Moed_A.pdf): propose a structured train/validation/test procedure for choosing lambda; official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "Older exam (no official solution; our answers are in notes/exams_older.md): 2022 Moed B, Question 2 (agnostic PAC definition, five true/false claims; answer F, F, T, F, T), file exams/67577_2022_2_2_1.pdf.",
+  "Older exam: 2024 Moed B, Question 2 (ML in practice: test-set contamination, normalisation fitted on the training set, tuning on validation) and Question 3 (an assumption of agnostic PAC that rarely holds), file exams/67577_2024_2_2_1.pdf.",
+  "Older exam: 2018 Moed A, Question 3 (PAC learning from averaged distributions, answer C) and Question 9 (existence of a class with an always-optimal algorithm, answer D), file exams/67577_2018_2_1_1.pdf."
+ ],
+ "recitation_practice": [
+  "Recitation 1, slide 23: compute the true-risk table, the bias, f_ERM and the estimation error for H and for H' = {f1, f2, f3}; discuss the tie (answers: bias 0.25, estimation error 0.125; for H' either 0 or 0.375).",
+  "Exercise 1, scenarios 3 and 4: run 500 prophets with 10 and with 1000 training games, and explain the change in the generalization gap.",
+  "Exercise 1, scenarios 5 and 6: the class-size by number-of-games table and the two-class histograms of estimation error.",
+  "Lecture 1, slide 16: true risks 0.1, 0.2, 0.3, 0.4, selected 0.2: find the bias and the estimation error (answer 0.1 and 0.1).",
+  "Lecture 1 appendix (slides 36-41): rewrite the five-part derivation of the PAC bound from memory, including the epsilon/2 argument of Part 1.",
+  "Exercise 1, PAC analysis: compute n for |H| = 100 and |H| = 200 (epsilon 0.05, delta 0.01: 7923 and 8478) and plot n against epsilon and against delta (log axis).",
+  "Recitation 1, slides 26-27 (and Recitation 2, slides 3-4): state agnostic PAC learnability and Theorem 2.1, and say what changes in the realizable case.",
+  "Lecture 1, slide 23: recompute n for m = 1000, then epsilon = 0.05, then delta = 0.01 (2120, 4794, 1521)."
+ ],
+ "flashcards": [
+  {
+   "front": "True risk L_true(h)?",
+   "back": "The probability of a mistake on a fresh example from D (the average loss over the whole distribution). Usually unknown.",
+   "exam": false
+  },
+  {
+   "front": "Empirical risk L_emp(h)?",
+   "back": "The fraction of mistakes on our n training examples: (1/n) sum of 1[h(x_i) != y_i]. An estimate of the true risk.",
+   "exam": false
+  },
+  {
+   "front": "h* versus h_ERM?",
+   "back": "h* = best in H by TRUE risk (not computable). h_ERM = best in H by EMPIRICAL risk (what ERM returns).",
+   "exam": true
+  },
+  {
+   "front": "Bias (approximation error)?",
+   "back": "The true risk of the best hypothesis in H: L_true(h*). Depends only on the class.",
+   "exam": true
+  },
+  {
+   "front": "Estimation error?",
+   "back": "L_true(h_ERM) - L_true(h*): how much worse the ERM choice is than the best in H. Depends on the sample.",
+   "exam": true
+  },
+  {
+   "front": "Decompose the true risk of the ERM choice.",
+   "back": "L_true(h_ERM) = bias + estimation error.",
+   "exam": true
+  },
+  {
+   "front": "Generalization gap and overfitting?",
+   "back": "Gap = true risk - empirical risk. Overfitting = ERM chose a hypothesis with a large gap (looks good on the sample, poor in reality).",
+   "exam": true
+  },
+  {
+   "front": "Small class H versus large class H?",
+   "back": "Small: high bias, low estimation error (underfit). Large: low bias, high estimation error (overfit).",
+   "exam": true
+  },
+  {
+   "front": "What is inductive bias?",
+   "back": "Choosing in advance a good hypothesis class: small, yet containing something close to the truth (e.g. linear for linear data, CNN for images).",
+   "exam": false
+  },
+  {
+   "front": "When does ERM fail (in PAC terms)?",
+   "back": "When it selects a hypothesis with true risk more than epsilon above the best in H.",
+   "exam": true
+  },
+  {
+   "front": "What does PAC mean?",
+   "back": "With probability at least 1 - delta (probably), the true risk of the output is at most epsilon above the best in H (approximately correct).",
+   "exam": true
+  },
+  {
+   "front": "PAC sample-size bound for a finite class of m prophets?",
+   "back": "n >= 2 log(2m/delta) / epsilon^2 (natural log; epsilon and delta as fractions; round up).",
+   "exam": true
+  },
+  {
+   "front": "Which of m, epsilon, delta are inside the log, which is squared?",
+   "back": "m and delta are inside the log (cheap). epsilon is squared in the denominator (expensive: half epsilon = 4 times n).",
+   "exam": true
+  },
+  {
+   "front": "Is the PAC bound necessary?",
+   "back": "No: it is sufficient for EVERY distribution. For a given D fewer examples may do.",
+   "exam": false
+  },
+  {
+   "front": "Proof Part 1: when does ERM fail?",
+   "back": "Only if some prophet has |L_emp - L_true| > epsilon/2. Otherwise L_emp(h_bad) > L_emp(h*) and h_bad is not chosen.",
+   "exam": true
+  },
+  {
+   "front": "Hoeffding's inequality (one prophet)?",
+   "back": "P(|L_emp(h) - L_true(h)| > t) <= 2 e^(-2 n t^2) for one fixed h and n i.i.d. examples with loss in [0, 1].",
+   "exam": true
+  },
+  {
+   "front": "Union bound?",
+   "back": "P(any of m events) <= sum of their probabilities. Gives P(some prophet misleads) <= 2m e^(-2 n t^2).",
+   "exam": true
+  },
+  {
+   "front": "P(failure) bound after substituting t = epsilon/2?",
+   "back": "2m e^(-n epsilon^2 / 2). Set it <= delta and solve for n.",
+   "exam": false
+  },
+  {
+   "front": "PAC learnable?",
+   "back": "For every epsilon, delta > 0 there is an n that gives PAC learning for any distribution. Every finite class is PAC learnable.",
+   "exam": true
+  },
+  {
+   "front": "Agnostic PAC definition?",
+   "back": "With probability >= 1 - delta over n >= m_H(eps, delta) examples: L_D(h) <= min over H of L_D + epsilon. No assumption that the truth is in H.",
+   "exam": true
+  },
+  {
+   "front": "Agnostic vs realizable sample size?",
+   "back": "Agnostic needs more: about 1/epsilon squared versus 1/epsilon. Larger epsilon or delta need fewer samples.",
+   "exam": true
+  },
+  {
+   "front": "Roles of train, validation, test?",
+   "back": "Train: ERM inside a class. Validation: choose among classes or hyperparameters. Test: estimate the true risk once at the end; never tune on it.",
+   "exam": true
+  },
+  {
+   "front": "Name two causes of test-set contamination.",
+   "back": "Fitting preprocessing (normalisation, imputation) on all data including test; tuning or choosing models by test performance; duplicates shared between train and test.",
+   "exam": true
+  }
+ ]
+}

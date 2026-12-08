@@ -1,0 +1,1268 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.878
+Welcome back.
+
+00:00:00.878 --> 00:00:05.877
+This is video five D of the course Introduction to Communication Networks.
+
+00:00:05.877 --> 00:00:09.862
+It is a different kind of video: a problem-solving session.
+
+00:00:09.862 --> 00:00:11.416
+There is no new theory.
+
+00:00:11.416 --> 00:00:21.683
+We take nine calculation problems on probability, ALOHA and CSMA slash CD, from the recitations and from past exams, and we solve each one step by step.
+
+00:00:21.683 --> 00:00:25.128
+This is the video to watch with a pen in your hand.
+
+00:00:26.128 --> 00:00:28.552
+Exam calculation questions look scary.
+
+00:00:28.552 --> 00:00:33.144
+There is a long story, there are many symbols, and the clock is ticking.
+
+00:00:33.144 --> 00:00:36.460
+But underneath, there are only about eight patterns.
+
+00:00:36.460 --> 00:00:40.606
+Today we practise them on nine problems, from easy to exam level.
+
+00:00:40.606 --> 00:00:45.899
+Your skill is to recognise the pattern, write the formula, and plug in the numbers.
+
+00:00:45.899 --> 00:00:50.172
+Remember our running story: your laptop opens a web page over WiFi.
+
+00:00:50.172 --> 00:00:55.402
+Before your frame even reaches the access point, it has to win the shared channel.
+
+00:00:55.402 --> 00:00:58.336
+These calculations measure how well that goes.
+
+00:00:59.036 --> 00:00:59.934
+Where are we?
+
+00:00:59.934 --> 00:01:04.560
+We are still on the link layer, in the part about sharing one wire.
+
+00:01:04.560 --> 00:01:09.878
+Video five C covered error detection: how a receiver notices a damaged frame.
+
+00:01:09.878 --> 00:01:15.678
+This video is calculation practice for everything in videos four, five A and five B.
+
+00:01:15.678 --> 00:01:18.786
+The next video, video six, is about switches.
+
+00:01:18.786 --> 00:01:30.940
+One promise: the problems solved in videos four, five A and five B, such as the two-network example, the sensors and cameras, and the minimum frame size, are not repeated here.
+
+00:01:30.940 --> 00:01:32.804
+Every problem today is new.
+
+00:01:33.504 --> 00:01:34.884
+First, what you need.
+
+00:01:34.884 --> 00:01:38.433
+From video four, the probability toolkit in six lines.
+
+00:01:38.433 --> 00:01:43.296
+Not A is one minus A, and at least one means one minus the chance of none.
+
+00:01:43.296 --> 00:01:45.136
+Independent events multiply.
+
+00:01:45.136 --> 00:01:49.277
+Total probability splits into cases, and Bayes turns it around.
+
+00:01:49.277 --> 00:02:00.120
+For a geometric process, with success probability P per try, the expected number of tries is one over P, and the expected number of failures is one over P minus one.
+
+00:02:00.120 --> 00:02:07.809
+And the expected time is the expected number of failures times the time of one failure, plus the time of the success.
+
+00:02:07.809 --> 00:02:09.650
+Keep this last line in mind.
+
+00:02:09.650 --> 00:02:11.424
+It appears in problem nine.
+
+00:02:12.124 --> 00:02:14.490
+And from videos five A and five B.
+
+00:02:14.490 --> 00:02:19.084
+Slotted ALOHA success is N p times one minus p to the N minus one.
+
+00:02:19.084 --> 00:02:24.025
+Pure ALOHA doubles the exponent, because the window is two frame times.
+
+00:02:24.025 --> 00:02:32.028
+In the Poisson model, with G equal to g times T, slotted is G e to the minus G, and pure is G e to the minus two G.
+
+00:02:32.028 --> 00:02:43.999
+For CSMA slash CD, propagation time is distance over speed, transmission time is length over bandwidth, and the minimum frame is two times propagation time times bandwidth.
+
+00:02:43.999 --> 00:02:52.420
+The goodput is transmission time divided by transmission time plus two propagation times times the expected wasted slots.
+
+00:02:53.120 --> 00:02:57.200
+Dividing by transmission time gives one over one plus two A a.
+
+00:02:57.900 --> 00:03:00.990
+Here is the method we use for every problem.
+
+00:03:00.990 --> 00:03:08.011
+Step one, the model: is it slotted or pure, binomial or Poisson, and in what units is time measured?
+
+00:03:08.011 --> 00:03:16.859
+Step two, the event: say in words exactly what has to happen, for example exactly one station sends, or at least one succeeds.
+
+00:03:16.859 --> 00:03:20.299
+Step three, write the formula with symbols first.
+
+00:03:20.299 --> 00:03:24.934
+Step four, plug in numbers, and keep fractions as long as you can.
+
+00:03:24.934 --> 00:03:36.660
+Step five, a sanity check: a probability must be between zero and one, and a limit case, like p equal to zero or one station only, must give an answer you can predict.
+
+00:03:37.360 --> 00:03:40.414
+In an exam, symbols earn most of the points.
+
+00:03:40.414 --> 00:03:42.496
+Numbers are only for checking.
+
+00:03:43.196 --> 00:03:45.583
+Problem one, from the week seven recap.
+
+00:03:45.583 --> 00:03:51.029
+Four saturated stations attempt independently with probability one quarter in every slot.
+
+00:03:51.029 --> 00:03:54.150
+Saturated means they always have something to send.
+
+00:03:54.150 --> 00:03:59.658
+How likely is it that at least one successful transmission occurs in the next three slots?
+
+00:03:59.658 --> 00:04:03.452
+Take a moment to read it, and think about which model applies.
+
+00:04:04.152 --> 00:04:05.917
+Pause the video and try it.
+
+00:04:05.917 --> 00:04:09.838
+A hint: first find the chance that one single slot succeeds.
+
+00:04:09.838 --> 00:04:13.368
+Then think about what the opposite of at least one is.
+
+00:04:19.368 --> 00:04:20.864
+Step one, the model.
+
+00:04:20.864 --> 00:04:24.755
+This is slotted ALOHA, and each slot is independent.
+
+00:04:24.755 --> 00:04:28.272
+A slot succeeds when exactly one station sends.
+
+00:04:28.972 --> 00:04:34.201
+Step two, the formula for one slot: N p times one minus p to the N minus one.
+
+00:04:34.201 --> 00:04:44.116
+That is four times one quarter times three quarters cubed, which is three quarters cubed: twenty-seven over sixty-four, about zero point four two.
+
+00:04:44.816 --> 00:04:45.577
+Step three.
+
+00:04:45.577 --> 00:04:51.526
+At least one success in three slots is awkward to count directly, so use the opposite.
+
+00:04:51.526 --> 00:05:01.280
+All three slots fail, and the slots are independent, so we multiply: thirty-seven over sixty-four, cubed, is about zero point one nine three.
+
+00:05:01.980 --> 00:05:08.669
+Step four, the answer: one minus zero point one nine three, which is zero point eight zero seven.
+
+00:05:08.669 --> 00:05:16.806
+The sanity check: more slots give more chances, so the answer must be bigger than the single-slot zero point four two.
+
+00:05:16.806 --> 00:05:17.220
+It is.
+
+00:05:17.920 --> 00:05:19.524
+A bonus that exams like.
+
+00:05:19.524 --> 00:05:28.543
+The expected number of slots until the first success is one over S, which is sixty-four over twenty-seven, about two point three seven.
+
+00:05:28.543 --> 00:05:33.487
+So the expected number of failed slots before it is one point three seven.
+
+00:05:33.487 --> 00:05:36.160
+Tries, and failures: do not mix them up.
+
+00:05:36.860 --> 00:05:38.147
+Here is the picture.
+
+00:05:38.147 --> 00:05:42.139
+Each slot fails with probability thirty-seven over sixty-four.
+
+00:05:42.139 --> 00:05:53.468
+The three slots are independent, so all three fail with probability zero point one nine three, and the rest, zero point eight zero seven, is the chance of at least one success.
+
+00:05:54.168 --> 00:05:58.978
+The pattern to remember: at least one equals one minus the chance of none.
+
+00:05:58.978 --> 00:06:05.544
+Compute one slot with N p times one minus p to the N minus one, then multiply over independent slots.
+
+00:06:06.244 --> 00:06:09.158
+Problem two, also from the week seven recap.
+
+00:06:09.158 --> 00:06:14.325
+Frames arrive as a Poisson process of rate g frames per second, in pure ALOHA.
+
+00:06:14.325 --> 00:06:19.756
+Each frame lasts T seconds, and G, which is g times T, equals zero point two five.
+
+00:06:19.756 --> 00:06:24.989
+Now the channel switches to frames of half the duration, and g does not change.
+
+00:06:24.989 --> 00:06:29.692
+What happens to the success probability of a frame, and to the goodput?
+
+00:06:30.392 --> 00:06:31.591
+Pause and try it.
+
+00:06:31.591 --> 00:06:36.949
+The hint: always convert to G first, with G equal to g times the frame time.
+
+00:06:36.949 --> 00:06:42.872
+And ask yourself how long the vulnerability window is, in seconds, before and after.
+
+00:06:48.872 --> 00:06:50.813
+Step one, before the change.
+
+00:06:50.813 --> 00:06:58.301
+Pure ALOHA with the Poisson model: a frame survives if no other frame starts in a window of two frame times.
+
+00:06:58.301 --> 00:07:05.789
+The probability is e to the minus two G, which is e to the minus zero point five, zero point six zero seven.
+
+00:07:05.789 --> 00:07:09.464
+The goodput is G times that, zero point one five two.
+
+00:07:10.164 --> 00:07:12.158
+Step two, after the change.
+
+00:07:12.158 --> 00:07:20.059
+The frame lasts T over two, and g is the same, so the new G is g times T over two: zero point one two five.
+
+00:07:20.059 --> 00:07:25.302
+The window is two times T over two, which is T, half as long as before.
+
+00:07:25.302 --> 00:07:32.244
+So the success probability is e to the minus zero point two five, zero point seven seven nine.
+
+00:07:32.244 --> 00:07:38.004
+The goodput is zero point one two five times that, zero point zero nine seven.
+
+00:07:38.704 --> 00:07:40.101
+Step three: interpret.
+
+00:07:40.101 --> 00:07:44.420
+Success probability went up from sixty-one to seventy-eight percent.
+
+00:07:44.420 --> 00:07:48.040
+Per second, twenty-eight percent more frames get through.
+
+00:07:48.740 --> 00:07:53.453
+But the goodput, the fraction of time that carries useful frames, went down.
+
+00:07:53.453 --> 00:07:58.103
+Each frame is half as long, and the offered load in time units also halved.
+
+00:07:58.103 --> 00:08:03.188
+Shorter frames collide less, but a smaller share of the channel is even attempted.
+
+00:08:03.888 --> 00:08:05.160
+The picture shows why.
+
+00:08:05.160 --> 00:08:09.325
+The orange bracket is the window where another frame would destroy mine.
+
+00:08:09.325 --> 00:08:13.200
+Halving the frame halves the window, so collisions are less likely.
+
+00:08:13.900 --> 00:08:18.223
+The pattern: first convert to G, which is g times the frame time.
+
+00:08:18.223 --> 00:08:22.412
+The window is measured in time, two frame times for pure ALOHA.
+
+00:08:22.412 --> 00:08:25.804
+And the goodput is G times the success probability.
+
+00:08:26.504 --> 00:08:32.456
+Problem three is a real exam question: 2019 Moed B, question two, items one to three.
+
+00:08:32.456 --> 00:08:41.069
+There is no official solution in the folder, so this is our own careful solution, and I will say where we had to interpret.
+
+00:08:41.069 --> 00:08:42.750
+Two buses share n hosts.
+
+00:08:42.750 --> 00:08:46.321
+Bus A runs slotted ALOHA and bus B runs pure ALOHA.
+
+00:08:46.321 --> 00:08:49.892
+Slots are two T long, but every frame lasts only T.
+
+00:08:49.892 --> 00:08:55.074
+Hosts on B start their slots at a personal offset X i, between zero and T.
+
+00:08:55.074 --> 00:09:01.376
+At each slot a host picks network A with probability q, and then sends with probability p.
+
+00:09:02.076 --> 00:09:12.036
+Items: the success probability of host one, the expected number of attempts, and the probability that two messages succeed in the interval from two T to four T.
+
+00:09:12.736 --> 00:09:13.927
+Pause and try it.
+
+00:09:13.927 --> 00:09:19.529
+A hint: draw the frames of one slot on a time axis, an A frame and two B frames.
+
+00:09:19.529 --> 00:09:22.120
+Can any two of them avoid each other?
+
+00:09:28.120 --> 00:09:29.901
+Step one, the key picture.
+
+00:09:29.901 --> 00:09:33.053
+A frame of A occupies the first T of the slot.
+
+00:09:33.053 --> 00:09:39.972
+A frame of B starts X after the slot start, with X smaller than T, so it always overlaps the A frame.
+
+00:09:39.972 --> 00:09:43.946
+Two B frames start less than T apart, so they overlap too.
+
+00:09:43.946 --> 00:09:47.440
+At the red line, all three are on the air together.
+
+00:09:48.140 --> 00:09:51.121
+And frames of neighbouring slots never overlap.
+
+00:09:51.121 --> 00:09:58.224
+A B frame of the previous slot ends at most at two T minus something, so it is over before the next slot starts.
+
+00:09:58.224 --> 00:10:03.996
+So the rule is: frames in the same slot always collide, frames in different slots never do.
+
+00:10:03.996 --> 00:10:07.484
+This turns the question into a simple counting problem.
+
+00:10:08.184 --> 00:10:15.162
+Step two: a host sends with probability q times p if it picks A, plus one minus q times p if it picks B.
+
+00:10:15.162 --> 00:10:18.249
+That adds up to p, whichever network it picks.
+
+00:10:18.249 --> 00:10:21.000
+So the choice of network does not matter.
+
+00:10:21.700 --> 00:10:22.322
+Item one.
+
+00:10:22.322 --> 00:10:27.855
+H1 succeeds if H1 sends, and every one of the other n minus one hosts is silent.
+
+00:10:27.855 --> 00:10:31.866
+The probability is p times one minus p to the n minus one.
+
+00:10:31.866 --> 00:10:34.771
+Notice that q disappeared from the answer.
+
+00:10:34.771 --> 00:10:38.644
+Exam questions like to include a parameter that cancels.
+
+00:10:39.344 --> 00:10:39.956
+Item two.
+
+00:10:39.956 --> 00:10:45.943
+The number of attempts is geometric, so the expected value is one over that probability.
+
+00:10:45.943 --> 00:10:54.922
+For four hosts and p equal to zero point three, the probability is zero point one zero two nine, so about nine point seven attempts.
+
+00:10:54.922 --> 00:10:59.888
+We also checked this by simulation, and got zero point one zero two four.
+
+00:11:00.588 --> 00:11:02.028
+Item three is a trap.
+
+00:11:02.028 --> 00:11:08.061
+The interval from two T to four T is exactly one slot, and all frames in a slot overlap.
+
+00:11:08.061 --> 00:11:14.162
+So at most one message can succeed, and the probability of two successes is exactly zero.
+
+00:11:14.162 --> 00:11:17.316
+A three-point question with a one-word answer.
+
+00:11:18.016 --> 00:11:21.401
+The pattern: draw the frames on a time axis first.
+
+00:11:21.401 --> 00:11:31.828
+If any two frames in a slot must overlap, then at most one can succeed per slot, and some probabilities, like the one for two successes, are exactly zero.
+
+00:11:31.828 --> 00:11:34.672
+Also expect parameters, like q, to cancel.
+
+00:11:35.372 --> 00:11:38.914
+Problem four is 2023 Moed A, question two, part c.
+
+00:11:38.914 --> 00:11:43.094
+There is an official solution, and we will compare with it.
+
+00:11:43.094 --> 00:11:50.036
+Same setting as video five A, example D: two networks, slotted B and pure C, with n units on both.
+
+00:11:50.036 --> 00:11:56.270
+Each unit sends on B with probability q B and, independently, on C with probability q C.
+
+00:11:56.270 --> 00:12:06.188
+Part c asks: what is the probability that two different messages start in the interval from T to two T, and both are delivered successfully?
+
+00:12:06.888 --> 00:12:07.941
+Pause and try it.
+
+00:12:07.941 --> 00:12:11.720
+A hint: on which networks can the two successful messages be?
+
+00:12:11.720 --> 00:12:14.880
+And are the events on the two networks independent?
+
+00:12:20.880 --> 00:12:22.239
+Here is the picture.
+
+00:12:22.239 --> 00:12:24.888
+On B, one unit sends alone in the slot.
+
+00:12:24.888 --> 00:12:33.447
+On C, a different unit sends alone, and everybody else, including the first unit, stays silent for two slots around its frame.
+
+00:12:33.447 --> 00:12:36.912
+That is the only way two messages can both succeed.
+
+00:12:37.612 --> 00:12:39.024
+Step one, the model.
+
+00:12:39.024 --> 00:12:42.908
+B is slotted, so at most one message succeeds per slot.
+
+00:12:42.908 --> 00:12:51.241
+On C, frames that start inside the interval from T to two T all overlap each other, so at most one succeeds there too.
+
+00:12:51.241 --> 00:12:55.972
+So two successes means one on B and one on C, from different units.
+
+00:12:56.672 --> 00:12:57.367
+Step two.
+
+00:12:57.367 --> 00:13:02.383
+Unit i is alone on B: q B times one minus q B to the n minus one.
+
+00:13:02.383 --> 00:13:14.192
+Unit j is alone on C: q C times one minus q C to the two times n minus one, because the pure window is two slots, and unit i must be silent on C as well.
+
+00:13:14.892 --> 00:13:15.663
+Step three.
+
+00:13:15.663 --> 00:13:22.884
+The coins on B and the coins on C are independent, so for a fixed pair, the probability is the product.
+
+00:13:22.884 --> 00:13:29.124
+And the pairs are disjoint cases, so we add them: n choices for i, and n minus one for j.
+
+00:13:29.824 --> 00:13:34.356
+The answer is n times n minus one, times P B, times P C.
+
+00:13:34.356 --> 00:13:37.432
+This is exactly the official solution.
+
+00:13:38.132 --> 00:13:39.363
+A numeric check.
+
+00:13:39.363 --> 00:13:53.059
+With five units and both probabilities zero point two, P B is zero point zero eight one nine, P C is zero point zero three three six, and the answer is zero point zero five five.
+
+00:13:53.059 --> 00:13:56.444
+A simulation gave zero point zero five four.
+
+00:13:57.144 --> 00:14:01.354
+Compare with the official solution, shown here on page six.
+
+00:14:01.354 --> 00:14:07.204
+Part c, in yellow: n times n minus one pairs, times the two success probabilities.
+
+00:14:07.204 --> 00:14:08.417
+The same as ours.
+
+00:14:08.417 --> 00:14:15.552
+The Hebrew text just says that H1 is the unit that succeeds on B, and H2 the one that succeeds on C.
+
+00:14:16.252 --> 00:14:21.268
+The pattern: when two different messages must succeed, think about who and where.
+
+00:14:21.268 --> 00:14:28.204
+Count the ordered pairs of units, and multiply the success probabilities, which are independent across networks.
+
+00:14:28.904 --> 00:14:39.218
+Problem five is a CSMA slash CD pipeline, the kind of calculation that appears in the 2017 Moed B exam and in exercise sheet one, question four.
+
+00:14:39.218 --> 00:14:44.733
+The numbers are fresh, written by us, so you cannot just remember the answer.
+
+00:14:44.733 --> 00:14:51.107
+A bus of two and a half kilometers runs CSMA slash CD at one hundred megabits per second.
+
+00:14:51.107 --> 00:14:56.551
+The signal speed is two point five times ten to the eight meters per second.
+
+00:14:56.551 --> 00:14:59.631
+Ten stations, frames of one thousand bytes.
+
+00:14:59.631 --> 00:15:01.994
+Part a: the smallest legal frame.
+
+00:15:01.994 --> 00:15:06.721
+Part b: the success probability, the wasted slots and the goodput.
+
+00:15:06.721 --> 00:15:10.016
+Part c: the upgrade to one gigabit per second.
+
+00:15:10.716 --> 00:15:12.382
+Here are the given numbers.
+
+00:15:12.382 --> 00:15:22.010
+The propagation time is the distance over the speed: two thousand five hundred meters over two point five times ten to the eight, which is ten microseconds.
+
+00:15:22.010 --> 00:15:30.711
+The transmission time of a one thousand byte frame is eight thousand bits over one hundred megabits per second, which is eighty microseconds.
+
+00:15:30.711 --> 00:15:34.908
+And a contention slot is two propagation times: twenty microseconds.
+
+00:15:35.608 --> 00:15:36.762
+Pause and try it.
+
+00:15:36.762 --> 00:15:41.786
+The hint: the minimum frame is two times propagation time times bandwidth.
+
+00:15:41.786 --> 00:15:47.896
+Then the success probability, the wasted slots, and the goodput formula from video five B.
+
+00:15:53.896 --> 00:15:54.347
+Part a.
+
+00:15:54.347 --> 00:16:07.104
+The minimum frame is two times the propagation time times the bandwidth: two times ten microseconds times one hundred megabits per second, which is two thousand bits, or two hundred and fifty bytes.
+
+00:16:07.104 --> 00:16:13.354
+A frame of one thousand bytes has a transmission time of eighty microseconds, longer than twenty.
+
+00:16:13.354 --> 00:16:14.320
+So it is legal.
+
+00:16:15.020 --> 00:16:16.197
+Part b, step one.
+
+00:16:16.197 --> 00:16:30.596
+In the p-persistent model, a slot succeeds when exactly one station sends: ten times zero point one times zero point nine to the nine, which is zero point nine to the nine, about zero point three eight seven.
+
+00:16:31.296 --> 00:16:35.270
+Step two: the number of wasted contention slots is geometric.
+
+00:16:35.270 --> 00:16:40.351
+Expected failures are one over S minus one, which is one point five eight one.
+
+00:16:40.351 --> 00:16:49.536
+Each wasted slot costs two propagation times, twenty microseconds, so about thirty-one point six microseconds of waiting per delivered frame.
+
+00:16:50.236 --> 00:16:57.529
+Step three, the goodput: eighty over eighty plus thirty-one point six, which is zero point seven one seven.
+
+00:16:57.529 --> 00:17:03.458
+As a check, the parameter a, propagation over transmission, is zero point one two five.
+
+00:17:03.458 --> 00:17:11.228
+With very many stations, the formula one over one plus two times e minus one times a gives about zero point seven.
+
+00:17:11.228 --> 00:17:12.796
+Close, as it should be.
+
+00:17:13.496 --> 00:17:13.959
+Part c.
+
+00:17:13.959 --> 00:17:20.506
+At one gigabit, the minimum frame becomes twenty thousand bits, or two thousand five hundred bytes.
+
+00:17:20.506 --> 00:17:27.052
+A one thousand byte frame now lasts only eight microseconds, shorter than the round trip of twenty.
+
+00:17:27.052 --> 00:17:28.904
+So it is not legal any more.
+
+00:17:29.604 --> 00:17:33.335
+Fix one: pad every frame to two thousand five hundred bytes.
+
+00:17:33.335 --> 00:17:39.864
+Then the transmission time is twenty microseconds, and the goodput drops to zero point three eight seven.
+
+00:17:39.864 --> 00:17:43.284
+We bought a legal frame and paid with half the goodput.
+
+00:17:43.984 --> 00:17:45.842
+Fix two: shorten the cable.
+
+00:17:45.842 --> 00:17:52.792
+The maximum length is frame bits times speed, over two times bandwidth, which is one thousand meters.
+
+00:17:53.492 --> 00:17:55.557
+The pattern, a whole pipeline.
+
+00:17:55.557 --> 00:17:57.966
+Minimum frame is two Tprop times B.
+
+00:17:57.966 --> 00:18:05.743
+Then the success probability S, the wasted slots one over S minus one, and the goodput one over one plus two A a.
+
+00:18:05.743 --> 00:18:11.180
+A larger a, from a faster link or a longer cable, always means a worse goodput.
+
+00:18:11.880 --> 00:18:18.129
+Problem six is the next part of the same exam: 2023 Moed A, question two, parts d and e.
+
+00:18:18.129 --> 00:18:21.182
+From now on, only the pure network is used.
+
+00:18:21.182 --> 00:18:29.987
+Its bandwidth is split into two bands that do not interfere: F one gets a third of the bandwidth, and F two gets two thirds.
+
+00:18:29.987 --> 00:18:33.822
+m units use only F one, and the others use only F two.
+
+00:18:33.822 --> 00:18:35.810
+Part d: what is the goodput?
+
+00:18:35.810 --> 00:18:41.136
+Part e: choose m and the two sending probabilities to maximise the goodput.
+
+00:18:41.836 --> 00:18:43.791
+Picture the spectrum as a bar.
+
+00:18:43.791 --> 00:18:47.376
+The left third is F one, the right two thirds is F two.
+
+00:18:47.376 --> 00:18:50.635
+Units in different bands never disturb each other.
+
+00:18:50.635 --> 00:18:55.132
+Think of two separate pure ALOHA networks, a small one and a big one.
+
+00:18:55.832 --> 00:18:56.964
+Pause and try it.
+
+00:18:56.964 --> 00:18:59.295
+The hint: which band is worth more?
+
+00:18:59.295 --> 00:19:04.424
+And what is the best a single band could possibly do, and with how few units?
+
+00:19:10.424 --> 00:19:10.910
+Part d.
+
+00:19:10.910 --> 00:19:13.685
+Each band is its own pure ALOHA channel.
+
+00:19:13.685 --> 00:19:21.734
+In F one, a given unit succeeds with q times one minus q to the two times m minus one, so the band has m times that.
+
+00:19:21.734 --> 00:19:24.440
+F two is the same with n minus m units.
+
+00:19:24.440 --> 00:19:32.697
+The goodput is the sum, weighted by how much bandwidth each band owns: one third of P F one plus two thirds of P F two.
+
+00:19:32.697 --> 00:19:34.640
+This is the official answer.
+
+00:19:35.340 --> 00:19:36.460
+Part e, the idea.
+
+00:19:36.460 --> 00:19:40.546
+F two is worth twice as much, so we want it to work perfectly.
+
+00:19:40.546 --> 00:19:48.125
+A band with one single unit that always sends has success probability one, because there is nobody to collide with.
+
+00:19:48.125 --> 00:19:52.474
+So we put exactly one unit in F two, with sending probability one.
+
+00:19:52.474 --> 00:19:55.308
+That alone gives two thirds of the goodput.
+
+00:19:56.008 --> 00:20:07.672
+The other n minus one units share F one, and they should use the pure ALOHA optimum: sending probability one over two times n minus one, minus one, which is one over two n minus three.
+
+00:20:08.372 --> 00:20:10.632
+Why not two or more units in F two?
+
+00:20:10.632 --> 00:20:21.547
+A pure ALOHA band with at least two units has success probability at most eight over twenty-seven, about zero point three, attained with two units and p equal one third.
+
+00:20:21.547 --> 00:20:30.266
+So the total would be at most two thirds times point three, plus one third, about zero point five three, which is less than two thirds.
+
+00:20:30.266 --> 00:20:32.204
+The single-unit solution wins.
+
+00:20:32.904 --> 00:20:40.225
+A numeric check with five units: four units in F one with p equal one seventh, one unit in F two with p equal one.
+
+00:20:40.225 --> 00:20:46.262
+The F one success is zero point two two six six, and the goodput is zero point seven four two.
+
+00:20:46.262 --> 00:20:51.528
+A brute-force search over all splits and probabilities found exactly this optimum.
+
+00:20:52.228 --> 00:20:53.892
+Here is the optimal split.
+
+00:20:53.892 --> 00:20:56.900
+One unit alone in the big band, always sending.
+
+00:20:56.900 --> 00:21:01.060
+All the others share the small band, with the pure ALOHA optimum.
+
+00:21:01.760 --> 00:21:06.532
+And here is the official solution, parts d and e, on page six.
+
+00:21:06.532 --> 00:21:10.381
+Part d: one third P F one plus two thirds P F two.
+
+00:21:10.381 --> 00:21:21.081
+Part e: one unit in F two with probability one, and n minus one units in F one, with probability one over two times n minus one, minus one.
+
+00:21:21.081 --> 00:21:22.928
+Exactly what we derived.
+
+00:21:23.628 --> 00:21:25.830
+The pattern for splitting bandwidth.
+
+00:21:25.830 --> 00:21:31.886
+Goodput is the sum, over the bands, of the share of bandwidth times the band's success probability.
+
+00:21:31.886 --> 00:21:36.780
+To maximise, put a lone node, sending with probability one, in the biggest band.
+
+00:21:37.480 --> 00:21:41.230
+Problem seven is 2024 Moed B, question two, item three.
+
+00:21:41.230 --> 00:21:48.186
+There is no official solution in the folder, so this is our own solution, and I state the assumptions.
+
+00:21:48.186 --> 00:21:52.686
+Slotted ALOHA, N units, each sending in a slot with probability p.
+
+00:21:52.686 --> 00:21:59.368
+For items two to four the exam sets q to zero, so a single channel with all the bandwidth is used.
+
+00:21:59.368 --> 00:22:12.256
+Now the unusual capture rule from the exam: if one unit sends, it succeeds, and if k units collide, with k bigger than one, exactly two of them, chosen uniformly, succeed and the rest fail.
+
+00:22:12.956 --> 00:22:19.004
+Item three: for unit H one, what is the expected number of attempts until its message succeeds?
+
+00:22:19.704 --> 00:22:20.876
+Here is the idea.
+
+00:22:20.876 --> 00:22:23.563
+Suppose units one, three and four send.
+
+00:22:23.563 --> 00:22:28.732
+With this capture rule, two of the three succeed, say units three and four.
+
+00:22:28.732 --> 00:22:36.314
+Now the key trick: by symmetry, every unit is equally likely to be one of the winners, whatever the others do.
+
+00:22:36.314 --> 00:22:42.792
+So the chance that H one succeeds is the expected number of successes in a slot, divided by N.
+
+00:22:43.492 --> 00:22:44.654
+Pause and try it.
+
+00:22:44.654 --> 00:22:48.890
+The hint: how many frames succeed in a slot when k units send?
+
+00:22:48.890 --> 00:22:53.332
+Take the expected value of that, and use symmetry to divide by N.
+
+00:22:59.332 --> 00:23:00.854
+Step one, the model.
+
+00:23:00.854 --> 00:23:02.756
+Only one channel is used.
+
+00:23:02.756 --> 00:23:08.692
+In a slot with k senders, the number of successes is the smaller of k and two.
+
+00:23:09.392 --> 00:23:11.287
+Step two, the symmetry trick.
+
+00:23:11.287 --> 00:23:21.872
+The N units are identical, so each one gets the same share of the successes: the probability that H one succeeds is the expected number of successes divided by N.
+
+00:23:22.572 --> 00:23:23.313
+Step three.
+
+00:23:23.313 --> 00:23:30.861
+The smaller of k and two equals the indicator that k is at least one, plus the indicator that k is at least two.
+
+00:23:30.861 --> 00:23:38.071
+So its expectation is the probability that at least one sends, plus the probability that at least two send.
+
+00:23:38.071 --> 00:23:41.238
+At least one is one minus one minus p to the N.
+
+00:23:41.238 --> 00:23:48.516
+At least two is that, minus the probability of exactly one sender, N p times one minus p to the N minus one.
+
+00:23:49.216 --> 00:23:58.815
+Putting it together: P suc is two times one minus one minus p to the N, minus N p times one minus p to the N minus one, all over N.
+
+00:23:58.815 --> 00:24:07.168
+Sanity check: with N equal two, this gives p, which is right, because with two units, nobody who sends ever fails.
+
+00:24:07.868 --> 00:24:08.643
+Step four.
+
+00:24:08.643 --> 00:24:19.028
+Counting one attempt per slot, as in 2023 Moed A part b, the number of attempts is geometric, so the expected value is one over P suc.
+
+00:24:19.728 --> 00:24:23.289
+Numbers: five units and p equal zero point three.
+
+00:24:23.289 --> 00:24:29.175
+P suc is zero point two six zero seven, so about three point eight four attempts.
+
+00:24:29.175 --> 00:24:32.664
+A simulation agrees: zero point two six one one.
+
+00:24:32.664 --> 00:24:43.782
+The trap: using the ordinary slotted ALOHA formula, p times one minus p to the N minus one, gives zero point zero seven two and nearly fourteen attempts.
+
+00:24:43.782 --> 00:24:48.288
+Wrong here, because a collision still lets two frames through.
+
+00:24:48.988 --> 00:24:58.598
+The pattern: with a capture rule, count the expected number of successes in a slot, and since the units are identical, each one gets one over N of it.
+
+00:24:58.598 --> 00:25:00.199
+Symmetry beats summation.
+
+00:25:00.199 --> 00:25:04.684
+And read the capture rule carefully: here two frames succeed, not one.
+
+00:25:05.384 --> 00:25:08.996
+Problem eight is 2025 Moed A, question two, item one.
+
+00:25:08.996 --> 00:25:17.582
+It is Stop-and-Wait, which comes properly in a later video, but the calculation uses only the geometric distribution you know.
+
+00:25:17.582 --> 00:25:21.193
+Station A sends a file of L bits, which is S times k.
+
+00:25:21.193 --> 00:25:30.461
+It can send it as one packet of L bits, with error probability p, or as k small packets of S bits, each with error probability p over k.
+
+00:25:30.461 --> 00:25:36.253
+ACKs are instant and never lost, and there is no NACK, so A just waits for a timeout.
+
+00:25:36.253 --> 00:25:41.432
+The question: for which values of p is the average time smaller if we split?
+
+00:25:42.132 --> 00:25:48.036
+Assume the propagation time equals S over R, and the timeout is twice the propagation time.
+
+00:25:48.736 --> 00:25:49.862
+Pause and try it.
+
+00:25:49.862 --> 00:25:58.409
+The hint: for each option, write the average time as expected failures times the cost of a failure, plus the cost of the success.
+
+00:25:58.409 --> 00:25:59.800
+Then compare the two.
+
+00:26:05.800 --> 00:26:07.114
+Step one, the model.
+
+00:26:07.114 --> 00:26:15.061
+In Stop-and-Wait with no NACK, a failed attempt costs the transmission time plus the whole timeout, because A just waits.
+
+00:26:15.061 --> 00:26:20.907
+The successful attempt costs the transmission plus a round trip of two propagation times.
+
+00:26:20.907 --> 00:26:28.000
+The number of failures before the success is geometric, with expected value one over one minus p, minus one.
+
+00:26:28.700 --> 00:26:30.649
+Step two, the two formulas.
+
+00:26:30.649 --> 00:26:37.723
+For the single packet: expected failures times L over R plus T out, plus L over R plus two T prop.
+
+00:26:37.723 --> 00:26:45.519
+For the small packets: k times the same expression, with S instead of L, and the error probability p over k.
+
+00:26:45.519 --> 00:26:47.468
+That is the official setup.
+
+00:26:48.168 --> 00:26:51.229
+Step three: plug in the special values.
+
+00:26:51.229 --> 00:26:55.389
+Let t be the propagation time, which equals S over R.
+
+00:26:55.389 --> 00:26:58.686
+The timeout is two t, and L over R is k t.
+
+00:26:58.686 --> 00:27:03.552
+The single packet takes k plus two, times t, over one minus p.
+
+00:27:04.252 --> 00:27:13.588
+The split version takes three t per attempt, so three k t over one minus p over k, which is three k squared t over k minus p.
+
+00:27:14.288 --> 00:27:15.629
+Step four: compare.
+
+00:27:15.629 --> 00:27:19.583
+Splitting is better when the single packet takes longer.
+
+00:27:19.583 --> 00:27:25.866
+Cross multiply, k plus two times k minus p is at least three k squared times one minus p.
+
+00:27:25.866 --> 00:27:32.997
+Collect the p terms: p times three k squared minus k minus two is at least two k squared minus two k.
+
+00:27:32.997 --> 00:27:35.186
+The official answer stops here.
+
+00:27:35.186 --> 00:27:46.976
+But three k squared minus k minus two factors as three k plus two, times k minus one, so for k bigger than one it simplifies to p at least two k over three k plus two.
+
+00:27:47.676 --> 00:27:49.321
+Here are some thresholds.
+
+00:27:49.321 --> 00:27:53.730
+For two packets, split only if more than half of the attempts fail.
+
+00:27:53.730 --> 00:27:55.901
+For four, above point five seven.
+
+00:27:55.901 --> 00:28:00.309
+And no matter how large k is, the threshold stays below two thirds.
+
+00:28:00.309 --> 00:28:05.179
+The intuition: each extra small packet pays its own round trip of waiting.
+
+00:28:05.179 --> 00:28:09.324
+Splitting saves retransmitted data only if errors are frequent.
+
+00:28:10.024 --> 00:28:12.853
+And the official solution, on page six.
+
+00:28:12.853 --> 00:28:23.662
+The same two formulas at the top, the substitution, and the final line: p at least two k squared minus two k, over three k squared minus k minus two.
+
+00:28:23.662 --> 00:28:26.128
+Ours is the same, only simplified.
+
+00:28:26.828 --> 00:28:33.852
+The pattern: average time equals expected failures, times the cost of a failure, plus the cost of the success.
+
+00:28:33.852 --> 00:28:38.194
+Write that for each option, then compare the two with plain algebra.
+
+00:28:38.194 --> 00:28:40.556
+Factor before you present the result.
+
+00:28:41.256 --> 00:28:47.144
+Problem nine is the exam-level finale: 2025 Moed B, question two, items three to five.
+
+00:28:47.144 --> 00:28:54.674
+Stop-and-Wait with a NACK: if B sees an error, it sends a negative acknowledgement, and A resends immediately.
+
+00:28:54.674 --> 00:29:02.000
+A can transmit at rate R, with error probability p, or at half the rate, with error probability p over two.
+
+00:29:02.000 --> 00:29:06.861
+Each transmission picks R with probability q, and R over two otherwise.
+
+00:29:06.861 --> 00:29:10.763
+Item three: the probability that a transmission succeeds.
+
+00:29:10.763 --> 00:29:16.171
+Item four: given that it failed, the probability that it was sent at half rate.
+
+00:29:16.171 --> 00:29:21.580
+Item five: the expected time wasted on failed transmissions before the success.
+
+00:29:21.580 --> 00:29:23.976
+The exam keeps everything symbolic.
+
+00:29:24.676 --> 00:29:27.628
+We add numbers so that we can check every step.
+
+00:29:28.328 --> 00:29:29.518
+Pause and try it.
+
+00:29:29.518 --> 00:29:30.987
+A hint for each item.
+
+00:29:30.987 --> 00:29:34.555
+Item three is total probability over the two rates.
+
+00:29:34.555 --> 00:29:35.885
+Item four is Bayes.
+
+00:29:35.885 --> 00:29:43.232
+Item five is the line I told you to keep in mind: expected failures times the expected cost of a failure.
+
+00:29:49.232 --> 00:29:50.449
+Here is the tree.
+
+00:29:50.449 --> 00:29:58.607
+A transmission first picks a rate, R with probability zero point four, R over two with probability zero point six.
+
+00:29:58.607 --> 00:30:03.831
+Then it fails or succeeds, with the error probabilities p and p over two.
+
+00:30:03.831 --> 00:30:12.776
+The four leaves have probabilities zero point zero eight, zero point three two, zero point zero six and zero point five four.
+
+00:30:13.476 --> 00:30:15.687
+Item three, total probability.
+
+00:30:15.687 --> 00:30:22.098
+Add the two branches: q times one minus p, plus one minus q times one minus p over two.
+
+00:30:22.098 --> 00:30:29.172
+With our numbers: zero point three two plus zero point five four, which is zero point eight six.
+
+00:30:29.872 --> 00:30:31.069
+Item four, Bayes.
+
+00:30:31.069 --> 00:30:35.645
+We want the chance that the rate was R over two, given a failure.
+
+00:30:35.645 --> 00:30:43.952
+The numerator is the failure probability at that rate, p over two, times the chance of picking that rate, one minus q.
+
+00:30:43.952 --> 00:30:45.923
+That is zero point zero six.
+
+00:30:45.923 --> 00:30:52.048
+The denominator is the total failure probability, one minus P suc, zero point one four.
+
+00:30:52.048 --> 00:30:55.357
+So three sevenths, about zero point four three.
+
+00:30:55.357 --> 00:31:02.608
+Notice it is smaller than the prior zero point six: failures come mostly from the less reliable rate R.
+
+00:31:03.308 --> 00:31:05.136
+Item five, the wasted time.
+
+00:31:05.136 --> 00:31:11.772
+First the cost of one failure: transmission, a round trip, the processing time at B, and the NACK.
+
+00:31:11.772 --> 00:31:15.090
+At rate R it is thirteen point five milliseconds.
+
+00:31:15.090 --> 00:31:19.559
+At R over two, the transmission doubles, so twenty-one point five.
+
+00:31:19.559 --> 00:31:26.737
+Average them with the Bayes weights, four sevenths and three sevenths, not the original q and one minus q.
+
+00:31:26.737 --> 00:31:29.852
+That is sixteen point nine three milliseconds.
+
+00:31:30.552 --> 00:31:38.364
+Finally, multiply by the expected number of failures, one over P suc minus one, which is zero point one six two eight.
+
+00:31:38.364 --> 00:31:42.402
+The expected wasted time is two point seven six milliseconds.
+
+00:31:42.402 --> 00:31:45.580
+A simulation of the whole process gave the same.
+
+00:31:45.580 --> 00:31:54.451
+The trap: using q instead of the Bayes weights gives eighteen point three milliseconds per failure, and two point nine eight in total.
+
+00:31:54.451 --> 00:31:57.960
+Wrong, because failures are not drawn from the prior.
+
+00:31:58.660 --> 00:31:59.764
+Back to the tree.
+
+00:31:59.764 --> 00:32:02.491
+Only the two red leaves count as failures.
+
+00:32:02.491 --> 00:32:15.412
+Their probabilities are zero point zero eight and zero point zero six, total zero point one four, and the Bayes weights are just each red leaf divided by that total: four sevenths and three sevenths.
+
+00:32:16.112 --> 00:32:18.962
+And the official solution, page six.
+
+00:32:18.962 --> 00:32:20.387
+Item three, P suc.
+
+00:32:20.387 --> 00:32:22.683
+Item four, the Bayes formula.
+
+00:32:22.683 --> 00:32:31.866
+Item five, expected failures equals one over P suc minus one, times the bracket with the two weighted failure costs.
+
+00:32:31.866 --> 00:32:33.608
+Exactly our structure.
+
+00:32:34.308 --> 00:32:44.855
+The pattern: when failures come from different cases, average the cost of a failure using the Bayes weights, the chance of each case given a failure, not the prior.
+
+00:32:44.855 --> 00:32:47.556
+Then multiply by one over P suc minus one.
+
+00:32:48.256 --> 00:32:51.142
+Let's collect everything into a cheat sheet.
+
+00:32:51.142 --> 00:32:52.585
+Part one, probability.
+
+00:32:52.585 --> 00:32:58.029
+The success of one slot with N senders is N p times one minus p to the N minus one.
+
+00:32:58.029 --> 00:33:04.981
+Expected tries are one over p, expected failures one over p minus one, and at least one is one minus none.
+
+00:33:04.981 --> 00:33:11.081
+Expected time is expected failures times the cost of a failure, plus the cost of the success.
+
+00:33:11.081 --> 00:33:20.132
+Total probability and Bayes turn cases into answers, and when failures come from several cases, average their cost with the Bayes weights.
+
+00:33:20.132 --> 00:33:23.608
+A path of n links succeeds with one minus p to the n.
+
+00:33:24.308 --> 00:33:33.548
+And for backoff with two units, the expected number of collisions is two with a fixed range, and one point six four with binary exponential backoff.
+
+00:33:34.248 --> 00:33:36.716
+Part two: ALOHA and CSMA slash CD.
+
+00:33:36.716 --> 00:33:40.780
+Slotted ALOHA is G e to the minus G, at most one over e.
+
+00:33:40.780 --> 00:33:45.208
+Pure ALOHA is G e to the minus two G, at most one over two e.
+
+00:33:45.208 --> 00:33:50.216
+Remember: the pure window is two frame times, and convert to G first.
+
+00:33:50.216 --> 00:33:55.659
+For several slots, at least one success is one minus one minus S, to the m.
+
+00:33:55.659 --> 00:34:01.466
+When the bandwidth is split, the goodput is the sum of share times band success.
+
+00:34:01.466 --> 00:34:13.224
+For CSMA slash CD, propagation is distance over speed, the minimum frame is two Tprop times B, and the longest allowed cable is frame bits times speed over two B.
+
+00:34:13.924 --> 00:34:21.460
+The goodput is one over one plus two A a, where A is one over S minus one, and a is propagation over transmission.
+
+00:34:22.160 --> 00:34:23.920
+Common mix-ups from today.
+
+00:34:23.920 --> 00:34:29.539
+Three times S is not at least one in three slots: use one minus one minus S, cubed.
+
+00:34:29.539 --> 00:34:34.887
+Expected tries are one over p, but expected failures are one over p, minus one.
+
+00:34:34.887 --> 00:34:37.798
+The success probability is not the goodput.
+
+00:34:37.798 --> 00:34:41.183
+The pure ALOHA window is in time: two frame times.
+
+00:34:41.183 --> 00:34:45.110
+Use Bayes weights for the cost of failures, not the prior.
+
+00:34:45.110 --> 00:34:50.864
+And a faster link or a longer cable means a larger minimum frame and a worse goodput.
+
+00:34:51.564 --> 00:34:52.688
+Let's summarize.
+
+00:34:52.688 --> 00:35:03.090
+We solved nine problems: a warm-up, real ALOHA exam questions, a full CSMA slash CD pipeline, bandwidth splitting, capture, expected time and Bayes.
+
+00:35:03.090 --> 00:35:09.344
+The method is always the same: model, event, formula with symbols, numbers, sanity check.
+
+00:35:09.344 --> 00:35:21.432
+The patterns: at least one is one minus none; two different successes are pairs times a product; a lone node with probability one in the biggest band; symmetry for capture.
+
+00:35:21.432 --> 00:35:29.022
+Time equals expected failures times failure cost plus success cost, with Bayes weights when there are cases.
+
+00:35:29.022 --> 00:35:36.612
+And for CSMA slash CD, the minimum frame is two Tprop times B, and the goodput is one over one plus two A a.
+
+00:35:37.312 --> 00:35:40.097
+Where there is no official solution, we said so.
+
+00:35:40.097 --> 00:35:41.896
+Compare with your own solution.
+
+00:35:42.596 --> 00:35:47.953
+Before you start video six, close your notes and answer these three questions from memory.
+
+00:35:47.953 --> 00:35:55.988
+First, four stations, each sending with probability one quarter: write the chance of at least one success in three slots, with symbols.
+
+00:35:55.988 --> 00:36:03.488
+Second, a bus is upgraded from one hundred megabits to one gigabit: what happens to the minimum frame, and what are two fixes?
+
+00:36:03.488 --> 00:36:08.547
+Third, a failure can come from two methods: how do you average the cost of a failure?
+
+00:36:08.547 --> 00:36:13.071
+Then try the understanding questions under this video on the course website.
+
+00:36:13.071 --> 00:36:16.940
+And do the exam practice list: those questions are still waiting.
+
+00:36:17.640 --> 00:36:25.256
+In the next video, video six, we leave the shared wire and meet the switch: how a LAN learns where everybody is.
+
+00:36:25.256 --> 00:36:26.208
+See you there.
+

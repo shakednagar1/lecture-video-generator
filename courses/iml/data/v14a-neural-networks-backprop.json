@@ -1,0 +1,2929 @@
+{
+ "id": "v14a-neural-networks-backprop",
+ "number": 14,
+ "label": "14a",
+ "lecture": 6,
+ "lecture_title": "Neural networks and backpropagation",
+ "title": "Neural networks and backpropagation",
+ "subtitle": "Why linear models are not enough, ReLU and fully connected networks, how a network is trained, then the chain rule, a full forward and backward pass by hand, the cost of backpropagation, and the matrix form",
+ "source": "Week 6, slides 18-47",
+ "recitation": "Recitation 7, slides 5-18 and 20-21",
+ "duration": 2673.4,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Why linear is not enough",
+   "start": 172.77
+  },
+  {
+   "title": "Non-linearity",
+   "start": 349.28
+  },
+  {
+   "title": "Fully connected networks",
+   "start": 784.7
+  },
+  {
+   "title": "Training and its challenges",
+   "start": 1117.35
+  },
+  {
+   "title": "Chain rule and scalar network",
+   "start": 1462.29
+  },
+  {
+   "title": "The backward pass",
+   "start": 1779.48
+  },
+  {
+   "title": "Backprop trick and matrix form",
+   "start": 2207.88
+  },
+  {
+   "title": "Mix-ups and summary",
+   "start": 2527.55
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   2.83,
+   "Welcome to Introduction to Machine Learning."
+  ],
+  [
+   2.83,
+   7.64,
+   "This is lecture six, video fourteen a: neural networks and backpropagation."
+  ],
+  [
+   7.64,
+   15.29,
+   "A neural network is just linear models with a bend between them, trained by the same gradient descent you already know."
+  ],
+  [
+   15.29,
+   21.77,
+   "First we build the network, then we learn backpropagation, the algorithm that computes its gradients."
+  ],
+  [
+   21.77,
+   27.17,
+   "Video fourteen b applies it to a matrix example, the lecturer's exam question, and PyTorch."
+  ],
+  [
+   28.17,
+   30.05,
+   "Here is the question for today."
+  ],
+  [
+   30.05,
+   36.17,
+   "A linear model draws one straight boundary: in the patient example, one threshold on the temperature."
+  ],
+  [
+   36.17,
+   39.93,
+   "But what if the real world has a V-shaped region, or a circle?"
+  ],
+  [
+   39.93,
+   43.62,
+   "The idea: stack linear models with a small bend between them."
+  ],
+  [
+   43.62,
+   47.32,
+   "That is a neural network, the engine of modern deep learning."
+  ],
+  [
+   48.02,
+   48.87,
+   "Where are we?"
+  ],
+  [
+   48.87,
+   54.33,
+   "With this lecture we step from the linear stage of the roadmap into the deep stage."
+  ],
+  [
+   54.33,
+   59.46,
+   "Last week we finished linear models: logistic regression, softmax and the SVM."
+  ],
+  [
+   59.46,
+   65.37,
+   "Last video we learned to measure a classifier with the confusion matrix and the ROC curve."
+  ],
+  [
+   66.07,
+   68.86,
+   "First, the linear model from last week."
+  ],
+  [
+   68.86,
+   72.08,
+   "It computes a score: z equals w dot x plus b."
+  ],
+  [
+   72.08,
+   81.1,
+   "With k classes we keep one score per class, so the scores form a vector z equal to a matrix W times x, one row of W per class."
+  ],
+  [
+   81.1,
+   90.47,
+   "Softmax turns the scores into probabilities that add up to one, and the loss is minus the log of the probability of the true class."
+  ],
+  [
+   90.47,
+   92.33,
+   "We will reuse all of this."
+  ],
+  [
+   93.03,
+   100.52,
+   "Suppose a linear model gives three scores, two, one and zero, for classes one, two and three."
+  ],
+  [
+   101.22,
+   103.32,
+   "Softmax raises e to each score."
+  ],
+  [
+   103.32,
+   107.65,
+   "That gives seven point three nine, two point seven two, and one."
+  ],
+  [
+   107.65,
+   110.22,
+   "They add up to about eleven point one."
+  ],
+  [
+   110.22,
+   117.2,
+   "Dividing each by the sum gives the probabilities: sixty-six percent, twenty-four percent, nine percent."
+  ],
+  [
+   117.9,
+   125.6,
+   "If the true class is class one, the loss is minus the log of zero point six six five, which is about zero point four one."
+  ],
+  [
+   125.6,
+   133.1,
+   "If the true class were class three, the loss would be minus the log of zero point zero nine, about two point four one."
+  ],
+  [
+   133.1,
+   135.52,
+   "A confident wrong answer is expensive."
+  ],
+  [
+   136.22,
+   137.92,
+   "Second, gradient descent."
+  ],
+  [
+   137.92,
+   142.77,
+   "We keep parameters, theta, and a loss that measures the training error."
+  ],
+  [
+   142.77,
+   147.89,
+   "The update: theta becomes theta minus alpha times the gradient of the loss."
+  ],
+  [
+   147.89,
+   150.76,
+   "Alpha is the learning rate, the step size."
+  ],
+  [
+   150.76,
+   156.36,
+   "If a gradient is positive, raising that parameter raises the loss, so we lower it."
+  ],
+  [
+   156.36,
+   160.39,
+   "SGD estimates the gradient on one example or a small batch."
+  ],
+  [
+   160.39,
+   172.07,
+   "For regression, the loss on one example is one half of the squared gap between output o and target y: with output five and target three, one half times four, which is two."
+  ],
+  [
+   172.77,
+   179.2,
+   "Let's take stock of the three families so far: k-nearest neighbors, trees, and linear models."
+  ],
+  [
+   179.2,
+   182.52,
+   "Parameters: kNN has none, the data is the model."
+  ],
+  [
+   182.52,
+   187.99,
+   "A tree's parameters are its structure: per node, the feature and the threshold."
+  ],
+  [
+   187.99,
+   190.61,
+   "A linear model has weights and a bias."
+  ],
+  [
+   190.61,
+   204.24,
+   "Hyper-parameters, the choices made before training: K and the distance for kNN; maximum depth or number of nodes for trees; the strength of the L2 penalty, and ridge or logistic, for linear models."
+  ],
+  [
+   204.94,
+   206.98,
+   "Optimization: kNN needs none."
+  ],
+  [
+   206.98,
+   213.1,
+   "Trees are built greedily, one split at a time, because trying every tree is impossible."
+  ],
+  [
+   213.1,
+   217.53,
+   "Linear models use SGD, or a closed form as in ridge regression."
+  ],
+  [
+   217.53,
+   227.66,
+   "The loss: kNN has none; trees use accuracy or entropy, the average surprise; linear models use the squared error or the negative log-likelihood."
+  ],
+  [
+   227.66,
+   231.53,
+   "Now the important question: each family has a weakness."
+  ],
+  [
+   231.53,
+   233.64,
+   "Which dataset challenges each?"
+  ],
+  [
+   234.34,
+   236.27,
+   "Start with k-nearest neighbors."
+  ],
+  [
+   236.27,
+   240.2,
+   "It is slow: for every new query we scan the whole training set."
+  ],
+  [
+   240.2,
+   248.0,
+   "And in high dimension points are spread so thinly that even the nearest neighbor is far away, so you need very many examples."
+  ],
+  [
+   248.7,
+   255.8,
+   "Trees ask one question about one feature at a time, so their boundaries are axis-aligned, parallel to the axes."
+  ],
+  [
+   255.8,
+   259.13,
+   "A diagonal boundary needs a whole staircase of cuts."
+  ],
+  [
+   259.13,
+   261.82,
+   "And in high dimension, trees struggle too."
+  ],
+  [
+   262.52,
+   265.89,
+   "And linear models can only make very simple decisions."
+  ],
+  [
+   265.89,
+   271.67,
+   "A single hyperplane cannot separate a circle of positive points from the negatives around it."
+  ],
+  [
+   271.67,
+   274.48,
+   "That is the weakness we attack in this video."
+  ],
+  [
+   275.18,
+   277.16,
+   "Here is the lecture's example."
+  ],
+  [
+   277.16,
+   280.72,
+   "Each point on this map has a longitude and a latitude."
+  ],
+  [
+   280.72,
+   287.25,
+   "The blue region is a V: every point whose latitude is at least the absolute value of the longitude."
+  ],
+  [
+   287.25,
+   288.5,
+   "The rest is yellow."
+  ],
+  [
+   288.5,
+   295.17,
+   "On the right is the linear model in its final form: logits z equal to W times x, with softmax on top."
+  ],
+  [
+   295.17,
+   298.07,
+   "Can a single line separate blue from yellow?"
+  ],
+  [
+   298.77,
+   298.96,
+   "No."
+  ],
+  [
+   298.96,
+   306.2,
+   "A single line cuts the plane into two halves, and whichever line you try, some blue points end up on the wrong side."
+  ],
+  [
+   306.2,
+   312.44,
+   "The blue region is the intersection of two half-planes: above the red line and above the green line."
+  ],
+  [
+   312.44,
+   315.88,
+   "One hyperplane cannot express an AND of two conditions."
+  ],
+  [
+   315.88,
+   317.44,
+   "We need a new ingredient."
+  ],
+  [
+   317.44,
+   323.49,
+   "Notice also that a real border, like the one on the lecture's map, is not a straight line either."
+  ],
+  [
+   324.19,
+   331.33,
+   "The recitation shows the same difficulty with a four-class dataset: four noisy triangles meeting at the center."
+  ],
+  [
+   331.33,
+   335.07,
+   "Trees could work, but the boundaries are not axis-aligned."
+  ],
+  [
+   335.07,
+   341.82,
+   "A linear model is clearly wrong: multi-class logistic regression will underfit, meaning it is too simple."
+  ],
+  [
+   341.82,
+   345.17,
+   "kNN could work well, but remember higher dimensions."
+  ],
+  [
+   345.17,
+   348.58,
+   "We want a model that is flexible and still efficient."
+  ],
+  [
+   349.28,
+   351.36,
+   "Let's try the naive idea first."
+  ],
+  [
+   351.36,
+   359.64,
+   "Expressivity is the variety of hypotheses a class contains: the more functions it can represent, the more expressive it is."
+  ],
+  [
+   359.64,
+   364.15,
+   "The naive idea: put a linear model on the output of a linear model."
+  ],
+  [
+   364.15,
+   366.23,
+   "Think of two machines in a row."
+  ],
+  [
+   366.23,
+   368.92,
+   "The first doubles a number and adds one."
+  ],
+  [
+   368.92,
+   371.61,
+   "The second triples it and subtracts one."
+  ],
+  [
+   371.61,
+   374.17,
+   "Together: multiply by six and add two."
+  ],
+  [
+   374.17,
+   375.65,
+   "Still a straight line."
+  ],
+  [
+   376.35,
+   377.14,
+   "In symbols."
+  ],
+  [
+   377.14,
+   381.79,
+   "The first layer computes x one equal to W one times x plus b one."
+  ],
+  [
+   381.79,
+   387.3,
+   "The second layer computes the output o equal to W two times x one plus b two."
+  ],
+  [
+   387.3,
+   391.02,
+   "Put the first into the second, and we get this line."
+  ],
+  [
+   391.72,
+   396.37,
+   "Multiply W two into both terms inside the brackets."
+  ],
+  [
+   396.37,
+   402.76,
+   "We get W two times W one, times x, plus W two times b one, plus b two."
+  ],
+  [
+   403.46,
+   409.84,
+   "The product of two matrices is one matrix, W prime, and the rest is one bias, b prime."
+  ],
+  [
+   409.84,
+   416.3,
+   "So the whole thing is a single linear model: we added parameters but no new hypotheses."
+  ],
+  [
+   416.3,
+   428.77,
+   "Check with numbers: W one equals two, b one equals one, W two equals three, b two equals minus one gives three times two x plus one, minus one, which is six x plus two."
+  ],
+  [
+   428.77,
+   432.04,
+   "At x equal two, that is fourteen either way."
+  ],
+  [
+   432.74,
+   438.53,
+   "The fix is to insert a non-linear function, which we call s, between the two linear maps."
+  ],
+  [
+   438.53,
+   443.28,
+   "It has no parameters, and it acts on each entry of the vector separately."
+  ],
+  [
+   443.98,
+   447.6,
+   "First, a linear map, giving the vector z one."
+  ],
+  [
+   448.3,
+   453.06,
+   "Then the bend: x one equals s of z one, applied to each entry separately."
+  ],
+  [
+   453.06,
+   457.88,
+   "For example, s could be the sigmoid, or the ReLU that we meet in a moment."
+  ],
+  [
+   458.58,
+   462.21,
+   "And a second linear map on the bent values gives the output."
+  ],
+  [
+   462.21,
+   465.97,
+   "Now we cannot merge the two layers, because s sits in the way."
+  ],
+  [
+   466.67,
+   469.88,
+   "Watch what one ReLU does to the same numbers."
+  ],
+  [
+   469.88,
+   478.09,
+   "The ReLU, short for rectified linear unit, is max of x and zero: negative values become zero, positive values stay."
+  ],
+  [
+   478.09,
+   483.52,
+   "The output is now three times the max of zero and two x plus one, minus one."
+  ],
+  [
+   483.52,
+   488.94,
+   "It is flat at minus one until x is minus a half, then climbs with slope six."
+  ],
+  [
+   488.94,
+   494.08,
+   "At x equal to minus one, the line said minus four; now we get minus one."
+  ],
+  [
+   494.08,
+   497.65,
+   "A bend appeared, so the model is no longer linear."
+  ],
+  [
+   498.35,
+   500.72,
+   "Several non-linearities are in use."
+  ],
+  [
+   500.72,
+   508.85,
+   "The sigmoid, one over one plus e to the minus z, squashes any number into zero to one; we met it in logistic regression."
+  ],
+  [
+   508.85,
+   514.0,
+   "The tanh, hyperbolic tangent, is similar but squashes into minus one to one."
+  ],
+  [
+   514.7,
+   518.04,
+   "The ReLU, max of zero and z, is the most popular."
+  ],
+  [
+   518.04,
+   523.97,
+   "The leaky ReLU keeps a small slope, alpha, for negative inputs instead of exactly zero."
+  ],
+  [
+   523.97,
+   529.01,
+   "All of them act on each entry separately and have no trainable parameters."
+  ],
+  [
+   529.01,
+   538.0,
+   "The softmax from last week is also an activation, but it is used on the last layer to make probabilities, not between hidden layers."
+  ],
+  [
+   538.7,
+   540.33,
+   "Why is ReLU so popular?"
+  ],
+  [
+   540.33,
+   544.2,
+   "It is non-linear, but only just: a single bend at zero."
+  ],
+  [
+   544.2,
+   547.52,
+   "It is cheap to compute, a comparison with zero."
+  ],
+  [
+   547.52,
+   555.84,
+   "Its gradient is simple: for positive inputs the gradient passes through unchanged, and for negative inputs it is zero."
+  ],
+  [
+   555.84,
+   560.42,
+   "And it is sparse: for any input many neurons output exactly zero."
+  ],
+  [
+   561.12,
+   562.26,
+   "Pause and think."
+  ],
+  [
+   562.26,
+   570.68,
+   "In the network o equals W two times s of W one x plus b one, plus b two, what happens if we remove the non-linearity s?"
+  ],
+  [
+   570.68,
+   577.06,
+   "Nothing, it collapses to one linear layer, it becomes non-linear, or it cannot be trained?"
+  ],
+  [
+   577.06,
+   579.75,
+   "Pause the video if you need more time."
+  ],
+  [
+   584.75,
+   585.79,
+   "The answer is B."
+  ],
+  [
+   585.79,
+   591.51,
+   "Without s, the two matrices multiply into one, and the network is a single linear layer."
+  ],
+  [
+   591.51,
+   600.6,
+   "A question from the lecture: putting the ReLU before both layers does not help either, since the two linear layers are still glued together."
+  ],
+  [
+   600.6,
+   604.96,
+   "What adds power is a non-linearity between every two linear layers."
+  ],
+  [
+   605.66,
+   610.16,
+   "Now the lecture's worked example: a network that detects the V."
+  ],
+  [
+   610.16,
+   613.52,
+   "The idea: one ReLU unit for each line of the V."
+  ],
+  [
+   613.52,
+   619.09,
+   "The blue region is where latitude is at least the absolute value of longitude."
+  ],
+  [
+   619.09,
+   627.3,
+   "We test three points: zero comma one, inside the V; one comma zero, outside; and zero comma minus one, far outside."
+  ],
+  [
+   628.0,
+   634.17,
+   "The first hidden unit is h one, equal to max of minus longitude minus latitude, and zero."
+  ],
+  [
+   634.17,
+   644.49,
+   "It is exactly zero above the red line, where latitude equals minus longitude, and it grows as we move below that line, in the direction of the arrow."
+  ],
+  [
+   644.49,
+   648.92,
+   "At the point zero comma one, we get minus one, so h one is zero."
+  ],
+  [
+   648.92,
+   652.87,
+   "At zero comma minus one we get plus one, so h one is one."
+  ],
+  [
+   653.57,
+   659.65,
+   "The second hidden unit is h two, equal to max of longitude minus latitude, and zero."
+  ],
+  [
+   659.65,
+   666.02,
+   "It is zero above the green line, where latitude equals longitude, and it grows below it."
+  ],
+  [
+   666.02,
+   668.12,
+   "At zero comma one it is zero."
+  ],
+  [
+   668.12,
+   670.15,
+   "At one comma zero it is one."
+  ],
+  [
+   670.15,
+   672.61,
+   "Inside the V, both units are zero."
+  ],
+  [
+   672.61,
+   675.65,
+   "Outside, at least one of them is positive."
+  ],
+  [
+   676.35,
+   681.83,
+   "Now the output unit: o equals one minus ten times h one minus ten times h two."
+  ],
+  [
+   681.83,
+   687.6,
+   "In picture form: two inputs, two hidden ReLU units, one output with a bias of one."
+  ],
+  [
+   687.6,
+   691.67,
+   "Inside the V, both hidden units are zero, so o equals one."
+  ],
+  [
+   691.67,
+   698.21,
+   "Just outside, one of them becomes positive and o drops fast, because of the weight minus ten."
+  ],
+  [
+   698.91,
+   701.12,
+   "Compute the three test points."
+  ],
+  [
+   701.12,
+   707.36,
+   "At zero comma one: one minus ten times zero plus zero, equals one: positive, so blue."
+  ],
+  [
+   707.36,
+   714.19,
+   "At one comma zero: one minus ten times zero plus one, equals minus nine: negative, so yellow."
+  ],
+  [
+   714.19,
+   721.24,
+   "At zero comma minus one: one minus ten times one plus one, equals minus nineteen, very negative."
+  ],
+  [
+   721.24,
+   724.55,
+   "The sign of the output classifies the points."
+  ],
+  [
+   724.55,
+   729.03,
+   "Two hidden neurons solved a problem that no linear model can."
+  ],
+  [
+   729.73,
+   731.97,
+   "Where do the constants come from?"
+  ],
+  [
+   731.97,
+   737.93,
+   "The bias, one, is the score of every point inside the V; any positive number would work."
+  ],
+  [
+   737.93,
+   742.06,
+   "The weight, minus ten, sets how fast the score falls outside."
+  ],
+  [
+   742.06,
+   750.73,
+   "With only minus one, the output stays positive until h one plus h two exceeds one, and many outside points would be called blue."
+  ],
+  [
+   750.73,
+   754.72,
+   "The larger the weight, the closer the boundary is to the V."
+  ],
+  [
+   754.72,
+   763.93,
+   "Even with minus ten, o is positive while h one plus h two is below zero point one, so the V is only approximate, as the thin band shows."
+  ],
+  [
+   764.63,
+   766.17,
+   "Summary of this chapter."
+  ],
+  [
+   766.17,
+   769.83,
+   "Stacked linear layers collapse into one and add no power."
+  ],
+  [
+   769.83,
+   772.97,
+   "A non-linearity between them breaks the collapse."
+  ],
+  [
+   772.97,
+   778.1,
+   "Each ReLU unit makes one bend, and several together can build shapes like the V."
+  ],
+  [
+   778.1,
+   781.56,
+   "More layers and units mean more expressive hypotheses."
+  ],
+  [
+   781.56,
+   784.0,
+   "Now let's name the whole construction."
+  ],
+  [
+   784.7,
+   786.3,
+   "Picture an assembly line."
+  ],
+  [
+   786.3,
+   794.18,
+   "At each station, workers first mix the incoming ingredients, a linear layer, then shape the product with a press, the bend."
+  ],
+  [
+   794.18,
+   795.79,
+   "That is a neural network."
+  ],
+  [
+   795.79,
+   802.52,
+   "This picture shows one: three inputs on the left, two hidden layers of four neurons each, and one output."
+  ],
+  [
+   802.52,
+   808.8,
+   "Every neuron connects to every neuron in the next layer, so the network is called fully connected."
+  ],
+  [
+   809.5,
+   812.65,
+   "Here is the hierarchy of hypothesis classes."
+  ],
+  [
+   812.65,
+   819.24,
+   "With no hidden layer, the function f theta of x is W one x plus b one, our old linear model."
+  ],
+  [
+   819.94,
+   826.36,
+   "With one hidden layer, we apply the ReLU after the first linear layer, and then a second linear layer."
+  ],
+  [
+   826.36,
+   829.13,
+   "That is exactly the V network we just built."
+  ],
+  [
+   829.83,
+   832.04,
+   "With two hidden layers, we repeat."
+  ],
+  [
+   832.04,
+   836.9,
+   "All the weight matrices and bias vectors together are the parameters theta."
+  ],
+  [
+   836.9,
+   839.5,
+   "The ReLUs themselves have no parameters."
+  ],
+  [
+   839.5,
+   842.48,
+   "Learning means choosing good values for theta."
+  ],
+  [
+   843.18,
+   845.69,
+   "Count the parameters of the picture."
+  ],
+  [
+   845.69,
+   853.14,
+   "W one maps three numbers to four neurons: four rows and three columns, twelve numbers, plus a bias of four."
+  ],
+  [
+   853.14,
+   857.73,
+   "W two maps four neurons to four: sixteen numbers plus four biases."
+  ],
+  [
+   857.73,
+   862.46,
+   "W three maps four neurons to one output: four numbers plus one bias."
+  ],
+  [
+   862.46,
+   867.76,
+   "The rule: columns are the neurons coming in, rows are the neurons going out."
+  ],
+  [
+   868.46,
+   876.6,
+   "Add them up: twelve plus four, plus sixteen plus four, plus four plus one, gives forty-one parameters, for a tiny network."
+  ],
+  [
+   876.6,
+   884.08,
+   "The output size of one layer must match the input size of the next, otherwise the matrices cannot be multiplied."
+  ],
+  [
+   884.78,
+   891.28,
+   "The general network repeats a pair of steps L times: compute z, the linear part, then x, the bent part."
+  ],
+  [
+   891.28,
+   896.89,
+   "The last layer has no activation: the output is just a linear map of the previous values."
+  ],
+  [
+   896.89,
+   906.98,
+   "The last linear layer is the output layer and the ones before it are hidden layers, so the number of hidden layers is one less than the number of linear layers."
+  ],
+  [
+   906.98,
+   910.89,
+   "Hidden means we never observe their values: they are internal."
+  ],
+  [
+   911.59,
+   914.83,
+   "In PyTorch, this whole construction is a few lines."
+  ],
+  [
+   914.83,
+   916.86,
+   "nn dot Sequential chains layers."
+  ],
+  [
+   916.86,
+   925.54,
+   "Linear of seven hundred eighty-four to one hundred takes a flattened twenty-eight by twenty-eight image and produces one hundred neurons."
+  ],
+  [
+   925.54,
+   933.41,
+   "Then a ReLU, then Linear from one hundred to fifty, another ReLU, and a last Linear from fifty to ten, one output per class."
+  ],
+  [
+   933.41,
+   944.13,
+   "Parameters: seven hundred eighty-four times one hundred plus one hundred is seventy-eight thousand five hundred; then five thousand and fifty; then five hundred and ten."
+  ],
+  [
+   944.13,
+   946.73,
+   "In total, eighty-four thousand and sixty."
+  ],
+  [
+   947.43,
+   951.04,
+   "The recitation looks at the same thing neuron by neuron."
+  ],
+  [
+   951.04,
+   961.5,
+   "Each neuron in layer l is connected to all neurons of layer l minus one: its value is the activation applied to a weighted sum of the previous layer, plus a bias."
+  ],
+  [
+   961.5,
+   966.93,
+   "A network of only such fully connected layers is a multi-layered perceptron, or MLP."
+  ],
+  [
+   966.93,
+   976.8,
+   "For regression the output is one number; for classification a vector of k scores, turned into probabilities by softmax, like k-class logistic regression."
+  ],
+  [
+   977.5,
+   988.64,
+   "Recitation seven reminds us of last week's three models: linear regression, binary logistic regression, and k-class logistic regression, each with its prediction and loss."
+  ],
+  [
+   988.64,
+   998.22,
+   "A neural network combines such models and activations: its last layer is exactly one of them, and the hidden layers prepare better features for it."
+  ],
+  [
+   998.92,
+   1004.5,
+   "These choices together are the architecture, and they are the hyper-parameters of a network."
+  ],
+  [
+   1004.5,
+   1006.74,
+   "Depth is the number of hidden layers."
+  ],
+  [
+   1006.74,
+   1012.2,
+   "Width is the number of neurons in a hidden layer, the number of rows of its weight matrix."
+  ],
+  [
+   1012.2,
+   1019.84,
+   "Wider and deeper networks are more expressive; a narrow layer fits inside a wider one by filling the extra entries with zeros."
+  ],
+  [
+   1019.84,
+   1023.0,
+   "The input and output sizes are fixed by the problem."
+  ],
+  [
+   1023.0,
+   1029.49,
+   "The cost is the usual one: many parameters and little data lead to overfitting, and more data always helps."
+  ],
+  [
+   1029.49,
+   1036.76,
+   "In theory such networks can approximate any continuous function, but that says nothing about how easy they are to train."
+  ],
+  [
+   1037.46,
+   1039.74,
+   "Why are these called neural networks?"
+  ],
+  [
+   1039.74,
+   1047.6,
+   "The original motivation was the networks of neurons in the brain: a neuron fires or does not, a bit like a ReLU being on or off."
+  ],
+  [
+   1047.6,
+   1053.32,
+   "But today the connection is very weak, and neuroscience is getting inspired by deep learning."
+  ],
+  [
+   1053.32,
+   1064.32,
+   "The recitation suggests an optional exploration: the TensorFlow Playground website, where you train small networks on two-dimensional datasets and watch the decision regions bend."
+  ],
+  [
+   1065.02,
+   1066.07,
+   "Pause and think."
+  ],
+  [
+   1066.07,
+   1073.74,
+   "A network has two inputs, a hidden layer with five neurons, a second hidden layer with three neurons, and one output."
+  ],
+  [
+   1073.74,
+   1077.81,
+   "How many parameters does it have, counting weights and biases?"
+  ],
+  [
+   1077.81,
+   1080.96,
+   "Twenty-one, thirty, thirty-seven, or forty-five?"
+  ],
+  [
+   1080.96,
+   1083.45,
+   "Pause the video if you need more time."
+  ],
+  [
+   1088.45,
+   1090.72,
+   "The answer is C, thirty-seven."
+  ],
+  [
+   1090.72,
+   1094.95,
+   "Layer one: five by two is ten weights, plus five biases."
+  ],
+  [
+   1094.95,
+   1099.11,
+   "Layer two: three by five is fifteen, plus three biases."
+  ],
+  [
+   1099.11,
+   1102.89,
+   "Layer three: one by three is three, plus one bias."
+  ],
+  [
+   1102.89,
+   1108.49,
+   "Ten plus five plus fifteen plus three plus three plus one is thirty-seven."
+  ],
+  [
+   1108.49,
+   1116.65,
+   "This counting skill appears in exams, for example in a question from 2024 that we solve in video fourteen b."
+  ],
+  [
+   1117.35,
+   1119.46,
+   "How do we train a neural network?"
+  ],
+  [
+   1119.46,
+   1120.74,
+   "Exactly like before."
+  ],
+  [
+   1120.74,
+   1130.28,
+   "For regression, the loss is one half of the squared distance between the network's output and the target; only now the output comes from the network."
+  ],
+  [
+   1130.28,
+   1134.76,
+   "For binary classification: a sigmoid on the output with cross-entropy."
+  ],
+  [
+   1134.76,
+   1140.64,
+   "For k classes: the output layer has k entries, the logits, with softmax and the loss on top."
+  ],
+  [
+   1140.64,
+   1146.53,
+   "Then SGD updates all weights and biases: theta becomes theta minus alpha times the gradient."
+  ],
+  [
+   1146.53,
+   1151.07,
+   "A weight with a positive gradient is lowered, and the other way around."
+  ],
+  [
+   1151.77,
+   1152.46,
+   "Mazal tov!"
+  ],
+  [
+   1152.46,
+   1158.49,
+   "You now know what deep learning is: training neural networks with many layers using SGD."
+  ],
+  [
+   1158.49,
+   1160.2,
+   "So why is it interesting?"
+  ],
+  [
+   1160.2,
+   1161.92,
+   "Because it works so well."
+  ],
+  [
+   1161.92,
+   1168.91,
+   "The lecturer warned: from here on, most claims are justified by intuition and experiments, not proofs."
+  ],
+  [
+   1169.61,
+   1171.22,
+   "Here is the evidence."
+  ],
+  [
+   1171.22,
+   1180.42,
+   "CIFAR-10 is a dataset of small pictures from ten classes: plane, car, bird, cat, deer, dog, frog, horse, ship and truck."
+  ],
+  [
+   1180.42,
+   1184.18,
+   "A linear model gets about forty percent accuracy."
+  ],
+  [
+   1184.18,
+   1191.32,
+   "The most recent neural networks, according to the slide, reach more than ninety-nine percent."
+  ],
+  [
+   1191.32,
+   1195.38,
+   "That jump is why a whole field grew around this idea."
+  ],
+  [
+   1196.08,
+   1207.27,
+   "Recitation seven shows why training is hard with a tiny network: f of x equals ReLU of two times ReLU of x, minus four times ReLU of x minus a half."
+  ],
+  [
+   1207.27,
+   1209.76,
+   "Let's evaluate it piece by piece."
+  ],
+  [
+   1210.46,
+   1215.17,
+   "For x at most zero, both inner ReLUs are zero, so f is zero."
+  ],
+  [
+   1215.17,
+   1220.27,
+   "Between zero and a half, only the first is on, so f equals two x."
+  ],
+  [
+   1220.27,
+   1227.4,
+   "Between a half and one, both are on: two x minus four x plus two, which is two minus two x."
+  ],
+  [
+   1227.4,
+   1232.18,
+   "Above one, that is negative and the outer ReLU makes it zero."
+  ],
+  [
+   1232.88,
+   1238.72,
+   "The function is a triangular hat: zero, up to one at x equal a half, and back to zero."
+  ],
+  [
+   1238.72,
+   1245.65,
+   "A convex function lies below its chords, but here f at a half is one, above the chord average of zero."
+  ],
+  [
+   1245.65,
+   1249.86,
+   "So f is not convex: even two ReLUs give a non-convex function."
+  ],
+  [
+   1249.86,
+   1256.04,
+   "What matters for training is convexity in the parameters, but the same thing happens there."
+  ],
+  [
+   1256.74,
+   1257.78,
+   "Here is the hat."
+  ],
+  [
+   1257.78,
+   1261.19,
+   "The three pink points are at zero, one half, and one."
+  ],
+  [
+   1261.19,
+   1268.54,
+   "The orange chord from zero to one has its midpoint at height zero, while the curve at one half reaches height one."
+  ],
+  [
+   1268.54,
+   1272.6,
+   "Convex functions have one valley, which gradient descent finds."
+  ],
+  [
+   1272.6,
+   1277.24,
+   "Neural network losses are usually not convex: there may be many valleys."
+  ],
+  [
+   1277.94,
+   1284.01,
+   "Imagine the loss as a landscape of hills and valleys, and gradient descent as a ball rolling downhill."
+  ],
+  [
+   1284.01,
+   1285.79,
+   "Here the loss has two valleys."
+  ],
+  [
+   1285.79,
+   1291.56,
+   "A ball starting right of the small bump rolls into the shallow valley and stops: a local minimum."
+  ],
+  [
+   1291.56,
+   1294.77,
+   "A ball starting on the left reaches the deeper valley."
+  ],
+  [
+   1294.77,
+   1297.15,
+   "So the result depends on where we start."
+  ],
+  [
+   1297.15,
+   1303.69,
+   "For linear models gradient descent reaches the global minimum; for neural networks there is no such guarantee."
+  ],
+  [
+   1304.39,
+   1307.99,
+   "Despite this, in practice SGD works surprisingly well."
+  ],
+  [
+   1307.99,
+   1315.52,
+   "The local minimum we reach is usually not far from the global one, and many theoretical works try to explain why."
+  ],
+  [
+   1315.52,
+   1320.65,
+   "A closed-form solution is not available either, so we accept this compromise."
+  ],
+  [
+   1320.65,
+   1330.05,
+   "The recitation shows an animation of simulated SGD on a bumpy bowl: the ball ends very near the center, and the small ripples do not stop it."
+  ],
+  [
+   1330.75,
+   1335.13,
+   "The recitation shows real pictures of loss surfaces of a deep network."
+  ],
+  [
+   1335.13,
+   1340.07,
+   "On the left, a very rugged landscape with many peaks and a narrow deep minimum."
+  ],
+  [
+   1340.07,
+   1346.82,
+   "On the right, a much smoother one that looks like a single wide bowl; the slide does not label this network."
+  ],
+  [
+   1346.82,
+   1354.08,
+   "The lesson: the shape of the loss depends a lot on the architecture, and some architectures are far easier to train."
+  ],
+  [
+   1354.78,
+   1357.08,
+   "Local minima are not the only danger."
+  ],
+  [
+   1357.08,
+   1367.0,
+   "At a saddle point the gradient is zero, but the point is a minimum along one direction and a maximum along another, and plain gradient descent can stall there."
+  ],
+  [
+   1367.0,
+   1376.61,
+   "Stochastic gradient descent helps: each step uses a random subset of the data, and the noise tends to kick us out of small local minima and saddle points."
+  ],
+  [
+   1376.61,
+   1382.53,
+   "We take small steps on random subsets, and one complete pass over the training set is an epoch."
+  ],
+  [
+   1382.53,
+   1384.46,
+   "Usually many epochs are needed."
+  ],
+  [
+   1385.16,
+   1386.94,
+   "The three big challenges."
+  ],
+  [
+   1386.94,
+   1391.28,
+   "First, many calculations: mostly huge matrix multiplications."
+  ],
+  [
+   1391.28,
+   1397.75,
+   "The fix is special hardware, the GPU, born for computer games; the main supplier is Nvidia."
+  ],
+  [
+   1397.75,
+   1400.81,
+   "It is fast, but expensive and power hungry."
+  ],
+  [
+   1400.81,
+   1404.51,
+   "Second, the loss is non-convex and hard to optimize."
+  ],
+  [
+   1404.51,
+   1411.4,
+   "A trick the recitation previews is momentum: a heavy ball that keeps rolling through small bumps."
+  ],
+  [
+   1411.4,
+   1415.39,
+   "Third, networks are so expressive that they can overfit."
+  ],
+  [
+   1415.39,
+   1417.8,
+   "The next weeks tackle these three."
+  ],
+  [
+   1418.5,
+   1419.63,
+   "Pause and think."
+  ],
+  [
+   1419.63,
+   1424.98,
+   "For a neural network trained with gradient descent, which statement is true?"
+  ],
+  [
+   1424.98,
+   1427.8,
+   "A, it always reaches the global minimum."
+  ],
+  [
+   1427.8,
+   1433.01,
+   "B, the loss is generally non-convex, so we may only reach a local minimum."
+  ],
+  [
+   1433.01,
+   1436.81,
+   "C, the loss is convex whenever the activation is ReLU."
+  ],
+  [
+   1436.81,
+   1438.22,
+   "D, there is no loss."
+  ],
+  [
+   1438.22,
+   1440.9,
+   "Pause the video if you need more time."
+  ],
+  [
+   1445.9,
+   1446.98,
+   "The answer is B."
+  ],
+  [
+   1446.98,
+   1454.56,
+   "We just saw a two-ReLU function that is not convex, so training has no guarantee of reaching the global minimum."
+  ],
+  [
+   1454.56,
+   1461.59,
+   "A related 2022 exam question asks whether backpropagation is guaranteed to find a global optimum: false."
+  ],
+  [
+   1462.29,
+   1472.74,
+   "Slide thirty-three of the lecture says it directly: the SGD step needs the gradient of the loss with respect to all parameters theta, every weight and bias of every layer."
+  ],
+  [
+   1472.74,
+   1479.58,
+   "The loss of a deep network is a function of a function of a function, and differentiating it in one go is messy."
+  ],
+  [
+   1479.58,
+   1483.48,
+   "The trick is the chain rule, from the math toolkit, video three."
+  ],
+  [
+   1484.18,
+   1488.13,
+   "An everyday picture of the chain rule: three gears in a row."
+  ],
+  [
+   1488.13,
+   1492.15,
+   "When the first gear turns once, the second turns three times."
+  ],
+  [
+   1492.15,
+   1495.44,
+   "When the second turns once, the third turns twice."
+  ],
+  [
+   1495.44,
+   1500.25,
+   "So when the first turns once, the third turns three times two, six times."
+  ],
+  [
+   1500.25,
+   1501.56,
+   "The ratios multiply."
+  ],
+  [
+   1501.56,
+   1507.49,
+   "A derivative is such a ratio: how much the output moves per unit of movement of the input."
+  ],
+  [
+   1508.19,
+   1509.21,
+   "The chain rule."
+  ],
+  [
+   1509.21,
+   1521.69,
+   "If o is a function f of z, and z is a function g of x, then the derivative of o with respect to x is the derivative of o with respect to z, times the derivative of z with respect to x."
+  ],
+  [
+   1521.69,
+   1525.83,
+   "Each factor is a local derivative: it looks at one link only."
+  ],
+  [
+   1526.53,
+   1531.02,
+   "The lecture's example: o equals z squared, and z equals x cubed."
+  ],
+  [
+   1531.02,
+   1538.67,
+   "The derivative of o with respect to z is two z, and the derivative of z with respect to x is three x squared."
+  ],
+  [
+   1538.67,
+   1541.06,
+   "The product is six x to the fifth."
+  ],
+  [
+   1541.06,
+   1546.26,
+   "Indeed, o equals x to the sixth, and its derivative is six x to the fifth."
+  ],
+  [
+   1546.96,
+   1549.95,
+   "With numbers: at x equal to two, z is eight."
+  ],
+  [
+   1549.95,
+   1555.94,
+   "The local derivatives are two z, which is sixteen, and three x squared, which is twelve."
+  ],
+  [
+   1555.94,
+   1563.42,
+   "Sixteen times twelve is one hundred ninety-two, and six times two to the fifth is also one hundred ninety-two."
+  ],
+  [
+   1564.12,
+   1565.71,
+   "As a computation graph."
+  ],
+  [
+   1565.71,
+   1569.71,
+   "The value flows forward: two, then eight, then sixty-four."
+  ],
+  [
+   1569.71,
+   1572.06,
+   "Each arrow has a local derivative."
+  ],
+  [
+   1572.06,
+   1577.65,
+   "Going backward, we multiply them: sixteen times twelve is one hundred ninety-two."
+  ],
+  [
+   1577.65,
+   1580.2,
+   "This is backpropagation in miniature."
+  ],
+  [
+   1580.2,
+   1587.93,
+   "Notice that the local derivatives need the forward values, z equals eight, so we must remember the forward pass."
+  ],
+  [
+   1588.63,
+   1592.2,
+   "Now a real neural network, as small as possible."
+  ],
+  [
+   1592.2,
+   1599.05,
+   "One input, one hidden neuron, one output: everything is a single number, so no matrices yet."
+  ],
+  [
+   1599.05,
+   1600.54,
+   "The input is x zero."
+  ],
+  [
+   1600.54,
+   1606.06,
+   "The first linear step gives z one, equal to w one times x zero plus b one."
+  ],
+  [
+   1606.06,
+   1610.0,
+   "The ReLU gives x one, equal to max of zero and z one."
+  ],
+  [
+   1610.0,
+   1616.03,
+   "The second linear step gives the output o, equal to w two times x one plus b two."
+  ],
+  [
+   1616.03,
+   1621.84,
+   "And the loss is one half of o minus y, squared, for one example with target y."
+  ],
+  [
+   1622.54,
+   1625.83,
+   "The numbers of the lecture's worked example."
+  ],
+  [
+   1625.83,
+   1632.93,
+   "Parameters: w one equals two, b one equals minus one, w two equals two, b two equals minus one."
+  ],
+  [
+   1632.93,
+   1637.26,
+   "The input is x zero equals two, the target y equals three."
+  ],
+  [
+   1637.26,
+   1640.47,
+   "We run the forward pass from left to right."
+  ],
+  [
+   1641.17,
+   1646.69,
+   "First linear step: z one equals two times two, minus one, which is three."
+  ],
+  [
+   1647.39,
+   1651.08,
+   "The ReLU: the max of zero and three is three."
+  ],
+  [
+   1651.08,
+   1654.52,
+   "The neuron is on, since z one is positive."
+  ],
+  [
+   1655.22,
+   1661.1,
+   "Second linear step: the output o is two times three, minus one, which is five."
+  ],
+  [
+   1661.8,
+   1666.23,
+   "And the loss: one half of five minus three, squared, equals two."
+  ],
+  [
+   1666.23,
+   1669.97,
+   "Our network is a bit wrong: output five, target three."
+  ],
+  [
+   1669.97,
+   1676.27,
+   "Important rule: keep every one of these green values, because the backward pass needs them."
+  ],
+  [
+   1676.97,
+   1681.41,
+   "Every box has a local derivative, and we need only four rules."
+  ],
+  [
+   1681.41,
+   1688.28,
+   "The loss box: the derivative of one half of o minus y, squared, with respect to o, is o minus y."
+  ],
+  [
+   1688.28,
+   1691.43,
+   "The two comes down and cancels the one half."
+  ],
+  [
+   1691.43,
+   1692.57,
+   "It is the error."
+  ],
+  [
+   1693.27,
+   1696.43,
+   "The ReLU box: x equals max of zero and z."
+  ],
+  [
+   1696.43,
+   1700.28,
+   "If z is positive, x equals z and the slope is one."
+  ],
+  [
+   1700.28,
+   1704.13,
+   "If z is negative, x is zero and the slope is zero."
+  ],
+  [
+   1704.13,
+   1708.68,
+   "We write that as the indicator that z is greater than zero."
+  ],
+  [
+   1709.38,
+   1712.88,
+   "The linear box: z equals w times x plus b."
+  ],
+  [
+   1712.88,
+   1716.96,
+   "With respect to the input x, the derivative is w."
+  ],
+  [
+   1717.66,
+   1726.27,
+   "And with respect to its own parameters: the derivative with respect to the weight w is the input x, and with respect to the bias b it is one."
+  ],
+  [
+   1726.27,
+   1727.49,
+   "Remember these four."
+  ],
+  [
+   1727.49,
+   1734.27,
+   "Important for the exam: you will compute backward passes by hand, and each one is built from these local rules."
+  ],
+  [
+   1734.97,
+   1739.5,
+   "Now put numbers on the arrows, using the stored forward values."
+  ],
+  [
+   1739.5,
+   1746.89,
+   "The first linear box: the derivative of z one with respect to w one is the input, x zero, which is two."
+  ],
+  [
+   1746.89,
+   1749.19,
+   "With respect to b one it is one."
+  ],
+  [
+   1749.19,
+   1754.51,
+   "The ReLU box: z one is three, which is positive, so the derivative is one."
+  ],
+  [
+   1755.21,
+   1761.48,
+   "The second linear box: the derivative of o with respect to w two is x one, which is three."
+  ],
+  [
+   1761.48,
+   1763.78,
+   "With respect to b two, it is one."
+  ],
+  [
+   1763.78,
+   1767.9,
+   "With respect to its input x one, it is w two, which is two."
+  ],
+  [
+   1767.9,
+   1772.5,
+   "Finally the loss box: o minus y is five minus three, which is two."
+  ],
+  [
+   1772.5,
+   1776.54,
+   "These seven numbers are all the local information we need."
+  ],
+  [
+   1776.54,
+   1778.78,
+   "Nothing has been multiplied yet."
+  ],
+  [
+   1779.48,
+   1783.67,
+   "Think of a factory production line with a defective product at the end."
+  ],
+  [
+   1783.67,
+   1791.05,
+   "You start from the defective product, check the last machine that touched it, then the one before, until you find the source."
+  ],
+  [
+   1791.05,
+   1793.11,
+   "The error is known only at the end."
+  ],
+  [
+   1793.11,
+   1800.02,
+   "So we go backward: start from the loss and push the blame back through each box, multiplying by its local derivative."
+  ],
+  [
+   1800.72,
+   1801.94,
+   "Start at the right."
+  ],
+  [
+   1801.94,
+   1805.58,
+   "The derivative of the loss with respect to itself is one."
+  ],
+  [
+   1805.58,
+   1813.39,
+   "Multiply by the local derivative of the loss box, o minus y, and we get the derivative of the loss with respect to o: two."
+  ],
+  [
+   1813.39,
+   1818.7,
+   "The rule at every step: the gradient so far, times the local derivative of the box."
+  ],
+  [
+   1819.4,
+   1821.65,
+   "Now the parameters of layer two."
+  ],
+  [
+   1821.65,
+   1831.6,
+   "The gradient with respect to w two is the gradient so far, two, times the local derivative of o with respect to w two, which is x one, three."
+  ],
+  [
+   1831.6,
+   1833.22,
+   "Two times three is six."
+  ],
+  [
+   1833.22,
+   1835.69,
+   "For the bias, two times one is two."
+  ],
+  [
+   1835.69,
+   1838.79,
+   "These are the first two gradients we wanted."
+  ],
+  [
+   1839.49,
+   1842.02,
+   "Now we continue backward to layer one."
+  ],
+  [
+   1842.02,
+   1851.87,
+   "The gradient with respect to x one is the gradient so far, two, times the local derivative of o with respect to x one, which is w two, equal to two."
+  ],
+  [
+   1851.87,
+   1852.74,
+   "That is four."
+  ],
+  [
+   1853.44,
+   1860.3,
+   "Through the ReLU: the gradient so far, four, times the local derivative, one, because the neuron was on."
+  ],
+  [
+   1860.3,
+   1863.33,
+   "So the gradient with respect to z one is four."
+  ],
+  [
+   1863.33,
+   1868.87,
+   "Had the neuron been off, we would multiply by zero and the gradient would stop here."
+  ],
+  [
+   1868.87,
+   1870.79,
+   "We see that case in a moment."
+  ],
+  [
+   1871.49,
+   1873.93,
+   "Finally the parameters of layer one."
+  ],
+  [
+   1873.93,
+   1879.84,
+   "The gradient with respect to w one is four times the input x zero, which is two: eight."
+  ],
+  [
+   1879.84,
+   1883.84,
+   "The gradient with respect to b one is four times one: four."
+  ],
+  [
+   1883.84,
+   1886.97,
+   "So the full gradient is eight, four, six, two."
+  ],
+  [
+   1886.97,
+   1897.29,
+   "Important for the exam: a forward pass that stores every value, then a backward pass multiplying local derivatives, is exactly what you must do by hand."
+  ],
+  [
+   1897.99,
+   1900.33,
+   "How can we be sure that eight is right?"
+  ],
+  [
+   1900.33,
+   1901.59,
+   "Check it numerically."
+  ],
+  [
+   1901.59,
+   1904.11,
+   "The loss with the original weights is two."
+  ],
+  [
+   1904.81,
+   1911.44,
+   "Now nudge w one by zero point zero one, to two point zero one, and redo the forward pass."
+  ],
+  [
+   1911.44,
+   1925.59,
+   "z one is three point zero two, so x one is three point zero two, the output is five point zero four, and the loss is one half of two point zero four squared: two point zero eight zero eight."
+  ],
+  [
+   1926.29,
+   1931.53,
+   "The loss rose by zero point zero eight zero eight for a step of zero point zero one."
+  ],
+  [
+   1931.53,
+   1941.58,
+   "The slope is about eight point zero eight, which agrees with the gradient eight: raising w one by a tiny amount raises the loss by about eight times that amount."
+  ],
+  [
+   1942.28,
+   1943.76,
+   "Now use the gradient."
+  ],
+  [
+   1943.76,
+   1950.17,
+   "With learning rate zero point zero one, we subtract zero point zero one times the gradient."
+  ],
+  [
+   1950.17,
+   1960.95,
+   "w one becomes one point nine two, b one becomes minus one point zero four, w two becomes one point nine four, and b two becomes minus one point zero two."
+  ],
+  [
+   1961.65,
+   1963.26,
+   "Rerun the forward pass."
+  ],
+  [
+   1963.26,
+   1971.23,
+   "z one is two point eight, the output is four point four one two, and the loss is about zero point nine nine seven."
+  ],
+  [
+   1971.23,
+   1973.33,
+   "It fell from two to about one."
+  ],
+  [
+   1973.33,
+   1974.44,
+   "The step worked."
+  ],
+  [
+   1975.14,
+   1988.27,
+   "But with learning rate zero point one, the new parameters are one point two, minus one point four, one point four, minus one point two, and the output is zero point two, which overshoots the target of three."
+  ],
+  [
+   1988.27,
+   1991.63,
+   "The loss is three point nine two, higher than before."
+  ],
+  [
+   1991.63,
+   1995.19,
+   "A learning rate that is too big can make the loss go up."
+  ],
+  [
+   1995.19,
+   1999.82,
+   "Remember this for the recitation's version, which uses learning rate one."
+  ],
+  [
+   2000.52,
+   2002.26,
+   "What if the ReLU is off?"
+  ],
+  [
+   2002.26,
+   2004.23,
+   "Change b one to minus five."
+  ],
+  [
+   2004.23,
+   2011.51,
+   "Then z one is minus one, negative, so x one is zero, the output is minus one, and the loss is eight."
+  ],
+  [
+   2011.51,
+   2015.74,
+   "Going backward: the loss gradient o minus y is minus four."
+  ],
+  [
+   2015.74,
+   2021.13,
+   "The gradient with respect to x one is minus four times w two, minus eight."
+  ],
+  [
+   2021.13,
+   2025.93,
+   "But through the ReLU we multiply by zero, since z one is negative."
+  ],
+  [
+   2026.23,
+   2034.05,
+   "So the gradient with respect to z one is zero, and w one and b one get gradient zero: they are not updated."
+  ],
+  [
+   2034.05,
+   2038.0,
+   "Also w two gets zero, because its input x one is zero."
+  ],
+  [
+   2038.0,
+   2042.39,
+   "A neuron that is off for this input passes no gradient back."
+  ],
+  [
+   2042.39,
+   2048.67,
+   "Important for the exam: this is the idea behind a dead ReLU question in the 2024 exam."
+  ],
+  [
+   2049.37,
+   2050.52,
+   "Pause and think."
+  ],
+  [
+   2050.52,
+   2055.66,
+   "Same network, same parameters, but now the input is x zero equals three."
+  ],
+  [
+   2055.66,
+   2059.59,
+   "What is the gradient of the loss with respect to w one?"
+  ],
+  [
+   2059.59,
+   2062.95,
+   "Eight, twenty-four, thirty-six, or forty-eight?"
+  ],
+  [
+   2062.95,
+   2065.67,
+   "Pause the video if you need more time."
+  ],
+  [
+   2070.67,
+   2072.89,
+   "The answer is C, thirty-six."
+  ],
+  [
+   2072.89,
+   2081.68,
+   "Forward: z one is two times three minus one, five; x one is five; the output is two times five minus one, nine."
+  ],
+  [
+   2081.68,
+   2083.82,
+   "The error o minus y is six."
+  ],
+  [
+   2083.82,
+   2093.72,
+   "Backward: six times w two gives twelve, the ReLU is on so it stays twelve, and twelve times the input three gives thirty-six."
+  ],
+  [
+   2093.72,
+   2097.84,
+   "In one product: six times two times one times three."
+  ],
+  [
+   2098.54,
+   2099.98,
+   "Another way to see it."
+  ],
+  [
+   2099.98,
+   2104.2,
+   "The path from w one to the loss goes through z one, x one and o."
+  ],
+  [
+   2104.2,
+   2110.06,
+   "By the chain rule, the gradient is the product of four local derivatives along that path."
+  ],
+  [
+   2110.76,
+   2121.4,
+   "Substituting the local rules: the error, o minus y; then w two from layer two; then the ReLU indicator; then the input x zero."
+  ],
+  [
+   2121.4,
+   2123.6,
+   "Error, layer, ReLU, input."
+  ],
+  [
+   2124.3,
+   2128.74,
+   "Plugging in the numbers, two times two times one times two, is eight."
+  ],
+  [
+   2128.74,
+   2129.77,
+   "The same answer."
+  ],
+  [
+   2129.77,
+   2135.24,
+   "The backward pass is just this product computed from the right, one factor at a time."
+  ],
+  [
+   2135.94,
+   2139.01,
+   "Now L layers, still with single numbers."
+  ],
+  [
+   2139.01,
+   2150.12,
+   "Layer l computes z l equal to w l times x l minus one, plus b l, and the ReLU gives x l, except at the last layer, where the output o equals z L."
+  ],
+  [
+   2150.82,
+   2162.88,
+   "For three layers, the gradient for w one is the error, times w three, times the indicator for z two, times w two, times the indicator for z one, times the input."
+  ],
+  [
+   2162.88,
+   2167.67,
+   "Each extra layer adds exactly one weight and one ReLU indicator."
+  ],
+  [
+   2168.37,
+   2181.26,
+   "In general, the gradient for the weight of layer j is the error, times a product over all later layers k, from j plus one up to L, of the weight times the ReLU indicator, times the input of layer j."
+  ],
+  [
+   2181.96,
+   2187.48,
+   "For the bias of layer j, only the last factor changes: it is one instead of the input."
+  ],
+  [
+   2187.48,
+   2192.23,
+   "A warning: if even one ReLU on the path is off, the whole product is zero."
+  ],
+  [
+   2192.23,
+   2198.65,
+   "In a real network each layer has many neurons, so the chance that all of them are off is very small."
+  ],
+  [
+   2198.65,
+   2207.18,
+   "If the last layer also had a ReLU, we would add one more indicator; with another activation, replace the indicator by its derivative."
+  ],
+  [
+   2207.88,
+   2212.13,
+   "A practical question: how expensive is this for L layers?"
+  ],
+  [
+   2212.13,
+   2215.47,
+   "Take L equal to four, one product per weight."
+  ],
+  [
+   2215.47,
+   2219.64,
+   "The gradient for w four has just the error and an input."
+  ],
+  [
+   2219.64,
+   2222.47,
+   "For w three we add the layer-four box."
+  ],
+  [
+   2222.47,
+   2225.67,
+   "For w two, boxes for layers four and three."
+  ],
+  [
+   2225.67,
+   2228.5,
+   "For w one, layers four, three and two."
+  ],
+  [
+   2228.5,
+   2232.29,
+   "A layer box is the weight times the ReLU indicator."
+  ],
+  [
+   2232.99,
+   2243.56,
+   "Notice the red frame: the layer-four box is computed again for w three, for w two, and for w one: three times, with exactly the same value."
+  ],
+  [
+   2243.56,
+   2245.84,
+   "Layer three is computed twice."
+  ],
+  [
+   2245.84,
+   2247.51,
+   "We are repeating work."
+  ],
+  [
+   2248.21,
+   2252.8,
+   "Count the boxes: zero plus one plus two plus three, which is six."
+  ],
+  [
+   2252.8,
+   2257.66,
+   "In general L times L minus one, over two, which grows like L squared."
+  ],
+  [
+   2257.66,
+   2262.88,
+   "For one hundred layers that is four thousand nine hundred and fifty boxes."
+  ],
+  [
+   2262.88,
+   2265.56,
+   "The fix is simple: reuse the products."
+  ],
+  [
+   2266.26,
+   2267.37,
+   "Pause and think."
+  ],
+  [
+   2267.37,
+   2269.09,
+   "A network has ten layers."
+  ],
+  [
+   2269.09,
+   2275.23,
+   "How many layer factors does the naive method compute, with one separate chain per weight?"
+  ],
+  [
+   2275.23,
+   2277.99,
+   "Ten, forty-five, ninety, or one hundred?"
+  ],
+  [
+   2277.99,
+   2280.62,
+   "Pause the video if you need more time."
+  ],
+  [
+   2285.62,
+   2287.71,
+   "The answer is B, forty-five."
+  ],
+  [
+   2287.71,
+   2291.07,
+   "The formula is L times L minus one, over two."
+  ],
+  [
+   2291.07,
+   2294.05,
+   "Ten times nine, over two, is forty-five."
+  ],
+  [
+   2294.05,
+   2300.4,
+   "Backpropagation reuses the products, so it needs only about ten steps, one per layer."
+  ],
+  [
+   2301.1,
+   2303.44,
+   "Here is the trick, from the 1980s."
+  ],
+  [
+   2303.44,
+   2308.11,
+   "It is dynamic programming: keep the product so far and pass it back."
+  ],
+  [
+   2308.11,
+   2313.88,
+   "Name it the error signal: delta j is the derivative of the loss with respect to z j."
+  ],
+  [
+   2313.88,
+   2317.66,
+   "At the last layer, delta L is just the error o minus y."
+  ],
+  [
+   2317.66,
+   2321.79,
+   "In our example, delta two is five minus three, which is two."
+  ],
+  [
+   2322.49,
+   2331.01,
+   "One step back: delta j equals delta j plus one, times the weight w j plus one, times the ReLU indicator of z j."
+  ],
+  [
+   2331.01,
+   2336.23,
+   "In the example, delta one is two times two times one, which is four."
+  ],
+  [
+   2336.23,
+   2339.07,
+   "It re-uses the delta we already have."
+  ],
+  [
+   2339.77,
+   2348.44,
+   "And the gradients of layer j come for free: for the weight, delta j times the input to that layer; for the bias, just delta j."
+  ],
+  [
+   2348.44,
+   2351.88,
+   "In the example, four times two is eight, and four."
+  ],
+  [
+   2351.88,
+   2353.74,
+   "The same numbers as before."
+  ],
+  [
+   2354.44,
+   2356.69,
+   "So the whole algorithm is two sweeps."
+  ],
+  [
+   2356.69,
+   2360.39,
+   "The forward pass goes left to right and stores every z and x."
+  ],
+  [
+   2360.39,
+   2367.19,
+   "The backward pass goes right to left, computing each delta from the previous one, and every gradient on the way."
+  ],
+  [
+   2367.19,
+   2373.56,
+   "Each layer is visited a constant number of times, so all the gradients cost order L, not order L squared."
+  ],
+  [
+   2373.56,
+   2385.76,
+   "The lecturer added that this sounds like a very simple trick, but thanks to it we reached very significant results, and the person who showed it works for neural networks recently won the Turing award."
+  ],
+  [
+   2386.46,
+   2390.16,
+   "The recitation draws the same idea for four composed layers."
+  ],
+  [
+   2390.16,
+   2396.09,
+   "The gradient for theta one is a product of four factors, for theta two three factors, and so on."
+  ],
+  [
+   2396.09,
+   2399.79,
+   "The coloured boxes are factors shared by several parameters."
+  ],
+  [
+   2399.79,
+   2405.9,
+   "Backpropagation computes each shared factor once, from the end, and hands it to the earlier layers."
+  ],
+  [
+   2405.9,
+   2417.76,
+   "The slide before it states the general idea: the network is a composition of layers, and early layers receive gradients that measure their indirect effect on the loss through the later layers."
+  ],
+  [
+   2418.46,
+   2425.12,
+   "Real layers hold many neurons, so each layer is a vector, and each weight is a matrix."
+  ],
+  [
+   2425.12,
+   2433.58,
+   "The forward pass is the same: z j equals W j times x j minus one, plus b j, and then the ReLU entry by entry."
+  ],
+  [
+   2434.28,
+   2443.99,
+   "The backward recursion: delta j equals the transpose of W j plus one, times delta j plus one, then the elementwise product with the ReLU indicator."
+  ],
+  [
+   2443.99,
+   2450.54,
+   "The elementwise product, written with a circled dot, switches off the entries whose neuron was off."
+  ],
+  [
+   2450.54,
+   2462.76,
+   "We use the transpose because going backward reverses the direction of the matrix: W maps the previous layer to the next, and W transposed maps blame from the next layer to the previous."
+  ],
+  [
+   2463.46,
+   2471.39,
+   "The gradient of the weights is the outer product of delta j, a column, with the transposed input, a row."
+  ],
+  [
+   2471.39,
+   2476.8,
+   "The result has exactly the shape of W j: one gradient entry per weight."
+  ],
+  [
+   2476.8,
+   2479.01,
+   "The bias gradient is delta j."
+  ],
+  [
+   2479.01,
+   2488.23,
+   "Check the shapes: if W j is m by n, then delta j is m by one, x j minus one is n by one, and the outer product is m by n."
+  ],
+  [
+   2488.93,
+   2496.69,
+   "Backpropagation works for any network whose activations are differentiable, since otherwise the chain rule does not apply."
+  ],
+  [
+   2496.69,
+   2498.09,
+   "We showed it for ReLU."
+  ],
+  [
+   2498.09,
+   2504.33,
+   "For another activation, replace the indicator by that activation's derivative, in both recursions."
+  ],
+  [
+   2504.33,
+   2511.71,
+   "ReLU is not differentiable exactly at zero; by convention its derivative there is zero, which matches the indicator."
+  ],
+  [
+   2511.71,
+   2518.52,
+   "The recitation writes the same algorithm in a slightly different notation, which we meet in the next video."
+  ],
+  [
+   2518.52,
+   2521.83,
+   "It is the cornerstone of deep-learning optimization."
+  ],
+  [
+   2521.83,
+   2526.85,
+   "In matrix form there are many matrix multiplications, which is why GPUs matter."
+  ],
+  [
+   2527.55,
+   2528.62,
+   "Common mix-ups."
+  ],
+  [
+   2528.62,
+   2534.3,
+   "One: more linear layers give no more power without a non-linearity between them."
+  ],
+  [
+   2534.3,
+   2540.83,
+   "Two: no activation after the last layer; softmax or sigmoid is added only for probabilities."
+  ],
+  [
+   2540.83,
+   2547.29,
+   "Three: hidden layers are the linear layers minus one, and count one bias per output neuron."
+  ],
+  [
+   2547.29,
+   2550.76,
+   "Four: neural networks do not work like the brain."
+  ],
+  [
+   2550.76,
+   2553.96,
+   "Five: forgetting to store the forward values."
+  ],
+  [
+   2553.96,
+   2559.49,
+   "Six: the ReLU derivative is one if z, before the ReLU, is positive, else zero."
+  ],
+  [
+   2559.49,
+   2571.14,
+   "Seven: the weight gradient is delta times the input of the layer, the bias gradient is delta times one, and backpropagation only computes the gradient; SGD uses it."
+  ],
+  [
+   2571.14,
+   2576.18,
+   "Eight: the naive method costs order L squared, backpropagation order L."
+  ],
+  [
+   2576.88,
+   2577.96,
+   "Let's summarize."
+  ],
+  [
+   2577.96,
+   2584.9,
+   "Stacked linear layers collapse, and a non-linearity like the ReLU between them gives a neural network."
+  ],
+  [
+   2584.9,
+   2590.88,
+   "Each layer computes z equal to W x plus b, then the activation; the last layer has none."
+  ],
+  [
+   2590.88,
+   2596.86,
+   "The parameters are all weights and biases, and depth and width are the hyper-parameters."
+  ],
+  [
+   2596.86,
+   2599.51,
+   "We train with SGD on a non-convex loss."
+  ],
+  [
+   2599.51,
+   2602.17,
+   "Backpropagation computes the gradients."
+  ],
+  [
+   2602.17,
+   2609.64,
+   "The forward pass stores every value; the backward pass multiplies the gradient so far by the local derivative."
+  ],
+  [
+   2609.64,
+   2615.15,
+   "In our example the gradient was eight, four, six, two, and a dead ReLU blocks it."
+  ],
+  [
+   2615.15,
+   2622.36,
+   "The error signal delta makes the cost order L, and in matrix form we transpose W and use an outer product."
+  ],
+  [
+   2623.06,
+   2627.44,
+   "Before the next video, close your notes and answer from memory."
+  ],
+  [
+   2627.44,
+   2632.72,
+   "One: why do several linear layers with no activation equal one linear layer?"
+  ],
+  [
+   2632.72,
+   2640.58,
+   "Write a network with two hidden layers, and count its parameters when the layer sizes are three, four, four, one."
+  ],
+  [
+   2640.58,
+   2653.73,
+   "Two: write the four local derivative rules, and compute the full backward pass for this small network with x zero equal one, y zero, w one equal one, b one zero, w two three and b two zero."
+  ],
+  [
+   2654.03,
+   2658.27,
+   "Three: why does backpropagation cost order L and not L squared?"
+  ],
+  [
+   2658.27,
+   2661.04,
+   "What does a dead ReLU do to the gradient?"
+  ],
+  [
+   2661.04,
+   2666.97,
+   "And name two reasons why training a network is harder than training logistic regression."
+  ],
+  [
+   2666.97,
+   2672.7,
+   "Next: backpropagation in practice, with matrices, the lecturer's exam question, and PyTorch."
+  ]
+ ],
+ "file": "videos/v14a-neural-networks-backprop.mp4",
+ "captions": "videos/v14a-neural-networks-backprop.vtt",
+ "questions": [
+  {
+   "q": "A network computes o = W2 (W1 x + b1) + b2 with no activation function. Which single linear model is it equal to?",
+   "options": [
+    "W1 W2 x + b1 + b2",
+    "(W2 W1) x + (W2 b1 + b2)",
+    "(W1 + W2) x + (b1 + b2)",
+    "It is not equal to any linear model"
+   ],
+   "answer": 1,
+   "explain": "Multiply W2 into the bracket: W2 W1 x + W2 b1 + b2. One matrix W' = W2 W1 and one bias b' = W2 b1 + b2.",
+   "exam": true
+  },
+  {
+   "q": "Which of these is the ReLU activation?",
+   "options": [
+    "1 / (1 + e^(-z))",
+    "max(0, z)",
+    "(e^z - e^(-z)) / (e^z + e^(-z))",
+    "z^2"
+   ],
+   "answer": 1,
+   "explain": "ReLU(z) = max(0, z): negative values become 0, positive values stay. The first is the sigmoid and the third is tanh."
+  },
+  {
+   "q": "Hidden unit h1 = max(-lon - lat, 0) and h2 = max(lon - lat, 0), output o = 1 - 10 (h1 + h2). What is o at the point (lon, lat) = (1, 0)?",
+   "options": [
+    "1",
+    "-9",
+    "-19",
+    "0"
+   ],
+   "answer": 1,
+   "explain": "h1 = max(-1, 0) = 0, h2 = max(1, 0) = 1, o = 1 - 10 (0 + 1) = -9: negative, so the point is called yellow (outside the V)."
+  },
+  {
+   "q": "A fully connected network has layer sizes 4 (input), 6, 3, 2 (output). How many parameters (weights and biases) does it have?",
+   "options": [
+    "24 + 18 + 6 = 48",
+    "(24 + 6) + (18 + 3) + (6 + 2) = 59",
+    "4 + 6 + 3 + 2 = 15",
+    "4 x 6 x 3 x 2 = 144"
+   ],
+   "answer": 1,
+   "explain": "W1: 6x4 = 24 plus 6 biases; W2: 3x6 = 18 plus 3 biases; W3: 2x3 = 6 plus 2 biases. Total 30 + 21 + 8 = 59.",
+   "exam": true
+  },
+  {
+   "q": "Which statement about training a neural network with SGD is correct?",
+   "options": [
+    "It is guaranteed to find the global minimum",
+    "The loss is usually non-convex, so SGD may stop in a local minimum or saddle point",
+    "The loss is convex when the activation is ReLU",
+    "SGD is not allowed, only closed-form solutions"
+   ],
+   "answer": 1,
+   "explain": "Composing linear layers with non-linearities gives a non-convex loss (even two ReLUs give a non-convex hat). There is no global guarantee. (Like the older exams' 'backpropagation finds the global optimum' statement: false.)",
+   "exam": true
+  },
+  {
+   "q": "Name the three challenges of neural networks from the lecture and one remedy or idea for each.",
+   "open": true,
+   "explain": "(1) Many calculations (huge matrix multiplications): use GPUs. (2) Non-convex loss, hard to optimize: SGD, momentum, and the ideas of the next weeks. (3) Too expressive, can overfit: more data, regularization, and later techniques such as dropout."
+  },
+  {
+   "q": "x = max(0, z). What is the local derivative dx/dz when z = -2?",
+   "options": [
+    "-2",
+    "0",
+    "1",
+    "undefined"
+   ],
+   "answer": 1,
+   "explain": "ReLU has slope 1 for z > 0 and slope 0 for z <= 0. At z = -2 the neuron is off and the local derivative is 0.",
+   "exam": true
+  },
+  {
+   "q": "With the same network, what is dL/dw1?",
+   "options": [
+    "4",
+    "6",
+    "8",
+    "16"
+   ],
+   "answer": 2,
+   "explain": "(o - y) x w2 x I(z1 > 0) x x0 = 2 x 2 x 1 x 2 = 8. Backward: dL/do = 2, dL/dx1 = 4, dL/dz1 = 4, dL/dw1 = 4 x x0 = 8.",
+   "exam": true
+  },
+  {
+   "q": "Change b1 to -5 in the same network (x0 = 2, w1 = 2). What happens to dL/dw1?",
+   "options": [
+    "It doubles",
+    "It becomes 0 because z1 = -1 < 0 and the ReLU is off",
+    "It becomes negative",
+    "It stays 8"
+   ],
+   "answer": 1,
+   "explain": "z1 = 2 x 2 - 5 = -1 < 0, so x1 = 0 and the ReLU's local derivative is 0. The product is 0: w1 and b1 are not updated by this example. (Like the dead ReLU in the 2024 exam, Q5.)",
+   "exam": true
+  },
+  {
+   "q": "Naive gradient computation (one separate product per weight) in a network with L = 100 layers computes how many layer-boxes?",
+   "options": [
+    "100",
+    "4,950",
+    "9,900",
+    "10,000"
+   ],
+   "answer": 1,
+   "explain": "0 + 1 + ... + 99 = L(L-1)/2 = 100 x 99 / 2 = 4,950. Backpropagation re-uses the products: about L steps."
+  },
+  {
+   "q": "Why does backpropagation cost O(L) instead of O(L^2)?",
+   "options": [
+    "It ignores the first layers",
+    "It keeps the product so far (the error signal delta) and passes it back, so each layer factor is computed once",
+    "It uses a bigger learning rate",
+    "It approximates the gradient"
+   ],
+   "answer": 1,
+   "explain": "delta_j = delta_(j+1) w_(j+1) I(z_j > 0) re-uses delta_(j+1); the forward pass stores the values; one backward sweep gives every gradient.",
+   "exam": true
+  },
+  {
+   "q": "After one SGD step with gradient (8, 4, 6, 2) and alpha = 0.1 (start w1 = 2, b1 = -1, w2 = 2, b2 = -1, x0 = 2, y = 3) the new loss is 3.92. What does this show?",
+   "options": [
+    "The gradient was wrong",
+    "The step was too large and overshot: a gradient step does not always reduce the loss",
+    "The ReLU was dead",
+    "SGD cannot be used"
+   ],
+   "answer": 1,
+   "explain": "With alpha = 0.1 the output jumps from 5 to 0.2, past the target 3, and the loss rises from 2 to 3.92. With alpha = 0.01 the loss falls to about 0.997."
+  },
+  {
+   "q": "Compute all four gradients for z1 = w1 x0 + b1, x1 = max(0, z1), o = w2 x1 + b2, L = (o - y)^2/2 with x0 = 1, y = 0, w1 = 1, b1 = 0, w2 = 3, b2 = 0. Show the forward values too.",
+   "open": true,
+   "explain": "Forward: z1 = 1, x1 = 1, o = 3, L = 4.5. Backward: dL/do = 3; dL/dw2 = 3 x x1 = 3; dL/db2 = 3; dL/dx1 = 3 x w2 = 9; dL/dz1 = 9 x 1 = 9 (ReLU on); dL/dw1 = 9 x x0 = 9; dL/db1 = 9. Gradient (9, 9, 3, 3)."
+  },
+  {
+   "q": "Explain in your own words how backpropagation computes all the gradients: what the forward pass stores, what the backward pass multiplies, and why the cost is O(L).",
+   "open": true,
+   "explain": "The forward pass computes the output and stores every intermediate value (z_j, x_j). The backward pass starts from dL/dL = 1, multiplies by the local derivative of each box, moving from the loss to the inputs: delta_L = o - y, delta_j = delta_(j+1) w_(j+1) I(z_j > 0), dL/dw_j = delta_j x_(j-1), dL/db_j = delta_j. Each delta re-uses the previous one, so each layer is processed a constant number of times: O(L), instead of recomputing a product per weight, which is O(L^2)."
+  }
+ ],
+ "cheatsheet": [
+  "Linear stack collapses: W2 (W1 x + b1) + b2 = (W2 W1) x + (W2 b1 + b2). Need a non-linearity s between layers.",
+  "Layer pair: z1 = W1 x + b1, x1 = s(z1), o = W2 x1 + b2. s is applied entrywise and has no parameters.",
+  "ReLU(z) = max(0, z); sigmoid = 1/(1+e^-z); tanh; LeakyReLU = z if z > 0 else alpha z. ReLU: cheap, gradient 1 for z > 0 and 0 for z <= 0, sparse.",
+  "Two ReLUs build a V: h1 = max(-lon-lat, 0), h2 = max(lon-lat, 0), o = 1 - 10(h1 + h2). One ReLU per line of the V.",
+  "Fully connected net with L linear layers: z_l = W_l x_(l-1) + b_l, x_l = s(z_l), o = W_L x_(L-1) + b_L (no activation at the end). Hidden layers = L - 1.",
+  "Parameters = sum over layers of (rows x columns + rows). Sizes 3-4-4-1: 12+4 + 16+4 + 4+1 = 41. Sequential 784-100-50-10: 84,060.",
+  "The loss is NON-convex: local minima and saddle points, no global guarantee. SGD noise and momentum help. Challenges: compute (GPU), non-convexity, overfitting.",
+  "Chain rule: o = f(z), z = g(x) gives do/dx = do/dz x dz/dx. Example o = z^2, z = x^3: 2z x 3x^2 = 6x^5.",
+  "Local derivatives: loss L = (o-y)^2/2: dL/do = o - y. ReLU x = max(0,z): dx/dz = 1(z > 0). Linear z = wx + b: dz/dx = w, dz/dw = x, dz/db = 1.",
+  "Worked example (x0 = 2, y = 3, w1 = 2, b1 = -1, w2 = 2, b2 = -1): z1 = 3, x1 = 3, o = 5, L = 2. Gradients: dL/dw2 = 6, dL/db2 = 2, dL/dx1 = 4, dL/dz1 = 4, dL/dw1 = 8, dL/db1 = 4.",
+  "A ReLU with z <= 0 gives local derivative 0: nothing flows back, the weights before it get gradient 0 (dead ReLU).",
+  "Naive: one chain per weight, L(L-1)/2 boxes = O(L^2) (4,950 for L = 100). Backprop: delta_L = o - y, delta_j = delta_(j+1) w_(j+1) 1(z_j>0), dL/dw_j = delta_j x_(j-1), dL/db_j = delta_j: O(L).",
+  "Matrix form: delta_j = (W_(j+1)^T delta_(j+1)) elementwise 1(z_j > 0); dL/dW_j = delta_j x_(j-1)^T (outer product, shape of W_j); dL/db_j = delta_j.",
+  "Backprop works for any differentiable activation (replace the indicator by s'(z)); it only COMPUTES gradients, SGD then updates: theta <- theta - alpha grad."
+ ],
+ "exam_focus": [
+  "Why stacked linear layers collapse into ONE linear layer (W' = W2 W1, b' = W2 b1 + b2), and that a non-linearity between them is what adds power.",
+  "Write a fully connected network with ReLU, say what is hidden and what is output (no activation on the output), and COUNT its parameters: rows x columns + one bias per output neuron.",
+  "Know that the loss of a neural network is non-convex, so SGD / backpropagation gives no global-optimum guarantee.",
+  "Run a forward pass, storing every value, then a backward pass: gradient so far times the local derivative of each box (loss: o - y; ReLU: 1 if z > 0; linear: dz/dw = x, dz/db = 1, dz/dx = w).",
+  "A ReLU that is off (z <= 0) blocks the gradient: the weights before it get a gradient of 0 (dead ReLU, 2024 Q5).",
+  "Why backprop costs O(L) and not O(L^2): the error signal delta_j = delta_(j+1) w_(j+1) I(z_j > 0) is re-used (stated on the slide 'what you should be able to do').",
+  "Matrix form: delta_j = (W_(j+1)^T delta_(j+1)) elementwise I(z_j > 0); dL/dW_j = delta_j x_(j-1)^T (same shape as W_j)."
+ ],
+ "exam_practice": [
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2024 Moed B, Question 5 (exams/67577_2024_2_2_1.pdf, page 9): fully connected or not, bias terms, forward pass, parameter count (solved in video 14b).",
+  "Secondary (older exam, our answer in notes/exams_older.md): 2022 Moed B, Question 1 (file exams/67577_2022_2_2_1.pdf, page 3; the question is numbered 1 in the first of the three shuffled columns): a 5-5-5 network with sigmoid(ReLU) activations: outputs positive?, parameter counts (50 weights, or 60 with biases), 'can it be rewritten as a single linear layer?' (no), 'backpropagation finds the global optimum?' (no).",
+  "Secondary (older exam): 2024 Moed B, Question 1 part 4 (exams/67577_2024_2_2_1.pdf, page 4): training a fully connected network with SGD and worrying about a local minimum; solved in video 14b. Also 2024 Moed B, Question 8 part 3 (page 13): name two hyper-parameters of training neural networks with GD (learning rate, batch size, number of epochs).",
+  "The lecturer's 2026 exams ask about backpropagation (Moed A Question 4); the network itself is the setting. See this video (the backpropagation chapters) and video 14b.",
+  "2026 Moed A, Question 4 (exams/IML_2026_Moed_A.pdf, page 6): fill the gradients A-J on a computation graph with *, +, +1 and 1/x nodes; official answer: exams/IML_2026_Moed_A_Answer.pdf, page 3 (solved step by step in video 14b).",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2024 Moed B, Question 5 (exams/67577_2024_2_2_1.pdf, page 9): forward pass and 'the weight w2 is not updated' (dead ReLU) (video 14b)."
+ ],
+ "recitation_practice": [
+  "Recitation 7, slide 13: evaluate f(x) = ReLU(2 ReLU(x) - 4 ReLU(x - 0.5)) at x = 0, 0.25, 0.5, 0.75, 1 (answers 0, 0.5, 1, 0.5, 0) and prove it is not convex.",
+  "Recitation 7, slide 13 (extension): choose weights so that the same two-ReLU construction gives a V-shaped (convex) function.",
+  "Lecture 6, slides 21-25: show with your own numbers (W1, b1, W2, b2) that two stacked linear layers equal one, then insert a ReLU and find an input where the two models differ.",
+  "Count the parameters of nn.Sequential(nn.Linear(28*28, 512), nn.ReLU(), nn.Linear(512, 512), nn.ReLU(), nn.Linear(512, 10)) (Recitation 6, slide 44): 669,706.",
+  "Lecture 6, slides 35-40: redo the scalar forward and backward pass with x0 = 1, y = 0, w1 = 1, b1 = 0, w2 = 3, b2 = 0 (answer in the open question above: gradient (9, 9, 3, 3)).",
+  "Lecture 6, slide 44: count the layer boxes of the naive method for L = 5 and L = 10 (10 and 45).",
+  "Recitation 7, slide 21: write the four gradients dN/dtheta_k for four composed layers and mark the shared factors.",
+  "Recitation 7, slides 23-25: backprop by hand with matrices (we do it in video 14b); then try the alternative input x = (2, -1), y = 0 from the notes."
+ ],
+ "flashcards": [
+  {
+   "front": "Why are two stacked linear layers no more powerful than one?",
+   "back": "W2 (W1 x + b1) + b2 = (W2 W1) x + (W2 b1 + b2): one linear layer with W' = W2 W1 and b' = W2 b1 + b2.",
+   "exam": true
+  },
+  {
+   "front": "Define ReLU and its gradient.",
+   "back": "ReLU(z) = max(0, z). Gradient 1 if z > 0 and 0 otherwise (the indicator I(z > 0)).",
+   "exam": true
+  },
+  {
+   "front": "How can two ReLU units build a V-shaped region?",
+   "back": "One ReLU unit per line of the V: h1 = max(-lon-lat, 0), h2 = max(lon-lat, 0); o = 1 - 10(h1 + h2) is positive only where both are 0 (inside the V).",
+   "exam": false
+  },
+  {
+   "front": "Write a network with two hidden layers.",
+   "back": "f(x) = W3 max(W2 max(W1 x + b1, 0) + b2, 0) + b3, theta = [W1, W2, W3, b1, b2, b3].",
+   "exam": false
+  },
+  {
+   "front": "Which layer has no activation, and how many hidden layers are there?",
+   "back": "The last (output) linear layer has no activation. #hidden layers = #linear layers - 1.",
+   "exam": true
+  },
+  {
+   "front": "Parameter count of a layer with n_in inputs and n_out outputs?",
+   "back": "n_out x n_in weights + n_out biases. For sizes 3-4-4-1: (12+4) + (16+4) + (4+1) = 41.",
+   "exam": true
+  },
+  {
+   "front": "Depth vs width?",
+   "back": "Depth = number of hidden layers. Width = neurons in a hidden layer = number of rows of W. Both are hyper-parameters; more means more expressive and more overfitting risk.",
+   "exam": false
+  },
+  {
+   "front": "How is a neural network trained?",
+   "back": "Loss on the output (1/2||o-y||^2 or softmax cross-entropy) and SGD on all weights and biases: theta <- theta - alpha * grad L(theta).",
+   "exam": false
+  },
+  {
+   "front": "Is the loss of a neural network convex?",
+   "back": "Usually not (even two ReLUs give a non-convex hat). SGD may end in a local minimum or saddle point: no global-optimum guarantee.",
+   "exam": true
+  },
+  {
+   "front": "Three challenges of neural networks?",
+   "back": "Many calculations (use GPUs), non-convex optimization (hard), too expressive (can overfit).",
+   "exam": false
+  },
+  {
+   "front": "State the chain rule.",
+   "back": "o = f(z), z = g(x): do/dx = (do/dz)(dz/dx): the product of the local derivatives. Example o = z^2, z = x^3: 2z x 3x^2 = 6x^5.",
+   "exam": false
+  },
+  {
+   "front": "The four local derivative rules of the scalar network?",
+   "back": "Loss (o-y)^2/2: o - y. ReLU: 1(z > 0). Linear z = wx + b: dz/dx = w, dz/dw = x, dz/db = 1.",
+   "exam": true
+  },
+  {
+   "front": "What does the forward pass store, and why?",
+   "back": "Every intermediate value (x0, z1, x1, o...). The local derivatives of the backward pass need them (for example x1 for dL/dw2, z1 > 0 for the ReLU).",
+   "exam": true
+  },
+  {
+   "front": "How do you run the backward pass?",
+   "back": "Start with dL/dL = 1. At every box: new gradient = gradient so far x local derivative, moving from the loss back to the inputs and parameters.",
+   "exam": true
+  },
+  {
+   "front": "Backward pass for the lecture example (x0 = 2, y = 3, w1 = 2, b1 = -1, w2 = 2, b2 = -1)?",
+   "back": "z1 = 3, x1 = 3, o = 5, L = 2. dL/do = 2, dL/dw2 = 6, dL/db2 = 2, dL/dx1 = 4, dL/dz1 = 4, dL/dw1 = 8, dL/db1 = 4.",
+   "exam": true
+  },
+  {
+   "front": "What does a dead ReLU do to the gradient?",
+   "back": "If z <= 0, dx/dz = 0, so the gradient stops: weights and biases before it get gradient 0 and are not updated for this input.",
+   "exam": true
+  },
+  {
+   "front": "Why is the naive gradient computation O(L^2)?",
+   "back": "One chain per weight, and the layer boxes are recomputed in each chain: 0 + 1 + ... + (L-1) = L(L-1)/2 boxes (4,950 for L = 100).",
+   "exam": true
+  },
+  {
+   "front": "Write the backprop trick with the error signal delta.",
+   "back": "delta_L = o - y; delta_j = delta_(j+1) w_(j+1) 1(z_j > 0); dL/dw_j = delta_j x_(j-1); dL/db_j = delta_j. Cost O(L).",
+   "exam": true
+  },
+  {
+   "front": "Matrix form of backprop?",
+   "back": "delta_j = (W_(j+1)^T delta_(j+1)) elementwise 1(z_j > 0); dL/dW_j = delta_j x_(j-1)^T (outer product, shape of W_j); dL/db_j = delta_j.",
+   "exam": false
+  },
+  {
+   "front": "A step with a too-large learning rate: what can happen?",
+   "back": "The update overshoots and the loss goes UP (lecture example: alpha = 0.1 gives loss 3.92 instead of 2; alpha = 0.01 gives about 0.997).",
+   "exam": false
+  }
+ ]
+}

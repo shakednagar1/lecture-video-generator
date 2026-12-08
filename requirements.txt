@@ -1,0 +1,6 @@
+edge-tts
+imageio-ffmpeg
+pillow
+matplotlib
+numpy
+pymupdf

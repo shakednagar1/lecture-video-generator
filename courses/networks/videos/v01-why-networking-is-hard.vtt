@@ -1,0 +1,560 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.788
+Welcome to the course Introduction to Communication Networks.
+
+00:00:03.788 --> 00:00:09.687
+This is lecture one, introduction to networking, and this is video one: why networking is hard.
+
+00:00:09.687 --> 00:00:12.481
+You don't need any background for this video.
+
+00:00:12.481 --> 00:00:15.648
+Every term will be explained when it first appears.
+
+00:00:16.648 --> 00:00:18.799
+Here is a map of the whole course.
+
+00:00:18.799 --> 00:00:22.531
+The Internet is built in layers, like floors in a building.
+
+00:00:22.531 --> 00:00:27.403
+At the bottom, the physical layer moves raw bits over copper, fiber or radio.
+
+00:00:27.403 --> 00:00:33.349
+Above it, the link layer lets machines that share a wire or a WiFi network talk to each other.
+
+00:00:33.349 --> 00:00:39.423
+Above that, the network layer moves data across the whole world, using IP addresses and routing.
+
+00:00:39.423 --> 00:00:47.204
+Then comes transport, which makes delivery reliable, and finally the application layer, with things like the web and video.
+
+00:00:47.204 --> 00:00:50.177
+We will climb this building from the bottom up.
+
+00:00:50.177 --> 00:00:58.528
+But first, videos one to four build the foundations: what a network is, how data is shared, and the vocabulary everything else uses.
+
+00:00:59.228 --> 00:01:03.761
+To tie everything together, we'll follow one story through the whole course.
+
+00:01:03.761 --> 00:01:07.220
+You open your laptop, type a web address, and press Enter.
+
+00:01:07.920 --> 00:01:11.127
+Your laptop first talks to the WiFi access point.
+
+00:01:11.127 --> 00:01:17.016
+How several devices share one radio channel without talking over each other is video five.
+
+00:01:17.716 --> 00:01:23.839
+The access point is connected to a switch, a box that forwards data inside your local network.
+
+00:01:23.839 --> 00:01:28.204
+Videos six and seven explain how a switch learns where everyone is.
+
+00:01:28.904 --> 00:01:33.508
+Then the data reaches a router, the gateway out of your local network.
+
+00:01:33.508 --> 00:01:36.534
+To get there, your laptop needs an IP address.
+
+00:01:36.534 --> 00:01:37.784
+That's video eight.
+
+00:01:38.484 --> 00:01:42.652
+Next the data crosses the Internet, hopping from router to router.
+
+00:01:42.652 --> 00:01:46.188
+How routers choose the path is videos twelve to fifteen.
+
+00:01:46.888 --> 00:01:49.050
+Finally it reaches the web server.
+
+00:01:49.050 --> 00:01:58.271
+And before any of this, your laptop had to turn the name of the website into an address, using a system called DNS, which is videos nine and ten.
+
+00:01:58.271 --> 00:01:59.924
+Keep this picture in mind.
+
+00:01:59.924 --> 00:02:03.040
+Every video zooms in on one step of this journey.
+
+00:02:03.740 --> 00:02:07.656
+Let's start with the most basic question: what is a network?
+
+00:02:07.656 --> 00:02:13.203
+The lecture gives the ultimate goal in one line: transmitting data between end users.
+
+00:02:13.203 --> 00:02:19.076
+Everything in this course is about doing that well: fast, reliably, cheaply, and securely.
+
+00:02:19.776 --> 00:02:21.504
+Here is a bird's eye view.
+
+00:02:21.504 --> 00:02:24.828
+Inside the cloud are nodes, drawn as blue circles.
+
+00:02:24.828 --> 00:02:30.145
+Nodes are devices whose job is to pass data along, such as routers and switches.
+
+00:02:30.145 --> 00:02:37.656
+The lines between them are links: the physical connections, like optical fiber, copper cables, or wireless radio.
+
+00:02:38.356 --> 00:02:42.459
+Outside the cloud are the end users, drawn as purple squares.
+
+00:02:42.459 --> 00:02:46.225
+The course also calls them hosts, terminals or stations.
+
+00:02:46.225 --> 00:02:51.606
+These are the laptops, phones and servers that actually create and consume data.
+
+00:02:51.606 --> 00:02:55.171
+So, three words to remember: nodes, links, and hosts.
+
+00:02:55.171 --> 00:03:00.148
+Hosts sit at the edge, and nodes and links form the inside of the network.
+
+00:03:00.848 --> 00:03:03.228
+The lecture makes one more distinction.
+
+00:03:03.228 --> 00:03:08.722
+The computer network is the infrastructure and technology that carries data between hosts.
+
+00:03:08.722 --> 00:03:12.628
+The distributed system is the set of hosts that use the network.
+
+00:03:12.628 --> 00:03:15.863
+Notice that the network itself does not produce data.
+
+00:03:15.863 --> 00:03:21.662
+It only carries other people's data, apart from a little control data it uses to manage itself.
+
+00:03:21.662 --> 00:03:26.240
+In this course, we care about the network: the bottom part of this picture.
+
+00:03:26.940 --> 00:03:27.791
+Quick check.
+
+00:03:27.791 --> 00:03:30.413
+Your phone sends a photo to a friend.
+
+00:03:30.413 --> 00:03:34.311
+In network terms, what is the WiFi router in your home?
+
+00:03:34.311 --> 00:03:37.855
+A host, a node, a link, or the distributed system?
+
+00:03:37.855 --> 00:03:40.548
+Pause the video if you need more time.
+
+00:03:45.548 --> 00:03:47.124
+The answer is B, a node.
+
+00:03:47.124 --> 00:03:51.128
+The router doesn't create the photo; it only passes it along.
+
+00:03:51.128 --> 00:03:56.708
+Your phone and your friend's phone are the hosts, and the radio connection is a link.
+
+00:03:57.408 --> 00:03:59.917
+Why is networking fascinating, and hard?
+
+00:03:59.917 --> 00:04:04.183
+The lecture starts with something you do every day: streaming video.
+
+00:04:04.183 --> 00:04:09.202
+A server stores the video, you are the client, and the Internet sits in between.
+
+00:04:09.202 --> 00:04:10.080
+Sounds simple.
+
+00:04:10.780 --> 00:04:12.193
+But users are impatient.
+
+00:04:12.193 --> 00:04:18.256
+Measurements found that people start leaving if a video doesn't start playing within about two seconds.
+
+00:04:18.256 --> 00:04:23.908
+So the network has to deliver data fast, and keep delivering it, or you get that spinning wheel.
+
+00:04:24.608 --> 00:04:29.516
+The standard solution is called DASH, Dynamic Adaptive Streaming over HTTP.
+
+00:04:29.516 --> 00:04:32.918
+The video is cut into short chunks of a few seconds.
+
+00:04:32.918 --> 00:04:38.218
+Before each chunk, your player asks the server for the next chunk at a bitrate r.
+
+00:04:38.218 --> 00:04:44.369
+Bitrate means how many bits per second the video needs; a higher bitrate means better quality.
+
+00:04:44.369 --> 00:04:48.295
+If the network seems fast, the player asks for high quality.
+
+00:04:48.295 --> 00:04:53.072
+If it seems slow, it asks for lower quality, so the video doesn't freeze.
+
+00:04:53.772 --> 00:04:55.800
+Two words you'll need constantly.
+
+00:04:55.800 --> 00:04:59.180
+Bandwidth is how many bits per second a link can carry.
+
+00:04:59.180 --> 00:05:01.330
+Think of it as the width of a pipe.
+
+00:05:01.330 --> 00:05:05.571
+The bitrate of the video is how many bits per second the video needs.
+
+00:05:05.571 --> 00:05:10.548
+For smooth playback, the video's bitrate must stay below the available bandwidth.
+
+00:05:11.248 --> 00:05:12.858
+So why is adaptation hard?
+
+00:05:12.858 --> 00:05:22.021
+On a phone, the bandwidth of the wireless link changes all the time: you walk behind a wall, other people start downloading, you switch cell towers.
+
+00:05:22.021 --> 00:05:28.646
+Sometimes the video's bitrate is far below what the network could carry, and you wonder why quality is low.
+
+00:05:28.646 --> 00:05:33.290
+A second later, bandwidth collapses and the server can't adapt fast enough.
+
+00:05:33.290 --> 00:05:35.210
+The network is a moving target.
+
+00:05:35.210 --> 00:05:43.816
+That's the lecture's term Quality of Experience, or QoE: the network should give the user the level of performance their application needs.
+
+00:05:44.516 --> 00:05:47.200
+Here's a surprising chart from the lecture.
+
+00:05:47.200 --> 00:05:55.812
+Researchers compared sending 100 gigabytes of data over the Internet, in green, with copying it onto disks and taking a flight, in yellow.
+
+00:05:55.812 --> 00:05:59.370
+From Utah to Berlin, the Internet took almost three days.
+
+00:05:59.370 --> 00:06:01.679
+The flight took about fourteen hours.
+
+00:06:01.679 --> 00:06:05.361
+From Georgia to Ljubljana, the Internet needed over a week.
+
+00:06:05.361 --> 00:06:13.724
+For a few routes the Internet did win, but the point stands: moving big data over the Internet is often much slower than you'd expect.
+
+00:06:14.424 --> 00:06:17.517
+The lecture says the Internet only just works.
+
+00:06:17.517 --> 00:06:29.956
+It is more important than ever, for banking, video, social media and search, but it is surprisingly fragile: performance is often not optimal, it is not secure, and it is unpredictable.
+
+00:06:29.956 --> 00:06:31.368
+Look at this picture.
+
+00:06:31.368 --> 00:06:35.873
+On top, applications like YouTube and Facebook innovate constantly.
+
+00:06:35.873 --> 00:06:41.050
+At the bottom, the hardware, the routers and links, also improves constantly.
+
+00:06:41.050 --> 00:06:50.666
+But in the middle are the Internet protocols, the rules for routing, naming and congestion control, with names like TCP, IP, BGP, DNS and OSPF.
+
+00:06:50.666 --> 00:06:52.212
+That layer is stagnant.
+
+00:06:52.212 --> 00:06:54.431
+It has barely changed in decades.
+
+00:06:54.431 --> 00:07:01.155
+Everything rests on it, like the old picture of the world resting on elephants standing on a turtle.
+
+00:07:01.155 --> 00:07:04.584
+You'll meet many of these protocols in this course.
+
+00:07:05.284 --> 00:07:11.577
+The good news: change is slowly coming, including real progress on old goals like securing the Internet.
+
+00:07:11.577 --> 00:07:15.691
+And the big open question is what future protocols should look like.
+
+00:07:15.691 --> 00:07:22.468
+To answer that, you first need to understand how today's protocols work, which is exactly what this course does.
+
+00:07:23.168 --> 00:07:24.916
+Now a riddle from the lecture.
+
+00:07:24.916 --> 00:07:28.529
+How long does light take to travel from Jerusalem to New York?
+
+00:07:28.529 --> 00:07:36.396
+The distance is nine thousand one hundred and sixty-four kilometers, and light travels at three hundred thousand kilometers per second.
+
+00:07:36.396 --> 00:07:38.552
+Try to work it out before I continue.
+
+00:07:42.552 --> 00:07:55.669
+Divide the distance by the speed: nine thousand one hundred and sixty-four divided by three hundred thousand is about zero point zero three zero five five seconds, or thirty point five five milliseconds.
+
+00:07:55.669 --> 00:07:58.512
+A millisecond is one thousandth of a second.
+
+00:07:59.212 --> 00:08:01.714
+So how long does an Internet packet take?
+
+00:08:01.714 --> 00:08:08.367
+A packet is a small chunk of data, at most a few thousand bytes, that travels through the network on its own.
+
+00:08:08.367 --> 00:08:14.165
+It can never beat the speed of light, so it takes at least thirty point five five milliseconds.
+
+00:08:14.165 --> 00:08:17.522
+But in practice it takes at least seventy milliseconds.
+
+00:08:17.522 --> 00:08:20.634
+Even inside Israel, it's at least ten milliseconds.
+
+00:08:20.634 --> 00:08:21.916
+Why more than double?
+
+00:08:22.616 --> 00:08:29.313
+There are four reasons, and they are four kinds of delay you will use in calculations for the rest of the course.
+
+00:08:29.313 --> 00:08:33.639
+First, propagation delay: the time for the signal to travel the distance.
+
+00:08:33.639 --> 00:08:36.483
+It's the distance divided by the signal's speed.
+
+00:08:36.483 --> 00:08:41.580
+And in optical fiber, light only travels at about two thirds of its speed in a vacuum.
+
+00:08:41.580 --> 00:08:43.832
+The route is also not a straight line.
+
+00:08:44.532 --> 00:08:49.564
+Second, transmission delay: the time to push all of the packet's bits onto the link.
+
+00:08:49.564 --> 00:08:52.739
+It's the packet size divided by the link's bandwidth.
+
+00:08:52.739 --> 00:09:00.527
+Picture cars entering a highway through a toll booth: transmission is how long it takes the whole convoy to get through the booth.
+
+00:09:00.527 --> 00:09:03.582
+Propagation is how long the drive takes after that.
+
+00:09:03.582 --> 00:09:07.716
+A bigger packet, or a slower link, means a longer transmission delay.
+
+00:09:08.416 --> 00:09:09.917
+Third, processing delay.
+
+00:09:09.917 --> 00:09:17.608
+Each node the packet passes through, which we call a hop, has to read the packet's header and decide where to send it next.
+
+00:09:17.608 --> 00:09:19.984
+That takes a little time at every hop.
+
+00:09:20.684 --> 00:09:22.048
+Fourth, queueing delay.
+
+00:09:22.048 --> 00:09:24.421
+Many packets compete for the same links.
+
+00:09:24.421 --> 00:09:28.989
+When a link is busy, packets wait in line in the router's memory, in a queue.
+
+00:09:28.989 --> 00:09:33.557
+This is called congestion, and it's the least predictable of the four delays.
+
+00:09:33.557 --> 00:09:43.880
+Important for the exam: these delays are the building blocks of the timing questions that appear on almost every exam, such as how long Stop-and-Wait takes to deliver a file.
+
+00:09:43.880 --> 00:09:45.956
+Make sure you can compute each one.
+
+00:09:46.656 --> 00:09:47.656
+Check yourself.
+
+00:09:47.656 --> 00:09:52.587
+You upgrade your home Internet from ten megabits per second to a thousand.
+
+00:09:52.587 --> 00:09:57.252
+Which delay gets smaller: propagation, transmission, neither, or both?
+
+00:09:57.252 --> 00:09:59.784
+Pause the video if you need more time.
+
+00:10:04.784 --> 00:10:07.031
+The answer is B, transmission delay.
+
+00:10:07.031 --> 00:10:10.402
+More bandwidth means the bits go onto the wire faster.
+
+00:10:10.402 --> 00:10:17.143
+But the signal still has to travel the same distance at the same speed, so propagation delay doesn't change.
+
+00:10:17.143 --> 00:10:22.448
+This is the most common mix-up in the whole course: bandwidth is not speed of travel.
+
+00:10:23.148 --> 00:10:23.582
+Why does this matter?
+
+00:10:23.582 --> 00:10:26.105
+The lecture asks: how many cycles does your computer run before it can possibly get a reply from a web server in New York?
+
+00:10:26.105 --> 00:10:27.718
+A round trip, there and back, takes at least a hundred and forty milliseconds.
+
+00:10:27.718 --> 00:10:29.311
+A typical processor runs at three gigahertz, three billion cycles per second.
+
+00:10:29.311 --> 00:10:31.006
+Three billion times zero point one four is four hundred and twenty million cycles.
+
+00:10:31.006 --> 00:10:31.668
+For a computer, that is forever.
+
+00:10:32.368 --> 00:10:36.217
+The lesson is that communication is fundamentally asynchronous.
+
+00:10:36.217 --> 00:10:41.532
+Any feedback you get from the other side is already out of date by the time it arrives.
+
+00:10:41.532 --> 00:10:49.536
+Even two machines connected directly by a cable have a delay of about point two milliseconds, which is six hundred thousand cycles.
+
+00:10:49.536 --> 00:10:52.346
+So networked programs can't just sit and wait.
+
+00:10:52.346 --> 00:10:56.256
+They send, continue working, and handle the reply when it comes.
+
+00:10:56.256 --> 00:11:01.144
+And researchers treat getting closer to the speed of light as a grand challenge.
+
+00:11:01.844 --> 00:11:03.653
+Networks come in every size.
+
+00:11:03.653 --> 00:11:08.433
+At one end is a small home or office network: two computers and a printer.
+
+00:11:08.433 --> 00:11:16.896
+At the other end is the Internet: in 2025, about six point one billion users in the world, and eight point seven million in Israel.
+
+00:11:16.896 --> 00:11:25.100
+That's about seventy-four percent of the world's population, and over ninety-five percent in North America and northern Europe.
+
+00:11:25.800 --> 00:11:28.198
+And it's not just computers anymore.
+
+00:11:28.198 --> 00:11:39.386
+The Internet of Things means everyday objects with sensors, software and a network connection: smart fridges, door locks, thermostats, connected cars, even tagged cows.
+
+00:11:39.386 --> 00:11:44.448
+Each one is uniquely identifiable, but they all work over the same Internet.
+
+00:11:45.148 --> 00:11:48.190
+This chart shows how fast this is growing.
+
+00:11:48.190 --> 00:11:58.185
+In 2015 there were about fourteen billion connected devices, and by 2025 about thirty-four billion, roughly ten percent growth every year.
+
+00:11:58.185 --> 00:12:03.473
+Around 2021, IoT devices, in red, overtook phones, tablets and computers.
+
+00:12:03.473 --> 00:12:09.412
+That means more devices, more traffic, and more variety for the network to handle.
+
+00:12:10.112 --> 00:12:12.040
+Variety is the real problem.
+
+00:12:12.040 --> 00:12:16.033
+The devices differ: phones, supercomputers, cars, sensors.
+
+00:12:16.033 --> 00:12:21.885
+The network hardware differs: fiber, copper, WiFi cards, routers, telephone switches.
+
+00:12:21.885 --> 00:12:25.328
+And applications want completely different things.
+
+00:12:25.328 --> 00:12:32.075
+Some transfers are huge, which the lecture calls elephants; others are tiny messages, called mice.
+
+00:12:32.075 --> 00:12:35.862
+A video call needs low delay, while email doesn't care.
+
+00:12:35.862 --> 00:12:40.200
+Live audio hates jitter, which means delay that keeps changing.
+
+00:12:40.200 --> 00:12:45.432
+A bank transfer can't lose a single packet, while live video can skip a few.
+
+00:12:45.432 --> 00:12:49.494
+And one network has to serve all of these at the same time.
+
+00:12:49.494 --> 00:12:51.560
+That's why networking is hard.
+
+00:12:52.260 --> 00:12:53.256
+One more check.
+
+00:12:53.256 --> 00:13:02.482
+Which application is most sensitive to delay and jitter: an overnight game download, an email, a live video call, or a weekly cloud backup?
+
+00:13:02.482 --> 00:13:05.004
+Pause the video if you need more time.
+
+00:13:10.004 --> 00:13:12.489
+The answer is C, the live video call.
+
+00:13:12.489 --> 00:13:17.189
+If the delay is long, or keeps changing, the conversation breaks down.
+
+00:13:17.189 --> 00:13:22.964
+The download, the email and the backup just finish a little later, and nobody notices.
+
+00:13:23.664 --> 00:13:24.671
+Let's summarize.
+
+00:13:24.671 --> 00:13:30.777
+A network carries data between hosts, using nodes, like routers and switches, connected by links.
+
+00:13:30.777 --> 00:13:37.637
+Bandwidth is the number of bits per second a link carries, and it is not the speed at which a signal travels.
+
+00:13:37.637 --> 00:13:43.680
+The delay of a packet is made of four parts: propagation, transmission, processing and queueing.
+
+00:13:43.680 --> 00:13:50.100
+Even the speed of light makes a round trip take ages for a computer, so communication is asynchronous.
+
+00:13:50.100 --> 00:13:57.024
+The Internet only just works: applications and hardware keep innovating, but the core protocols barely change.
+
+00:13:57.024 --> 00:14:03.192
+And networks range from three devices to billions, serving applications with very different needs.
+
+00:14:03.892 --> 00:14:09.068
+Before you start video two, close your notes and answer these three questions from memory.
+
+00:14:09.068 --> 00:14:10.908
+Saying them out loud works best.
+
+00:14:10.908 --> 00:14:15.279
+Then try the understanding questions under this video on the course website.
+
+00:14:15.279 --> 00:14:24.135
+In the next video, we'll compare the two big ideas for building a network: the telephone network's circuit switching, and the Internet's packet switching.
+
+00:14:24.135 --> 00:14:24.940
+See you there.
+

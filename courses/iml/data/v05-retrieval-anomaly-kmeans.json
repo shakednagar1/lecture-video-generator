@@ -1,0 +1,3297 @@
+{
+ "id": "v05-retrieval-anomaly-kmeans",
+ "number": 5,
+ "lecture": "2-3",
+ "lecture_title": "Distances: retrieval, anomalies and clustering",
+ "title": "Retrieval, anomaly detection and K-means",
+ "subtitle": "The same distances as nearest neighbours, used to search, to spot the odd one out, and to group unlabelled data. Then the K-means algorithm, why it works, worked examples, and a complete workshop on the lecturer's 2026 Moed B Question 1.",
+ "source": "Week 2, slides 40-54 (identical to Week 3, slides 3-17)",
+ "recitation": "Recitation 2, slides 18-29; Recitation 4, slides 4-9; Exercise 2, anomaly detection part",
+ "duration": 2882.9,
+ "chapters": [
+  {
+   "title": "Welcome and recap",
+   "start": 0.0
+  },
+  {
+   "title": "Retrieval",
+   "start": 165.3
+  },
+  {
+   "title": "Anomaly detection",
+   "start": 375.62
+  },
+  {
+   "title": "Clustering and K-means objective",
+   "start": 866.16
+  },
+  {
+   "title": "The K-means algorithm",
+   "start": 1285.44
+  },
+  {
+   "title": "Why it works, and a 1D example",
+   "start": 1520.13
+  },
+  {
+   "title": "Initialisation and limits",
+   "start": 1878.97
+  },
+  {
+   "title": "Recitation: code, k, when to use",
+   "start": 2147.39
+  },
+  {
+   "title": "Exam workshop and wrap-up",
+   "start": 2438.18
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   2.86,
+   "Welcome to Introduction to Machine Learning."
+  ],
+  [
+   2.86,
+   10.03,
+   "This is lectures two and three, video five: retrieval, anomaly detection, and K-means with its exam questions."
+  ],
+  [
+   10.03,
+   15.95,
+   "In video four you met nearest neighbours: find the most similar example and copy its label."
+  ],
+  [
+   15.95,
+   22.85,
+   "Here we reuse the same distances for three new jobs, and end by solving the lecturer's own K-means exam question."
+  ],
+  [
+   22.85,
+   26.95,
+   "You need only video four and a little calculus, recalled first."
+  ],
+  [
+   27.95,
+   29.53,
+   "Three questions for today."
+  ],
+  [
+   29.53,
+   35.58,
+   "How does a streaming site find films similar to the one you just watched, when nobody labelled them?"
+  ],
+  [
+   35.58,
+   39.22,
+   "How can a bank spot a strange transaction it has never seen?"
+  ],
+  [
+   39.22,
+   42.61,
+   "Can a computer sort customers into types nobody defined?"
+  ],
+  [
+   42.61,
+   47.27,
+   "All three use one tool: a distance between vectors, as in nearest neighbours."
+  ],
+  [
+   47.27,
+   51.21,
+   "The jobs are called retrieval, anomaly detection, and clustering."
+  ],
+  [
+   51.91,
+   60.64,
+   "From video four: a representation, F of x, turns any item into a vector of numbers, like a temperature, a team rank or pixel values."
+  ],
+  [
+   60.64,
+   65.27,
+   "A distance D compares two vectors, and a small distance means similar."
+  ],
+  [
+   65.27,
+   71.82,
+   "Features on very different scales must be rescaled first, or the biggest numbers decide everything."
+  ],
+  [
+   71.82,
+   74.66,
+   "And the right distance depends on the task."
+  ],
+  [
+   75.36,
+   84.18,
+   "Take f one equal to one, two, three, and f two equal to two, two, one: the differences are one, zero, minus two."
+  ],
+  [
+   84.18,
+   88.43,
+   "Euclidean, L two: root five, about two point two four."
+  ],
+  [
+   88.43,
+   90.32,
+   "Manhattan, L one: three."
+  ],
+  [
+   90.32,
+   94.18,
+   "L infinity, the largest absolute difference: two."
+  ],
+  [
+   94.18,
+   98.03,
+   "L zero, the number of differing coordinates: two."
+  ],
+  [
+   98.03,
+   107.95,
+   "Cosine distance is one minus the cosine of the angle: dot product nine, lengths root fourteen and three, about zero point two."
+  ],
+  [
+   107.95,
+   112.44,
+   "Here we mostly use Euclidean, and its square for K-means."
+  ],
+  [
+   113.14,
+   121.0,
+   "Nearest neighbours: find the K nearest training examples and take a majority vote, or average their labels for regression."
+  ],
+  [
+   121.0,
+   128.47,
+   "Small K reacts to wrong labels, large K smooths but needs more data, and K equal to N returns the most common label."
+  ],
+  [
+   128.47,
+   130.53,
+   "We choose K on a validation set."
+  ],
+  [
+   130.53,
+   135.36,
+   "Each query costs a distance to every training example; FAISS makes it fast."
+  ],
+  [
+   135.36,
+   138.64,
+   "All this needs labels: that is supervised learning."
+  ],
+  [
+   138.64,
+   141.41,
+   "Learning from points alone is unsupervised."
+  ],
+  [
+   142.11,
+   144.41,
+   "A little calculus from video three."
+  ],
+  [
+   144.41,
+   148.67,
+   "A smooth bowl is lowest where its slope, the derivative, is zero."
+  ],
+  [
+   148.67,
+   153.91,
+   "The derivative of x minus c, squared, with respect to c, is two times c minus x."
+  ],
+  [
+   153.91,
+   157.19,
+   "The derivative of a sum is the sum of derivatives."
+  ],
+  [
+   157.19,
+   161.72,
+   "A positive second derivative means the zero-slope point is a minimum."
+  ],
+  [
+   161.72,
+   164.6,
+   "We use this to find the best cluster centre."
+  ],
+  [
+   165.3,
+   166.93,
+   "Job number one: retrieval."
+  ],
+  [
+   166.93,
+   173.14,
+   "Think of a librarian: you describe a book you liked, and she brings you the few most similar books."
+  ],
+  [
+   173.14,
+   179.85,
+   "Each grey dot is an item in the database, a vector of features; we show two features so that we can see it."
+  ],
+  [
+   179.85,
+   183.11,
+   "A query arrives, represented with the same features."
+  ],
+  [
+   183.81,
+   193.56,
+   "Measure the distance from the query to every item, sort by distance, and keep the K closest: the circle shows the three closest, with K equal to three."
+  ],
+  [
+   193.56,
+   198.22,
+   "This is the lecture's definition: retrieval returns the K nearest items."
+  ],
+  [
+   198.22,
+   204.1,
+   "Compare with kNN classification: the search is the same, but there is no vote and no label."
+  ],
+  [
+   204.1,
+   206.68,
+   "The answer is the neighbours themselves."
+  ],
+  [
+   207.38,
+   208.18,
+   "Famous uses."
+  ],
+  [
+   208.18,
+   211.9,
+   "Search engines retrieve the pages closest to your query."
+  ],
+  [
+   211.9,
+   215.22,
+   "Shops recommend items close to ones you looked at."
+  ],
+  [
+   215.22,
+   224.98,
+   "Chatbots use RAG, retrieval-augmented generation: first retrieve the most relevant documents, then the language model writes its answer using them."
+  ],
+  [
+   224.98,
+   231.09,
+   "Always the same four steps: represent, measure the distance, sort, and return the K nearest."
+  ],
+  [
+   231.79,
+   234.27,
+   "A tiny example with real numbers."
+  ],
+  [
+   234.27,
+   241.54,
+   "Five films, each described by two scores: how much action and how much romance, from zero to ten."
+  ],
+  [
+   241.54,
+   249.8,
+   "Film A is nine and one, B is eight and three, C is two and nine, D is three and eight, and E is five and five."
+  ],
+  [
+   249.8,
+   255.65,
+   "You just watched a film with scores seven and two, and want two similar films."
+  ],
+  [
+   256.35,
+   261.06,
+   "Compute the Euclidean distance from seven, two to each film."
+  ],
+  [
+   261.06,
+   265.61,
+   "A: differences two and one, root five, two point two four."
+  ],
+  [
+   265.61,
+   269.14,
+   "B: one and one, root two, one point four one."
+  ],
+  [
+   269.14,
+   273.38,
+   "C: five and seven, root seventy-four, eight point six."
+  ],
+  [
+   273.38,
+   277.54,
+   "D: four and six, root fifty-two, seven point two one."
+  ],
+  [
+   277.54,
+   281.7,
+   "E: two and three, root thirteen, three point six one."
+  ],
+  [
+   281.7,
+   292.45,
+   "Sorted, B is first at one point four one, then A at two point two four: the answer is B and A, two action-heavy films, which makes sense."
+  ],
+  [
+   292.45,
+   299.36,
+   "Nobody told the computer what an action film is: two numbers and a distance were enough."
+  ],
+  [
+   300.06,
+   306.05,
+   "A warning the lecture repeats for every distance method: representation and distance are critical."
+  ],
+  [
+   306.05,
+   315.03,
+   "With raw pixels, two photos of the same tiger in different light can be far apart, while a tiger on a dark background may be closer to a black cat."
+  ],
+  [
+   315.03,
+   322.61,
+   "With features that capture stripes, shape and animal type, the tigers are close and the cat is far, with the same algorithm."
+  ],
+  [
+   322.61,
+   325.48,
+   "Neural networks will later learn such features."
+  ],
+  [
+   325.48,
+   330.68,
+   "The search is trivial; the intelligence lives in the representation and the distance."
+  ],
+  [
+   331.38,
+   332.54,
+   "Pause and think."
+  ],
+  [
+   332.54,
+   337.55,
+   "What is the main difference between retrieval and kNN classification?"
+  ],
+  [
+   337.55,
+   340.89,
+   "Option A: retrieval uses a different distance."
+  ],
+  [
+   340.89,
+   346.7,
+   "B: retrieval returns the K nearest items themselves, with no labels and no vote."
+  ],
+  [
+   346.7,
+   349.31,
+   "C: retrieval needs a validation set."
+  ],
+  [
+   349.31,
+   352.5,
+   "D: retrieval only works with K equal to one."
+  ],
+  [
+   352.5,
+   355.26,
+   "Pause the video if you need more time."
+  ],
+  [
+   360.26,
+   361.32,
+   "The answer is B."
+  ],
+  [
+   361.32,
+   364.82,
+   "Both methods sort by distance and keep the K nearest."
+  ],
+  [
+   364.82,
+   367.59,
+   "Classification then votes on their labels."
+  ],
+  [
+   367.59,
+   370.23,
+   "Retrieval just hands you the neighbours."
+  ],
+  [
+   370.23,
+   374.92,
+   "The distance, and the use of a validation set, can be the same in both."
+  ],
+  [
+   375.62,
+   377.86,
+   "Job number two: anomaly detection."
+  ],
+  [
+   377.86,
+   386.88,
+   "In a penguin colony almost everyone is a fluffy brown chick, and then one adult stands among them: the anomaly, a rare, interesting item."
+  ],
+  [
+   386.88,
+   392.01,
+   "The lecture's objective is exactly this: discover rare, interesting phenomena."
+  ],
+  [
+   392.01,
+   398.59,
+   "The difficulty: we rarely have examples of the strange case, so we cannot train a classifier for it."
+  ],
+  [
+   398.59,
+   403.46,
+   "Instead we learn what normal looks like, and flag whatever is far from it."
+  ],
+  [
+   404.16,
+   411.05,
+   "Uses: in industry, a defective part on an assembly line or something unusual in surveillance video."
+  ],
+  [
+   411.05,
+   415.36,
+   "In medicine, a retina scan or lab image a doctor should check."
+  ],
+  [
+   415.36,
+   419.05,
+   "In science, the rare event hidden in a huge data set."
+  ],
+  [
+   419.05,
+   421.62,
+   "In finance, a suspicious transaction."
+  ],
+  [
+   421.62,
+   426.56,
+   "And in hospitals, unusual vital signs of a patient, which we return to."
+  ],
+  [
+   427.26,
+   430.67,
+   "Now the algorithm, using nothing but kNN distances."
+  ],
+  [
+   430.67,
+   434.21,
+   "Here is a data set of normal items: two dense groups."
+  ],
+  [
+   434.21,
+   436.69,
+   "Four points sit far from both groups."
+  ],
+  [
+   436.69,
+   439.23,
+   "We want the computer to discover them."
+  ],
+  [
+   439.93,
+   447.78,
+   "Take a normal point in the left group: its three nearest neighbours are all very close, so the average of the three distances is small."
+  ],
+  [
+   447.78,
+   453.88,
+   "Now take a point far from everything: even its three nearest neighbours are far, so the average is large."
+  ],
+  [
+   453.88,
+   458.41,
+   "This average distance to the K nearest neighbours is called the anomaly score."
+  ],
+  [
+   458.41,
+   461.44,
+   "A big score means that nothing resembles this point."
+  ],
+  [
+   462.14,
+   463.89,
+   "Finally, choose a threshold."
+  ],
+  [
+   463.89,
+   467.91,
+   "A score above the threshold is flagged as an anomaly, shown red."
+  ],
+  [
+   467.91,
+   470.36,
+   "Everything else is normal, shown green."
+  ],
+  [
+   470.36,
+   474.19,
+   "The four far points are flagged and the dense groups are not."
+  ],
+  [
+   474.19,
+   482.92,
+   "The method depends completely on the representation: if the features do not capture what makes an item strange, the score will not find it."
+  ],
+  [
+   483.62,
+   485.31,
+   "Let's write it precisely."
+  ],
+  [
+   485.31,
+   492.02,
+   "First, N K of x denotes the set of the K data points nearest to the query x, among the normal data."
+  ],
+  [
+   492.72,
+   501.79,
+   "The anomaly score of x is the average distance to those neighbours: one over K, times the sum over the neighbours of the distance between x and each of them."
+  ],
+  [
+   501.79,
+   504.91,
+   "A normal point has close neighbours and a small score."
+  ],
+  [
+   505.61,
+   511.01,
+   "And the decision rule: if the score is larger than a threshold T, flag x as an anomaly."
+  ],
+  [
+   511.01,
+   514.85,
+   "T is a number we must choose, and we will see how in a moment."
+  ],
+  [
+   514.85,
+   518.57,
+   "The lecture says it directly: you need a threshold, but how?"
+  ],
+  [
+   519.27,
+   522.64,
+   "Now the lecture's worked example, with numbers."
+  ],
+  [
+   522.64,
+   528.09,
+   "The normal data is just five numbers on a line: one, two, four, five, seven."
+  ],
+  [
+   528.09,
+   529.67,
+   "We use K equal to two."
+  ],
+  [
+   529.67,
+   535.26,
+   "The score of a query is the average of its two smallest distances to the data."
+  ],
+  [
+   535.96,
+   538.19,
+   "First query: four point five."
+  ],
+  [
+   538.19,
+   548.14,
+   "Its distances to the five data points are three point five, two point five, zero point five, zero point five, and two point five."
+  ],
+  [
+   548.14,
+   558.31,
+   "The two smallest are both zero point five, so the score is zero point five plus zero point five, over two, which is zero point five."
+  ],
+  [
+   558.31,
+   559.93,
+   "A tiny score: normal."
+  ],
+  [
+   560.63,
+   562.18,
+   "Second query: twenty."
+  ],
+  [
+   562.18,
+   566.98,
+   "The distances are nineteen, eighteen, sixteen, fifteen, thirteen."
+  ],
+  [
+   566.98,
+   573.02,
+   "The two smallest are thirteen, to the point seven, and fifteen, to the point five."
+  ],
+  [
+   573.02,
+   577.67,
+   "The score is thirteen plus fifteen over two, which is fourteen."
+  ],
+  [
+   577.67,
+   578.63,
+   "A huge score."
+  ],
+  [
+   578.63,
+   583.43,
+   "Important for the exam: you must be able to compute this by hand."
+  ],
+  [
+   583.43,
+   587.7,
+   "List the distances, pick the K smallest, and average them."
+  ],
+  [
+   588.4,
+   589.22,
+   "Four details."
+  ],
+  [
+   589.22,
+   597.29,
+   "Scoring a point already in the data set: leave it out of its own neighbours, or its nearest neighbour is itself at distance zero."
+  ],
+  [
+   597.29,
+   602.55,
+   "The normal data must be clean, or anomalies become each other's neighbours and hide."
+  ],
+  [
+   602.55,
+   608.99,
+   "Summing or averaging the K distances gives the same ranking when K is fixed; the exercise uses the sum."
+  ],
+  [
+   608.99,
+   612.62,
+   "An alternative is the distance to the K-th neighbour only."
+  ],
+  [
+   613.32,
+   615.57,
+   "How do we choose the threshold?"
+  ],
+  [
+   615.57,
+   621.14,
+   "Set it using normal data: score normal points and see what normal looks like."
+  ],
+  [
+   621.14,
+   629.11,
+   "The normal point three has distances two, one, one, two, four, so its two smallest are one and one: score one."
+  ],
+  [
+   629.11,
+   634.61,
+   "The normal point six has distances five, four, two, one, one: score one too."
+  ],
+  [
+   634.61,
+   638.16,
+   "The query four point five scored zero point five."
+  ],
+  [
+   638.86,
+   644.23,
+   "Normal scores are all around one, so a threshold of three sits comfortably above them."
+  ],
+  [
+   644.23,
+   650.72,
+   "With T equal to three, the query at twenty scores fourteen and is flagged; the other three queries pass."
+  ],
+  [
+   650.72,
+   655.71,
+   "A practical rule: look at the sorted normal scores and choose a high percentile."
+  ],
+  [
+   656.41,
+   659.7,
+   "Here are the scores of one hundred normal items, sorted."
+  ],
+  [
+   659.7,
+   664.76,
+   "A percentile threshold means the score below which a given share of normal items fall."
+  ],
+  [
+   665.46,
+   670.58,
+   "The lecture suggests the ninety-ninth percentile for about one percent false alarms."
+  ],
+  [
+   670.58,
+   678.44,
+   "By definition exactly one percent of the normal scores lie above it, so about one normal item in a hundred is flagged by mistake."
+  ],
+  [
+   679.14,
+   690.63,
+   "The recitation uses the ninety-fifth percentile in a Gaussian example with K equal to ten: by definition that flags about five percent of points even when the data is perfectly clean."
+  ],
+  [
+   690.63,
+   693.71,
+   "So the threshold decides how many alarms you get."
+  ],
+  [
+   693.71,
+   699.42,
+   "It is a choice, a hyperparameter, set by what number of false alarms suits the application."
+  ],
+  [
+   700.12,
+   703.99,
+   "Recitation two gives two use cases for kNN anomaly detection."
+  ],
+  [
+   703.99,
+   709.31,
+   "The first: labelled data where some labels look wrong, from noise or human mistakes."
+  ],
+  [
+   709.31,
+   715.65,
+   "Class one is the upper right and class zero the lower left, but a few points sit in the wrong place."
+  ],
+  [
+   715.65,
+   725.59,
+   "A line separates the groups, and the points on the wrong side, the red crosses, are probably mislabelled: their nearest neighbours all carry the other label."
+  ],
+  [
+   725.59,
+   730.03,
+   "With labelled data, run the anomaly test inside each class separately."
+  ],
+  [
+   730.73,
+   734.27,
+   "The second use case: points very far from all others."
+  ],
+  [
+   734.27,
+   740.94,
+   "The normal data lies near the curve y equal x squared, with noise, and three points lie far from it."
+  ],
+  [
+   740.94,
+   748.02,
+   "Choose K and a threshold T: if the average distance to the K nearest neighbours exceeds T, flag the point."
+  ],
+  [
+   748.02,
+   753.02,
+   "The recitation also mentions using only the distance to the K-th neighbour."
+  ],
+  [
+   753.72,
+   756.78,
+   "The recitation's real-life example is healthcare."
+  ],
+  [
+   756.78,
+   763.26,
+   "Vital signs like heart rate, oxygen level and blood pressure usually fall in a range for healthy people."
+  ],
+  [
+   763.26,
+   771.67,
+   "Comparing a patient's current vitals with their own history, and with similar patients, kNN can flag an unusual deviation in real time."
+  ],
+  [
+   771.67,
+   778.28,
+   "That can mean a critical condition and allows early intervention, which is common in intensive care units."
+  ],
+  [
+   778.98,
+   780.59,
+   "Exercise two applies this."
+  ],
+  [
+   780.59,
+   789.23,
+   "The data is the longitude and latitude of about thirty thousand American cities, and the training set is one normal class, ignoring labels."
+  ],
+  [
+   789.23,
+   795.08,
+   "For every test point, find the five nearest training points with FAISS and Euclidean distance."
+  ],
+  [
+   795.08,
+   801.48,
+   "The anomaly score is the sum of the five distances; the lecture averages, which gives the same ranking."
+  ],
+  [
+   801.48,
+   804.15,
+   "The fifty highest scores are the anomalies."
+  ],
+  [
+   804.85,
+   807.86,
+   "Then the report asks what the anomalies look like."
+  ],
+  [
+   807.86,
+   817.78,
+   "A good answer: they are cities far from dense regions of training cities, for example in sparsely populated areas, so they have a low density in this representation."
+  ],
+  [
+   817.78,
+   825.78,
+   "Important for the exam: this is the homework, so be ready to explain how the score is computed and why a high score means an anomaly."
+  ],
+  [
+   826.48,
+   828.0,
+   "Pause and compute."
+  ],
+  [
+   828.0,
+   832.82,
+   "Normal data is one, two, four, five, seven, and K is two."
+  ],
+  [
+   832.82,
+   836.46,
+   "What is the anomaly score of the query ten?"
+  ],
+  [
+   836.46,
+   839.25,
+   "Options: three, four, five, nine."
+  ],
+  [
+   839.25,
+   842.46,
+   "Pause the video if you need more time."
+  ],
+  [
+   847.46,
+   848.85,
+   "The answer is four."
+  ],
+  [
+   848.85,
+   853.32,
+   "The distances from ten are nine, eight, six, five, and three."
+  ],
+  [
+   853.32,
+   858.88,
+   "The two smallest are three, to the point seven, and five, to the point five."
+  ],
+  [
+   858.88,
+   860.49,
+   "Their average is four."
+  ],
+  [
+   860.49,
+   865.46,
+   "If your threshold was three, as before, this query would be flagged."
+  ],
+  [
+   866.16,
+   868.1,
+   "Job number three: clustering."
+  ],
+  [
+   868.1,
+   876.66,
+   "Imagine tipping a bag of thousands of photographs onto the floor, with no captions, and sorting them into piles of similar ones."
+  ],
+  [
+   876.66,
+   877.93,
+   "That is clustering."
+  ],
+  [
+   877.93,
+   879.93,
+   "We have points, but no labels."
+  ],
+  [
+   879.93,
+   884.21,
+   "So kNN has a problem: its neighbours carry no labels to vote on."
+  ],
+  [
+   884.91,
+   890.58,
+   "The idea: group the data into clusters, and let the cluster act as a label we invented."
+  ],
+  [
+   890.58,
+   895.41,
+   "On the left, unlabelled points; after clustering, each belongs to a group."
+  ],
+  [
+   895.41,
+   901.86,
+   "kNN is supervised, with labelled pairs x and y; clustering is unsupervised, with only the points x."
+  ],
+  [
+   901.86,
+   907.21,
+   "We want points inside a cluster more related to each other than to other clusters."
+  ],
+  [
+   907.91,
+   908.51,
+   "Examples."
+  ],
+  [
+   908.51,
+   917.33,
+   "The recitation shows MNIST handwritten digits: with ten clusters we hope for one group per digit, without being told what a digit is."
+  ],
+  [
+   917.33,
+   923.91,
+   "In marketing, clusters are customer segments; in images, clusters of pixels by colour find regions."
+  ],
+  [
+   923.91,
+   930.54,
+   "A warning: clusters have no names, and in the GPS example from video four they may not be countries."
+  ],
+  [
+   930.54,
+   934.0,
+   "There are many clustering methods; we learn K-means."
+  ],
+  [
+   934.7,
+   935.89,
+   "K-means in words."
+  ],
+  [
+   935.89,
+   939.91,
+   "We have unlabelled points and choose a number K, say two."
+  ],
+  [
+   939.91,
+   942.59,
+   "The lecture states three requirements."
+  ],
+  [
+   942.59,
+   950.98,
+   "One: each cluster k has a mean vector, called its centre or centroid, c k, that represents it: these are the triangles."
+  ],
+  [
+   950.98,
+   955.07,
+   "Two: every sample is assigned to one and only one cluster."
+  ],
+  [
+   955.77,
+   965.76,
+   "Three: the best grouping is the one that minimises the sum of squared distances within clusters, where each distance is between a sample and the centre of its own cluster."
+  ],
+  [
+   965.76,
+   975.04,
+   "Think of K delivery depots: you want the depots, and the assignment of customers to depots, that keep everybody's squared travel distance as small as possible."
+  ],
+  [
+   975.74,
+   977.28,
+   "Let's build the formula."
+  ],
+  [
+   977.28,
+   979.95,
+   "Start with one point x and one centre c k."
+  ],
+  [
+   979.95,
+   988.25,
+   "The squared Euclidean distance is the sum, over the coordinates s, of the squared difference between x and c k in that coordinate."
+  ],
+  [
+   988.95,
+   991.43,
+   "Cluster k is the set of points S k."
+  ],
+  [
+   991.43,
+   997.9,
+   "Its cost is the sum, over every point x in S k, of that squared distance to its centre c k."
+  ],
+  [
+   998.6,
+   1003.09,
+   "The total cost, which I call J, adds the cost of all K clusters."
+  ],
+  [
+   1003.09,
+   1006.31,
+   "This measures how spread out the clusters are."
+  ],
+  [
+   1006.31,
+   1008.34,
+   "Small means compact clusters."
+  ],
+  [
+   1009.04,
+   1017.52,
+   "And K-means asks us to minimise J, over two kinds of unknowns together: the partition into the sets S one to S K, and the K centres."
+  ],
+  [
+   1017.52,
+   1023.56,
+   "Important for the exam: you must be able to write this objective and say what each part means."
+  ],
+  [
+   1023.56,
+   1029.92,
+   "The slide uses exactly this squared Euclidean form, while the recitation writes a generic distance."
+  ],
+  [
+   1030.62,
+   1032.46,
+   "A tiny check with numbers."
+  ],
+  [
+   1032.46,
+   1037.81,
+   "One cluster containing the points one, two and four, with the centre at two."
+  ],
+  [
+   1037.81,
+   1043.58,
+   "The squared distances are one, zero and four, so the cost of this cluster is five."
+  ],
+  [
+   1043.58,
+   1045.2,
+   "Is two the best centre?"
+  ],
+  [
+   1045.2,
+   1047.95,
+   "Hold on, we will answer that very soon."
+  ],
+  [
+   1048.65,
+   1051.93,
+   "Why not find the best grouping by trying all of them?"
+  ],
+  [
+   1051.93,
+   1053.84,
+   "Because there are far too many."
+  ],
+  [
+   1053.84,
+   1060.51,
+   "Splitting n points into two non-empty groups can be done in two to the power of n minus one, minus one ways."
+  ],
+  [
+   1060.51,
+   1062.55,
+   "For five points, that is fifteen."
+  ],
+  [
+   1063.25,
+   1066.02,
+   "For ten points, five hundred and eleven."
+  ],
+  [
+   1066.02,
+   1068.72,
+   "For thirty points, over half a billion."
+  ],
+  [
+   1068.72,
+   1073.08,
+   "For a hundred, about six times ten to the power of twenty-nine."
+  ],
+  [
+   1073.08,
+   1075.01,
+   "And that is only two groups."
+  ],
+  [
+   1075.01,
+   1081.1,
+   "The slide says the exact solution is exponential, and the problem is NP-hard in general."
+  ],
+  [
+   1081.1,
+   1085.12,
+   "So we need a clever shortcut: the K-means algorithm, next."
+  ],
+  [
+   1085.12,
+   1088.23,
+   "First we solve the easiest case: one cluster."
+  ],
+  [
+   1088.93,
+   1090.54,
+   "The single-cluster case."
+  ],
+  [
+   1090.54,
+   1092.81,
+   "We have N points and one centre c."
+  ],
+  [
+   1092.81,
+   1097.69,
+   "The cost L of c is the sum of the squared distances from c to the points."
+  ],
+  [
+   1097.69,
+   1100.36,
+   "Take the three points one, two and four."
+  ],
+  [
+   1100.36,
+   1109.45,
+   "If we slide c along the line and plot the cost, we get a bowl, a parabola, because each term is a square and a sum of squares is a bowl."
+  ],
+  [
+   1110.15,
+   1114.99,
+   "At c equal to two, the cost is one plus zero plus four, which is five."
+  ],
+  [
+   1114.99,
+   1119.9,
+   "At c equal to three, it is four plus one plus one, which is six: worse."
+  ],
+  [
+   1119.9,
+   1122.04,
+   "Can we do even better than two?"
+  ],
+  [
+   1122.04,
+   1124.6,
+   "Where is the very bottom of the bowl?"
+  ],
+  [
+   1125.3,
+   1127.74,
+   "Here is the derivation from the lecture."
+  ],
+  [
+   1127.74,
+   1135.43,
+   "The cost of a single centre c over N points is L of c, the sum over i from one to N of the squared distance between x i and c."
+  ],
+  [
+   1136.13,
+   1138.85,
+   "To find the lowest point, differentiate."
+  ],
+  [
+   1138.85,
+   1148.33,
+   "The derivative of a sum is the sum of derivatives, and the derivative of x i minus c, squared, with respect to c, is two times c minus x i."
+  ],
+  [
+   1148.33,
+   1151.94,
+   "For vectors, this is the gradient, as in video three."
+  ],
+  [
+   1152.64,
+   1156.19,
+   "Set the derivative to zero at the best centre, c star."
+  ],
+  [
+   1156.19,
+   1164.72,
+   "The term two c appears once for each of the N points, so the sum is two N times c star, minus two times the sum of all the points."
+  ],
+  [
+   1165.42,
+   1169.2,
+   "Move the second term across, and divide both sides by two N."
+  ],
+  [
+   1169.2,
+   1175.06,
+   "The best centre is the sum of the points divided by N: the average of the points, their mean."
+  ],
+  [
+   1175.06,
+   1177.64,
+   "This is why the method is called K-means."
+  ],
+  [
+   1177.64,
+   1183.75,
+   "Important for the exam: for squared Euclidean distance, the best centre of a cluster is its mean."
+  ],
+  [
+   1184.45,
+   1185.44,
+   "One more check."
+  ],
+  [
+   1185.44,
+   1193.98,
+   "The second derivative is two N, which is positive, so the bowl opens upward and the point we found is the minimum, not a maximum."
+  ],
+  [
+   1194.68,
+   1195.76,
+   "Now our numbers."
+  ],
+  [
+   1195.76,
+   1200.84,
+   "The mean of one, two and four is seven thirds, about two point three three."
+  ],
+  [
+   1200.84,
+   1209.51,
+   "The cost there is sixteen ninths, plus one ninth, plus twenty-five ninths, which is fourteen thirds, about four point six seven."
+  ],
+  [
+   1209.51,
+   1215.87,
+   "That beats five at c equal to two, and six at c equal to three, exactly as the bowl predicted."
+  ],
+  [
+   1216.57,
+   1223.76,
+   "On the picture, the bottom of the bowl is at seven thirds, where the slope is zero, and the cost is four point six seven."
+  ],
+  [
+   1223.76,
+   1227.32,
+   "This single-cluster result is the building block of K-means."
+  ],
+  [
+   1227.32,
+   1232.78,
+   "Once the points are assigned to clusters, each cluster's centre should be moved to its mean."
+  ],
+  [
+   1232.78,
+   1235.87,
+   "Next we alternate that with re-assigning the points."
+  ],
+  [
+   1236.57,
+   1238.04,
+   "Pause and compute."
+  ],
+  [
+   1238.04,
+   1241.65,
+   "A cluster has the points two, four and nine."
+  ],
+  [
+   1241.65,
+   1246.31,
+   "Which centre gives the smallest sum of squared distances?"
+  ],
+  [
+   1246.31,
+   1248.44,
+   "A: four, the middle point."
+  ],
+  [
+   1248.44,
+   1249.92,
+   "B: five, the mean."
+  ],
+  [
+   1249.92,
+   1250.49,
+   "C: six."
+  ],
+  [
+   1250.49,
+   1252.7,
+   "D: nine, the largest point."
+  ],
+  [
+   1252.7,
+   1255.82,
+   "Pause the video if you need more time."
+  ],
+  [
+   1260.82,
+   1261.94,
+   "The answer is B."
+  ],
+  [
+   1261.94,
+   1268.7,
+   "For squared distances the best centre is the mean: two plus four plus nine, over three, is five."
+  ],
+  [
+   1268.7,
+   1272.85,
+   "The cost at five is nine plus one plus sixteen, twenty-six."
+  ],
+  [
+   1272.85,
+   1278.83,
+   "At four, the middle point, it is four plus zero plus twenty-five, twenty-nine: worse."
+  ],
+  [
+   1278.83,
+   1284.74,
+   "Later we will see that for Manhattan distance the median takes the role of the mean."
+  ],
+  [
+   1285.44,
+   1286.75,
+   "An everyday picture."
+  ],
+  [
+   1286.75,
+   1289.57,
+   "You open K depots in a city, at any places."
+  ],
+  [
+   1289.57,
+   1293.95,
+   "Every customer walks to the nearest depot: that is the assign step."
+  ],
+  [
+   1293.95,
+   1298.79,
+   "Then each depot moves to the middle of its own customers: the update step."
+  ],
+  [
+   1298.79,
+   1307.16,
+   "Now some customers find another depot closer, so they re-choose, the depots re-centre, and we repeat until nobody changes depot."
+  ],
+  [
+   1307.86,
+   1310.93,
+   "Here are the two steps as the lecture writes them."
+  ],
+  [
+   1310.93,
+   1321.36,
+   "Assign: a point x belongs to the group S k exactly when k is the arg min, that is, the index that gives the smallest value, of the squared distance from x to the centres."
+  ],
+  [
+   1321.36,
+   1324.19,
+   "In words: each point joins its nearest centre."
+  ],
+  [
+   1324.19,
+   1330.57,
+   "This is nothing but one-nearest-neighbour classification, where the training examples are the K centres."
+  ],
+  [
+   1331.27,
+   1337.71,
+   "Update: the new centre c k is the sum of the points in S k, divided by the number of points in S k."
+  ],
+  [
+   1337.71,
+   1343.63,
+   "This is the mean we derived earlier, which is the best centre for the groups we just built."
+  ],
+  [
+   1344.33,
+   1348.61,
+   "And we repeat the two steps until the assignment no longer changes."
+  ],
+  [
+   1348.61,
+   1355.39,
+   "Important for the exam: you must be able to run assign and update by hand, and say what each one computes."
+  ],
+  [
+   1356.09,
+   1358.05,
+   "Now let's watch it on a picture."
+  ],
+  [
+   1358.05,
+   1362.02,
+   "Twelve unlabelled points in the plane, and we ask for two groups."
+  ],
+  [
+   1362.72,
+   1365.03,
+   "Step one: choose starting centres."
+  ],
+  [
+   1365.03,
+   1371.89,
+   "I put both on the left, on purpose: this is a poor start, so you can see that the algorithm recovers."
+  ],
+  [
+   1372.59,
+   1373.09,
+   "Assign."
+  ],
+  [
+   1373.09,
+   1375.9,
+   "Every point goes to its nearest centre."
+  ],
+  [
+   1375.9,
+   1386.75,
+   "The dashed line is exactly halfway between the two centres: everything on one side is nearer to c one, everything on the other side is nearer to c two."
+  ],
+  [
+   1386.75,
+   1388.48,
+   "The cost J is about 122."
+  ],
+  [
+   1389.18,
+   1389.67,
+   "Update."
+  ],
+  [
+   1389.67,
+   1394.16,
+   "Each centre jumps to the mean of its group, shown by the arrows."
+  ],
+  [
+   1394.16,
+   1398.51,
+   "The right centre travels far, because its group is spread out."
+  ],
+  [
+   1398.51,
+   1401.46,
+   "With the new centres, J drops to about 56."
+  ],
+  [
+   1402.16,
+   1403.1,
+   "Assign again."
+  ],
+  [
+   1403.1,
+   1407.56,
+   "The halfway line has moved, and two points have changed group."
+  ],
+  [
+   1407.56,
+   1410.8,
+   "Now the line runs between the two real blobs."
+  ],
+  [
+   1410.8,
+   1411.81,
+   "J is about 31."
+  ],
+  [
+   1412.51,
+   1413.59,
+   "Update again."
+  ],
+  [
+   1413.59,
+   1418.99,
+   "The centres move to the middle of each blob, and J is about 19.6."
+  ],
+  [
+   1419.69,
+   1421.31,
+   "Assign once more."
+  ],
+  [
+   1421.31,
+   1426.82,
+   "No point changes group, so the centres cannot move either."
+  ],
+  [
+   1426.82,
+   1427.58,
+   "We stop."
+  ],
+  [
+   1427.58,
+   1432.8,
+   "Notice: J went 122, 56, 31, 19.6, and it never went up."
+  ],
+  [
+   1432.8,
+   1435.75,
+   "We will prove that in a moment."
+  ],
+  [
+   1436.45,
+   1451.47,
+   "The recitation's pseudocode: one, initialise the centroids; two, while not converged, three, assign each point to its closest centroid, four, update each centroid to the mean of its group; five, end; six, return the groups."
+  ],
+  [
+   1451.47,
+   1457.8,
+   "It has converged when the centroids stop changing, exactly when the assignment stops changing."
+  ],
+  [
+   1457.8,
+   1466.76,
+   "In practice we also cap the iterations, and a centre that gets no points keeps its old value, since the mean of nothing is undefined."
+  ],
+  [
+   1467.46,
+   1469.07,
+   "Pause and compute."
+  ],
+  [
+   1469.07,
+   1476.21,
+   "The points are 0, 2, 10 and 12, K is two, and the centres start at zero and two."
+  ],
+  [
+   1476.21,
+   1481.38,
+   "After one assign and one update, what are the new centres?"
+  ],
+  [
+   1481.38,
+   1482.99,
+   "A: one and eleven."
+  ],
+  [
+   1482.99,
+   1484.6,
+   "B: zero and eight."
+  ],
+  [
+   1484.6,
+   1486.02,
+   "C: zero and two."
+  ],
+  [
+   1486.02,
+   1487.54,
+   "D: two and eight."
+  ],
+  [
+   1487.54,
+   1490.93,
+   "Pause the video if you need more time."
+  ],
+  [
+   1495.93,
+   1497.11,
+   "The answer is B."
+  ],
+  [
+   1497.11,
+   1498.74,
+   "Zero stays with c one."
+  ],
+  [
+   1498.74,
+   1504.87,
+   "Two is at distance zero from c two, and ten and twelve are closer to c two as well."
+  ],
+  [
+   1504.87,
+   1508.64,
+   "So the groups are zero alone, and two, ten, twelve."
+  ],
+  [
+   1508.64,
+   1515.36,
+   "Update: c one stays at zero, c two is two plus ten plus twelve, over three, which is eight."
+  ],
+  [
+   1515.36,
+   1519.43,
+   "Option A is what you get if you forget to assign first."
+  ],
+  [
+   1520.13,
+   1522.95,
+   "Now the question: why is this shortcut safe?"
+  ],
+  [
+   1522.95,
+   1528.84,
+   "Write the cost as J of S and c, since it depends on the groups S and the centres c together."
+  ],
+  [
+   1529.54,
+   1531.2,
+   "Step one, the assign step."
+  ],
+  [
+   1531.2,
+   1534.39,
+   "The centres stay fixed and only the groups change."
+  ],
+  [
+   1534.39,
+   1540.97,
+   "Every point moves to its nearest centre, so its squared distance can only get smaller or stay the same."
+  ],
+  [
+   1540.97,
+   1545.19,
+   "Adding up terms that only shrink gives a cost that does not go up."
+  ],
+  [
+   1545.89,
+   1547.45,
+   "Step two, the update step."
+  ],
+  [
+   1547.45,
+   1550.69,
+   "Now the groups stay fixed and only the centres change."
+  ],
+  [
+   1550.69,
+   1553.16,
+   "Each new centre is the mean of its group."
+  ],
+  [
+   1553.16,
+   1558.75,
+   "Earlier we proved that the mean is the best possible centre for the sum of squared distances."
+  ],
+  [
+   1558.75,
+   1563.19,
+   "So no other choice of centre could do better, and the cost does not go up."
+  ],
+  [
+   1563.89,
+   1568.66,
+   "Chain the two steps: after a full round the cost is no larger than before."
+  ],
+  [
+   1568.66,
+   1571.88,
+   "The cost is a sum of squares, so never below zero."
+  ],
+  [
+   1571.88,
+   1578.07,
+   "And there are only finitely many ways to split N points into K groups, at most K to the power N."
+  ],
+  [
+   1578.07,
+   1585.54,
+   "A number that never rises and cannot go below zero settles, so with finitely many groupings the algorithm must stop."
+  ],
+  [
+   1586.24,
+   1587.53,
+   "Three consequences."
+  ],
+  [
+   1587.53,
+   1597.82,
+   "First, before the algorithm stops, every round changes the groups and strictly decreases the cost, so a configuration of centres can never appear twice."
+  ],
+  [
+   1597.82,
+   1605.4,
+   "Important for the exam: a past exam asked exactly this, true or false; the answer is false, with this reasoning."
+  ],
+  [
+   1605.4,
+   1608.11,
+   "Second, the algorithm always terminates."
+  ],
+  [
+   1608.11,
+   1612.17,
+   "Third, the catch: nothing says the final answer is the best."
+  ],
+  [
+   1612.17,
+   1616.58,
+   "It stops at a local optimum that depends on the starting centres."
+  ],
+  [
+   1617.28,
+   1622.54,
+   "Now the lecture's worked example, which we run completely by hand."
+  ],
+  [
+   1622.54,
+   1626.77,
+   "The data is six numbers on a line: 1, 2, 4, 7, 9, 10."
+  ],
+  [
+   1626.77,
+   1631.79,
+   "We ask for K equal to two, and start with the means at 1 and 2."
+  ],
+  [
+   1631.79,
+   1635.06,
+   "I will track the cost J after every step."
+  ],
+  [
+   1635.76,
+   1636.46,
+   "Assign."
+  ],
+  [
+   1636.46,
+   1644.64,
+   "The number 1 is at distance zero from c one, and 2 is at distance zero from c two."
+  ],
+  [
+   1644.64,
+   1651.13,
+   "The number 4 is 3 from c one but 2 from c two, so it joins c two."
+  ],
+  [
+   1651.13,
+   1652.93,
+   "So do 7, 9 and 10."
+  ],
+  [
+   1652.93,
+   1657.42,
+   "The clusters are 1 alone, and 2, 4, 7, 9, 10."
+  ],
+  [
+   1657.42,
+   1664.01,
+   "The cost is 0 plus 0 plus 4 plus 25 plus 49 plus 64, which is 142."
+  ],
+  [
+   1664.71,
+   1665.58,
+   "Update."
+  ],
+  [
+   1665.58,
+   1667.57,
+   "c one is just 1."
+  ],
+  [
+   1667.57,
+   1677.05,
+   "c two is the mean of 2, 4, 7, 9 and 10: the sum is 32, divided by 5, so 6.4."
+  ],
+  [
+   1677.05,
+   1688.64,
+   "The cost with these centres is 19.36 plus 5.76 plus 0.36 plus 6.76 plus 12.96, which is 45.2."
+  ],
+  [
+   1688.64,
+   1691.13,
+   "A big drop from 142."
+  ],
+  [
+   1691.83,
+   1695.8,
+   "Assign again, with the means at 1 and 6.4."
+  ],
+  [
+   1695.8,
+   1702.69,
+   "The number 2 is 1 from c one but 4.4 from c two, so it switches to c one."
+  ],
+  [
+   1702.69,
+   1709.49,
+   "The number 4 is 3 from c one and 2.4 from c two, so it stays with c two."
+  ],
+  [
+   1709.49,
+   1715.25,
+   "The clusters are 1, 2 and 4, 7, 9, 10, and the cost is 26.84."
+  ],
+  [
+   1715.25,
+   1718.09,
+   "The slide rounds this to 26.8."
+  ],
+  [
+   1718.79,
+   1719.6,
+   "Update."
+  ],
+  [
+   1719.6,
+   1724.55,
+   "c one is the mean of 1 and 2, which is 1.5."
+  ],
+  [
+   1724.55,
+   1731.59,
+   "c two is the mean of 4, 7, 9, 10, which is 30 over 4, so 7.5."
+  ],
+  [
+   1731.59,
+   1733.55,
+   "The cost is 21.5."
+  ],
+  [
+   1734.25,
+   1735.01,
+   "Assign."
+  ],
+  [
+   1735.01,
+   1744.4,
+   "The number 4 is now 2.5 away from c one and 3.5 away from c two, so it moves to c one."
+  ],
+  [
+   1744.4,
+   1748.54,
+   "The clusters are 1, 2, 4 and 7, 9, 10."
+  ],
+  [
+   1748.54,
+   1750.4,
+   "The cost is 15.5."
+  ],
+  [
+   1751.1,
+   1751.89,
+   "Update."
+  ],
+  [
+   1751.89,
+   1758.89,
+   "c one is 1 plus 2 plus 4, over 3, which is seven thirds, 2.33."
+  ],
+  [
+   1758.89,
+   1766.57,
+   "c two is 7 plus 9 plus 10, over 3, which is twenty-six thirds, 8.67."
+  ],
+  [
+   1766.57,
+   1771.31,
+   "The cost is 4.67 plus 4.67, which is 9.33."
+  ],
+  [
+   1772.01,
+   1774.34,
+   "One more assign to check."
+  ],
+  [
+   1774.34,
+   1779.19,
+   "The number 4 is 1.67 from c one and 4.67 from c two."
+  ],
+  [
+   1779.19,
+   1784.04,
+   "The number 7 is 4.67 from c one and 1.67 from c two."
+  ],
+  [
+   1784.04,
+   1786.37,
+   "Nobody moves, so we stop."
+  ],
+  [
+   1786.37,
+   1791.97,
+   "The final clusters are 1, 2, 4 and 7, 9, 10, with cost 9.33."
+  ],
+  [
+   1791.97,
+   1800.09,
+   "Here this is the best possible answer, though K-means does not promise that in general."
+  ],
+  [
+   1800.79,
+   1811.76,
+   "Look at the costs as a picture: 142 after the first assign, 45.2 after the first update, then 26.84, 21.5, 15.5 and 9.33."
+  ],
+  [
+   1811.76,
+   1820.28,
+   "Every step goes down, exactly as the proof says: assign steps in blue, update steps in orange."
+  ],
+  [
+   1820.28,
+   1826.18,
+   "In an exam, if your cost goes up, you made an arithmetic mistake."
+  ],
+  [
+   1826.18,
+   1828.99,
+   "This is a very good self-check."
+  ],
+  [
+   1829.69,
+   1830.82,
+   "Pause and think."
+  ],
+  [
+   1830.82,
+   1838.85,
+   "In the one-dimensional example, why did the number 4 first join the second cluster, and later switch to the first?"
+  ],
+  [
+   1838.85,
+   1841.24,
+   "A: K-means picks points at random."
+  ],
+  [
+   1841.24,
+   1844.91,
+   "B: the centres moved, so the nearest centre changed."
+  ],
+  [
+   1844.91,
+   1846.88,
+   "C: because the cost went up."
+  ],
+  [
+   1846.88,
+   1848.99,
+   "D: because four is an outlier."
+  ],
+  [
+   1848.99,
+   1851.67,
+   "Pause the video if you need more time."
+  ],
+  [
+   1856.67,
+   1858.04,
+   "The answer is B."
+  ],
+  [
+   1858.04,
+   1862.33,
+   "At the start, 4 was 3 from c one and 2 from c two."
+  ],
+  [
+   1862.33,
+   1870.3,
+   "After the updates the centres were at 1.5 and 7.5, so 4 is 2.5 from c one but 3.5 from c two."
+  ],
+  [
+   1870.3,
+   1874.67,
+   "The centres move, so the nearest centre can change."
+  ],
+  [
+   1874.67,
+   1878.27,
+   "And the cost never goes up, so C is wrong."
+  ],
+  [
+   1878.97,
+   1881.65,
+   "Where do the starting centres come from?"
+  ],
+  [
+   1881.65,
+   1883.32,
+   "The slide gives a ladder."
+  ],
+  [
+   1883.32,
+   1888.13,
+   "Worst: all zeros, so every centre is identical and all points go to one."
+  ],
+  [
+   1888.13,
+   1893.35,
+   "Naive: random values, where a centre far from all the data never gets a point."
+  ],
+  [
+   1893.35,
+   1898.36,
+   "Better: K random data points, which the recitation says usually works well."
+  ],
+  [
+   1898.36,
+   1904.04,
+   "Even better: k-means plus plus, favouring points far from the centres already chosen."
+  ],
+  [
+   1904.04,
+   1908.32,
+   "In practice, run K-means several times and keep the lowest cost."
+  ],
+  [
+   1909.02,
+   1911.89,
+   "Let's see k-means plus plus on our six numbers."
+  ],
+  [
+   1911.89,
+   1915.49,
+   "You would not open the second depot next door to the first."
+  ],
+  [
+   1915.49,
+   1918.72,
+   "Pick the first centre at random from the data, say 2."
+  ],
+  [
+   1918.72,
+   1921.53,
+   "The next centre should tend to be far from it."
+  ],
+  [
+   1922.23,
+   1929.61,
+   "For every point, compute D squared: its squared distance to the nearest centre chosen so far."
+  ],
+  [
+   1929.61,
+   1936.9,
+   "For the point 1 it is 1, for 4 it is 4, for 7 it is 25, for 9 it is 49, and for 10 it is 64."
+  ],
+  [
+   1936.9,
+   1939.12,
+   "The point 2 itself has zero."
+  ],
+  [
+   1939.82,
+   1945.6,
+   "Now pick the next centre at random, with probability proportional to D squared."
+  ],
+  [
+   1945.6,
+   1954.74,
+   "The total is 143, so the point 10 has a 44.8 percent chance, 9 has 34.3 percent, and the close point 1 less than one percent."
+  ],
+  [
+   1954.74,
+   1964.98,
+   "The slide only says it favours far points; proportional to the squared distance is the standard rule, so a far point is likely, not certain."
+  ],
+  [
+   1965.68,
+   1968.51,
+   "Why does the start matter so much?"
+  ],
+  [
+   1968.51,
+   1973.92,
+   "Take a new data set: 0, 1, 10, 11, 20, 21, with K equal to three."
+  ],
+  [
+   1973.92,
+   1978.66,
+   "By eye, the best groups are the three neighbouring pairs."
+  ],
+  [
+   1979.36,
+   1984.35,
+   "Suppose we start unluckily, with the centres on 0, 1 and 10."
+  ],
+  [
+   1984.35,
+   1992.25,
+   "Assign: 0 goes to the first centre, 1 to the second, and 10, 11, 20 and 21 all go to the third."
+  ],
+  [
+   1992.95,
+   2003.42,
+   "Update: the first two centres stay at 0 and 1, the third moves to the mean of 10, 11, 20, 21, which is 15.5."
+  ],
+  [
+   2003.42,
+   2009.63,
+   "Assign again: 10 is 5.5 from 15.5 but 9 from 1, so nobody moves."
+  ],
+  [
+   2009.63,
+   2013.8,
+   "The algorithm has converged, with cost 101."
+  ],
+  [
+   2014.5,
+   2018.11,
+   "Now start at 0, 10 and 11, a better start."
+  ],
+  [
+   2018.11,
+   2024.37,
+   "It ends with the centres at 0.5, 10.5 and 20.5, and the cost is only 1.5."
+  ],
+  [
+   2024.37,
+   2029.52,
+   "Same data, same K, same algorithm, two answers: 101 and 1.5."
+  ],
+  [
+   2029.52,
+   2039.21,
+   "The first run is a local optimum: no single assign or update step improves it, but a much better solution exists."
+  ],
+  [
+   2039.21,
+   2045.13,
+   "This is why K-means is not guaranteed to find the optimal clustering."
+  ],
+  [
+   2045.83,
+   2050.57,
+   "The cure is restarts: run K-means from different random starts."
+  ],
+  [
+   2050.57,
+   2053.51,
+   "Starting at 0, 1 and 10 gives cost 101."
+  ],
+  [
+   2053.51,
+   2056.15,
+   "Starting at 0, 10 and 11 gives 1.5."
+  ],
+  [
+   2056.15,
+   2059.16,
+   "Starting at 1, 10 and 20 also gives 1.5."
+  ],
+  [
+   2059.16,
+   2068.81,
+   "We keep the run with the lowest final cost: the lecture's rule is to use multiple initialisations and pick the lowest objective."
+  ],
+  [
+   2068.81,
+   2071.75,
+   "The price is only extra computing time."
+  ],
+  [
+   2072.45,
+   2074.53,
+   "The limitations, from the slide."
+  ],
+  [
+   2074.53,
+   2078.68,
+   "It finds only a local optimum and depends on the initialisation."
+  ],
+  [
+   2078.68,
+   2083.56,
+   "It depends on the distance and the representation, so rescale the features."
+  ],
+  [
+   2083.56,
+   2085.63,
+   "It is not clear how to choose K."
+  ],
+  [
+   2085.63,
+   2087.39,
+   "The clusters have no names."
+  ],
+  [
+   2087.39,
+   2090.51,
+   "And clusters are compact, cut by straight lines."
+  ],
+  [
+   2090.51,
+   2099.15,
+   "Important for the exam: an older exam showed two noisy waves, one above the other, and asked if K-means can separate top from bottom."
+  ],
+  [
+   2099.15,
+   2101.42,
+   "It cannot: it cuts left from right."
+  ],
+  [
+   2101.42,
+   2106.1,
+   "Even so, K-means is one of the most used algorithms in machine learning."
+  ],
+  [
+   2106.8,
+   2107.96,
+   "Pause and think."
+  ],
+  [
+   2107.96,
+   2115.26,
+   "You run K-means three times with different random starts, and the final costs are 12.4, 9.1 and 9.1."
+  ],
+  [
+   2115.26,
+   2116.35,
+   "What do you do?"
+  ],
+  [
+   2116.35,
+   2117.95,
+   "A: keep the first run."
+  ],
+  [
+   2117.95,
+   2120.07,
+   "B: average the three results."
+  ],
+  [
+   2120.07,
+   2122.99,
+   "C: keep a run with cost 9.1, the lowest."
+  ],
+  [
+   2122.99,
+   2124.66,
+   "D: throw them all away."
+  ],
+  [
+   2124.66,
+   2127.44,
+   "Pause the video if you need more time."
+  ],
+  [
+   2132.44,
+   2133.41,
+   "The answer is C."
+  ],
+  [
+   2133.41,
+   2139.35,
+   "Different starts can end in different local optima, so we compare final costs and keep the lowest."
+  ],
+  [
+   2139.35,
+   2146.69,
+   "Averaging clusterings makes no sense, because cluster number one in one run need not match cluster number one in another."
+  ],
+  [
+   2147.39,
+   2151.55,
+   "The recitation has a code section, so here is such code in numpy."
+  ],
+  [
+   2151.55,
+   2153.65,
+   "Initialise with K random samples."
+  ],
+  [
+   2153.65,
+   2163.18,
+   "Loop: the arg min of the squared distances is the assign step, the mean of each group is the update step, keeping the old centre if a group is empty."
+  ],
+  [
+   2163.18,
+   2165.35,
+   "Stop when the centres stop moving."
+  ],
+  [
+   2165.35,
+   2172.76,
+   "Scikit-learn does it in one line, with k-means plus plus starts and restarts, and reports the final cost as inertia."
+  ],
+  [
+   2173.46,
+   2182.32,
+   "Check the pseudocode on four points: zero zero, zero two, four zero, four two, with starting centroids zero zero and four zero."
+  ],
+  [
+   2182.32,
+   2191.67,
+   "Zero two is 2 from the first centroid and about 4.47 from the second, so it goes to the first; the right-hand pair goes to the second."
+  ],
+  [
+   2191.67,
+   2198.16,
+   "The new centroids are zero one and four one, the pairs' means taken coordinate by coordinate."
+  ],
+  [
+   2198.16,
+   2201.92,
+   "Assigning again changes nothing, and the cost is four."
+  ],
+  [
+   2202.62,
+   2206.55,
+   "Now the hyper-parameters, from recitation slide 27."
+  ],
+  [
+   2206.55,
+   2210.79,
+   "Starting centroids: K random samples usually work well."
+  ],
+  [
+   2210.79,
+   2213.33,
+   "Distance: Euclidean or Manhattan."
+  ],
+  [
+   2213.33,
+   2216.02,
+   "And k: if you have a guess, use it."
+  ],
+  [
+   2216.02,
+   2224.49,
+   "Otherwise run K-means for several k and plot the final total loss, W C S S, the within-cluster sum of squares."
+  ],
+  [
+   2224.49,
+   2228.88,
+   "It falls as k grows, so we cannot just take the smallest."
+  ],
+  [
+   2229.58,
+   2236.0,
+   "Look for the elbow, the beginning of convergence, where the curve stops falling steeply."
+  ],
+  [
+   2236.0,
+   2245.12,
+   "In the recitation plot the values are roughly 9,300 for two clusters, 4,400 for three, 1,650 for four, then only small drops."
+  ],
+  [
+   2245.12,
+   2249.13,
+   "So k equal to four is a good choice, as the slide says."
+  ],
+  [
+   2249.13,
+   2253.58,
+   "These values are read from the plot, so they are approximate."
+  ],
+  [
+   2254.28,
+   2259.21,
+   "A good point the slides only hint at: the curve goes up at k equal to seven."
+  ],
+  [
+   2259.21,
+   2265.76,
+   "The best possible cost never rises when you add a cluster, so this run landed in a bad local optimum."
+  ],
+  [
+   2265.76,
+   2267.58,
+   "Another reason for restarts."
+  ],
+  [
+   2267.58,
+   2274.58,
+   "And cost zero is reached at k equal to the number of points, so the smallest cost alone must never choose k."
+  ],
+  [
+   2275.28,
+   2276.26,
+   "A subtle point."
+  ],
+  [
+   2276.26,
+   2281.83,
+   "The update step uses the mean because the mean is best for squared Euclidean distance."
+  ],
+  [
+   2281.83,
+   2286.96,
+   "The recitation also allows Manhattan distance, the sum of absolute differences."
+  ],
+  [
+   2286.96,
+   2293.76,
+   "For that, the best centre is the median, coordinate by coordinate, and the algorithm is called k-medians."
+  ],
+  [
+   2293.76,
+   2298.11,
+   "With another distance, the mean in the update is no longer optimal."
+  ],
+  [
+   2298.81,
+   2300.99,
+   "Let's see why, in one dimension."
+  ],
+  [
+   2300.99,
+   2307.47,
+   "The cost of a centre c is L of c, the sum of the absolute differences between c and each point."
+  ],
+  [
+   2308.17,
+   2315.28,
+   "The slope of one absolute value is plus one when c is to the right of the point, and minus one when c is to the left."
+  ],
+  [
+   2315.28,
+   2320.51,
+   "So each point contributes plus or minus one to the slope, and no squares are involved."
+  ],
+  [
+   2321.21,
+   2327.21,
+   "Add them up: the slope is the number of points below c, minus the number of points above c."
+  ],
+  [
+   2327.21,
+   2330.5,
+   "It is zero when as many points are below as above."
+  ],
+  [
+   2330.5,
+   2332.94,
+   "That is the definition of the median."
+  ],
+  [
+   2333.64,
+   2342.54,
+   "From the recitation notes: the points 0, 0 and 10, with a Manhattan cost curve made of straight pieces."
+  ],
+  [
+   2342.54,
+   2347.73,
+   "At the median, 0, the cost is 0 plus 0 plus 10, which is 10."
+  ],
+  [
+   2347.73,
+   2354.04,
+   "At the mean, 3.33, it is 3.33 plus 3.33 plus 6.67, which is 13.33: worse."
+  ],
+  [
+   2354.04,
+   2361.73,
+   "So pair squared Euclidean distance with the mean, and Manhattan distance with the median."
+  ],
+  [
+   2361.73,
+   2368.9,
+   "Bonus: the median is not pulled by an outlier, one reason k-medians is more robust."
+  ],
+  [
+   2369.6,
+   2371.39,
+   "When should you use K-means?"
+  ],
+  [
+   2371.39,
+   2378.22,
+   "The recitation lists clusters that are well separated, compact and round, like Gaussians, with low overlap."
+  ],
+  [
+   2378.22,
+   2386.26,
+   "A ring around a blob breaks it: with two clusters, K-means draws a straight line through the middle and cuts the ring in half."
+  ],
+  [
+   2386.26,
+   2395.14,
+   "And outliers hurt: the mean is not robust, so one far point drags a centre away, which is why the recitation says to remove outliers first."
+  ],
+  [
+   2395.84,
+   2400.59,
+   "The checklist, from recitation slide 28 and recitation four slide 9."
+  ],
+  [
+   2400.59,
+   2417.99,
+   "Well separated, compact, round clusters; the number of clusters known; low dimension, since in very high dimension all points become almost equally far apart; few outliers; and interpretability, since a centroid is the average sample of its cluster."
+  ],
+  [
+   2418.69,
+   2419.38,
+   "Real uses."
+  ],
+  [
+   2419.38,
+   2429.33,
+   "In image processing, clustering pixels by colour or texture finds regions and objects: tumours in medical images, or objects a robot must track."
+  ],
+  [
+   2429.33,
+   2431.54,
+   "In marketing, customer segments."
+  ],
+  [
+   2431.54,
+   2433.75,
+   "In social networks, communities."
+  ],
+  [
+   2433.75,
+   2437.48,
+   "And the MNIST digits, where we hoped for ten clusters."
+  ],
+  [
+   2438.18,
+   2443.88,
+   "The main event: The lecturer's own exam, 2026, Moed B, question one, 6 points."
+  ],
+  [
+   2443.88,
+   2450.31,
+   "This is the K-means question of his exams, so we solve it slowly and completely."
+  ],
+  [
+   2450.31,
+   2462.44,
+   "The data is the one-dimensional set 2, 3, 8, 12, with k equal to two, Euclidean distance, and initial centroids c one equal to 2 and c two equal to 10."
+  ],
+  [
+   2463.14,
+   2469.9,
+   "Part a, 3 points: which points are assigned to which cluster before running the algorithm, and explain."
+  ],
+  [
+   2469.9,
+   2476.0,
+   "Part b, 3 points: what are the updated centroids after one step, and explain the computation."
+  ],
+  [
+   2476.0,
+   2482.75,
+   "Important for the exam: both parts say explain, so half of the marks are for showing the rule you used."
+  ],
+  [
+   2483.45,
+   2484.03,
+   "Part a."
+  ],
+  [
+   2484.03,
+   2490.58,
+   "The rule: each point goes to the centroid that is nearest in Euclidean distance."
+  ],
+  [
+   2490.58,
+   2495.08,
+   "In one dimension, that is just the absolute difference."
+  ],
+  [
+   2495.08,
+   2499.91,
+   "The point 2: distance 0 from c one, 8 from c two, so c one."
+  ],
+  [
+   2499.91,
+   2502.45,
+   "The point 3: 1 and 7, so c one."
+  ],
+  [
+   2502.45,
+   2504.99,
+   "The point 8: 6 and 2, so c two."
+  ],
+  [
+   2504.99,
+   2507.69,
+   "The point 12: 10 and 2, so c two."
+  ],
+  [
+   2508.39,
+   2514.23,
+   "So the answer to part a: cluster one is 2 and 3, and cluster two is 8 and 12."
+  ],
+  [
+   2514.23,
+   2518.86,
+   "Write the rule, the four comparisons, and the final clusters."
+  ],
+  [
+   2519.56,
+   2520.12,
+   "Part b."
+  ],
+  [
+   2520.12,
+   2525.83,
+   "With L2 distance, the update is the mean of the points in each cluster."
+  ],
+  [
+   2525.83,
+   2529.04,
+   "c one is 2 plus 3, over 2, which is 2.5."
+  ],
+  [
+   2529.04,
+   2532.26,
+   "c two is 8 plus 12, over 2, which is 10."
+  ],
+  [
+   2532.26,
+   2537.64,
+   "So the centroids are 2.5 and 10: c two did not move, which is fine."
+  ],
+  [
+   2537.64,
+   2544.88,
+   "Say why you use the mean: it minimises the sum of squared distances, as we proved earlier."
+  ],
+  [
+   2545.58,
+   2550.03,
+   "Two extra checks that are not asked but keep you safe."
+  ],
+  [
+   2550.03,
+   2556.79,
+   "Assign again with 2.5 and 10: nothing changes, so it has converged after one step."
+  ],
+  [
+   2556.79,
+   2567.35,
+   "The cost at the start was 0 plus 1 plus 4 plus 4, which is 9; after the update it is 0.25 plus 0.25 plus 4 plus 4, which is 8.5."
+  ],
+  [
+   2567.35,
+   2569.98,
+   "It went down, as the proof says."
+  ],
+  [
+   2570.68,
+   2572.79,
+   "How to write this for full marks."
+  ],
+  [
+   2572.79,
+   2579.49,
+   "State the rule: each point joins the nearest centroid, and in 1D the distance is the absolute difference."
+  ],
+  [
+   2579.49,
+   2585.93,
+   "Show the distances, write the clusters, say that for L2 the new centroid is the mean, and compute it."
+  ],
+  [
+   2585.93,
+   2587.84,
+   "And remember: it says explain."
+  ],
+  [
+   2588.54,
+   2591.79,
+   "Here is the official solution, in Hebrew."
+  ],
+  [
+   2591.79,
+   2601.67,
+   "It says the same: assign by Euclidean distance, giving 2, 3 and 8, 12, then take the mean of each cluster, giving 2.5 and 10."
+  ],
+  [
+   2602.37,
+   2606.31,
+   "Now let's go beyond the exam, to be ready for variations."
+  ],
+  [
+   2606.31,
+   2609.62,
+   "What if the initial centroids had been 8 and 12?"
+  ],
+  [
+   2609.62,
+   2611.42,
+   "Same data, same algorithm."
+  ],
+  [
+   2612.12,
+   2618.13,
+   "Assign: 2 is 6 from c one and 10 from c two, so c one."
+  ],
+  [
+   2618.13,
+   2620.69,
+   "3 is 5 and 9, so c one."
+  ],
+  [
+   2620.69,
+   2623.25,
+   "8 is 0 and 4, so c one."
+  ],
+  [
+   2623.25,
+   2625.92,
+   "12 is 4 and 0, so c two."
+  ],
+  [
+   2625.92,
+   2630.14,
+   "The clusters are 2, 3, 8 and 12 alone."
+  ],
+  [
+   2630.84,
+   2638.27,
+   "Update: c one is 2 plus 3 plus 8, over 3, which is 4.33, and c two is 12."
+  ],
+  [
+   2638.27,
+   2644.87,
+   "Assign again: 8 is 3.67 from c one and 4 from c two, so it stays."
+  ],
+  [
+   2644.87,
+   2648.94,
+   "Nothing changes, so the algorithm stops."
+  ],
+  [
+   2649.64,
+   2652.53,
+   "The cost is 20.67, much worse than 8.5."
+  ],
+  [
+   2652.53,
+   2659.26,
+   "This is the same lesson as before: with a different start, K-means ends in a local optimum."
+  ],
+  [
+   2659.26,
+   2663.78,
+   "The lecturer's start at 2 and 10 happens to lead to the best answer."
+  ],
+  [
+   2663.78,
+   2668.14,
+   "Starting at 2 and 3 would also reach it, after two updates."
+  ],
+  [
+   2668.84,
+   2670.92,
+   "Variations the examiner could ask."
+  ],
+  [
+   2670.92,
+   2676.4,
+   "Other starting centroids, how many iterations to convergence, or the cost after each step."
+  ],
+  [
+   2676.4,
+   2687.25,
+   "Or Manhattan distance: the assignment looks the same in one dimension, but the update becomes the median, and for a cluster of two points any centre between them is equally good."
+  ],
+  [
+   2687.25,
+   2692.12,
+   "Or a two-dimensional version, with each coordinate of the mean taken separately."
+  ],
+  [
+   2692.82,
+   2695.48,
+   "Older questions, as secondary practice."
+  ],
+  [
+   2695.48,
+   2701.94,
+   "2022 Moed B, question nine: might standard K-means revisit the same configuration of centroids?"
+  ],
+  [
+   2701.94,
+   2712.95,
+   "False: each round does not increase the cost and strictly decreases it unless the groups stay the same, then we stop, so a strictly decreasing cost never repeats."
+  ],
+  [
+   2712.95,
+   2720.63,
+   "Question eight is leader clustering, where a point farther than t from its nearest centroid starts a new cluster."
+  ],
+  [
+   2720.63,
+   2723.9,
+   "One: at least as many clusters as K-means, true."
+  ],
+  [
+   2723.9,
+   2729.06,
+   "Two: equals K-means for small t, false, every point becomes its own cluster."
+  ],
+  [
+   2729.06,
+   2731.38,
+   "Three: better with outliers, true."
+  ],
+  [
+   2731.38,
+   2736.0,
+   "Four: less overfitting, false, more clusters means more flexibility."
+  ],
+  [
+   2736.7,
+   2747.83,
+   "The second is from 2024, Moed B, question ten, the Crazy-Algorithm: K-means with t centres for every t from one to m, keeping the t with the smallest total distance."
+  ],
+  [
+   2747.83,
+   2753.43,
+   "The major difference from K-means is that it chooses the number of clusters itself."
+  ],
+  [
+   2753.43,
+   2760.65,
+   "Since the cost only falls as t grows, it always picks t equal to m, with cost zero: the elbow lesson again."
+  ],
+  [
+   2760.65,
+   2767.27,
+   "It follows ERM but is not regularised; to regularise, add a penalty such as G plus lambda times t."
+  ],
+  [
+   2767.27,
+   2770.71,
+   "This is our solution; the exam has no official one."
+  ],
+  [
+   2771.41,
+   2772.5,
+   "Common mix-ups."
+  ],
+  [
+   2772.5,
+   2776.28,
+   "Retrieval is not classification: no labels, no vote."
+  ],
+  [
+   2776.28,
+   2781.73,
+   "A larger anomaly score means more anomalous, and the threshold is a choice."
+  ],
+  [
+   2781.73,
+   2786.24,
+   "Clustering has no labels, so no accuracy and no cluster names."
+  ],
+  [
+   2786.24,
+   2789.43,
+   "K is neighbours in kNN, clusters in K-means."
+  ],
+  [
+   2789.43,
+   2792.2,
+   "In K-means, assign first, then update."
+  ],
+  [
+   2792.2,
+   2798.08,
+   "The mean is best only for squared Euclidean distance; Manhattan gives the median."
+  ],
+  [
+   2798.08,
+   2801.28,
+   "It converges to a local optimum, so restart."
+  ],
+  [
+   2801.28,
+   2807.1,
+   "The cost never goes up, but always falls when k grows, so choose k by the elbow."
+  ],
+  [
+   2807.8,
+   2808.8,
+   "Let's summarize."
+  ],
+  [
+   2808.8,
+   2811.88,
+   "Retrieval returns the K nearest items to a query."
+  ],
+  [
+   2811.88,
+   2823.32,
+   "Anomaly detection scores a point by its average distance to the K nearest normal points, and flags it above a threshold set from normal data, for example the ninety-ninth percentile."
+  ],
+  [
+   2823.32,
+   2833.44,
+   "The K-means objective is the sum of squared distances to the cluster centres; trying every grouping is hopeless, and for one cluster the best centre is the mean."
+  ],
+  [
+   2833.44,
+   2840.79,
+   "K-means repeats assign and update until nothing changes: the cost never goes up, so it stops, but at a local optimum."
+  ],
+  [
+   2840.79,
+   2845.32,
+   "We use random data points or k-means plus plus, restarts, and the elbow."
+  ],
+  [
+   2845.32,
+   2848.33,
+   "For Manhattan distance the update is the median."
+  ],
+  [
+   2849.03,
+   2851.83,
+   "Before the next video, answer from memory."
+  ],
+  [
+   2851.83,
+   2857.08,
+   "One: how do you compute the anomaly score, and how do you choose the threshold?"
+  ],
+  [
+   2857.08,
+   2864.46,
+   "Two: write the K-means objective and its two steps, and run them on 2, 3, 8, 12 with starting centres 2 and 10."
+  ],
+  [
+   2864.46,
+   2875.9,
+   "Three: derive why the best single centre is the mean, and for which distance; explain why the cost never goes up yet the answer is not guaranteed best, and how to choose k."
+  ],
+  [
+   2875.9,
+   2882.22,
+   "In video six we ask a deeper question: how rich can a family of prophets be before it overfits?"
+  ]
+ ],
+ "file": "videos/v05-retrieval-anomaly-kmeans.mp4",
+ "captions": "videos/v05-retrieval-anomaly-kmeans.vtt",
+ "questions": [
+  {
+   "q": "Data 1, 2, 4, 5, 7 and K = 2. What is the kNN anomaly score of the query 20?",
+   "options": [
+    "13",
+    "14",
+    "15",
+    "19"
+   ],
+   "answer": 1,
+   "explain": "Distances: 19, 18, 16, 15, 13. The two smallest are 13 and 15; their average is 14. (Lecture 2, slide 45.)",
+   "exam": true
+  },
+  {
+   "q": "You set the anomaly threshold at the 95th percentile of the scores of perfectly clean data. Roughly what fraction of clean points will be flagged?",
+   "options": [
+    "0%",
+    "5%",
+    "50%",
+    "95%"
+   ],
+   "answer": 1,
+   "explain": "By definition 5% of the clean scores lie above their own 95th percentile. The threshold decides the false alarm rate (Recitation 2, slide 20)."
+  },
+  {
+   "q": "What exactly does the K-means objective minimise?",
+   "options": [
+    "The number of clusters",
+    "The sum, over all clusters, of the squared distances from each point to the centre of its own cluster",
+    "The distance between the two closest centres",
+    "The number of misclassified points"
+   ],
+   "answer": 1,
+   "explain": "J = sum over k of sum over x in S_k of ||x - c_k||^2, minimised over the partition and the centres together. (Lecture 2, slides 47-48.)",
+   "exam": true
+  },
+  {
+   "q": "A single cluster contains the points 1, 3 and 8. With squared Euclidean distance, what is the best centre and its cost?",
+   "options": [
+    "c = 3, cost 29",
+    "c = 4, cost 26",
+    "c = 4, cost 14",
+    "c = 8, cost 58"
+   ],
+   "answer": 1,
+   "explain": "The best centre is the mean: (1 + 3 + 8) / 3 = 4. Cost = 9 + 1 + 16 = 26. At c = 3 the cost is 4 + 0 + 25 = 29. (Mean derivation, slide 50.)",
+   "exam": true
+  },
+  {
+   "q": "In the anomaly-detection exercise (Exercise 2, section 5.3) the score is the SUM of the 5 nearest distances, while the lecture uses the average. Does this change which points are the top 50 anomalies?",
+   "options": [
+    "Yes, the ranking changes",
+    "No, the average is the sum divided by 5, so the ranking is identical",
+    "Only for L1",
+    "Only if some points tie"
+   ],
+   "answer": 1,
+   "explain": "Dividing every score by the same fixed K = 5 keeps the order, so the top 50 are the same.",
+   "exam": true
+  },
+  {
+   "q": "Explain in your own words how kNN anomaly detection works and how you would choose the threshold in practice. Mention what can go wrong with the normal data.",
+   "open": true,
+   "explain": "Score(x) = average distance from x to its K nearest normal points (leave x itself out). If the score exceeds a threshold T, flag x as an anomaly. Choose T from scores of normal data, for example the 99th percentile for about 1% false alarms; it is a hyperparameter. The normal data must be clean: anomalies inside it become each other's neighbours and hide. The method also depends strongly on the representation and distance."
+  },
+  {
+   "q": "Derive that the best centre of a single cluster under squared Euclidean distance is the mean. Then say what changes if the distance is Manhattan.",
+   "open": true,
+   "explain": "L(c) = sum_i ||x_i - c||^2. Its derivative is sum_i 2(c - x_i). Setting it to zero gives 2Nc - 2 sum_i x_i = 0, so c = (1/N) sum_i x_i, the mean. The second derivative 2N is positive, so it is a minimum. (For Manhattan distance the best centre is the coordinate-wise median instead: see the mean versus median section.)"
+  },
+  {
+   "q": "In ONE iteration of K-means, what do the two steps do?",
+   "options": [
+    "Assign: move each point to the nearest centre. Update: move each centre to the mean of its points.",
+    "Assign: pick K random points. Update: sort them by distance.",
+    "Assign: compute the cost J. Update: add one more cluster.",
+    "Assign: move each centre to the median. Update: label the clusters."
+   ],
+   "answer": 0,
+   "explain": "Assign = every point joins its nearest centre (1-nearest-neighbour against the centres). Update = every centre becomes the mean of its group (best centre for squared L2). Repeat until the assignment stops changing. (Lecture 2, slide 51.)",
+   "exam": true
+  },
+  {
+   "q": "X = {1, 4, 5, 10}, k = 2, L2 distance, initial centroids c1 = 1 and c2 = 10. What are the updated centroids after one step?",
+   "options": [
+    "c1 = 3.33, c2 = 10",
+    "c1 = 4, c2 = 10",
+    "c1 = 2.5, c2 = 7.5",
+    "c1 = 1, c2 = 10"
+   ],
+   "answer": 0,
+   "explain": "4 is 3 from c1 and 6 from c2; 5 is 4 from c1 and 5 from c2; so the clusters are {1, 4, 5} and {10}. Means: (1 + 4 + 5) / 3 = 3.33 and 10. (Like 2026 Moed B, Q1.)",
+   "exam": true
+  },
+  {
+   "q": "Why can the K-means cost J never increase from one round to the next?",
+   "options": [
+    "Assign moves each point to a nearer centre, and the mean is the best centre for fixed groups",
+    "Because the algorithm picks the best of all groupings",
+    "Because J is always zero at the end",
+    "Because K never changes"
+   ],
+   "answer": 0,
+   "explain": "Assign (centres fixed) can only shrink each point's squared distance; update (groups fixed) uses the mean, the minimiser of the sum of squared distances. So J(new) <= J(old). With J >= 0 and finitely many groupings the algorithm stops.",
+   "exam": true
+  },
+  {
+   "q": "True or false: standard K-means might visit the same configuration of centroids twice before it stops. Which reasoning is right?",
+   "options": [
+    "False: before stopping, every round strictly decreases J, so a configuration cannot repeat",
+    "True: the centres move at random",
+    "True: J goes up and down",
+    "False: K-means stops after exactly one round"
+   ],
+   "answer": 0,
+   "explain": "A strictly decreasing cost never returns to an earlier value. (2022 Moed B, Q9; our solution.)",
+   "exam": true
+  },
+  {
+   "q": "K-means finishes with cost 101 on one run and 1.5 on another run, same data and same K. What explains this and what do you do?",
+   "options": [
+    "Different starts end in different local optima; keep the run with the lowest cost",
+    "One run has a bug; rerun until both are 101",
+    "The cost depends on the order of the points; sort the data",
+    "K-means is random at every step"
+   ],
+   "answer": 0,
+   "explain": "K-means only reaches a local optimum that depends on the initial centres. Use restarts (or k-means++) and keep the lowest J. (Lecture 2, slides 53-54.)"
+  },
+  {
+   "q": "The cluster {0, 0, 10} with MANHATTAN distance. Which centre is best and what is its cost?",
+   "options": [
+    "The median 0, cost 10",
+    "The mean 3.33, cost 13.33",
+    "c = 5, cost 15",
+    "c = 10, cost 20"
+   ],
+   "answer": 0,
+   "explain": "For Manhattan distance the slope of the cost is (number of points below c) minus (number above c); it is zero at the median. Cost at 0 is 10; at the mean 3.33 it is 13.33. (Recitation 2, slide 25.)",
+   "exam": true
+  },
+  {
+   "q": "Run K-means on 1, 2, 4, 7, 9, 10 with K = 2 and starting centres 1 and 2. Give the clusters and centres after the FIRST assign and update, and the cost after the first assign.",
+   "open": true,
+   "explain": "Assign: 1 to c1; 2 to c2 (distance 0); 4 is 3 from c1 and 2 from c2, so c2; 7, 9, 10 to c2. Clusters {1} and {2, 4, 7, 9, 10}, cost 0 + (0 + 4 + 25 + 49 + 64) = 142. Update: c1 = 1, c2 = 32/5 = 6.4 (cost 45.2). The run later ends with {1, 2, 4}, {7, 9, 10}, centres 2.33 and 8.67 and cost 9.33.",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Retrieval: sort the database by distance to the query, return the K nearest. No labels, no vote. The representation and distance decide quality.",
+  "Anomaly score(x) = (1/K) * sum of the distances from x to its K nearest normal points (exclude x itself). Flag if score > T.",
+  "Threshold T: set from normal data, e.g. the 99th percentile of normal scores gives about 1% false alarms (95th percentile: about 5%).",
+  "Worked example: data 1, 2, 4, 5, 7, K = 2: query 4.5 scores 0.5, query 20 scores (13 + 15)/2 = 14, normal 3 and 6 score 1, T = 3 flags only 20.",
+  "Exercise 2: score = SUM of the 5 nearest distances (same ranking as the average); top 50 = anomalies.",
+  "K-means objective: min over S_1..S_K and c_1..c_K of sum_k sum_{x in S_k} ||x - c_k||^2.",
+  "One cluster: L(c) = sum ||x_i - c||^2; dL/dc = sum 2(c - x_i) = 0 gives c* = (1/N) sum x_i, the mean (L'' = 2N > 0).",
+  "K-means loop: ASSIGN x to S_k with k = argmin_k ||x - c_k||^2 (1-NN against the centres); UPDATE c_k = (1/|S_k|) sum_{x in S_k} x; repeat until the assignment does not change.",
+  "Objective J = sum_k sum_{x in S_k} ||x - c_k||^2 never increases: assign moves points to a nearer centre, update uses the mean (the best centre for squared L2). J >= 0 and finitely many partitions, so it stops. A configuration can never repeat.",
+  "It stops at a LOCAL optimum that depends on the initial centres: data 0, 1, 10, 11, 20, 21 with K = 3 gives J = 101 or J = 1.5.",
+  "Initialisation: all zeros is terrible; random values are poor; K random data points are good; k-means++ favours far points (probability proportional to D^2); run several restarts and keep the lowest J.",
+  "Choosing k: plot the final cost against k and take the elbow (the cost always falls as k grows; zero at k = N). A rise (e.g. k = 7 in the recitation plot) means a bad local optimum.",
+  "Mean goes with squared Euclidean distance; the median goes with Manhattan distance (k-medians): dL/dc = #{x_i < c} - #{x_i > c}. Example {0, 0, 10}: median cost 10, mean cost 13.33.",
+  "2026 Moed B Q1: X = {2, 3, 8, 12}, k = 2, c = (2, 10): clusters {2, 3}, {8, 12}; after one step c = (2.5, 10); converged; J goes 9 to 8.5. Start (8, 12) would end at {2, 3, 8}, {12}, J = 20.67."
+ ],
+ "exam_focus": [
+  "Compute a kNN anomaly score by hand (list distances, take the K smallest, average) and apply a threshold; know how a percentile sets the false alarm rate.",
+  "Write the K-means objective and explain it: a sum of squared distances to the cluster centre, minimised over partition AND centres.",
+  "Derive (or at least state with the reason) that the best centre under squared Euclidean distance is the mean.",
+  "Know the homework: Exercise 2 anomaly score = sum of 5 nearest distances, top 50 flagged, and what the anomalies look like.",
+  "Run K-means by hand on a small 1D (or 2D) set with given initial centroids: write the nearest-centroid rule, a distance table, the clusters, and the updated means (2026 Moed B Q1).",
+  "Explain why the cost never increases (assign = nearer centre, update = mean is the best centre) and why that gives termination but only a local optimum; a configuration never repeats (2022 Moed B Q9).",
+  "Know which centre goes with which distance: squared Euclidean gives the mean, Manhattan gives the median.",
+  "Know initialisation (random samples, k-means++, restarts) and how to choose k (elbow), and when K-means is a poor choice."
+ ],
+ "exam_practice": [
+  "2026 Moed B, Question 1 (exams/IML_2026_Moed_B.pdf): K-means on X = {2, 3, 8, 12}, initial centroids 2 and 10; official answer: exams/IML_2026_Moed_B_Answer.pdf (solved in the workshop above)",
+  "2022 Moed B, Question 9 (exams/67577_2022_2_2_1.pdf): K-means never revisits a configuration (our solution; no official one)",
+  "2022 Moed B, Question 8 (exams/67577_2022_2_2_1.pdf): leader clustering, a K-means variant with a threshold t (our solution; no official one)",
+  "2024 Moed B, Question 10 (exams/67577_2024_2_2_1.pdf): the 'Crazy-Algorithm' = K-means with model selection (our solution; no official one)",
+  "2022 Moed A, Question 13 (exams/67577_2022_2_1_1.pdf): spectral clustering of two sine waves; only the K-means statements belong to this video (our solution; no official one)"
+ ],
+ "recitation_practice": [
+  "Recitation 2, slide 19-20: for the data 1, 2, 4, 5, 7 compute the anomaly scores with K = 1 and K = 3 and see how the ranking changes.",
+  "Recitation 2, slide 24 and Lecture 2 slide 50: re-derive the best single centre for the points 0, 4, 8 and check the cost at c = 3, 4 and 5.",
+  "Exercise 2, section 5.3: implement the sum of the 5 nearest distances with FAISS and describe the anomalies you find (section 5.4).",
+  "Self-check: list 6 numbers of your own, pick K = 2 and a query far from them, and compute its score by hand.",
+  "Recitation 2, slide 25: run K-means on (0,0), (0,2), (4,0), (4,2) from the centroids (0,0) and (4,0), then try the starting centroids (0,0) and (0,2) and compare the final cost.",
+  "Lecture 2, slide 52: redo the 1D example 1, 2, 4, 7, 9, 10 from the starting means 4 and 7, and write the cost after every step.",
+  "Recitation 2, slide 27 (and Recitation 4, slide 8): read k from the elbow plot and explain the bump at k = 7.",
+  "Recitation 2, slide 25 note: for the points {0, 0, 10}, compute the Manhattan cost at the mean and at the median.",
+  "2026 Moed B, Question 1 again, with initial centroids 3 and 12, then with Manhattan distance."
+ ],
+ "flashcards": [
+  {
+   "front": "What does retrieval do?",
+   "back": "Sort the database by distance to the query and return the K nearest items. No labels, no vote. Used in search engines, recommendations and RAG chatbots.",
+   "exam": false
+  },
+  {
+   "front": "What is RAG?",
+   "back": "Retrieval-augmented generation: a chatbot first retrieves the most relevant documents, then the language model writes the answer using them.",
+   "exam": false
+  },
+  {
+   "front": "How is the kNN anomaly score defined?",
+   "back": "The average distance from the point to its K nearest (normal) neighbours. If it is above a threshold T the point is flagged as an anomaly.",
+   "exam": true
+  },
+  {
+   "front": "Anomaly scores for data 1, 2, 4, 5, 7 with K = 2: queries 4.5 and 20?",
+   "back": "Query 4.5: (0.5 + 0.5)/2 = 0.5, normal. Query 20: (13 + 15)/2 = 14, anomaly. Normal points 3 and 6 score 1, so T = 3 flags only 20.",
+   "exam": true
+  },
+  {
+   "front": "How do you choose the anomaly threshold?",
+   "back": "From the scores of normal data. For about 1% false alarms take the 99th percentile of the normal scores. A 95th percentile flags about 5% of even clean data.",
+   "exam": false
+  },
+  {
+   "front": "Two details when scoring a point that is already in the data?",
+   "back": "Exclude the point from its own neighbours (its nearest neighbour would be itself at distance 0), and make sure the normal data is clean of anomalies.",
+   "exam": false
+  },
+  {
+   "front": "Sum or average of the K distances for the anomaly score?",
+   "back": "Same ranking for a fixed K (average = sum / K). The lecture averages, Exercise 2 sums the 5 nearest distances.",
+   "exam": true
+  },
+  {
+   "front": "Supervised versus unsupervised learning?",
+   "back": "Supervised: data (x_i, y_i) with labels. Unsupervised: only points x_i, no labels; clustering is the example.",
+   "exam": false
+  },
+  {
+   "front": "K-means objective?",
+   "back": "min over S_1..S_K and c_1..c_K of the sum over k of the sum over x in S_k of ||x - c_k||^2: total squared distance of every point to the centre of its own cluster.",
+   "exam": true
+  },
+  {
+   "front": "Why not try all possible clusterings?",
+   "back": "Exponentially many: 2 groups of n points can be formed in 2^(n-1) - 1 ways (more than half a billion for n = 30). The problem is NP-hard, so K-means is an iterative approximation.",
+   "exam": false
+  },
+  {
+   "front": "Derive the best single centre for squared distance.",
+   "back": "L(c) = sum ||x_i - c||^2, dL/dc = sum 2(c - x_i) = 0, so c* = (1/N) sum x_i = the mean. L'' = 2N > 0 so it is a minimum.",
+   "exam": true
+  },
+  {
+   "front": "Best centre of the cluster {1, 2, 4} and its cost?",
+   "back": "The mean 7/3 = 2.33; the cost is 16/9 + 1/9 + 25/9 = 14/3 = 4.67 (cost at c = 2 is 5, at c = 3 it is 6).",
+   "exam": false
+  },
+  {
+   "front": "K in kNN versus K in K-means?",
+   "back": "kNN: number of nearest neighbours that vote. K-means: number of clusters.",
+   "exam": false
+  },
+  {
+   "front": "The two steps of K-means?",
+   "back": "ASSIGN: each point joins the nearest centre (argmin of the squared distance). UPDATE: each centre becomes the mean of its group. Repeat until the assignment does not change.",
+   "exam": true
+  },
+  {
+   "front": "Which classifier is the assign step?",
+   "back": "1-nearest-neighbour classification, where the training examples are the K centres.",
+   "exam": false
+  },
+  {
+   "front": "Why does the K-means cost never increase?",
+   "back": "Assign moves each point to a nearer (or equal) centre, so each term shrinks; update uses the mean, the best centre for fixed groups. J >= 0 and finitely many partitions, so it stops.",
+   "exam": true
+  },
+  {
+   "front": "Can K-means revisit the same configuration of centroids before it stops?",
+   "back": "No. Before stopping, every round strictly decreases J, so a configuration cannot repeat (2022 Moed B Q9).",
+   "exam": true
+  },
+  {
+   "front": "Does K-means find the globally best clustering?",
+   "back": "No, only a local optimum that depends on the starting centres. Example 0, 1, 10, 11, 20, 21 with K = 3: J = 101 or J = 1.5.",
+   "exam": true
+  },
+  {
+   "front": "Cost sequence of the lecture example (1, 2, 4, 7, 9, 10; K = 2; start 1 and 2)?",
+   "back": "142, 45.2, 26.84, 21.5, 15.5, 9.33. Final clusters {1, 2, 4} and {7, 9, 10}.",
+   "exam": false
+  },
+  {
+   "front": "2026 Moed B Q1: X = {2, 3, 8, 12}, c = (2, 10)?",
+   "back": "Clusters {2, 3} and {8, 12}; after one step c1 = 2.5, c2 = 10 (mean of each cluster, L2). Converged; J falls from 9 to 8.5.",
+   "exam": true
+  },
+  {
+   "front": "Ladder of initialisations?",
+   "back": "All zeros: terrible. Random values: poor. K random data points: good. k-means++: favours far points. In practice: several restarts, keep the lowest J.",
+   "exam": false
+  },
+  {
+   "front": "How does k-means++ pick centres?",
+   "back": "First centre random; each next one is drawn with probability proportional to D^2 (the squared distance to the nearest centre already chosen).",
+   "exam": false
+  },
+  {
+   "front": "How do you choose k?",
+   "back": "Run K-means for many k, plot the final cost (WCSS), take the elbow where the drops stop. The cost always falls with k, so the minimum is useless.",
+   "exam": true
+  },
+  {
+   "front": "Best centre for Manhattan distance?",
+   "back": "The coordinate-wise median (k-medians). For {0, 0, 10}: median 0 costs 10, mean 3.33 costs 13.33. The mean is best only for squared Euclidean distance.",
+   "exam": true
+  },
+  {
+   "front": "When is K-means a good choice?",
+   "back": "Compact, round, well separated clusters, known k, low dimension, few outliers, interpretable centroids.",
+   "exam": false
+  },
+  {
+   "front": "Two ways K-means can fail?",
+   "back": "A ring around a blob (straight-line boundaries cannot separate it); an outlier drags a mean. Also bad local optima and wrongly scaled features.",
+   "exam": false
+  },
+  {
+   "front": "What does the stopping rule and an empty cluster do?",
+   "back": "Stop when the assignment (or the centroids) no longer changes, or after a maximum number of iterations. An empty cluster has no mean: keep the old centre.",
+   "exam": false
+  },
+  {
+   "front": "Crazy-Algorithm (2024 Moed B Q10)?",
+   "back": "K-means run for every t = 1..m, keeping the t with the smallest total distance G: picks t = m (G = 0). ERM yes, regularised no; add a penalty such as G + lambda t.",
+   "exam": false
+  }
+ ]
+}

@@ -1,0 +1,2302 @@
+{
+ "id": "v03-math-toolkit",
+ "number": 3,
+ "lecture": 1,
+ "lecture_title": "Foundations and the math toolkit",
+ "title": "Math toolkit: derivatives, gradients, Jacobians and the chain rule",
+ "subtitle": "Vectors and sums, derivatives, partial derivatives, the gradient, finding the lowest point, Jacobians, the chain rule, backpropagation on a graph and the softmax Jacobian",
+ "source": "Recitation 1, slides 1-8 and 9-13; Exercise 1, Part A",
+ "recitation": "Recitation 1, slides 1-13 (exercises on slides 7, 8, 11 and 13); Exercise 1, Part A",
+ "duration": 2055.5,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 80.14
+  },
+  {
+   "title": "Derivatives and partial derivatives",
+   "start": 252.42
+  },
+  {
+   "title": "Gradients",
+   "start": 531.03
+  },
+  {
+   "title": "Using derivatives: finding a minimum",
+   "start": 804.2
+  },
+  {
+   "title": "Jacobians",
+   "start": 944.27
+  },
+  {
+   "title": "The chain rule",
+   "start": 1168.66
+  },
+  {
+   "title": "Backprop on a graph",
+   "start": 1651.28
+  },
+  {
+   "title": "The softmax Jacobian",
+   "start": 1769.38
+  },
+  {
+   "title": "Summary",
+   "start": 1963.3
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   3.0,
+   "Welcome to Introduction to Machine Learning."
+  ],
+  [
+   3.0,
+   8.6,
+   "This is lecture one, video three: the math toolkit, based on the first recitation."
+  ],
+  [
+   8.6,
+   14.88,
+   "No prophets and no data here: this is the calculus language almost every later video speaks."
+  ],
+  [
+   14.88,
+   22.66,
+   "We cover derivatives, gradients, finding the lowest point, Jacobians, the chain rule, backpropagation and softmax."
+  ],
+  [
+   22.66,
+   29.35,
+   "No school calculus is needed: we explain every symbol and solve every exercise with small numbers."
+  ],
+  [
+   30.35,
+   31.43,
+   "Today's question."
+  ],
+  [
+   31.43,
+   36.7,
+   "Learning means choosing the settings of some knobs so that the error becomes small."
+  ],
+  [
+   36.7,
+   41.84,
+   "If I nudge one knob a tiny amount, does the error go up or down, and by how much?"
+  ],
+  [
+   41.84,
+   45.02,
+   "That is a derivative; with many knobs, a gradient."
+  ],
+  [
+   45.02,
+   50.92,
+   "These are the tools of gradient descent, linear and logistic regression, and backpropagation."
+  ],
+  [
+   51.62,
+   52.66,
+   "Where are we?"
+  ],
+  [
+   52.66,
+   53.62,
+   "Foundations."
+  ],
+  [
+   53.62,
+   58.01,
+   "Videos one and two covered prophets, risk, ERM and PAC."
+  ],
+  [
+   58.01,
+   62.41,
+   "This video is a tool break: pure math, no learning yet."
+  ],
+  [
+   62.41,
+   65.37,
+   "One number in, one out: a derivative."
+  ],
+  [
+   65.37,
+   67.69,
+   "Many in, one out: a gradient."
+  ],
+  [
+   67.69,
+   70.08,
+   "Many in, many out: a Jacobian."
+  ],
+  [
+   70.08,
+   72.8,
+   "The chain rule connects all three."
+  ],
+  [
+   72.8,
+   79.44,
+   "The exercises come from the first recitation and part A of the first home exercise."
+  ],
+  [
+   80.14,
+   81.16,
+   "The vocabulary."
+  ],
+  [
+   81.16,
+   87.82,
+   "A function f takes an input and returns an output: f of x equals x squared turns three into nine."
+  ],
+  [
+   87.82,
+   95.02,
+   "A vector is a list of numbers, like three and four; R to the d is the set of all lists of d real numbers."
+  ],
+  [
+   95.02,
+   97.69,
+   "A matrix is a grid of rows and columns."
+  ],
+  [
+   97.69,
+   102.7,
+   "And f from R to the m to R to the d eats m numbers and returns d numbers."
+  ],
+  [
+   103.4,
+   105.79,
+   "A vector is an arrow from the origin."
+  ],
+  [
+   105.79,
+   107.41,
+   "Here x is three and four."
+  ],
+  [
+   107.41,
+   119.57,
+   "Its length, called the norm and written with two vertical bars, comes from Pythagoras: the square root of three squared plus four squared, which is the square root of twenty-five, so five."
+  ],
+  [
+   120.27,
+   122.71,
+   "Another vector, w, is one and two."
+  ],
+  [
+   122.71,
+   130.66,
+   "The dot product of w and x multiplies matching entries and adds: one times three plus two times four is eleven."
+  ],
+  [
+   130.66,
+   138.61,
+   "The little T on w means transpose: it turns a column into a row, so that a row times a column gives one number."
+  ],
+  [
+   139.31,
+   144.75,
+   "The squared norm of x is x dotted with itself: three squared plus four squared, twenty-five."
+  ],
+  [
+   144.75,
+   152.72,
+   "It is the sum of the squares of the entries, and it is everywhere, because squared errors are the most common loss in machine learning."
+  ],
+  [
+   153.42,
+   155.81,
+   "More notation: the big sigma, a sum."
+  ],
+  [
+   155.81,
+   161.83,
+   "It adds the same kind of term while a counter i runs from the start value to the end value."
+  ],
+  [
+   161.83,
+   166.86,
+   "The dot product of w and x is the sum over i from one to d of w i times x i."
+  ],
+  [
+   167.56,
+   168.61,
+   "A tiny case."
+  ],
+  [
+   168.61,
+   174.71,
+   "Take w equal to two, minus one, three, and x equal to four, five, one."
+  ],
+  [
+   174.71,
+   180.55,
+   "The first term, for i equal one, is two times four, which is eight."
+  ],
+  [
+   181.25,
+   185.47,
+   "For i equal two: minus one times five, which is minus five."
+  ],
+  [
+   186.17,
+   190.08,
+   "For i equal three: three times one, which is three."
+  ],
+  [
+   190.78,
+   194.07,
+   "Add them: eight minus five plus three equals six."
+  ],
+  [
+   194.07,
+   197.02,
+   "That is the whole meaning of the sum symbol."
+  ],
+  [
+   197.72,
+   200.87,
+   "Last ingredient: a matrix times a vector."
+  ],
+  [
+   200.87,
+   204.86,
+   "A has three rows and two columns, x has two numbers."
+  ],
+  [
+   204.86,
+   206.77,
+   "We say A is three by two."
+  ],
+  [
+   206.77,
+   211.45,
+   "The product has one number for every row of A: three numbers."
+  ],
+  [
+   212.15,
+   218.85,
+   "Output one is row one of A dotted with x: one times three plus two times minus one, which is one."
+  ],
+  [
+   219.55,
+   226.41,
+   "Output two is row two dotted with x: three times three plus four times minus one, which is five."
+  ],
+  [
+   227.11,
+   233.93,
+   "Output three is row three dotted with x: five times three plus six times minus one, which is nine."
+  ],
+  [
+   234.63,
+   236.76,
+   "So A times x is one, five, nine."
+  ],
+  [
+   236.76,
+   242.87,
+   "The shape rule: a three-by-two matrix times a two-by-one vector gives a three-by-one vector."
+  ],
+  [
+   242.87,
+   246.06,
+   "The two inner numbers must match, and disappear."
+  ],
+  [
+   246.06,
+   251.72,
+   "We will check shapes like this all the time; it is the easiest way to catch mistakes."
+  ],
+  [
+   252.42,
+   253.65,
+   "Now the derivative."
+  ],
+  [
+   253.65,
+   260.9,
+   "Think of a car: the odometer tells how far you are, the speedometer how fast the odometer is changing right now."
+  ],
+  [
+   260.9,
+   268.67,
+   "The derivative is the speedometer of a function: how fast the output changes when you change the input by a tiny amount."
+  ],
+  [
+   268.67,
+   272.43,
+   "Positive means up, negative means down, large means steep."
+  ],
+  [
+   273.13,
+   274.83,
+   "The precise definition."
+  ],
+  [
+   274.83,
+   282.3,
+   "The derivative of f at x is the limit, as a goes to zero, of f of x plus a, minus f of x, all over a."
+  ],
+  [
+   282.3,
+   288.44,
+   "In words: increase x by a tiny a, see how much the output changes, and divide by a."
+  ],
+  [
+   288.44,
+   294.13,
+   "That ratio is a slope; letting a shrink to zero gives the slope at exactly x."
+  ],
+  [
+   294.83,
+   295.99,
+   "With real numbers."
+  ],
+  [
+   295.99,
+   301.3,
+   "The function is x squared, and we stand at x equal three, where the height is nine."
+  ],
+  [
+   301.3,
+   308.41,
+   "Nudge a equal to one: the height becomes sixteen, and the ratio is sixteen minus nine over one, which is seven."
+  ],
+  [
+   308.41,
+   312.26,
+   "That is the slope of the orange line through the two points."
+  ],
+  [
+   312.96,
+   323.28,
+   "Nudge by a half: the height at three and a half is twelve point two five, and the ratio is three point two five over a half, which is six point five."
+  ],
+  [
+   323.98,
+   329.42,
+   "Nudge by a tenth: nine point six one minus nine over zero point one is six point one."
+  ],
+  [
+   329.42,
+   332.88,
+   "The secant lines are rotating toward one special line."
+  ],
+  [
+   333.58,
+   340.52,
+   "In the limit, a goes to zero, and the secant becomes the tangent: the line that just touches the curve."
+  ],
+  [
+   340.52,
+   342.2,
+   "Its slope is exactly six."
+  ],
+  [
+   342.2,
+   346.25,
+   "And six is two times three, which is the rule for x squared."
+  ],
+  [
+   346.25,
+   348.94,
+   "So the derivative of x squared is two x."
+  ],
+  [
+   349.64,
+   352.71,
+   "We do not compute limits by hand every time."
+  ],
+  [
+   352.71,
+   354.31,
+   "A few rules are enough."
+  ],
+  [
+   354.31,
+   361.0,
+   "First, the power rule: the derivative of x to the power n is n times x to the power n minus one."
+  ],
+  [
+   361.0,
+   363.58,
+   "So x cubed has slope three x squared."
+  ],
+  [
+   364.28,
+   372.18,
+   "Second, a constant factor just comes along: five x squared has slope five times two x, which is ten x."
+  ],
+  [
+   372.88,
+   379.98,
+   "Third, a sum is differentiated term by term: x squared plus three x has slope two x plus three."
+  ],
+  [
+   380.68,
+   389.89,
+   "Fourth, e to the x is its own derivative, and a constant, anything that does not depend on x, has derivative zero, because it never changes."
+  ],
+  [
+   389.89,
+   392.78,
+   "That last fact will matter most in a moment."
+  ],
+  [
+   393.48,
+   399.48,
+   "Real models have many knobs, so we need functions of several numbers: f from R to the d to R."
+  ],
+  [
+   399.48,
+   404.7,
+   "The slide's example: f of x and y equals x squared plus x y plus three y squared."
+  ],
+  [
+   404.7,
+   411.47,
+   "Picture the height of a bowl above the floor; the picture shows the top view, with rings of equal height."
+  ],
+  [
+   411.47,
+   413.66,
+   "The lowest point is at the center."
+  ],
+  [
+   414.36,
+   417.13,
+   "Stand at the point x equal one, y equal two."
+  ],
+  [
+   417.13,
+   420.7,
+   "The height is one plus two plus twelve, which is fifteen."
+  ],
+  [
+   420.7,
+   424.47,
+   "Now there are two directions in which we can nudge: x and y."
+  ],
+  [
+   424.47,
+   426.92,
+   "We must ask about each knob separately."
+  ],
+  [
+   427.62,
+   436.9,
+   "The partial derivative with respect to x, written with a curly d: nudge x a tiny amount while y stays frozen, and look at the slope."
+  ],
+  [
+   436.9,
+   439.92,
+   "Freezing y means treating it as a constant."
+  ],
+  [
+   439.92,
+   445.9,
+   "The derivative of x squared is two x, of x times y is y, and three y squared is zero."
+  ],
+  [
+   445.9,
+   447.66,
+   "The answer: two x plus y."
+  ],
+  [
+   448.36,
+   450.62,
+   "With respect to y, freeze x."
+  ],
+  [
+   450.62,
+   453.6,
+   "Now x squared is a constant, so zero."
+  ],
+  [
+   453.6,
+   455.06,
+   "x times y gives x."
+  ],
+  [
+   455.06,
+   457.64,
+   "And three y squared gives six y."
+  ],
+  [
+   457.64,
+   459.66,
+   "The answer: x plus six y."
+  ],
+  [
+   460.36,
+   465.64,
+   "At the point one, two: the x slope is two times one plus two, which is four."
+  ],
+  [
+   465.64,
+   469.6,
+   "The y slope is one plus six times two, which is thirteen."
+  ],
+  [
+   470.3,
+   471.86,
+   "The precise definition."
+  ],
+  [
+   471.86,
+   478.86,
+   "The partial derivative of f with respect to x i is the same limit, but we add a only to the i-th input."
+  ],
+  [
+   478.86,
+   488.51,
+   "The standard basis vector e i has a one in position i and zeros elsewhere, so x plus a e i adds a to entry i and leaves everything else alone."
+  ],
+  [
+   488.51,
+   491.97,
+   "That is what 'other variables stay constant' means."
+  ],
+  [
+   492.67,
+   497.33,
+   "Let's verify with actual nudges at one, two, where f is fifteen."
+  ],
+  [
+   497.33,
+   505.26,
+   "Nudge x by a hundredth: f becomes fifteen point zero four zero one, ratio four point zero one, close to four."
+  ],
+  [
+   505.26,
+   514.06,
+   "Nudge y by a hundredth: f becomes fifteen point one three zero three, ratio thirteen point zero three, close to thirteen."
+  ],
+  [
+   514.76,
+   515.46,
+   "Both match."
+  ],
+  [
+   515.46,
+   526.79,
+   "A note from the slide: the max of x one up to x d is also a function of many inputs, but it is not differentiable where two inputs tie for the largest, because the slope jumps."
+  ],
+  [
+   526.79,
+   530.33,
+   "Remember this for the ReLU function in neural networks."
+  ],
+  [
+   531.03,
+   532.04,
+   "Now the gradient."
+  ],
+  [
+   532.04,
+   534.66,
+   "Imagine standing on a hillside in thick fog."
+  ],
+  [
+   534.66,
+   539.72,
+   "You cannot see the valley, but you feel the slope under your feet in every direction."
+  ],
+  [
+   539.72,
+   544.54,
+   "The gradient is the arrow pointing straight uphill, its length telling how steep."
+  ],
+  [
+   544.54,
+   552.1,
+   "Walking the opposite way is the fastest way down: that is gradient descent, which will train almost every model in this course."
+  ],
+  [
+   552.8,
+   561.46,
+   "The gradient of f, written with an upside-down triangle called nabla, is the vector of all the partial derivatives, one per input."
+  ],
+  [
+   561.46,
+   567.79,
+   "For our bowl: two x plus y, and x plus six y; at the point one, two, the vector four, thirteen."
+  ],
+  [
+   567.79,
+   574.45,
+   "The slide claims, and asks us to think why: the gradient points in the direction of steepest ascent."
+  ],
+  [
+   575.15,
+   576.16,
+   "Let's see why."
+  ],
+  [
+   576.16,
+   580.39,
+   "Choose a direction u of length one, and walk one tiny step."
+  ],
+  [
+   580.39,
+   584.48,
+   "The function changes by about the gradient dotted with u."
+  ],
+  [
+   584.48,
+   589.36,
+   "Walk east, u equal one, zero: the change is four times one, so four."
+  ],
+  [
+   590.06,
+   593.11,
+   "Walk north, u equal zero, one: thirteen."
+  ],
+  [
+   593.11,
+   597.76,
+   "North is much steeper than east, as the gradient entries say."
+  ],
+  [
+   598.46,
+   606.4,
+   "Now walk in the direction of the gradient itself, four, thirteen divided by its length, which is about thirteen point six."
+  ],
+  [
+   606.4,
+   610.24,
+   "The rate is the length of the gradient: thirteen point six."
+  ],
+  [
+   610.24,
+   612.84,
+   "That is better than both east and north."
+  ],
+  [
+   613.54,
+   618.24,
+   "A sideways direction, perpendicular to the gradient: the rate is zero."
+  ],
+  [
+   618.24,
+   620.79,
+   "You walk along a ring of equal height."
+  ],
+  [
+   621.49,
+   626.96,
+   "And the opposite direction gives minus thirteen point six: the steepest descent."
+  ],
+  [
+   627.66,
+   635.34,
+   "In general, the dot product of the gradient and u equals the length of the gradient times the cosine of the angle between them."
+  ],
+  [
+   635.34,
+   639.76,
+   "The cosine is at most one, and equals one exactly when the angle is zero."
+  ],
+  [
+   639.76,
+   645.2,
+   "So no direction beats the gradient's own, and minus the gradient is the steepest way down."
+  ],
+  [
+   645.9,
+   649.54,
+   "The first recitation exercise, slide seven."
+  ],
+  [
+   649.54,
+   657.23,
+   "Let w be fixed, and f of x equal w transpose x: w one times x one plus up to w d times x d."
+  ],
+  [
+   657.23,
+   659.17,
+   "Find the gradient of f."
+  ],
+  [
+   659.17,
+   660.27,
+   "Try it first."
+  ],
+  [
+   660.27,
+   667.46,
+   "A hint: if f is five x one minus two x two, what is the slope in x one, and in x two?"
+  ],
+  [
+   668.16,
+   671.24,
+   "Step one: write the dot product as a sum."
+  ],
+  [
+   671.24,
+   675.76,
+   "f of x equals the sum over i from one to d of w i times x i."
+  ],
+  [
+   676.46,
+   683.57,
+   "Step two: choose one input, x j, and differentiate the sum term by term, using the sum rule."
+  ],
+  [
+   684.27,
+   686.34,
+   "Step three: look at each term."
+  ],
+  [
+   686.34,
+   690.96,
+   "Only the term with i equal to j contains x j, and its slope is w j."
+  ],
+  [
+   690.96,
+   698.0,
+   "All the other terms contain other variables, which are treated as constants, so their slopes are zero."
+  ],
+  [
+   698.7,
+   703.52,
+   "Step four: the j-th partial derivative is w j, for every j."
+  ],
+  [
+   703.52,
+   705.32,
+   "Stacking them gives w."
+  ],
+  [
+   705.32,
+   715.06,
+   "So the gradient of w transpose x is simply w, the same everywhere: the vector version of 'the slope of w times x is w'."
+  ],
+  [
+   715.06,
+   721.11,
+   "With w equal two, minus one, three, the gradient is two, minus one, three."
+  ],
+  [
+   721.81,
+   726.04,
+   "Exercise two, slide eight: the gradient of the squared norm."
+  ],
+  [
+   726.04,
+   730.4,
+   "f of x is x one squared plus x two squared, up to x d squared."
+  ],
+  [
+   730.4,
+   735.12,
+   "Each term has one variable, so each partial derivative is ordinary."
+  ],
+  [
+   735.12,
+   742.79,
+   "By the power rule, the slope of x j squared is two x j, and every other term is constant with respect to x j."
+  ],
+  [
+   743.49,
+   748.07,
+   "So the j-th partial derivative is two x j, and the gradient is two x."
+  ],
+  [
+   748.07,
+   754.12,
+   "Important for the exam: the gradient of a squared norm appears in every squared-error loss."
+  ],
+  [
+   754.12,
+   761.69,
+   "For three, four it is six, eight, pointing away from the origin: the squared length grows fastest walking outward."
+  ],
+  [
+   761.69,
+   765.88,
+   "A variant: one half of the squared norm has gradient exactly x."
+  ],
+  [
+   766.58,
+   768.02,
+   "Pause and think."
+  ],
+  [
+   768.02,
+   772.06,
+   "f of x is the squared norm in two dimensions."
+  ],
+  [
+   772.06,
+   776.47,
+   "What is its gradient at the point one, minus two?"
+  ],
+  [
+   776.47,
+   783.3,
+   "Is it A, one, minus two; B, two, minus four; C, two, four; or D, five, five?"
+  ],
+  [
+   783.3,
+   786.72,
+   "Pause the video if you need more time."
+  ],
+  [
+   791.72,
+   792.79,
+   "The answer is B."
+  ],
+  [
+   792.79,
+   797.74,
+   "The gradient of the squared norm is two times x, which is two, minus four."
+  ],
+  [
+   797.74,
+   803.5,
+   "Option A would be the gradient of one half the squared norm, and option D is nonsense."
+  ],
+  [
+   804.2,
+   809.57,
+   "A use of derivatives the course needs again and again: finding the lowest point."
+  ],
+  [
+   809.57,
+   813.74,
+   "A ball in a valley stops where the ground is flat: slope zero."
+  ],
+  [
+   813.74,
+   820.66,
+   "So at the lowest point of a smooth function the derivative is zero, or the gradient is the zero vector."
+  ],
+  [
+   820.66,
+   824.55,
+   "Recipe: write the loss, differentiate, set to zero, solve."
+  ],
+  [
+   824.55,
+   830.6,
+   "But zero slope also happens at a hilltop, so check for a bowl: second derivative positive."
+  ],
+  [
+   831.3,
+   834.43,
+   "A small example you will meet again in K-means."
+  ],
+  [
+   834.43,
+   840.03,
+   "Three data points on a line: one, two and six, and a single centre c that fits them."
+  ],
+  [
+   840.03,
+   844.3,
+   "The loss L of c adds the squared distances from c to each point."
+  ],
+  [
+   844.3,
+   849.56,
+   "Expanding the brackets gives three c squared, minus eighteen c, plus forty-one."
+  ],
+  [
+   850.26,
+   852.46,
+   "This is a bowl in one dimension."
+  ],
+  [
+   852.46,
+   857.94,
+   "For c equal one the loss is zero plus one plus twenty-five, which is twenty-six."
+  ],
+  [
+   857.94,
+   862.53,
+   "For c equal five it is sixteen plus nine plus one, also twenty-six."
+  ],
+  [
+   862.53,
+   866.7,
+   "Two equally bad centres, so the best one must lie in between."
+  ],
+  [
+   867.4,
+   872.01,
+   "Take the derivative: six c minus eighteen, set to zero: c equals three."
+  ],
+  [
+   872.01,
+   875.32,
+   "The loss there is fourteen, the bottom of the bowl."
+  ],
+  [
+   875.32,
+   878.56,
+   "And three is exactly the mean of one, two and six."
+  ],
+  [
+   878.56,
+   892.32,
+   "Important for the exam: this is why the best K-means centre is the mean, and the same set-the-derivative-to-zero step solves the KL question in the lecturer's Moed B, question four, and the ridge regression closed form."
+  ],
+  [
+   893.02,
+   896.28,
+   "The same argument works for any number of points."
+  ],
+  [
+   896.28,
+   900.6,
+   "The loss is the sum over i from one to N of x i minus c, squared."
+  ],
+  [
+   901.3,
+   903.53,
+   "Differentiate with respect to c."
+  ],
+  [
+   903.53,
+   910.77,
+   "The slope of x i minus c, squared, is two times c minus x i, by the power rule, since x i is a constant."
+  ],
+  [
+   910.77,
+   917.6,
+   "Adding N copies of two c gives two N c, and what is left is minus two times the sum of the points."
+  ],
+  [
+   918.3,
+   927.18,
+   "Set this to zero and divide by two N: the best centre is one over N times the sum of the points, which is simply their average."
+  ],
+  [
+   927.18,
+   931.66,
+   "With one, two, six: nine divided by three is three, as we found."
+  ],
+  [
+   932.36,
+   937.45,
+   "And the second derivative, the slope of the slope, is two N, which is positive."
+  ],
+  [
+   937.45,
+   943.57,
+   "So the function is a bowl, and the point where the slope is zero is its minimum, not a maximum."
+  ],
+  [
+   944.27,
+   945.56,
+   "Next, the Jacobian."
+  ],
+  [
+   945.56,
+   949.37,
+   "Picture a mixing desk: sliders as inputs, output meters."
+  ],
+  [
+   949.37,
+   953.11,
+   "Each meter reacts to each slider by a different amount."
+  ],
+  [
+   953.11,
+   963.04,
+   "Write all the reactions in a table, one row per meter and one column per slider: that is the Jacobian, the gradient idea extended to many outputs."
+  ],
+  [
+   963.74,
+   971.37,
+   "A function with several outputs, from R to the m to R to the d, is d ordinary functions stacked: f of x is f one of x up to f d of x."
+  ],
+  [
+   971.37,
+   973.37,
+   "Here two inputs feed three outputs."
+  ],
+  [
+   973.37,
+   979.11,
+   "A warning: on slide nine the input size is m and the output d, but on slide twelve the roles change."
+  ],
+  [
+   979.11,
+   981.86,
+   "Always check which is input and which is output."
+  ],
+  [
+   982.56,
+   983.65,
+   "The definition."
+  ],
+  [
+   983.65,
+   990.07,
+   "The Jacobian of f is a matrix with d rows, one per output, and m columns, one per input."
+  ],
+  [
+   990.07,
+   995.39,
+   "Entry i, j is the partial derivative of output i with respect to input j."
+  ],
+  [
+   995.39,
+   998.46,
+   "So row i is the gradient of f i, as a row."
+  ],
+  [
+   998.46,
+   1003.71,
+   "With one output, the Jacobian is a single row: the gradient on its side."
+  ],
+  [
+   1003.71,
+   1005.53,
+   "Shape: outputs by inputs."
+  ],
+  [
+   1006.23,
+   1011.06,
+   "In the picture each line between an input and an output is one partial derivative."
+  ],
+  [
+   1011.06,
+   1017.53,
+   "The first cell of the matrix, row one and column one, says how much output one reacts to a nudge of input one."
+  ],
+  [
+   1018.23,
+   1022.73,
+   "Row two and column two: how much output two reacts to input two."
+  ],
+  [
+   1022.73,
+   1025.34,
+   "Each cell is one line in the diagram."
+  ],
+  [
+   1026.04,
+   1028.92,
+   "And a whole row is the gradient of one output."
+  ],
+  [
+   1028.92,
+   1033.81,
+   "The highlighted row two is the gradient of f two, with respect to both inputs."
+  ],
+  [
+   1034.51,
+   1040.0,
+   "Slide eleven: the Jacobian of f of x equals A x, with A a d by m matrix."
+  ],
+  [
+   1040.0,
+   1042.82,
+   "Output i is row i of A dotted with x."
+  ],
+  [
+   1042.82,
+   1049.07,
+   "By the first exercise, the gradient of a dot product with a fixed row is that row."
+  ],
+  [
+   1049.07,
+   1053.5,
+   "So row i of the Jacobian is row i of A: the Jacobian is A."
+  ],
+  [
+   1053.5,
+   1054.79,
+   "Now with numbers."
+  ],
+  [
+   1055.49,
+   1059.08,
+   "Take A with rows one two, three four, five six."
+  ],
+  [
+   1059.08,
+   1070.06,
+   "The three outputs are f one equals x one plus two x two, f two equals three x one plus four x two, and f three equals five x one plus six x two."
+  ],
+  [
+   1070.76,
+   1075.02,
+   "Differentiate each output with respect to each input."
+  ],
+  [
+   1075.02,
+   1079.53,
+   "In f one, the slope in x one is one and in x two is two."
+  ],
+  [
+   1079.53,
+   1081.54,
+   "In f two: three and four."
+  ],
+  [
+   1081.54,
+   1083.55,
+   "In f three: five and six."
+  ],
+  [
+   1083.55,
+   1086.53,
+   "The Jacobian is exactly the matrix A."
+  ],
+  [
+   1087.23,
+   1096.58,
+   "That is no accident: row one of the Jacobian is the gradient of one x one plus two x two, which by the earlier exercise is the vector one, two."
+  ],
+  [
+   1096.58,
+   1098.15,
+   "Same for the other rows."
+  ],
+  [
+   1098.85,
+   1102.43,
+   "So the Jacobian of x to A x is A, at every point."
+  ],
+  [
+   1102.43,
+   1107.92,
+   "This is the matrix version of a familiar fact: the slope of c times x is c."
+  ],
+  [
+   1108.62,
+   1112.27,
+   "A non-linear example from the first home exercise."
+  ],
+  [
+   1112.27,
+   1122.05,
+   "Two inputs sigma one and sigma two, three outputs: sigma one times sigma two, sigma one squared plus sigma two squared, and sigma one."
+  ],
+  [
+   1122.05,
+   1124.68,
+   "Output one: sigma two and sigma one."
+  ],
+  [
+   1124.68,
+   1127.89,
+   "Output two: two sigma one and two sigma two."
+  ],
+  [
+   1127.89,
+   1133.22,
+   "Output three is just sigma one: one and zero, since it ignores sigma two."
+  ],
+  [
+   1133.92,
+   1139.8,
+   "At the point sigma equal one, two, put the numbers in: the first row is two, one."
+  ],
+  [
+   1139.8,
+   1141.83,
+   "The second row is two, four."
+  ],
+  [
+   1141.83,
+   1143.79,
+   "The third row is one, zero."
+  ],
+  [
+   1143.79,
+   1150.02,
+   "This is a three by two matrix, three outputs by two inputs, as the shape rule demands."
+  ],
+  [
+   1150.72,
+   1153.96,
+   "Read the rows: each is the gradient of one output."
+  ],
+  [
+   1153.96,
+   1161.07,
+   "Row three, one and zero, says that the third output rises one for one with sigma one and is deaf to sigma two."
+  ],
+  [
+   1161.77,
+   1162.84,
+   "Keep this matrix."
+  ],
+  [
+   1162.84,
+   1167.96,
+   "In the chain rule chapter, we will use it to finish question one of the exercise."
+  ],
+  [
+   1168.66,
+   1171.25,
+   "The most important tool: the chain rule."
+  ],
+  [
+   1171.25,
+   1172.22,
+   "Think of gears."
+  ],
+  [
+   1172.22,
+   1179.73,
+   "Gear A turns B twice as fast, and B turns C three times as fast, so A turns C six times as fast: the rates multiply."
+  ],
+  [
+   1179.73,
+   1186.78,
+   "The chain rule says the same for functions: the slope of the whole is the product of the slopes of the steps."
+  ],
+  [
+   1186.78,
+   1192.54,
+   "Neural networks are long chains of functions, which is what makes training them possible."
+  ],
+  [
+   1193.24,
+   1202.4,
+   "The one-variable theorem: if h of x equals f of g of x, then h prime of x equals f prime of g of x, times g prime of x."
+  ],
+  [
+   1202.4,
+   1208.72,
+   "An example from the recitation notes: h of x equals x squared plus one, all cubed."
+  ],
+  [
+   1208.72,
+   1213.49,
+   "Two steps: u equals x squared plus one, then h equals u cubed."
+  ],
+  [
+   1213.49,
+   1216.57,
+   "At x equal one, u is two and h is eight."
+  ],
+  [
+   1217.27,
+   1221.2,
+   "The first step has slope two x, which is two at x equal one."
+  ],
+  [
+   1221.9,
+   1224.91,
+   "The second step has slope three u squared."
+  ],
+  [
+   1224.91,
+   1230.21,
+   "Careful: it is evaluated at u, the output of the first step, which is two."
+  ],
+  [
+   1230.21,
+   1230.93,
+   "So twelve."
+  ],
+  [
+   1231.63,
+   1234.6,
+   "Multiply: twelve times two is twenty-four."
+  ],
+  [
+   1234.6,
+   1244.01,
+   "In the symbols: three times x squared plus one squared, times two x, which at x equal one is three times four times two, twenty-four."
+  ],
+  [
+   1244.71,
+   1256.41,
+   "A sanity check with a real nudge: moving x from one to one point zero zero one moves u by point zero zero two and h by about point zero two four, so slope twenty-four."
+  ],
+  [
+   1256.41,
+   1257.46,
+   "The rule works."
+  ],
+  [
+   1258.16,
+   1260.49,
+   "The vector version, Theorem 2.2."
+  ],
+  [
+   1260.49,
+   1265.96,
+   "Let g map R to the k into R to the d, and f map R to the d into R to the m."
+  ],
+  [
+   1265.96,
+   1274.79,
+   "Then f of g of x has the Jacobian of f at g of x, times the Jacobian of g at x: a matrix product, so the shapes must fit."
+  ],
+  [
+   1275.49,
+   1279.44,
+   "The Jacobian of f is m by d: m outputs, d inputs."
+  ],
+  [
+   1279.44,
+   1281.7,
+   "The Jacobian of g is d by k."
+  ],
+  [
+   1281.7,
+   1287.51,
+   "The d inputs of f are exactly the d outputs of g, so the shapes line up."
+  ],
+  [
+   1288.21,
+   1294.66,
+   "The product has the number of rows of the first and the number of columns of the second: m by k."
+  ],
+  [
+   1294.66,
+   1298.63,
+   "That is the Jacobian of the composite: m outputs, k inputs."
+  ],
+  [
+   1299.33,
+   1302.7,
+   "In one line: m by d, times d by k, gives m by k."
+  ],
+  [
+   1302.7,
+   1308.11,
+   "If the middle numbers do not match, you wrote the product in the wrong order."
+  ],
+  [
+   1308.11,
+   1311.69,
+   "Checking shapes is your best friend in this course."
+  ],
+  [
+   1312.39,
+   1320.16,
+   "One detail that is easy to forget: the outer Jacobian is evaluated at g of x, the inner function's output, not at x."
+  ],
+  [
+   1320.16,
+   1326.12,
+   "In the one-variable example, the slope three u squared used u equal two, not x equal one."
+  ],
+  [
+   1326.82,
+   1339.21,
+   "Slide thirteen brings everything together: the gradient of f of x equals the squared norm of A x minus y, with A a d by k matrix, x with k numbers and y fixed with d numbers."
+  ],
+  [
+   1339.21,
+   1345.48,
+   "This is the squared error of a linear model, the loss of linear regression in video ten."
+  ],
+  [
+   1345.48,
+   1351.18,
+   "The plan: split f into an inner and an outer step, find each Jacobian, multiply."
+  ],
+  [
+   1351.88,
+   1353.83,
+   "The input x has k numbers."
+  ],
+  [
+   1353.83,
+   1358.26,
+   "The inner step g computes A x minus y, a list of d numbers."
+  ],
+  [
+   1358.26,
+   1362.39,
+   "The outer step takes the squared norm of g, one number."
+  ],
+  [
+   1362.39,
+   1363.97,
+   "Two steps in a chain."
+  ],
+  [
+   1364.67,
+   1366.35,
+   "Inner Jacobian first."
+  ],
+  [
+   1366.35,
+   1369.93,
+   "By the A x example, the Jacobian of A x is A."
+  ],
+  [
+   1369.93,
+   1375.51,
+   "The constant y has no x in it, so its slope is zero and it disappears."
+  ],
+  [
+   1375.51,
+   1380.37,
+   "So the Jacobian of g with respect to x is A, a d by k matrix."
+  ],
+  [
+   1381.07,
+   1382.15,
+   "Outer Jacobian."
+  ],
+  [
+   1382.15,
+   1386.4,
+   "By exercise two, the gradient of the squared norm is two g."
+  ],
+  [
+   1386.4,
+   1394.46,
+   "A Jacobian of a one-output function is the gradient laid on its side, so it is two g transposed, a one by d row."
+  ],
+  [
+   1395.16,
+   1400.18,
+   "Chain rule: multiply, outer evaluated at g of x, times inner."
+  ],
+  [
+   1400.18,
+   1405.45,
+   "The Jacobian of f is two times A x minus y, transposed, times A."
+  ],
+  [
+   1405.45,
+   1409.32,
+   "Shapes: one by d, times d by k, gives one by k."
+  ],
+  [
+   1409.32,
+   1413.35,
+   "A row, as it should be for a one-output function."
+  ],
+  [
+   1414.05,
+   1416.93,
+   "The gradient is the transpose of that row."
+  ],
+  [
+   1416.93,
+   1427.27,
+   "Transposing a product reverses the order and transposes each factor: two times A transposed, times A x minus y: a k by one column, one slope per input."
+  ],
+  [
+   1427.27,
+   1440.76,
+   "Important for the exam: setting it to zero gives the closed form of linear and ridge regression; the same differentiate-and-set-to-zero pattern appears in K-means and in the lecturer's Moed B KL question."
+  ],
+  [
+   1441.46,
+   1444.59,
+   "Let's test the formula with small numbers."
+  ],
+  [
+   1444.59,
+   1450.99,
+   "Take A equal to one two, three four, y equal one, one, and the point x equal one, one."
+  ],
+  [
+   1451.69,
+   1456.94,
+   "First A x: one plus two is three, three plus four is seven."
+  ],
+  [
+   1456.94,
+   1460.4,
+   "Subtract y: the residual g is two, six."
+  ],
+  [
+   1461.1,
+   1466.77,
+   "The transpose of A swaps rows and columns: one, three, then two, four."
+  ],
+  [
+   1467.47,
+   1478.31,
+   "Multiply: first entry one times two plus three times six equals twenty, second entry two times two plus four times six equals twenty-eight."
+  ],
+  [
+   1478.31,
+   1480.5,
+   "Times two: forty, fifty-six."
+  ],
+  [
+   1481.2,
+   1489.73,
+   "Direct check: f is x one plus two x two minus one, squared, plus three x one plus four x two minus one, squared."
+  ],
+  [
+   1489.73,
+   1497.51,
+   "The derivative with respect to x one is two times two times one plus two times six times three: forty."
+  ],
+  [
+   1497.51,
+   1501.85,
+   "With respect to x two: eight plus forty-eight, fifty-six."
+  ],
+  [
+   1501.85,
+   1502.76,
+   "Same answer."
+  ],
+  [
+   1502.76,
+   1507.34,
+   "A diagonal matrix A equal to diag one, two gives zero, four."
+  ],
+  [
+   1508.04,
+   1510.53,
+   "We finish the home exercise, part A."
+  ],
+  [
+   1510.53,
+   1519.24,
+   "Question one point one: h of sigma is one half of the squared norm of f of sigma minus y, with f mapping a vector to a vector."
+  ],
+  [
+   1519.24,
+   1522.43,
+   "Find the gradient of h with the Jacobian of f."
+  ],
+  [
+   1522.43,
+   1529.41,
+   "Slide thirteen again: the outer function has gradient g, the inner, f minus y, has the Jacobian of f."
+  ],
+  [
+   1529.41,
+   1534.53,
+   "So the gradient is the Jacobian of f transposed, times f of sigma minus y."
+  ],
+  [
+   1535.23,
+   1542.36,
+   "Question one point two: evaluate it at sigma equal one, two, with y equal one, one, one."
+  ],
+  [
+   1542.36,
+   1553.7,
+   "f of sigma is sigma one times sigma two, which is two; sigma one squared plus sigma two squared, which is five; and sigma one, which is one."
+  ],
+  [
+   1553.7,
+   1558.32,
+   "So f is two, five, one, and f minus y is one, four, zero."
+  ],
+  [
+   1559.02,
+   1565.36,
+   "The Jacobian at this point is the matrix we computed: two one, two four, one zero."
+  ],
+  [
+   1565.36,
+   1572.94,
+   "Its transpose has three columns: two, two, one in the first row and one, four, zero in the second."
+  ],
+  [
+   1573.64,
+   1576.78,
+   "Multiply by the vector one, four, zero."
+  ],
+  [
+   1576.78,
+   1582.73,
+   "First entry: two times one, plus two times four, plus one times zero: ten."
+  ],
+  [
+   1582.73,
+   1588.36,
+   "Second entry: one times one plus four times four plus zero: seventeen."
+  ],
+  [
+   1588.36,
+   1590.85,
+   "The gradient is ten, seventeen."
+  ],
+  [
+   1591.55,
+   1597.18,
+   "A common slip: forgetting that the norm is squared, and differentiating it like a plain length."
+  ],
+  [
+   1597.18,
+   1603.81,
+   "The one half cancels the two that comes from the square, so the gradient of one half the squared norm is just g."
+  ],
+  [
+   1603.81,
+   1609.5,
+   "The answer is the vector ten, seventeen, which also matches a numerical check with small nudges."
+  ],
+  [
+   1610.2,
+   1611.41,
+   "Pause and think."
+  ],
+  [
+   1611.41,
+   1620.15,
+   "The inner function g maps four numbers to three numbers, and the outer function f maps three numbers to two numbers."
+  ],
+  [
+   1620.15,
+   1623.85,
+   "What is the shape of the Jacobian of f of g of x?"
+  ],
+  [
+   1623.85,
+   1629.65,
+   "Is it A, three by three; B, two by four; C, four by two; or D, three by four?"
+  ],
+  [
+   1629.65,
+   1632.52,
+   "Pause the video if you need more time."
+  ],
+  [
+   1637.52,
+   1638.72,
+   "The answer is B."
+  ],
+  [
+   1638.72,
+   1648.48,
+   "The Jacobian of f is two by three, the Jacobian of g is three by four, and the product is two by four: two outputs by four inputs."
+  ],
+  [
+   1648.48,
+   1650.58,
+   "The middle three disappears."
+  ],
+  [
+   1651.28,
+   1653.9,
+   "Another use of the chain rule, on exams."
+  ],
+  [
+   1653.9,
+   1663.73,
+   "A neural network is a chain of simple operations, and backpropagation, video fourteen, applies the chain rule node by node, from the output backwards."
+  ],
+  [
+   1663.73,
+   1668.19,
+   "Each node multiplies the gradient from its right by its local slope."
+  ],
+  [
+   1668.19,
+   1671.27,
+   "A plus node copies the gradient to both inputs."
+  ],
+  [
+   1671.27,
+   1675.53,
+   "A times node gives each input the gradient times the other input."
+  ],
+  [
+   1675.53,
+   1679.0,
+   "A one over x node has slope minus one over x squared."
+  ],
+  [
+   1679.0,
+   1681.23,
+   "Now the lecturer's Moed A, question four."
+  ],
+  [
+   1681.93,
+   1688.9,
+   "The graph computes one over one plus the quantity w zero x zero plus w one x one plus w two."
+  ],
+  [
+   1688.9,
+   1694.88,
+   "With w zero one, x zero three, w one two, x one minus two, and w two minus one."
+  ],
+  [
+   1694.88,
+   1707.08,
+   "Forward: the products are three and minus four, their sum is minus one, adding w two gives minus two, adding one gives minus one, and one over that is minus one."
+  ],
+  [
+   1707.78,
+   1708.38,
+   "Backward."
+  ],
+  [
+   1708.38,
+   1711.83,
+   "The output's gradient with respect to itself is one."
+  ],
+  [
+   1711.83,
+   1718.6,
+   "The one over x node has local slope minus one over x squared, which at x equal minus one is minus one."
+  ],
+  [
+   1718.6,
+   1721.58,
+   "So the gradient entering it, A, is minus one."
+  ],
+  [
+   1721.58,
+   1725.3,
+   "The plus one node has slope one, so B is also minus one."
+  ],
+  [
+   1726.0,
+   1733.46,
+   "The next node is a plus: a plus node copies the gradient to both inputs, so C and F are both minus one."
+  ],
+  [
+   1734.16,
+   1737.76,
+   "Another plus node: D and E are both minus one."
+  ],
+  [
+   1738.46,
+   1740.54,
+   "The multiplication nodes."
+  ],
+  [
+   1740.54,
+   1745.87,
+   "For w zero and x zero: upstream minus one times the other input."
+  ],
+  [
+   1745.87,
+   1750.28,
+   "J, for w zero, is minus one times three: minus three."
+  ],
+  [
+   1750.28,
+   1752.61,
+   "I, for x zero, is minus one."
+  ],
+  [
+   1752.61,
+   1760.44,
+   "For w one and x one: H is minus one times minus two: two; G is minus one times two: minus two."
+  ],
+  [
+   1760.44,
+   1768.68,
+   "These match the official answers: A to F minus one, G minus two, H two, I minus one, J minus three."
+  ],
+  [
+   1769.38,
+   1773.68,
+   "The last tool: softmax, which turns scores into probabilities."
+  ],
+  [
+   1773.68,
+   1777.64,
+   "A classifier gives each class a score, possibly negative."
+  ],
+  [
+   1777.64,
+   1785.96,
+   "Softmax raises e to each score and divides by the total, so every output is between zero and one and they add up to one."
+  ],
+  [
+   1785.96,
+   1794.84,
+   "It maps R to the d into R to the d, so its derivative is a d by d Jacobian, central for logistic regression and neural networks."
+  ],
+  [
+   1795.54,
+   1805.72,
+   "With the scores zero, one, two, the exponentials are one, two point seven two, and seven point three nine, and their total is eleven point one one."
+  ],
+  [
+   1806.42,
+   1813.13,
+   "The probabilities are zero point zero nine, zero point two four five, and zero point six six five."
+  ],
+  [
+   1813.13,
+   1817.51,
+   "They add up to one, and the biggest score has the biggest share."
+  ],
+  [
+   1818.21,
+   1823.2,
+   "We need the entry in row i and column j: how output i reacts to score j."
+  ],
+  [
+   1823.2,
+   1829.66,
+   "Call the denominator Z, the sum of all the exponentials, so S i is e to the x i divided by Z."
+  ],
+  [
+   1830.36,
+   1839.33,
+   "When we nudge x j, only one term of Z changes, the one with e to the x j, so the derivative of Z with respect to x j is e to the x j."
+  ],
+  [
+   1840.03,
+   1851.47,
+   "The quotient rule: the derivative of top over bottom is the derivative of the top times the bottom, minus the top times the derivative of the bottom, all over the bottom squared."
+  ],
+  [
+   1851.47,
+   1859.83,
+   "The derivative of e to the x i with respect to x j is e to the x i if i equals j and zero otherwise: delta i j times e to the x i."
+  ],
+  [
+   1860.53,
+   1869.39,
+   "Now take the line we just got, and split it into two cases: the diagonal, where i equals j, and the off-diagonal, where they differ."
+  ],
+  [
+   1870.09,
+   1877.91,
+   "On the diagonal, where i equals j, we get e to the x i times Z, minus e to the two x i, over Z squared."
+  ],
+  [
+   1877.91,
+   1884.13,
+   "Split into two fractions: S i minus S i squared, which is S i times one minus S i."
+  ],
+  [
+   1884.13,
+   1885.42,
+   "This is positive."
+  ],
+  [
+   1886.12,
+   1896.17,
+   "Off the diagonal, the first term is zero, and we are left with minus e to the x i times e to the x j over Z squared, which is minus S i times S j."
+  ],
+  [
+   1896.17,
+   1901.6,
+   "This is negative: raising the score of class j steals probability from class i."
+  ],
+  [
+   1902.3,
+   1910.07,
+   "Both cases fit one formula: the Jacobian is the diagonal matrix of S minus the outer product of S with itself."
+  ],
+  [
+   1910.07,
+   1917.97,
+   "Equivalently, the entry is S i times delta i j minus S j, with delta i j one when i equals j and zero otherwise."
+  ],
+  [
+   1917.97,
+   1922.56,
+   "Every row adds to zero, because the outputs always add up to one."
+  ],
+  [
+   1923.26,
+   1930.56,
+   "With our numbers, S equals zero point zero nine, zero point two four five, zero point six six five."
+  ],
+  [
+   1930.56,
+   1942.87,
+   "The diagonal entries: zero point zero nine times zero point nine one, which is zero point zero eight two; then zero point one eight five, and zero point two two three."
+  ],
+  [
+   1943.57,
+   1951.79,
+   "Off the diagonal the entries are negative: row one is minus zero point zero two two and minus zero point zero six."
+  ],
+  [
+   1951.79,
+   1960.15,
+   "Row one adds up to zero point zero eight two minus zero point zero two two minus zero point zero six, which is zero."
+  ],
+  [
+   1960.15,
+   1962.6,
+   "Every row and column sums to zero."
+  ],
+  [
+   1963.3,
+   1964.31,
+   "Common mix-ups."
+  ],
+  [
+   1964.31,
+   1970.38,
+   "The gradient is a column; for a scalar function the Jacobian is the same numbers as a row."
+  ],
+  [
+   1970.38,
+   1978.14,
+   "In a partial derivative the other variables are constants: they vanish alone, but stay as multipliers in x times y."
+  ],
+  [
+   1978.14,
+   1984.14,
+   "The Jacobian has outputs as rows and inputs as columns; evaluate the outer one at g of x."
+  ],
+  [
+   1984.14,
+   1990.96,
+   "The squared norm of g has gradient two g, half of it g; the squared-error gradient uses A transposed."
+  ],
+  [
+   1990.96,
+   1992.84,
+   "Zero slope can be a maximum."
+  ],
+  [
+   1993.54,
+   1994.08,
+   "Summary."
+  ],
+  [
+   1994.08,
+   2006.0,
+   "A derivative is the slope of a one-variable function; a partial derivative, the slope in one input with the others frozen; the gradient collects them in a column pointing uphill."
+  ],
+  [
+   2006.0,
+   2010.15,
+   "The gradient of w transpose x is w, of the squared norm two x."
+  ],
+  [
+   2010.15,
+   2014.83,
+   "A zero derivative finds the lowest point: the best centre is the mean."
+  ],
+  [
+   2014.83,
+   2018.18,
+   "Row i of the Jacobian is the gradient of output i."
+  ],
+  [
+   2018.18,
+   2022.93,
+   "The chain rule multiplies Jacobians, the outer one at the inner output."
+  ],
+  [
+   2022.93,
+   2025.61,
+   "Backprop is the chain rule node by node."
+  ],
+  [
+   2025.61,
+   2029.5,
+   "The softmax Jacobian is diagonal of S minus S S transpose."
+  ],
+  [
+   2030.2,
+   2032.29,
+   "Before video four, from memory."
+  ],
+  [
+   2032.29,
+   2040.21,
+   "One: what is the gradient, where does it point, and what is the best single centre for points under squared distance?"
+  ],
+  [
+   2040.21,
+   2048.19,
+   "Two: the Jacobian shape, the chain rule with shapes, and the gradient of the squared norm of A x minus y in two steps."
+  ],
+  [
+   2048.19,
+   2052.05,
+   "Three: the backprop rules for plus, times and one over x."
+  ],
+  [
+   2052.05,
+   2054.82,
+   "See you in video four: nearest neighbors."
+  ]
+ ],
+ "file": "videos/v03-math-toolkit.mp4",
+ "captions": "videos/v03-math-toolkit.vtt",
+ "questions": [
+  {
+   "q": "f(x, y) = x^2 + x y + 3 y^2. What is the partial derivative of f with respect to x?",
+   "options": [
+    "2x + y",
+    "x + 6y",
+    "2x + 6y",
+    "x^2 + 3"
+   ],
+   "answer": 0,
+   "explain": "Freeze y (it is a constant): the slope of x^2 is 2x, the slope of x y is y, and 3 y^2 is a constant (0). So 2x + y. At (1, 2) this is 4."
+  },
+  {
+   "q": "The gradient of f(x) = w^T x with respect to x is:",
+   "options": [
+    "x",
+    "w^T",
+    "w",
+    "0"
+   ],
+   "answer": 2,
+   "explain": "f = sum of w_i x_i. Only the term w_j x_j contains x_j, so the j-th partial derivative is w_j. The gradient is the vector w (Recitation 1, slide 7)."
+  },
+  {
+   "q": "What is the gradient of f(x) = ||x||^2 at x = (3, 4)?",
+   "options": [
+    "(3, 4)",
+    "(6, 8)",
+    "(9, 16)",
+    "25"
+   ],
+   "answer": 1,
+   "explain": "The gradient of ||x||^2 = x1^2 + ... + xd^2 is 2x, so (6, 8). It points away from the origin (Recitation 1, slide 8).",
+   "exam": true
+  },
+  {
+   "q": "At a point x, in which direction does the gradient of f point?",
+   "options": [
+    "The direction of steepest descent",
+    "The direction in which f is constant",
+    "The direction of steepest ascent",
+    "Towards the minimum of f"
+   ],
+   "answer": 2,
+   "explain": "The rate of change in a unit direction u is grad(f) . u = ||grad f|| cos(theta), largest when u is parallel to the gradient. Minus the gradient is steepest descent."
+  },
+  {
+   "q": "Which single centre c minimises the sum of squared distances to the data points 2, 4 and 9?",
+   "options": [
+    "4",
+    "5",
+    "5.5",
+    "9"
+   ],
+   "answer": 1,
+   "explain": "L(c) = sum (x_i - c)^2 has derivative 2Nc - 2 sum x_i, which is zero at the mean: (2 + 4 + 9) / 3 = 5. This is why the K-means centre is the cluster mean (like 2026 Moed B, Q1).",
+   "exam": true
+  },
+  {
+   "q": "Explain why the gradient points in the direction of steepest ascent, using the example f(x, y) = x^2 + x y + 3 y^2 at (1, 2) where the gradient is (4, 13).",
+   "open": true,
+   "explain": "In a unit direction u the function changes at the rate grad(f) . u = ||grad f|| cos(theta). East gives 4, north gives 13, the gradient direction gives sqrt(4^2 + 13^2) = 13.6, the sideways direction gives 0 and the opposite gives -13.6. cos(theta) is largest (1) when u is parallel to the gradient, so no direction beats it, and minus the gradient is steepest descent."
+  },
+  {
+   "q": "f maps R^2 to R^3. What is the shape of its Jacobian?",
+   "options": [
+    "2 by 3",
+    "3 by 2",
+    "3 by 3",
+    "1 by 6"
+   ],
+   "answer": 1,
+   "explain": "The Jacobian has one row per output and one column per input: 3 rows (outputs) by 2 columns (inputs)."
+  },
+  {
+   "q": "The gradient of f(x) = ||A x - y||^2 with respect to x is:",
+   "options": [
+    "2 A (A x - y)",
+    "2 A^T (A x - y)",
+    "2 (A x - y)^T A^T",
+    "(A x - y)^T A"
+   ],
+   "answer": 1,
+   "explain": "Chain rule: outer Jacobian (2g)^T times inner Jacobian A gives the row 2 (A x - y)^T A; its transpose is the gradient 2 A^T (A x - y), a column. (Recitation 1, slide 13; the loss of linear regression.)",
+   "exam": true
+  },
+  {
+   "q": "In the chain rule J(f o g)(x) = J_f(?) J_g(x), where is the Jacobian of the outer function f evaluated?",
+   "options": [
+    "At x",
+    "At g(x)",
+    "At f(x)",
+    "At 0"
+   ],
+   "answer": 1,
+   "explain": "The outer function receives the OUTPUT of the inner one, so its slope is taken at g(x). In h = (x^2 + 1)^3 the slope 3 u^2 uses u = x^2 + 1.",
+   "exam": true
+  },
+  {
+   "q": "In a computational graph, a node z = a * b receives the gradient 5 from the right. a = 2, b = -3. What are the gradients sent to a and b?",
+   "options": [
+    "5 and 5",
+    "-15 and 10",
+    "10 and -15",
+    "-3 and 2"
+   ],
+   "answer": 1,
+   "explain": "A times node sends to each input the upstream gradient times the OTHER input: to a: 5 * (-3) = -15; to b: 5 * 2 = 10. (Like 2026 Moed A, Q4.)",
+   "exam": true
+  },
+  {
+   "q": "A 1/x node receives the upstream gradient 3 and its input value is x = 2. What gradient does it send to its input?",
+   "options": [
+    "3/2",
+    "-3/4",
+    "-3/2",
+    "3/4"
+   ],
+   "answer": 1,
+   "explain": "Local slope of 1/x is -1/x^2 = -1/4. Multiply by the upstream gradient: 3 * (-1/4) = -3/4. (Like 2026 Moed A, Q4.)",
+   "exam": true
+  },
+  {
+   "q": "In the softmax Jacobian, what is the entry dS_i/dx_j for i different from j?",
+   "options": [
+    "S_i (1 - S_j)",
+    "- S_i S_j",
+    "S_i S_j",
+    "0"
+   ],
+   "answer": 1,
+   "explain": "Off the diagonal: -e^{x_i} e^{x_j} / Z^2 = -S_i S_j (negative: raising the score of class j takes probability from class i). The diagonal is S_i (1 - S_i)."
+  },
+  {
+   "q": "Compute the gradient of h(s) = 1/2 ||f(s) - y||^2 in terms of the Jacobian J of f at s. Then evaluate it when J = [[2,1],[2,4],[1,0]] (rows), f(s) = (2,5,1), y = (1,1,1).",
+   "open": true,
+   "explain": "The outer function 1/2 ||g||^2 has gradient g; the inner f - y has Jacobian J. So grad h = J^T (f(s) - y). Here f - y = (1, 4, 0), J^T = [[2,2,1],[1,4,0]], so grad h = (2*1 + 2*4 + 1*0, 1*1 + 4*4 + 0) = (10, 17). (Exercise 1, questions 1.1 and 1.2.)"
+  },
+  {
+   "q": "Explain, with the example h(x) = (x^2 + 1)^3, why the chain rule multiplies the two slopes, and why 3u^2 must be evaluated at u = x^2 + 1.",
+   "open": true,
+   "explain": "A change of dx in x changes u = x^2 + 1 by (2x) dx, and a change du in u changes h = u^3 by (3u^2) du, evaluated at the CURRENT value of u. So dh = 3u^2 * 2x dx. At x = 1: u = 2, slope = 3*4*2 = 24, which a nudge test confirms (h(1.001) is about 8.024)."
+  }
+ ],
+ "cheatsheet": [
+  "Norm ||x|| = sqrt(x1^2 + ... + xd^2). Dot product w^T x = sum w_i x_i (ONE number). Matrix times vector: row i of A dotted with x; shape (d x m)(m x 1) = (d x 1).",
+  "Derivative: f'(x) = lim (f(x+a) - f(x))/a. Power rule (x^n)' = n x^(n-1); constants have slope 0; sums go term by term; (e^x)' = e^x.",
+  "Partial derivative df/dx_i: nudge only x_i, treat all other variables as constants. f = x^2 + xy + 3y^2: df/dx = 2x + y, df/dy = x + 6y (at (1,2): 4 and 13).",
+  "Gradient: grad f = (df/dx_1, ..., df/dx_d)^T, points to steepest ascent (rate = |grad f| cos(angle)); -grad f is steepest descent.",
+  "grad(w^T x) = w.   grad ||x||^2 = 2x.   grad (1/2 ||x||^2) = x.",
+  "Minimum of a smooth function: set the derivative (gradient) to zero, check the bowl shape (second derivative > 0).",
+  "Best single centre under squared distance: L(c) = sum (x_i - c)^2, L'(c) = 2Nc - 2 sum x_i = 0, so c = mean.",
+  "Jacobian of f: R^m -> R^d is d x m, entry (i,j) = df_i/dx_j, row i = gradient of f_i. J(Ax) = A. For scalar f, J = (grad f)^T.",
+  "Chain rule: (f o g)' = f'(g(x)) g'(x); J_x(f o g) = J_{g(x)}(f) J_x(g), shapes (m x d)(d x k) = (m x k). Outer Jacobian evaluated at g(x).",
+  "grad ||Ax - y||^2 = 2 A^T (Ax - y) (shape k x 1). With the 1/2: A^T (Ax - y). Closed form: set it to zero.",
+  "grad of 1/2 ||f(s) - y||^2 = J_f(s)^T (f(s) - y). Example: J = [[2,1],[2,4],[1,0]], f - y = (1,4,0) gives (10, 17).",
+  "Computational graph: + copies the gradient; * sends gradient times the OTHER input; 1/x has local slope -1/x^2. Moed A Q4: A..F = -1, G = -2, H = 2, I = -1, J = -3.",
+  "Softmax S_i = e^{x_i} / sum e^{x_l}; J = diag(S) - S S^T; dS_i/dx_j = S_i (delta_ij - S_j); every row sums to 0."
+ ],
+ "exam_focus": [
+  "The gradient of a squared norm: grad ||x||^2 = 2x, and grad(w^T x) = w. These are the building blocks of every squared-error loss in the course.",
+  "Derivative = 0 finds the optimum: the best centre under squared distance is the mean (K-means, 2026 Moed B Q1), and the same step solves the KL question (Moed B Q4) and ridge regression.",
+  "The gradient points to steepest ascent, so gradient descent walks against it (used in videos 9 to 12 and every neural network).",
+  "Gradient of the squared error: grad ||A x - y||^2 = 2 A^T (A x - y), derived by the chain rule with shapes checked. It leads to the closed form of linear and ridge regression (2026 Moed B Q11).",
+  "The chain rule on a computational graph: plus node copies the gradient, times node sends the upstream gradient times the other input, 1/x node has slope -1/x^2 (2026 Moed A, Q4, 10 points, full backprop).",
+  "Know the Jacobian shape (outputs by inputs), the chain rule for Jacobians with shapes (m by d)(d by k), and that the outer Jacobian is evaluated at g(x)."
+ ],
+ "exam_practice": [
+  "2026 Moed B, Question 4 (exams/IML_2026_Moed_B.pdf): KL divergence of a Gaussian fitted to a uniform, set the derivative to zero to find mu and sigma squared (11 points); official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed B, Question 1 (exams/IML_2026_Moed_B.pdf): K-means, one step; the update step is the 'best centre is the mean' fact from this video; official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed A, Question 4 (exams/IML_2026_Moed_A.pdf): backpropagation on a computational graph with *, +, +1 and 1/x nodes (10 points); official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "2026 Moed B, Question 11 (exams/IML_2026_Moed_B.pdf): ridge closed form and its SGD alternative; uses the gradient of the squared error from this video (full topic is video 10); official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "2026 Moed B, Question 2 (exams/IML_2026_Moed_B.pdf): vanishing and exploding gradients in an RNN; the repeated product of Jacobians is the chain rule from this video (video 15 and later); official answer: exams/IML_2026_Moed_B_Answer.pdf"
+ ],
+ "recitation_practice": [
+  "Recitation 1, slide 5: partial derivatives of f(x, y) = x^2 + x y + 3 y^2; redo with f(x, y) = x^2 y + 3y at (2, 1) and check with a nudge of 0.001.",
+  "Recitation 1, slide 7: gradient of w^T x; slide 8: gradient of ||x||^2. Redo both with your own small vectors and check by hand.",
+  "Self-check: find the best centre for the data 1, 3, 4, 8 by setting the derivative of the sum of squared distances to zero (answer 4).",
+  "Exercise 3, Sec 4: compute the gradient of f(x,y)=(x-3)^2+(y-5)^2 for the GD update",
+  "Recitation 1, slide 11: Jacobian of A x; slide 13: gradient of ||A x - y||^2. Redo each with your own small numbers and check with a nudge of 0.001.",
+  "Exercise 1, Part A, questions 1.1 and 1.2 (gradient of 1/2 ||f(s) - y||^2 and its value (10, 17)), and question 2 (the softmax Jacobian). Redo the softmax Jacobian for the scores (0, 0, 0) and check that rows sum to 0 (answer: diagonal 2/9, off-diagonal -1/9).",
+  "Self-check: replay the Moed A question 4 graph with w0 = 2, x0 = 1, w1 = 1, x1 = 1, w2 = 0 and check dL/dw0 with a nudge."
+ ],
+ "flashcards": [
+  {
+   "front": "Definition of the derivative of f at x?",
+   "back": "f'(x) = limit as a to 0 of (f(x+a) - f(x)) / a: the slope when x is nudged a tiny amount.",
+   "exam": false
+  },
+  {
+   "front": "What is a partial derivative?",
+   "back": "The derivative with respect to one input x_i while all other inputs are held constant.",
+   "exam": false
+  },
+  {
+   "front": "What is the gradient of f: R^d -> R and what does it point to?",
+   "back": "The column (df/dx_1, ..., df/dx_d). It points to the direction of steepest ascent; its length is the steepness. Minus the gradient is steepest descent.",
+   "exam": false
+  },
+  {
+   "front": "Why is the gradient the steepest direction?",
+   "back": "The rate in unit direction u is grad f . u = |grad f| cos(theta), which is largest when theta = 0.",
+   "exam": false
+  },
+  {
+   "front": "grad of w^T x? grad of ||x||^2?",
+   "back": "w, and 2x. (And grad of 1/2 ||x||^2 = x.)",
+   "exam": true
+  },
+  {
+   "front": "How do you find where a smooth function is smallest?",
+   "back": "Compute the derivative (gradient), set it to zero, solve; check it is a minimum (second derivative positive). Used for K-means centres, KL and ridge.",
+   "exam": true
+  },
+  {
+   "front": "Best single centre c for points x_1..x_N under squared distance?",
+   "back": "L(c) = sum (x_i - c)^2; L'(c) = 2Nc - 2 sum x_i = 0 gives c = mean of the points; L''(c) = 2N > 0 so it is a minimum.",
+   "exam": true
+  },
+  {
+   "front": "Norm and dot product of x = (3, 4) and w = (1, 2)?",
+   "back": "||x|| = sqrt(9 + 16) = 5; w^T x = 1*3 + 2*4 = 11; ||x||^2 = x^T x = 25.",
+   "exam": false
+  },
+  {
+   "front": "Shape rule for matrix times vector?",
+   "back": "(d by m) times (m by 1) = (d by 1): the inner numbers must match and disappear. Output i = row i of A dotted with x.",
+   "exam": false
+  },
+  {
+   "front": "Shape and meaning of the Jacobian of f: R^m -> R^d?",
+   "back": "d x m matrix; entry (i, j) = df_i/dx_j; row i is the gradient of output i written as a row.",
+   "exam": true
+  },
+  {
+   "front": "Jacobian of f(x) = A x?",
+   "back": "A itself (A is d x m), at every x.",
+   "exam": false
+  },
+  {
+   "front": "Chain rule for Jacobians?",
+   "back": "J_x(f o g) = J_{g(x)}(f) J_x(g). Shapes (m x d)(d x k) = m x k. Outer Jacobian is evaluated at g(x).",
+   "exam": true
+  },
+  {
+   "front": "Gradient of ||Ax - y||^2 (derivation in two steps)?",
+   "back": "Inner g = Ax - y, J = A. Outer phi = ||g||^2, J = (2g)^T. Product 2(Ax-y)^T A; transpose: gradient = 2 A^T (Ax - y).",
+   "exam": true
+  },
+  {
+   "front": "Gradient of 1/2 ||f(s) - y||^2?",
+   "back": "J_f(s)^T (f(s) - y). Example: J = [[2,1],[2,4],[1,0]], f - y = (1,4,0) gives (10, 17).",
+   "exam": false
+  },
+  {
+   "front": "Backprop rules for plus, times and 1/x nodes?",
+   "back": "Plus: copy the upstream gradient to both inputs. Times: upstream gradient times the other input. 1/x: multiply by -1/x^2.",
+   "exam": true
+  },
+  {
+   "front": "Moed A Q4 answers (w0=1, x0=3, w1=2, x1=-2, w2=-1)?",
+   "back": "A to F = -1, G = -2 (dL/dx1), H = 2 (dL/dw1), I = -1 (dL/dx0), J = -3 (dL/dw0).",
+   "exam": true
+  },
+  {
+   "front": "Softmax and its Jacobian?",
+   "back": "S_i = e^{x_i}/sum_l e^{x_l}. J = diag(S) - S S^T: diagonal S_i(1 - S_i), off-diagonal -S_i S_j, rows sum to 0.",
+   "exam": false
+  },
+  {
+   "front": "Why do the rows of the softmax Jacobian sum to 0?",
+   "back": "The outputs always add up to 1, so a nudge of any x_j cannot change their total: the changes sum to 0.",
+   "exam": false
+  }
+ ]
+}

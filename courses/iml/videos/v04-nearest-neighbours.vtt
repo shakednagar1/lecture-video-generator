@@ -1,0 +1,1502 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.788
+Welcome to Introduction to Machine Learning.
+
+00:00:02.788 --> 00:00:06.083
+This is lecture two, video four: nearest neighbours.
+
+00:00:06.083 --> 00:00:16.411
+We build the first real method of the course: copy the answer of the most similar example, vote among K neighbours, choose K, look at speed, and practise on exams.
+
+00:00:16.411 --> 00:00:24.078
+Behind it sits the key question: how do you turn a thing in the world into numbers, and measure how close two things are?
+
+00:00:24.078 --> 00:00:26.232
+Nothing beyond week one is needed.
+
+00:00:27.232 --> 00:00:28.342
+Today's question.
+
+00:00:28.342 --> 00:00:32.783
+In week one we chose between football prophets, but never built one.
+
+00:00:32.783 --> 00:00:35.264
+We want prophets we can write as code.
+
+00:00:35.264 --> 00:00:40.880
+The simplest idea: for a new case, find the most similar old case and copy its answer.
+
+00:00:40.880 --> 00:00:42.643
+But what does similar mean?
+
+00:00:42.643 --> 00:00:46.757
+How far apart are two football games, two patients, two photos?
+
+00:00:46.757 --> 00:00:49.696
+We answer with numbers and distance formulas.
+
+00:00:50.396 --> 00:00:51.285
+Where are we?
+
+00:00:51.285 --> 00:00:54.773
+The foundations are done: prophets, risk, ERM, PAC.
+
+00:00:54.773 --> 00:00:59.081
+This is the classical methods stage, and the first real method.
+
+00:00:59.081 --> 00:01:04.757
+The next video reuses these distances for retrieval, anomaly detection and K-means.
+
+00:01:04.757 --> 00:01:10.364
+Our running examples are the football prophets and the patient with a temperature.
+
+00:01:11.064 --> 00:01:11.812
+A refresh.
+
+00:01:11.812 --> 00:01:15.777
+In supervised learning the data is a set of examples.
+
+00:01:15.777 --> 00:01:23.183
+Each has an input x, what we see, like a game or a patient, and a label y, what we want to predict.
+
+00:01:23.183 --> 00:01:30.290
+A category label, like healthy or sick, is classification; a number, like goals, is regression.
+
+00:01:30.290 --> 00:01:33.806
+Unsupervised learning has only x's: next video.
+
+00:01:33.806 --> 00:01:37.920
+The goal is a hypothesis h that predicts y for a new x.
+
+00:01:38.620 --> 00:01:46.318
+From week one: the hypothesis class is the pool we choose from, and ERM picks the member with the smallest training error.
+
+00:01:46.318 --> 00:01:55.340
+True risk is the error on fresh data, empirical risk the error on the training set, and overfitting is low training error with high true error.
+
+00:01:55.340 --> 00:02:03.227
+We split data into train, validation and test: validation chooses between options, and the test set is used once, at the end.
+
+00:02:03.227 --> 00:02:08.212
+Nearest neighbours has no fitting step, but it has choices, made on validation.
+
+00:02:08.912 --> 00:02:12.954
+Real prophets are hard to find, so we want prophets we can code.
+
+00:02:12.954 --> 00:02:16.553
+An analogy: you move to a new city and need a restaurant.
+
+00:02:16.553 --> 00:02:18.700
+You do not build a theory of food.
+
+00:02:18.700 --> 00:02:23.499
+You ask the friend whose taste is most like yours, and copy their favourite.
+
+00:02:23.499 --> 00:02:26.720
+That is the nearest neighbour method, NN for short.
+
+00:02:27.420 --> 00:02:29.116
+The method has three steps.
+
+00:02:29.116 --> 00:02:34.644
+Step one: collect a training set, which is a set of examples together with their labels.
+
+00:02:35.344 --> 00:02:42.136
+Step two: for the new example, which we call the target, find the training example that is most similar to it.
+
+00:02:42.836 --> 00:02:46.343
+Step three: use that example's label as the prediction.
+
+00:02:46.343 --> 00:02:50.424
+Notice what is missing: no training step, no formula with knobs.
+
+00:02:50.424 --> 00:02:52.273
+The data itself is the model.
+
+00:02:52.273 --> 00:02:57.246
+This is a non-parametric method, unlike the parametric models from week three.
+
+00:02:57.246 --> 00:03:06.428
+As the lecturer said, nearest neighbour is a selection algorithm that picks one labeling of the world, using the training points and a distance.
+
+00:03:07.128 --> 00:03:09.657
+The football version from the lecture.
+
+00:03:09.657 --> 00:03:12.651
+Step one: collect previous games and results.
+
+00:03:12.651 --> 00:03:16.977
+Step two: find the previous game most similar to the target game.
+
+00:03:16.977 --> 00:03:18.773
+Step three: use its result.
+
+00:03:18.773 --> 00:03:24.430
+We describe each game by two numbers: the rank of the home team and of the away team.
+
+00:03:24.430 --> 00:03:26.160
+Rank one is the best team.
+
+00:03:26.860 --> 00:03:28.269
+The worked example.
+
+00:03:28.269 --> 00:03:32.052
+The new game has home rank four and away rank nine.
+
+00:03:32.052 --> 00:03:33.535
+Four training games.
+
+00:03:33.535 --> 00:03:37.614
+Game one: home rank one against away rank eight, a win.
+
+00:03:37.614 --> 00:03:40.433
+Game two: twelve against four, a loss.
+
+00:03:40.433 --> 00:03:43.251
+Game three: six against seven, a draw.
+
+00:03:43.251 --> 00:03:46.070
+Game four: two against fifteen, a win.
+
+00:03:46.070 --> 00:03:48.517
+Each game is a point on the plot.
+
+00:03:48.517 --> 00:03:51.484
+Which is closest to the orange new game?
+
+00:03:52.184 --> 00:03:56.037
+We measure straight-line distance, the Euclidean distance.
+
+00:03:56.037 --> 00:04:01.618
+To game one, one comma eight: the home ranks differ by three, the away ranks by one.
+
+00:04:01.618 --> 00:04:04.143
+Three squared plus one squared is ten.
+
+00:04:04.143 --> 00:04:08.528
+The distance is the square root of ten, about three point one six.
+
+00:04:09.228 --> 00:04:13.812
+Second game, twelve comma four: the differences are eight and five.
+
+00:04:13.812 --> 00:04:20.311
+Sixty-four plus twenty-five is eighty-nine, and the square root is about nine point four three.
+
+00:04:20.311 --> 00:04:21.132
+That is far.
+
+00:04:21.832 --> 00:04:25.943
+Third game, six comma seven: the differences are two and two.
+
+00:04:25.943 --> 00:04:31.672
+Four plus four is eight, and the square root of eight is about two point eight three.
+
+00:04:32.372 --> 00:04:36.841
+Fourth game, two comma fifteen: the differences are two and six.
+
+00:04:36.841 --> 00:04:42.428
+Four plus thirty-six is forty, and the square root is about six point three two.
+
+00:04:43.128 --> 00:04:48.502
+The smallest distance is two point eight three, to the third game, which ended in a draw.
+
+00:04:48.502 --> 00:04:50.978
+So one nearest neighbour predicts a draw.
+
+00:04:50.978 --> 00:04:52.488
+That is the whole method.
+
+00:04:53.188 --> 00:04:55.010
+One more fact from the slide.
+
+00:04:55.010 --> 00:05:01.228
+Sorted by distance: the draw, then a win at three point one six, then a win at six point three two.
+
+00:05:01.228 --> 00:05:05.311
+The single nearest neighbour says draw, but the next two say win.
+
+00:05:05.311 --> 00:05:09.268
+Hold on to that: it is why we will use more than one neighbour.
+
+00:05:09.968 --> 00:05:12.669
+The same method as code, from the lecture.
+
+00:05:12.669 --> 00:05:19.487
+The function takes the target, target x, and the training dataset, a list of pairs of features and labels.
+
+00:05:19.487 --> 00:05:24.633
+The function called distance is a placeholder that we will choose in this video.
+
+00:05:24.633 --> 00:05:26.048
+Let's go line by line.
+
+00:05:26.748 --> 00:05:28.699
+We start with nothing found.
+
+00:05:28.699 --> 00:05:36.780
+The label y is set to minus one, and the best distance so far, current dist, is a huge number, ten to the power ten.
+
+00:05:36.780 --> 00:05:38.940
+Any real distance will beat it.
+
+00:05:39.640 --> 00:05:42.067
+Then we loop over every training example.
+
+00:05:42.067 --> 00:05:44.316
+We compute its distance to the target.
+
+00:05:44.316 --> 00:05:51.064
+If that distance is smaller than the best so far, we remember both the new best distance and that example's label.
+
+00:05:51.764 --> 00:05:57.563
+At the end we return the label of the closest example: one pass over the data, no sorting.
+
+00:05:57.563 --> 00:06:01.944
+Remember: for every prediction we look at all the training examples.
+
+00:06:01.944 --> 00:06:03.812
+That matters for speed later.
+
+00:06:04.512 --> 00:06:05.897
+Here is a quick check.
+
+00:06:05.897 --> 00:06:12.636
+Three training patients: temperature thirty-six healthy, thirty-seven point five healthy, thirty-nine sick.
+
+00:06:12.636 --> 00:06:15.344
+A new patient has temperature thirty-eight.
+
+00:06:15.344 --> 00:06:17.863
+What does one nearest neighbour predict?
+
+00:06:17.863 --> 00:06:20.256
+Pause the video if you need more time.
+
+00:06:25.256 --> 00:06:32.333
+Distances: to thirty-six it is two, to thirty-seven point five it is zero point five, to thirty-nine it is one.
+
+00:06:32.333 --> 00:06:36.158
+The smallest is zero point five, a healthy patient: healthy.
+
+00:06:36.158 --> 00:06:43.808
+Note that the sick thirty-nine patient is not the closest, even though a threshold at thirty-eight would have said sick.
+
+00:06:44.508 --> 00:06:52.419
+We have a method, but it hides what the lecture calls the elephant in the room: how do we define the distance between two pieces of data?
+
+00:06:52.419 --> 00:06:56.461
+A good distance is low for similar things and high for different ones.
+
+00:06:56.461 --> 00:06:58.309
+But is there one right distance?
+
+00:06:58.309 --> 00:06:59.868
+Look at two football games.
+
+00:07:00.568 --> 00:07:02.394
+Meet Bob, a football coach.
+
+00:07:02.394 --> 00:07:07.332
+He wants his team to win, and believes the result depends on the defence.
+
+00:07:07.332 --> 00:07:12.066
+For Bob, two games are close when the defensive positions are similar.
+
+00:07:12.066 --> 00:07:15.448
+Games A and B have the same defensive line: close.
+
+00:07:16.148 --> 00:07:17.489
+Now Harry, a hooligan.
+
+00:07:17.489 --> 00:07:23.887
+He wants to run onto the pitch and get on television, and believes that depends on where he can break in.
+
+00:07:23.887 --> 00:07:28.275
+In game A he would enter at the bottom left, in game B at the top right.
+
+00:07:28.275 --> 00:07:30.956
+For Harry, the same two games are far apart.
+
+00:07:31.656 --> 00:07:33.296
+Would Bob and Harry agree?
+
+00:07:33.296 --> 00:07:33.486
+No.
+
+00:07:33.486 --> 00:07:36.766
+The right distance depends on the task and the data.
+
+00:07:36.766 --> 00:07:39.037
+There is no single correct distance.
+
+00:07:39.037 --> 00:07:48.816
+Choosing it is part of designing the method and, as the lecturer said, these choices fix the hypothesis class: they are not part of the automatic learning.
+
+00:07:49.516 --> 00:07:52.271
+The lecture's core idea has two steps.
+
+00:07:52.271 --> 00:07:55.897
+First, represent each item by a vector of numbers.
+
+00:07:55.897 --> 00:07:59.957
+Then measure the geometric distance between the vectors.
+
+00:07:59.957 --> 00:08:02.422
+Take two items, game A and game B.
+
+00:08:02.422 --> 00:08:06.700
+They could be anything: games, patients, photos, documents.
+
+00:08:07.400 --> 00:08:12.548
+We define a function, called F, that extracts a representation from each item.
+
+00:08:12.548 --> 00:08:15.188
+Think of F as a form with several boxes.
+
+00:08:15.188 --> 00:08:18.488
+A doctor measures a patient and fills the form in.
+
+00:08:19.188 --> 00:08:23.011
+What comes out is a feature vector, a short list of numbers.
+
+00:08:23.011 --> 00:08:26.515
+For our football games, F just reads off the two ranks.
+
+00:08:26.515 --> 00:08:30.784
+Game A becomes four comma nine, and game B becomes six comma seven.
+
+00:08:30.784 --> 00:08:33.588
+Each number in the list is called a feature.
+
+00:08:34.288 --> 00:08:38.525
+Now we can apply a geometric distance, called D, to the two vectors.
+
+00:08:38.525 --> 00:08:46.624
+This is the ordinary distance between two points, and for these two it gives two point eight three, the number we computed before.
+
+00:08:47.324 --> 00:08:53.514
+In one line: the distance between two items is D applied to F of the first and F of the second.
+
+00:08:53.514 --> 00:08:57.619
+Two choices are ours: the representation F, and the distance D.
+
+00:08:57.619 --> 00:09:03.092
+The first is the subject of this chapter, and the second is the subject of the next.
+
+00:09:03.792 --> 00:09:05.735
+A real example from the lecture.
+
+00:09:05.735 --> 00:09:09.561
+Each word has been turned into a vector, shown here on a plane.
+
+00:09:09.561 --> 00:09:14.055
+Kitchen words sit together, power tools together, lighting words together.
+
+00:09:14.055 --> 00:09:18.731
+Related words are close, so geometric distance reflects how related they are.
+
+00:09:18.731 --> 00:09:20.735
+Where do these vectors come from?
+
+00:09:20.735 --> 00:09:24.864
+Later in the course, when representations are learned automatically.
+
+00:09:25.564 --> 00:09:28.099
+How do we represent the world as numbers?
+
+00:09:28.099 --> 00:09:34.405
+The lecture calls this the mammoth in the room: a deep question that depends on the task and the data.
+
+00:09:34.405 --> 00:09:37.930
+A good representation selects the most relevant features.
+
+00:09:37.930 --> 00:09:41.763
+This week we choose them by hand, an art that needs intuition.
+
+00:09:41.763 --> 00:09:44.236
+Later, a neural network will learn them.
+
+00:09:44.936 --> 00:09:47.164
+Let's practise choosing features.
+
+00:09:47.164 --> 00:09:50.539
+Objective one: classify the country a phone is in.
+
+00:09:50.539 --> 00:09:54.994
+The natural features are the GPS longitude, latitude and altitude.
+
+00:09:54.994 --> 00:09:57.897
+Objective two: tell a banana from an apple.
+
+00:09:57.897 --> 00:10:00.800
+Good features are the colour and the shape.
+
+00:10:01.500 --> 00:10:04.760
+Objective three: will a client pay back a loan?
+
+00:10:04.760 --> 00:10:07.813
+Features: credit history and payment delays.
+
+00:10:07.813 --> 00:10:11.490
+Objective four: which candidate will win an election?
+
+00:10:11.490 --> 00:10:16.693
+Features: previous polls and how fast the candidate's popularity is rising.
+
+00:10:16.693 --> 00:10:20.508
+In each case ask: what would a sensible person look at?
+
+00:10:21.208 --> 00:10:21.403
+A short, important warning.
+
+00:10:21.403 --> 00:10:22.015
+For loans, the features should be credit rating and payment history, not skin colour.
+
+00:10:22.015 --> 00:10:22.801
+A feature can look useful in past data simply because of past discrimination, and your model would repeat it.
+
+00:10:22.801 --> 00:10:23.248
+Accuracy on the past is not the same as doing the right thing.
+
+00:10:23.948 --> 00:10:33.107
+A real research table with hand-designed features per country: number of users, photos, countries visited, an entropy, and the country's size.
+
+00:10:33.107 --> 00:10:40.460
+Look at the scales: one column in the tens of thousands, another around zero point five, the area in the millions.
+
+00:10:40.460 --> 00:10:42.524
+This problem leads to rescaling.
+
+00:10:43.224 --> 00:10:44.021
+Why rescale?
+
+00:10:44.021 --> 00:10:48.600
+Two patients described by temperature in degrees and weight in grams.
+
+00:10:48.600 --> 00:10:52.384
+Patient A: thirty-six degrees and seventy thousand grams.
+
+00:10:52.384 --> 00:10:57.097
+Patient B: thirty-nine degrees and seventy thousand five hundred grams.
+
+00:10:57.097 --> 00:11:00.216
+The temperature differs by three, a real fever.
+
+00:11:00.216 --> 00:11:03.535
+The weight differs by five hundred grams, nothing.
+
+00:11:03.535 --> 00:11:10.106
+But the distance is the square root of three squared plus five hundred squared, about five hundred.
+
+00:11:10.106 --> 00:11:11.832
+The grams drown the fever.
+
+00:11:12.532 --> 00:11:16.028
+The fix: rescale each feature to a comparable range.
+
+00:11:16.028 --> 00:11:21.271
+Min-max scaling: subtract the smallest possible value and divide by the range.
+
+00:11:21.271 --> 00:11:27.455
+Temperature runs from thirty-five to forty-one, so the gap of three becomes zero point five.
+
+00:11:27.455 --> 00:11:33.505
+Weight runs from fifty to a hundred kilograms, so half a kilo becomes zero point zero one.
+
+00:11:33.505 --> 00:11:34.984
+Now the fever decides.
+
+00:11:34.984 --> 00:11:41.236
+Important for the exam: normalise features so a feature with large numbers does not dominate.
+
+00:11:41.936 --> 00:11:50.712
+In one sentence: rescale features to comparable ranges, so that a feature with huge numbers, like square kilometres, does not dominate.
+
+00:11:50.712 --> 00:11:55.783
+Another common choice: subtract the mean and divide by the standard deviation.
+
+00:11:55.783 --> 00:11:58.448
+Either way, it comes before any distance.
+
+00:11:59.148 --> 00:12:01.513
+The second choice: the distance D.
+
+00:12:01.513 --> 00:12:05.130
+Take P1 at one comma one and P2 at four comma three.
+
+00:12:05.130 --> 00:12:09.581
+The straight line between them is the Euclidean distance, L two.
+
+00:12:09.581 --> 00:12:12.642
+Analogy: a bird flying between two rooftops.
+
+00:12:12.642 --> 00:12:20.988
+The flight is the square root of three squared plus two squared, the square root of thirteen, about three point six one.
+
+00:12:21.688 --> 00:12:25.111
+The second option is the Manhattan distance, L one.
+
+00:12:25.111 --> 00:12:32.025
+A taxi in a city of square blocks must drive along the streets: three blocks across and two up is five.
+
+00:12:32.025 --> 00:12:34.240
+You add the gaps along each axis.
+
+00:12:34.940 --> 00:12:40.421
+The third option, L infinity, looks only at the single biggest gap, here three.
+
+00:12:40.421 --> 00:12:43.820
+Analogy: a team is as slow as its slowest member.
+
+00:12:43.820 --> 00:12:47.636
+It reacts strongly when just one coordinate is far off.
+
+00:12:48.336 --> 00:12:50.800
+The fourth option is the cosine distance.
+
+00:12:50.800 --> 00:12:56.869
+It ignores how far the points are from the origin and compares only the directions of the two arrows.
+
+00:12:56.869 --> 00:13:04.080
+Analogy: two people pointing at the same star from different places agree on the direction, even if one stands far away.
+
+00:13:04.780 --> 00:13:06.723
+The formulas, one at a time.
+
+00:13:06.723 --> 00:13:11.371
+The vectors are f one and f two, and s runs over their coordinates.
+
+00:13:11.371 --> 00:13:16.852
+L two, Euclidean: square the gap in each coordinate, add, take the square root.
+
+00:13:16.852 --> 00:13:21.916
+Important for the exam: know all five distances and compute them by hand.
+
+00:13:22.616 --> 00:13:30.392
+L one, the Manhattan distance: take the absolute value of each gap, which means drop the minus sign, and add them up.
+
+00:13:31.092 --> 00:13:37.009
+L zero: for each coordinate, count one if the two numbers are different and zero if they are the same.
+
+00:13:37.009 --> 00:13:41.940
+So it simply counts how many coordinates differ, whatever the size of the difference.
+
+00:13:42.640 --> 00:13:46.987
+L infinity: take the largest absolute gap over all coordinates.
+
+00:13:46.987 --> 00:13:49.264
+Only the worst coordinate counts.
+
+00:13:49.964 --> 00:13:51.426
+And the cosine distance.
+
+00:13:51.426 --> 00:13:57.642
+We divide each vector by its length, written with double bars, so each becomes an arrow of length one.
+
+00:13:57.642 --> 00:14:02.517
+Their dot product is the cosine of the angle between them; subtract it from one.
+
+00:14:02.517 --> 00:14:07.940
+Same direction gives zero, and the further apart the directions, the bigger the distance.
+
+00:14:08.640 --> 00:14:12.256
+The lecture's figure calls this the Minkowski family.
+
+00:14:12.256 --> 00:14:20.511
+It is not a formula on the slide, but worth knowing: raise each absolute gap to the power p, add, and take the p-th root.
+
+00:14:20.511 --> 00:14:28.971
+With p equal to one you get Manhattan, with two Euclidean, and as p grows towards infinity the largest gap wins: L infinity.
+
+00:14:28.971 --> 00:14:32.928
+L zero is not a true norm, and cosine is a different idea.
+
+00:14:33.628 --> 00:14:36.196
+Now the lecture's worked example.
+
+00:14:36.196 --> 00:14:44.212
+Take two vectors with three numbers each: f one equals one, two, three, and f two equals two, two, one.
+
+00:14:44.212 --> 00:14:49.504
+The absolute gaps, coordinate by coordinate, are one, zero, and two.
+
+00:14:49.504 --> 00:14:52.228
+We will compute all five distances.
+
+00:14:52.928 --> 00:14:53.376
+L two.
+
+00:14:53.376 --> 00:14:56.366
+The squared gaps are one, zero and four.
+
+00:14:56.366 --> 00:15:02.120
+They add up to five, and the square root of five is about two point two four.
+
+00:15:02.820 --> 00:15:06.636
+L one: one plus zero plus two, which is three.
+
+00:15:07.336 --> 00:15:13.153
+L zero: the first coordinates differ, the second are equal, the third differ.
+
+00:15:13.153 --> 00:15:16.552
+So two coordinates differ, and L zero is two.
+
+00:15:17.252 --> 00:15:22.124
+L infinity: the biggest of one, zero and two, which is two.
+
+00:15:22.824 --> 00:15:24.791
+Cosine needs two ingredients.
+
+00:15:24.791 --> 00:15:30.354
+The dot product: one times two, plus two times two, plus three times one, is nine.
+
+00:15:30.354 --> 00:15:38.833
+The length of f one is the square root of one plus four plus nine, the square root of fourteen, about three point seven four.
+
+00:15:38.833 --> 00:15:44.328
+The length of f two is the square root of four plus four plus one: exactly three.
+
+00:15:45.028 --> 00:15:51.030
+So the cosine distance is one minus nine, divided by the square root of fourteen times three.
+
+00:15:51.030 --> 00:15:58.001
+That is one minus nine over eleven point two two, which is one minus zero point eight, about zero point two.
+
+00:15:58.001 --> 00:16:01.228
+The two arrows point in nearly the same direction.
+
+00:16:01.928 --> 00:16:03.094
+A second example.
+
+00:16:03.094 --> 00:16:09.470
+Take f three equal to two, four, six: exactly two times f one, same direction, twice as long.
+
+00:16:09.470 --> 00:16:17.011
+The dot product is twenty-eight; the lengths are the square root of fourteen and the square root of fifty-six.
+
+00:16:17.011 --> 00:16:21.811
+Twenty-eight over the square root of seven hundred eighty-four is one.
+
+00:16:21.811 --> 00:16:23.936
+So the cosine distance is zero.
+
+00:16:24.636 --> 00:16:32.309
+But the Euclidean distance between them is the length of f one: the square root of fourteen, about three point seven four.
+
+00:16:32.309 --> 00:16:35.077
+Cosine says identical, L two says far apart.
+
+00:16:35.077 --> 00:16:44.700
+Use cosine when only direction matters, as with word counts: a long and a short document on the same topic have the same direction but different lengths.
+
+00:16:45.400 --> 00:16:46.580
+How do you choose?
+
+00:16:46.580 --> 00:16:50.449
+There is no universal answer, but there are rules of thumb.
+
+00:16:50.449 --> 00:16:51.826
+L two is the default.
+
+00:16:51.826 --> 00:16:56.284
+L one adds gaps linearly, so one huge gap does not dominate as much.
+
+00:16:56.284 --> 00:17:01.792
+L infinity looks only at the worst coordinate, so one measurement error can ruin it.
+
+00:17:02.492 --> 00:17:11.819
+L zero is almost never useful for continuous data: a new point differs from every training point in every coordinate, so it is equally far from all.
+
+00:17:11.819 --> 00:17:16.231
+Cosine is the choice when only direction matters, as with word counts.
+
+00:17:16.231 --> 00:17:19.508
+L zero is not a true norm, but the lecture lists it.
+
+00:17:20.208 --> 00:17:21.360
+Pause and think.
+
+00:17:21.360 --> 00:17:25.752
+The vector f is zero, three, four, and g is zero, six, eight.
+
+00:17:25.752 --> 00:17:32.232
+Which statement is true about the cosine distance and the Euclidean distance between them?
+
+00:17:32.232 --> 00:17:34.968
+Pause the video if you need more time.
+
+00:17:39.968 --> 00:17:45.035
+Look at g: it is exactly two times f, so the cosine distance is zero.
+
+00:17:45.035 --> 00:17:51.717
+The Euclidean distance is the length of the difference, the vector zero, three, four: five.
+
+00:17:51.717 --> 00:17:55.242
+The answer is A: cosine zero, L two equals five.
+
+00:17:55.242 --> 00:17:58.400
+The same pattern as f three in the lecture.
+
+00:17:59.100 --> 00:18:02.987
+The whole one nearest neighbour algorithm, as on the slide.
+
+00:18:02.987 --> 00:18:05.885
+Step one: extract features and rescale them.
+
+00:18:05.885 --> 00:18:09.838
+Step two: collect the training pairs of features and labels.
+
+00:18:09.838 --> 00:18:17.414
+Step three: for a new example, compute the distance to every training example and predict the label of the nearest.
+
+00:18:17.414 --> 00:18:22.091
+The slide says to sort, but a single minimum is enough, as in the code.
+
+00:18:22.091 --> 00:18:24.924
+Our choices: features, rescaling, distance.
+
+00:18:25.624 --> 00:18:27.326
+The lecture's illustration.
+
+00:18:27.326 --> 00:18:31.991
+The task: from the GPS coordinates of a phone, say which country it is in.
+
+00:18:31.991 --> 00:18:34.513
+The features are longitude and latitude.
+
+00:18:34.513 --> 00:18:43.024
+The blue squares are training phones with country labels; notice how many lie over Canada and the United States, and how few elsewhere.
+
+00:18:43.724 --> 00:18:46.111
+Now a new phone appears, near the border.
+
+00:18:46.111 --> 00:18:50.476
+We find the nearest training phone, which is circled in the zoomed picture.
+
+00:18:50.476 --> 00:18:55.482
+It lies just south of the border, so one nearest neighbour predicts the United States.
+
+00:18:55.482 --> 00:18:56.588
+Here that is right.
+
+00:18:57.288 --> 00:18:59.595
+But one nearest neighbour is fragile.
+
+00:18:59.595 --> 00:19:05.144
+Suppose one training phone has a wrong label: it sits in the USA, but is labelled Canada.
+
+00:19:05.144 --> 00:19:08.324
+This is our own redrawing of the lecture's example.
+
+00:19:08.324 --> 00:19:16.056
+The dashed line is the border, the wrong-label phone has the yellow ring, and the new phone, the orange ring, is in the USA.
+
+00:19:16.756 --> 00:19:21.031
+With K equal to one, we copy the label of the single nearest phone.
+
+00:19:21.031 --> 00:19:24.348
+That is the wrong-label phone, so we predict Canada.
+
+00:19:24.348 --> 00:19:27.028
+Wrong, and all because of one noisy label.
+
+00:19:27.728 --> 00:19:30.341
+So ask more neighbours and let them vote.
+
+00:19:30.341 --> 00:19:38.052
+With K equal to three, the three nearest are the wrong-label phone, which says Canada, and two genuine phones in the USA.
+
+00:19:38.052 --> 00:19:40.282
+The vote is two to one for the USA.
+
+00:19:40.282 --> 00:19:42.704
+Correct: the vote fixed the bad label.
+
+00:19:43.404 --> 00:19:50.435
+But with K equal to five, the circle also reaches two phones north of the border: Canada three, US two.
+
+00:19:50.435 --> 00:19:51.254
+Wrong again.
+
+00:19:51.254 --> 00:19:58.353
+So a larger K is not always better; it depends on the density of the data and how many labels are wrong.
+
+00:19:58.353 --> 00:20:02.244
+This is the example on slides thirty-five and thirty-six.
+
+00:20:02.944 --> 00:20:03.632
+The method.
+
+00:20:03.632 --> 00:20:07.950
+Compute the distance to all training examples and take the K nearest.
+
+00:20:07.950 --> 00:20:10.640
+Classification: predict the majority label.
+
+00:20:10.640 --> 00:20:16.334
+Regression, where the label is a number such as goals: predict the average of the K labels.
+
+00:20:16.334 --> 00:20:23.092
+A hyper-parameter is a setting we choose, not one the method learns; here there are two: K and the distance.
+
+00:20:23.092 --> 00:20:27.472
+We use plain majority, though one could weight closer neighbours more.
+
+00:20:28.172 --> 00:20:28.927
+In symbols.
+
+00:20:28.927 --> 00:20:34.557
+Call N sub K of x the set of the K training examples nearest to the new example x.
+
+00:20:34.557 --> 00:20:39.020
+The letter j is just an index that numbers the training examples.
+
+00:20:39.720 --> 00:20:46.911
+For classification, the prediction, written y hat, is the mode of the neighbours' labels: the most common one.
+
+00:20:46.911 --> 00:20:52.272
+For example, three neighbours with labels win, draw, win give a prediction of win.
+
+00:20:52.972 --> 00:20:58.663
+For regression, the prediction is the average: add up the K labels and divide by K.
+
+00:20:58.663 --> 00:21:04.492
+If the three neighbours scored two, three and one goals, the prediction is two goals.
+
+00:21:05.192 --> 00:21:06.943
+Back to the football game.
+
+00:21:06.943 --> 00:21:15.362
+The three nearest games were a draw at two point eight three, a win at three point one six, and a win at six point three two.
+
+00:21:15.362 --> 00:21:21.423
+With K equal to one we predict a draw; with K equal to three, draw one and win two, a win.
+
+00:21:21.423 --> 00:21:23.376
+The two values of K disagree.
+
+00:21:23.376 --> 00:21:27.080
+We need a principled way to choose K: the next chapter.
+
+00:21:27.780 --> 00:21:32.584
+A worked example from Recitation two, showing that the distance matters.
+
+00:21:32.584 --> 00:21:44.660
+Four training points: x one at minus one comma zero and x two at three comma three, class A in cyan; x three at minus three comma two and x four at five comma zero, class B in pink.
+
+00:21:44.660 --> 00:21:51.732
+Classify the new point at the origin with K equal to three, first with Euclidean, then Manhattan distance.
+
+00:21:52.432 --> 00:21:53.728
+Euclidean first.
+
+00:21:53.728 --> 00:21:54.863
+To x one: one.
+
+00:21:54.863 --> 00:22:01.507
+To x two: three squared plus three squared is eighteen, about four point two four.
+
+00:22:01.507 --> 00:22:08.151
+To x three: three squared plus two squared is thirteen, about three point six one.
+
+00:22:08.151 --> 00:22:10.096
+To x four: exactly five.
+
+00:22:10.796 --> 00:22:17.003
+Sorted: x one at one, x three at three point six one, x two at four point two four.
+
+00:22:17.003 --> 00:22:21.041
+Those are the three nearest, inside the orange circle.
+
+00:22:21.041 --> 00:22:22.686
+Their labels: A, B, A.
+
+00:22:22.686 --> 00:22:26.948
+Two votes for A, one for B, so the prediction is class A.
+
+00:22:27.648 --> 00:22:31.570
+Now Manhattan, adding the absolute gaps.
+
+00:22:31.570 --> 00:22:35.003
+X one: one plus zero, which is one.
+
+00:22:35.003 --> 00:22:37.846
+X two: three plus three, six.
+
+00:22:37.846 --> 00:22:40.788
+X three: three plus two, five.
+
+00:22:40.788 --> 00:22:43.632
+X four: five plus zero, five.
+
+00:22:44.332 --> 00:22:50.850
+The three nearest are now x one at one, and x three and x four, both tied at five.
+
+00:22:50.850 --> 00:22:52.599
+X two, at six, is out.
+
+00:22:52.599 --> 00:22:56.971
+The Manhattan neighbourhood is a diamond, not a circle.
+
+00:22:56.971 --> 00:22:58.243
+Labels: A, B, B.
+
+00:22:58.243 --> 00:23:01.900
+Two votes for B, so the prediction is class B.
+
+00:23:02.600 --> 00:23:08.021
+So the same data and the same K gave class A with Euclidean and class B with Manhattan.
+
+00:23:08.021 --> 00:23:14.064
+The prediction changes with the distance, which is why the distance is a hyper-parameter, like K.
+
+00:23:14.064 --> 00:23:21.541
+One detail: x three and x four tied at distance five, but both were inside the three nearest, so the tie did not matter.
+
+00:23:21.541 --> 00:23:24.656
+A tie at the last place needs a tie-breaking rule.
+
+00:23:25.356 --> 00:23:26.063
+Your turn.
+
+00:23:26.063 --> 00:23:32.077
+Training points on a line: one and two are class A, three, four and five are class B.
+
+00:23:32.077 --> 00:23:34.553
+A new point sits at two point four.
+
+00:23:34.553 --> 00:23:37.596
+What does three nearest neighbours predict?
+
+00:23:37.596 --> 00:23:40.284
+Pause the video if you need more time.
+
+00:23:45.284 --> 00:23:54.173
+Distances: to two, zero point four; to three, zero point six; to one, one point four; to four, one point six.
+
+00:23:54.173 --> 00:23:59.963
+The three nearest are two, three and one, with labels A, B, A: class A.
+
+00:23:59.963 --> 00:24:09.668
+If the new point were at two point six, the three nearest would be three, two and four, and the answer would flip to B.
+
+00:24:10.368 --> 00:24:11.665
+How do we choose K?
+
+00:24:11.665 --> 00:24:12.484
+A trade-off.
+
+00:24:12.484 --> 00:24:20.674
+Asking one friend for advice is quick, but if he is having a bad day, you get bad advice: a small K, sensitive to noise.
+
+00:24:20.674 --> 00:24:28.045
+Asking a hundred people smooths that out, but they may know nothing about you: a large K needs lots of data.
+
+00:24:28.045 --> 00:24:34.870
+Ask everyone in the country and you always get the same answer: K equal to N, the most common label.
+
+00:24:34.870 --> 00:24:37.464
+For two classes, an odd K avoids ties.
+
+00:24:38.164 --> 00:24:39.023
+A simulation.
+
+00:24:39.023 --> 00:24:45.167
+Two classes in the plane, pink with forty-five points and cyan with thirty-five, overlapping.
+
+00:24:45.167 --> 00:24:48.668
+The shading shows what kNN predicts at each location.
+
+00:24:48.668 --> 00:24:59.040
+With K equal to one the training error is zero, since each point is its own nearest neighbour, but the boundary is jagged, with islands around single points.
+
+00:24:59.040 --> 00:25:03.268
+It follows the noise: a flexible model, low bias, high variance.
+
+00:25:03.968 --> 00:25:07.044
+With K equal to fifteen, the boundary is smooth.
+
+00:25:07.044 --> 00:25:10.377
+A single odd point no longer carries its own island.
+
+00:25:10.377 --> 00:25:15.248
+The training error is higher than before, but the model is much more stable.
+
+00:25:15.948 --> 00:25:23.715
+With K equal to eighty, all the training points, the prediction is the same everywhere: the majority class, pink.
+
+00:25:23.715 --> 00:25:28.114
+Training error is thirty-five out of eighty, forty-four percent.
+
+00:25:28.114 --> 00:25:30.795
+A rigid model: high bias, low variance.
+
+00:25:30.795 --> 00:25:37.668
+This is the picture from Recitation two, slide seventeen, with K equal to one, four and two hundred.
+
+00:25:38.368 --> 00:25:39.610
+How do we pick K?
+
+00:25:39.610 --> 00:25:41.217
+Not by training error.
+
+00:25:41.217 --> 00:25:48.010
+The cyan curve, the training error, is zero at K equal to one and only gets worse as K grows.
+
+00:25:48.010 --> 00:25:51.808
+Choosing by it, we would always pick K equal to one.
+
+00:25:52.508 --> 00:26:00.074
+Now add the validation error, the orange curve: the error on a separate set of examples that were not used for the lookup.
+
+00:26:00.074 --> 00:26:08.756
+It starts high at K equal to one, falls as K grows, stays low for a long stretch, and then shoots up to fifty percent when K gets too large.
+
+00:26:09.456 --> 00:26:13.043
+The best K is where the validation error is lowest.
+
+00:26:13.043 --> 00:26:17.403
+Too small: overfitting, perfect on training, poor on new data.
+
+00:26:17.403 --> 00:26:19.091
+Too large: underfitting.
+
+00:26:19.091 --> 00:26:25.632
+Important for the exam: a bigger K means higher bias and lower variance, so less overfitting.
+
+00:26:25.632 --> 00:26:29.781
+For a decision tree, a bigger depth means MORE overfitting.
+
+00:26:29.781 --> 00:26:33.720
+The direction is opposite, and the lecturer asked exactly this.
+
+00:26:34.420 --> 00:26:37.732
+In week one language: each value of K is a prophet.
+
+00:26:37.732 --> 00:26:43.447
+We try each, measure the validation error, and pick the best: ERM on the validation set.
+
+00:26:43.447 --> 00:26:50.331
+The same rule applies to the distance and the features: compare on validation, never tune on the test set.
+
+00:26:50.331 --> 00:26:54.292
+Use the test set once, at the end, to estimate the true risk.
+
+00:26:54.992 --> 00:26:56.131
+Pause and think.
+
+00:26:56.131 --> 00:27:00.119
+You train kNN with K equal to one, five and twenty-five.
+
+00:27:00.119 --> 00:27:03.893
+Training errors are zero, eight and fourteen percent.
+
+00:27:03.893 --> 00:27:07.952
+Validation errors are twenty, twelve and fifteen percent.
+
+00:27:07.952 --> 00:27:09.518
+Which K do you choose?
+
+00:27:09.518 --> 00:27:12.224
+Pause the video if you need more time.
+
+00:27:17.224 --> 00:27:21.687
+Choose K equal to five, the lowest validation error, twelve percent.
+
+00:27:21.687 --> 00:27:30.221
+K equal to one has the lowest training error, zero, but that is exactly what overfitting looks like: twenty percent on validation.
+
+00:27:30.221 --> 00:27:35.800
+Training error is always best at K equal to one, so it can never be used to choose K.
+
+00:27:36.500 --> 00:27:37.316
+Next, speed.
+
+00:27:37.316 --> 00:27:38.404
+kNN can be slow.
+
+00:27:38.404 --> 00:27:41.463
+There is no training: we just store the data.
+
+00:27:41.463 --> 00:27:49.758
+But every prediction computes the distance to every training example: with m examples of n features, m times n operations.
+
+00:27:49.758 --> 00:27:59.413
+Picking the K smallest costs only about m more, with QuickSelect, so the total is order m times n, O of N per query in the lecture's notation.
+
+00:27:59.413 --> 00:28:04.580
+With a billion training examples, every prediction touches a billion points.
+
+00:28:05.280 --> 00:28:10.824
+On the plus side, kNN is easy to explain: you can show the neighbours that decided.
+
+00:28:10.824 --> 00:28:17.970
+On the minus side, in very many dimensions almost all points are equally far, so nearest loses its meaning.
+
+00:28:17.970 --> 00:28:24.048
+A common variation is weighted kNN: closer neighbours count more, or features are weighted.
+
+00:28:24.748 --> 00:28:30.986
+To cope with speed, the lecture points to FAISS, a very fast library for nearest-neighbour search.
+
+00:28:30.986 --> 00:28:32.577
+Here is the slide's code.
+
+00:28:32.577 --> 00:28:40.852
+A note from the lecture: the code was not covered in class, so treat it as an example of the interface, not something to memorise.
+
+00:28:41.552 --> 00:28:49.227
+First the data: one hundred training points with five features each, random labels zero or one, and k equal to three.
+
+00:28:49.227 --> 00:28:52.442
+FAISS needs the numbers as thirty-two-bit floats.
+
+00:28:52.442 --> 00:28:56.050
+The data is random, so the predictions are meaningless.
+
+00:28:56.050 --> 00:28:58.280
+We only want to see the interface.
+
+00:28:58.980 --> 00:29:00.447
+Next, build an index.
+
+00:29:00.447 --> 00:29:04.358
+IndexFlatL2 means an exact search using the L2 distance.
+
+00:29:04.358 --> 00:29:06.803
+Then add the training points to it.
+
+00:29:06.803 --> 00:29:10.644
+This is the training step, and it only stores the data.
+
+00:29:11.344 --> 00:29:12.411
+Finally, search.
+
+00:29:12.411 --> 00:29:19.684
+For each of ten test points it returns the indices of its three nearest training points, and their distances.
+
+00:29:19.684 --> 00:29:25.421
+Then bincount counts each label and argmax picks the most frequent: the majority vote.
+
+00:29:25.421 --> 00:29:33.227
+One detail the slide omits: this flat index is still an exact scan of all points, heavily optimised, and GPU-capable.
+
+00:29:33.227 --> 00:29:36.363
+FAISS also has much faster approximate indexes.
+
+00:29:36.363 --> 00:29:39.232
+The distances it returns are squared L two.
+
+00:29:39.932 --> 00:29:42.019
+The kNN part of Exercise two.
+
+00:29:42.019 --> 00:29:50.508
+About thirty thousand US cities, with longitude and latitude as features and the state, about fifty classes, as label.
+
+00:29:50.508 --> 00:29:59.214
+In task five point one you implement kNN as we saw: all distances, sort, first k, count classes, predict the most common.
+
+00:29:59.214 --> 00:30:02.524
+It must support L one and L two and use faiss.
+
+00:30:02.524 --> 00:30:08.999
+Run five values of k with two distances and report a five by two table of test accuracies.
+
+00:30:08.999 --> 00:30:13.676
+Save all ten models: later you choose by validation, not by test.
+
+00:30:14.376 --> 00:30:16.785
+The questions follow our chapters.
+
+00:30:16.785 --> 00:30:19.265
+Question one: the trend as k grows.
+
+00:30:19.265 --> 00:30:22.453
+A tiny k follows noise, a huge k oversmooths.
+
+00:30:22.453 --> 00:30:33.151
+With thirty thousand cities and fifty states, a state has about six hundred cities on average, so k equal to three thousand reaches across many states.
+
+00:30:33.151 --> 00:30:36.552
+Question two: plot decision regions and compare.
+
+00:30:36.552 --> 00:30:41.228
+A small k gives jagged, patchy regions; the best k, smoother ones.
+
+00:30:41.228 --> 00:30:43.920
+For L one versus L two, remember this.
+
+00:30:44.620 --> 00:30:48.627
+Look at the set of points at distance exactly one from the centre.
+
+00:30:48.627 --> 00:30:51.724
+For L one, the Manhattan distance, it is a diamond.
+
+00:30:52.424 --> 00:30:56.096
+For L two, the Euclidean distance, it is a circle.
+
+00:30:56.796 --> 00:31:03.281
+kNN gathers neighbours in these shapes, so the neighbour sets differ, and so do the decision borders.
+
+00:31:03.281 --> 00:31:06.684
+L one tends to give borders that lean along the axes.
+
+00:31:06.684 --> 00:31:11.051
+In this exercise, explain every plot and every number in the report.
+
+00:31:11.051 --> 00:31:16.380
+The anomaly detection part, which also uses kNN distances, comes in the next video.
+
+00:31:17.080 --> 00:31:20.446
+The lecturer's 2026 Moed A, question two, six points.
+
+00:31:20.446 --> 00:31:24.910
+Important for the exam: it is exactly what this video taught.
+
+00:31:24.910 --> 00:31:28.130
+A big dataset of N examples with d features.
+
+00:31:28.130 --> 00:31:35.814
+Choose between a decision tree of maximum depth k and k nearest neighbours with parameter k, brute force.
+
+00:31:35.814 --> 00:31:38.082
+N and d are much larger than k.
+
+00:31:38.082 --> 00:31:40.131
+Part a: which trains faster?
+
+00:31:40.131 --> 00:31:42.327
+Part b: which predicts faster?
+
+00:31:42.327 --> 00:31:49.279
+Part c: if you increase k significantly, how does the risk of overfitting change in each model?
+
+00:31:49.279 --> 00:31:49.864
+Justify.
+
+00:31:50.564 --> 00:31:52.088
+Part a: training time.
+
+00:31:52.088 --> 00:31:56.035
+kNN trains faster: its training is only storing the data.
+
+00:31:56.035 --> 00:32:07.184
+A decision tree must build many nodes, and at each node it goes over all features of every example and computes the entropy, or accuracy, of each possible split.
+
+00:32:07.184 --> 00:32:08.708
+That is a lot of work.
+
+00:32:09.408 --> 00:32:12.526
+Part b: prediction time, the other way round.
+
+00:32:12.526 --> 00:32:20.494
+The tree is faster: a new example passes through at most k nodes, checking one feature against a threshold at each.
+
+00:32:20.494 --> 00:32:27.146
+kNN computes the distance to all N points, order N times d, then picks the k smallest and votes.
+
+00:32:27.146 --> 00:32:29.640
+That is much more than k operations.
+
+00:32:30.340 --> 00:32:31.647
+Part c is the trap.
+
+00:32:31.647 --> 00:32:36.258
+The same letter k means two things, pulling in opposite directions.
+
+00:32:36.258 --> 00:32:44.860
+In the tree, k is the depth: a deeper tree is far more expressive and fits the training set easily: high risk of overfitting.
+
+00:32:44.860 --> 00:32:51.329
+In kNN, k is the number of neighbours: more neighbours mean a smoother, less expressive model.
+
+00:32:51.329 --> 00:32:55.114
+Higher bias, lower variance: lower risk of overfitting.
+
+00:32:55.114 --> 00:32:58.348
+Two decisive sentences, and you get the points.
+
+00:32:59.048 --> 00:33:02.823
+Now an older exam, twenty nineteen Moed B, question nine.
+
+00:33:02.823 --> 00:33:06.994
+For a k nearest neighbours classifier, which statement is true?
+
+00:33:06.994 --> 00:33:16.332
+The variance increases when k increases; the training error increases when k increases; the bias increases when k increases; or none is true.
+
+00:33:16.332 --> 00:33:18.848
+Pause the video if you need more time.
+
+00:33:23.848 --> 00:33:27.405
+The answer is that the bias increases when k increases.
+
+00:33:27.405 --> 00:33:34.391
+A larger k averages over more neighbours, so the variance goes down and the bias goes up; option a is false.
+
+00:33:34.391 --> 00:33:43.251
+Option b is true on average, since k equal to one has zero training error, but not guaranteed at every step, so c is the cleanest answer.
+
+00:33:43.251 --> 00:33:46.744
+That is our answer; the official key is not available.
+
+00:33:47.444 --> 00:33:50.185
+Next, 2022 Moed A, question fourteen.
+
+00:33:50.185 --> 00:33:55.147
+A classifier reaches zero training loss but is not perfect on test.
+
+00:33:55.147 --> 00:33:58.554
+Claim one: kNN always gets zero training risk.
+
+00:33:58.554 --> 00:34:02.851
+False: with K above one, a training point can be outvoted.
+
+00:34:02.851 --> 00:34:05.443
+Claim two: only K equal to one can.
+
+00:34:05.443 --> 00:34:05.887
+False.
+
+00:34:05.887 --> 00:34:12.480
+Claim three: if every test point also appears in the training set, the test loss is zero.
+
+00:34:12.480 --> 00:34:16.479
+True: the prediction is a fixed function of the point.
+
+00:34:16.479 --> 00:34:21.590
+Claim four: going from K one to two always improves test performance.
+
+00:34:21.590 --> 00:34:22.035
+False.
+
+00:34:22.035 --> 00:34:23.516
+The answer is three.
+
+00:34:24.216 --> 00:34:26.745
+One more, 2022 Moed B, question ten.
+
+00:34:26.745 --> 00:34:30.467
+Twelve points in the plane, six plus and six circles.
+
+00:34:30.467 --> 00:34:33.628
+Euclidean kNN, ties broken in favour of plus.
+
+00:34:33.628 --> 00:34:38.545
+We want the twelve-fold cross-validation 0-1 loss with K equal to one.
+
+00:34:38.545 --> 00:34:43.462
+Twelve folds on twelve points means one point per fold: leave-one-out.
+
+00:34:43.462 --> 00:34:48.168
+Hide a point, predict it from the other eleven, count the mistakes.
+
+00:34:48.868 --> 00:34:55.068
+Look at the dashed lines: each point is connected to its nearest neighbours, all at distance one.
+
+00:34:55.068 --> 00:34:58.711
+Each point's nearest neighbours carry the opposite label.
+
+00:34:58.711 --> 00:35:02.801
+The top plus at zero, three has circles on both sides and below.
+
+00:35:02.801 --> 00:35:06.892
+The circle at three, zero has three pluses around it, and so on.
+
+00:35:07.592 --> 00:35:15.176
+So every hidden point is predicted wrongly: twelve mistakes out of twelve, cross-validation loss one point zero zero.
+
+00:35:15.176 --> 00:35:18.222
+The later parts ask which K minimises the loss.
+
+00:35:18.222 --> 00:35:28.788
+Our best answer is around five, with a loss near one half, but it depends on tie handling, which the exam does not state, so we trust only the K equal to one part.
+
+00:35:28.788 --> 00:35:32.936
+K equal to one is the WORST here, even with zero training error.
+
+00:35:33.636 --> 00:35:37.152
+Last exam question, 2024 Moed B, question four.
+
+00:35:37.152 --> 00:35:41.043
+Part one: does kNN have a parameter vector w in R d?
+
+00:35:41.043 --> 00:35:43.138
+False: it is non-parametric.
+
+00:35:43.138 --> 00:35:47.851
+Part two: its hyper-parameters are K and the distance function.
+
+00:35:47.851 --> 00:35:59.672
+Part three, from a picture: the three nearest points to the star are a plus, a circle and a plus, so plus; to flip it, change the label of one plus neighbour.
+
+00:35:59.672 --> 00:36:02.964
+Part four: increasing K reduces overfitting.
+
+00:36:03.664 --> 00:36:04.735
+Common mix-ups.
+
+00:36:04.735 --> 00:36:07.306
+There is no single correct distance.
+
+00:36:07.306 --> 00:36:11.235
+Forgetting to rescale lets a big-number feature decide.
+
+00:36:11.235 --> 00:36:14.663
+Cosine zero means same direction, not identical.
+
+00:36:14.663 --> 00:36:17.591
+L zero only counts differing coordinates.
+
+00:36:17.591 --> 00:36:22.805
+A bigger K is not always better: K equal to N gives one label everywhere.
+
+00:36:22.805 --> 00:36:27.733
+Small K overfits, but large tree depth overfits: opposite directions.
+
+00:36:27.733 --> 00:36:31.375
+Choose K by validation, not training or test error.
+
+00:36:31.375 --> 00:36:39.160
+kNN does not train and has no weight vector: prediction is slow, and K and the distance are hyper-parameters.
+
+00:36:39.860 --> 00:36:40.459
+Summary.
+
+00:36:40.459 --> 00:36:49.436
+Nearest neighbour copies the label of the most similar training example; kNN takes the K nearest and votes, or averages.
+
+00:36:49.436 --> 00:36:52.728
+There is no training: the data is the model.
+
+00:36:52.728 --> 00:37:00.059
+Items become rescaled feature vectors with a distance: L two, L one, L zero, L infinity or cosine.
+
+00:37:00.059 --> 00:37:07.316
+A small K follows noise; a large K is smooth and rigid; K equal to N predicts the majority label.
+
+00:37:07.316 --> 00:37:11.880
+Choose K and the distance on a validation set, and test once.
+
+00:37:11.880 --> 00:37:14.723
+Each prediction costs order N times d.
+
+00:37:14.723 --> 00:37:19.436
+Exams: kNN against trees, K and risk, cross-validation by hand.
+
+00:37:20.136 --> 00:37:22.308
+Before video five, from memory.
+
+00:37:22.308 --> 00:37:35.128
+One: the three steps of nearest neighbour, why there is no training, why features are rescaled, and the five distances for f one equals one, two, three and f two equals two, two, one.
+
+00:37:35.128 --> 00:37:43.115
+Two: why does K equal to one have zero training error yet can be a bad choice, and what does K equal to N predict?
+
+00:37:43.115 --> 00:37:50.191
+Three: compare kNN and a decision tree on training time, prediction time, and overfitting as k grows.
+
+00:37:50.191 --> 00:37:53.904
+Next video: retrieval, anomaly detection and K-means.
+

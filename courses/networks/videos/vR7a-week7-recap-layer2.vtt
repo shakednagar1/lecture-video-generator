@@ -1,0 +1,1361 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.790
+Welcome back.
+
+00:00:00.790 --> 00:00:05.468
+This is recitation seven, part A, the Layer two half of the week seven recap.
+
+00:00:05.468 --> 00:00:13.063
+Your instructor gave two versions of this recap, one on the twenty-third of November and a corrected one on the twenty-sixth.
+
+00:00:13.063 --> 00:00:19.929
+You should be able to answer both, so this video covers every shared-channel and error-detection problem of both.
+
+00:00:19.929 --> 00:00:25.944
+Keep a pen next to you: the new problems are solved step by step, and each one starts with a pause.
+
+00:00:26.944 --> 00:00:28.343
+Here is the situation.
+
+00:00:28.343 --> 00:00:33.874
+The first version is a list of small numerical problems: plug in numbers, get a number.
+
+00:00:33.874 --> 00:00:40.549
+The second version has more theory first, and then six symbolic questions, where the answer is a formula.
+
+00:00:40.549 --> 00:00:42.902
+A new professor may ask either style.
+
+00:00:42.902 --> 00:00:54.282
+Underneath, the skills are identical: find the vulnerable window, multiply the probabilities that everybody else stays silent, and compare transmission time with propagation time.
+
+00:00:54.282 --> 00:00:58.541
+Remember our running story: your laptop opens a web page over WiFi.
+
+00:00:58.541 --> 00:01:02.674
+Before your frame is even sent, it has to win the shared channel.
+
+00:01:02.674 --> 00:01:05.344
+These problems measure how well that goes.
+
+00:01:06.044 --> 00:01:06.940
+Where are we?
+
+00:01:06.940 --> 00:01:12.383
+Video five D was calculation practice for probability, ALOHA and CSMA slash CD.
+
+00:01:12.383 --> 00:01:17.550
+This video is the Layer two part of the week seven recap, in both versions.
+
+00:01:17.550 --> 00:01:20.651
+The next video, video six, is about switches.
+
+00:01:20.651 --> 00:01:34.293
+One promise: where a recap problem was already solved in detail in videos five A to five D, you get a short recap scene with the result and the key step, and a pointer to where the full solution is.
+
+00:01:34.293 --> 00:01:36.980
+Everything else is solved in full here.
+
+00:01:37.680 --> 00:01:38.776
+Here is the map.
+
+00:01:38.776 --> 00:02:00.289
+In the old version, the Layer two section is pages twelve to thirty-three: a definitions slide, sensors and cameras, binomial versus Poisson, a frame-length change, reliability over several slots, the eight microsecond CSMA example, a one point eight kilometre cable, six stations, one step of backoff, and parity.
+
+00:02:00.289 --> 00:02:19.747
+The new version, pages sixteen to forty-nine, has fuller definitions, derivations of the four ALOHA models, and six symbolic questions: mixed ALOHA, three frequency bands, a sensing rule, an alternating receiver, a cable design with eight kilometres, and the distribution of backoffs.
+
+00:02:19.747 --> 00:02:21.528
+Parity comes last in both.
+
+00:02:22.228 --> 00:02:29.548
+The numerical problems of the old version are dropped from the new one, except the eight microsecond example, which stays.
+
+00:02:30.248 --> 00:02:31.496
+What you need first.
+
+00:02:31.496 --> 00:02:34.492
+Bandwidth B is the link rate in bits per second.
+
+00:02:34.492 --> 00:02:38.423
+It is not the propagation speed, which is in metres per second.
+
+00:02:38.423 --> 00:02:44.789
+Transmission time is the frame length over the bandwidth, and propagation time is distance over speed.
+
+00:02:44.789 --> 00:02:51.030
+Throughput is data delivered per second, and goodput counts only useful data delivered successfully.
+
+00:02:51.030 --> 00:02:57.208
+Normalised goodput, written eta, is the useful transmission time divided by the total channel time.
+
+00:02:57.208 --> 00:03:03.137
+One unit trap: one byte is eight bits, so one megabyte per second is eight megabits per second.
+
+00:03:03.137 --> 00:03:10.376
+The old recap adds the definition of a collision domain, the stations that can interfere, versus a broadcast domain.
+
+00:03:11.076 --> 00:03:11.989
+Next, symbols.
+
+00:03:11.989 --> 00:03:17.858
+N is the number of stations, and p is the probability that a station attempts in its slot.
+
+00:03:17.858 --> 00:03:24.445
+Small g is the number of attempts per second, including retransmissions, and T is the frame duration.
+
+00:03:24.445 --> 00:03:29.075
+Capital G is g times T: the expected number of attempts per frame time.
+
+00:03:29.075 --> 00:03:34.097
+Remember: a frame succeeds only if it is transmitted and nothing overlaps it.
+
+00:03:34.097 --> 00:03:40.031
+In a slotted channel, idle, success and collision are disjoint outcomes that add up to one.
+
+00:03:40.031 --> 00:03:42.444
+Only successes use the time usefully.
+
+00:03:43.144 --> 00:03:45.290
+Now the central picture of ALOHA.
+
+00:03:45.290 --> 00:03:48.672
+A tagged frame occupies the interval from zero to T.
+
+00:03:48.672 --> 00:03:58.233
+In slotted ALOHA, frames can only start at slot boundaries, so the only start that hurts is the one in the same slot: the vulnerable interval is T.
+
+00:03:58.233 --> 00:04:01.094
+In pure ALOHA, frames can start at any time.
+
+00:04:01.094 --> 00:04:08.183
+A frame that started up to T earlier is still on the air, and one that starts up to T later overlaps the end.
+
+00:04:08.183 --> 00:04:10.525
+So the vulnerable interval is two T.
+
+00:04:10.525 --> 00:04:14.752
+This single fact produces the exponent two in every pure formula.
+
+00:04:15.452 --> 00:04:19.635
+The new recap organises everything into a two by two table.
+
+00:04:19.635 --> 00:04:24.172
+Timing is slotted or pure, and attempts are binomial or Poisson.
+
+00:04:24.172 --> 00:04:28.710
+Slotted binomial gives N p times one minus p to the N minus one.
+
+00:04:28.710 --> 00:04:34.594
+Pure binomial doubles the exponent: N p times one minus p to two times N minus one.
+
+00:04:34.594 --> 00:04:41.188
+In the Poisson model, slotted gives G e to the minus G and pure gives G e to the minus two G.
+
+00:04:41.188 --> 00:04:49.412
+The bottom table lists the maxima: slotted peaks at p equal to one over N, or G equal to one, with value one over e.
+
+00:04:50.112 --> 00:04:57.432
+Pure peaks at p equal to one over two N minus one, or G equal to one half, with value about one over two e.
+
+00:04:58.132 --> 00:05:01.540
+Here are the derivations that the new recap includes.
+
+00:05:01.540 --> 00:05:10.157
+For slotted ALOHA, the tagged station must transmit, and the other N minus one must be silent: p times one minus p to the N minus one.
+
+00:05:10.157 --> 00:05:16.201
+Any of the N stations could be the winner, and these events are disjoint, so we multiply by N.
+
+00:05:16.201 --> 00:05:19.995
+Setting the derivative to zero gives p equal to one over N.
+
+00:05:19.995 --> 00:05:23.467
+For ten stations that is zero point three eight seven.
+
+00:05:23.467 --> 00:05:30.412
+For pure ALOHA, every other station has two local slots that overlap my frame, so it must be silent in both.
+
+00:05:31.112 --> 00:05:37.060
+That gives the exponent two times N minus one, and the best p is one over two N minus one.
+
+00:05:37.060 --> 00:05:44.264
+For ten stations, the goodput is zero point one nine nine, approaching zero point one eight four for large N.
+
+00:05:44.964 --> 00:05:46.392
+Now the Poisson tool.
+
+00:05:46.392 --> 00:05:55.981
+If attempts form a Poisson process of rate g, the chance of k attempts in time t is g t to the k, times e to the minus g t, over k factorial.
+
+00:05:55.981 --> 00:06:04.414
+No attempts in an interval of length T has probability e to the minus G, and exactly one has probability G e to the minus G.
+
+00:06:04.414 --> 00:06:07.475
+Counts in disjoint intervals are independent.
+
+00:06:07.475 --> 00:06:10.739
+So slotted ALOHA has goodput G e to the minus G.
+
+00:06:10.739 --> 00:06:17.676
+For pure ALOHA, a tagged attempt needs silence in a window of two T, probability e to the minus two G.
+
+00:06:17.676 --> 00:06:19.308
+Why do we multiply by G?
+
+00:06:20.008 --> 00:06:25.288
+Because e to the minus two G is a conditional probability, given that an attempt exists.
+
+00:06:25.288 --> 00:06:28.408
+G counts how many attempts there are per frame time.
+
+00:06:29.108 --> 00:06:30.906
+Quick check of the toolbox.
+
+00:06:30.906 --> 00:06:36.568
+Binomial pure ALOHA, three stations, each attempting with probability zero point two.
+
+00:06:36.568 --> 00:06:38.433
+What is the network goodput?
+
+00:06:38.433 --> 00:06:40.964
+Pause the video if you need more time.
+
+00:06:45.964 --> 00:06:54.626
+The tagged station succeeds with probability zero point two times zero point eight to the four, which is zero point zero eight two.
+
+00:06:54.626 --> 00:06:58.065
+Multiply by three stations: zero point two four six.
+
+00:06:58.065 --> 00:07:05.140
+Zero point three eight four would be the slotted answer, and zero point zero eight two is only one station.
+
+00:07:05.840 --> 00:07:08.999
+Now the rules of CSMA, CSMA slash CD and backoff.
+
+00:07:08.999 --> 00:07:11.126
+CSMA means listen before sending.
+
+00:07:11.126 --> 00:07:21.118
+One-persistent sends as soon as the channel is idle, non-persistent waits a random time if busy, and p-persistent sends with probability p in an idle slot.
+
+00:07:21.118 --> 00:07:26.533
+But listening is not enough, because a distant station's signal has not arrived yet.
+
+00:07:26.533 --> 00:07:32.786
+Collision detection means you keep listening while you send, and on a collision you stop and jam.
+
+00:07:32.786 --> 00:07:40.328
+The worst case collision returns after a round trip, so the transmission time must be at least two propagation times.
+
+00:07:41.028 --> 00:07:51.304
+After the k-th collision, the station picks J uniformly from zero to two to the k minus one, so two stations pick the same J with probability two to the minus k.
+
+00:07:51.304 --> 00:07:55.644
+A success resets the counter, and real Ethernet bounds the exponent.
+
+00:07:56.344 --> 00:07:59.977
+The new recap gives a checklist before any calculation.
+
+00:07:59.977 --> 00:08:03.015
+One: is the attempt model binomial or Poisson?
+
+00:08:03.015 --> 00:08:06.713
+Two: slotted or pure, and what is the vulnerable window?
+
+00:08:06.713 --> 00:08:13.450
+Three: does the question ask about a particular station, a successful slot, or the normalised goodput?
+
+00:08:13.450 --> 00:08:20.517
+Four: are there separate frequency bands, a receiver listening schedule, or frames that last several slots?
+
+00:08:20.517 --> 00:08:25.933
+Five: does a sensing or backoff rule change which slots can contain transmissions?
+
+00:08:25.933 --> 00:08:29.632
+We will use exactly this checklist in the six questions.
+
+00:08:30.332 --> 00:08:36.724
+Recap one, the sensors and cameras on old pages thirteen to fifteen, solved in full in video five A.
+
+00:08:36.724 --> 00:08:42.540
+Three sensors send with probability one fifth and two cameras with probability one quarter.
+
+00:08:42.540 --> 00:08:49.252
+The key step is that exactly one station sends and everybody else is silent, multiplying the two classes.
+
+00:08:49.252 --> 00:08:52.320
+Idle is thirty-six over one hundred twenty-five.
+
+00:08:52.320 --> 00:09:05.679
+A sensor alone is twenty-seven over a hundred twenty-five and a camera alone is twenty-four, so the success probability is fifty-one over one hundred twenty-five, and the collision probability is thirty-eight.
+
+00:09:05.679 --> 00:09:11.304
+Given that the slot was not idle, the success probability is fifty-one over eighty-nine.
+
+00:09:11.304 --> 00:09:14.180
+The slide warns that this is not the goodput.
+
+00:09:14.880 --> 00:09:22.579
+Recap two, the frame-length change on old pages eighteen and nineteen, solved in full in video five D, problem two.
+
+00:09:22.579 --> 00:09:27.466
+In pure ALOHA with G equal to zero point two five, the frames are halved.
+
+00:09:27.466 --> 00:09:35.968
+The key step is to convert to G first: the new G is zero point one two five, and the vulnerable window shrinks from two T to T.
+
+00:09:35.968 --> 00:09:47.616
+The success probability rises from zero point six zero seven to zero point seven seven nine, but the goodput falls from zero point one five two to zero point zero nine seven.
+
+00:09:48.316 --> 00:09:54.241
+Recap three, old pages twenty to twenty-two, solved in full in video five D, problem one.
+
+00:09:54.241 --> 00:10:00.233
+Four saturated stations with probability one quarter, at least one success in three slots.
+
+00:10:00.233 --> 00:10:02.297
+At least one is one minus none.
+
+00:10:02.297 --> 00:10:13.148
+One slot succeeds with probability twenty-seven over sixty-four, so the answer is one minus thirty-seven over sixty-four, cubed, about zero point eight zero seven.
+
+00:10:13.148 --> 00:10:18.940
+The slide stresses: this is not the same as retransmitting one identical message twice.
+
+00:10:19.640 --> 00:10:29.355
+Recap four, the eight microsecond example, on old pages twenty-three and twenty-four and new page twenty-five, solved in full in video five B.
+
+00:10:29.355 --> 00:10:30.860
+A starts at time zero.
+
+00:10:30.860 --> 00:10:38.317
+B listens at five microseconds and hears silence, because A's first bit only reaches B at eight microseconds.
+
+00:10:38.317 --> 00:10:40.780
+So B starts, and the frames collide.
+
+00:10:40.780 --> 00:10:47.006
+The first evidence of B's transmission reaches A at five plus eight, thirteen microseconds.
+
+00:10:47.006 --> 00:10:49.400
+Listening cannot remove collisions.
+
+00:10:50.100 --> 00:10:56.778
+Recap five, the cable design on old pages twenty-five and twenty-six, solved in full in video five B.
+
+00:10:56.778 --> 00:11:03.523
+One point eight kilometres at one gigabit per second with speed two point four times ten to the eight.
+
+00:11:03.523 --> 00:11:06.498
+Propagation is seven point five microseconds.
+
+00:11:06.498 --> 00:11:15.755
+The minimum frame is two times seven point five microseconds times one gigabit: fifteen thousand bits, which is eighteen seventy-five bytes.
+
+00:11:15.755 --> 00:11:26.004
+If frames are limited to five hundred twelve bytes, the largest separation is length times speed over two B: four hundred ninety-one point five two metres.
+
+00:11:26.704 --> 00:11:33.500
+Recap six, the six stations on old pages twenty-seven and twenty-eight, solved in full in video five B.
+
+00:11:33.500 --> 00:11:41.351
+With p equal to one sixth, the success probability per mini-slot is five sixths to the fifth, zero point four zero two.
+
+00:11:41.351 --> 00:11:47.488
+The expected number of wasted mini-slots is one over S minus one, one point four eight eight.
+
+00:11:47.488 --> 00:11:57.384
+Each costs eight microseconds, so the goodput is one hundred over one hundred plus eight times one point four eight eight, zero point eight nine four.
+
+00:11:57.384 --> 00:12:01.409
+A success probability is not a fraction of transmission time.
+
+00:12:01.409 --> 00:12:05.104
+The new recap repeats this warning on page twenty-eight.
+
+00:12:05.804 --> 00:12:12.288
+Recap seven, backoff after three collisions, old pages twenty-nine and thirty, solved in video five B.
+
+00:12:12.288 --> 00:12:15.657
+Two stations choose independently from zero to seven.
+
+00:12:15.657 --> 00:12:20.996
+The chance of the same index is eight times one eighth squared, which is one eighth.
+
+00:12:20.996 --> 00:12:27.862
+With different indices, the earlier station transmits first and the later one hears a busy medium and waits.
+
+00:12:27.862 --> 00:12:32.438
+Backoff reduces repeated contention, but it cannot eliminate collisions.
+
+00:12:32.438 --> 00:12:39.812
+The new version generalises this to two to the minus k, and then goes much further, as you will see in question six.
+
+00:12:40.512 --> 00:12:43.241
+Question one of the new recap: mixed ALOHA.
+
+00:12:43.241 --> 00:12:48.256
+On one shared channel, N stations run slotted ALOHA with attempt probability p.
+
+00:12:48.256 --> 00:12:55.111
+Another M stations run pure ALOHA on unsynchronised clocks, with probability q in each local frame interval.
+
+00:12:55.111 --> 00:12:56.381
+Every frame lasts T.
+
+00:12:56.381 --> 00:13:05.013
+Find the success probability of a particular slotted station, of a particular pure station, and derive the network's normalised goodput.
+
+00:13:05.013 --> 00:13:11.424
+The hint asks: which and how many attempt intervals of the other protocol can overlap a tagged frame?
+
+00:13:12.124 --> 00:13:13.199
+Pause and try it.
+
+00:13:13.199 --> 00:13:20.090
+The hint: draw the tagged frame on a time axis, and then draw the frames of the other protocol that touch it.
+
+00:13:20.090 --> 00:13:22.492
+Count them, for each of the two cases.
+
+00:13:28.492 --> 00:13:30.943
+Step one, the tagged slotted station.
+
+00:13:30.943 --> 00:13:32.930
+Its frame is exactly one slot.
+
+00:13:32.930 --> 00:13:37.501
+Another slotted station overlaps it only by sending in the same slot.
+
+00:13:37.501 --> 00:13:43.463
+But a pure station has its own clock, so its local intervals are not aligned with my slot.
+
+00:13:43.463 --> 00:13:49.822
+Two of its local intervals overlap my slot: one that started before, and one that starts inside.
+
+00:13:49.822 --> 00:13:54.724
+The pure station must be silent in both, probability one minus q, squared.
+
+00:13:55.424 --> 00:13:57.626
+Step two, the tagged pure station.
+
+00:13:57.626 --> 00:14:01.124
+Its frame straddles two slots of the slotted stations.
+
+00:14:01.124 --> 00:14:07.666
+Every slotted station must be silent in both slots: one minus p, squared, for each of the N stations.
+
+00:14:07.666 --> 00:14:15.115
+The other M minus one pure stations are in the same situation as in step one: two overlapping local intervals each.
+
+00:14:15.115 --> 00:14:19.520
+Notice that the tagged pure station is not counted among the others.
+
+00:14:20.220 --> 00:14:21.989
+Collecting the first case.
+
+00:14:21.989 --> 00:14:32.942
+The tagged slotted station transmits with probability p, the other N minus one slotted stations are silent in one slot, and all M pure stations are silent twice.
+
+00:14:32.942 --> 00:14:38.724
+So P S equals p times one minus p to the N minus one, times one minus q to the two M.
+
+00:14:39.424 --> 00:14:40.518
+The second case.
+
+00:14:40.518 --> 00:14:44.142
+The tagged pure station transmits with probability q.
+
+00:14:44.142 --> 00:14:50.774
+The N slotted stations are each silent twice, and the other M minus one pure stations each twice.
+
+00:14:50.774 --> 00:14:57.064
+P P equals q times one minus p to the two N, times one minus q to the two times M minus one.
+
+00:14:57.764 --> 00:14:58.544
+Part three.
+
+00:14:58.544 --> 00:15:07.263
+The goodput is the expected number of successful frame-times per T, summed over all stations: N times P S plus M times P P.
+
+00:15:07.263 --> 00:15:14.636
+The slide stresses: P S and P P are tagged-station probabilities, not the network goodput by themselves.
+
+00:15:15.336 --> 00:15:16.416
+A sanity check.
+
+00:15:16.416 --> 00:15:24.120
+With no pure stations, M equals zero, we get N p times one minus p to the N minus one, the slotted formula.
+
+00:15:24.120 --> 00:15:31.464
+With no slotted stations, we get M q times one minus q to the two times M minus one, the pure formula.
+
+00:15:31.464 --> 00:15:38.952
+For N equal three, M equal two, and p and q both zero point two, the goodput is zero point two two four.
+
+00:15:39.652 --> 00:15:49.162
+The pattern: the probability that one tagged station succeeds is its own sending probability times the product of silences over every interval that overlaps.
+
+00:15:49.162 --> 00:15:52.433
+Then the network goodput is the sum over all stations.
+
+00:15:52.433 --> 00:15:56.188
+Always count how many intervals of the other protocol overlap.
+
+00:15:56.888 --> 00:16:01.072
+Question two of the new recap: three non-overlapping frequencies.
+
+00:16:01.072 --> 00:16:02.939
+N stations use slotted ALOHA.
+
+00:16:02.939 --> 00:16:07.445
+The bandwidth is divided into three equal bands that do not interfere.
+
+00:16:07.445 --> 00:16:13.045
+Each station attempts with probability p and, when it attempts, picks a band uniformly.
+
+00:16:13.045 --> 00:16:16.070
+Part one: the success probability of a station.
+
+00:16:16.070 --> 00:16:21.220
+Part two: the total normalised goodput, relative to the original full bandwidth.
+
+00:16:21.220 --> 00:16:27.979
+Part three: instead assign N i fixed stations to band i, each with probability p i, and find the goodput.
+
+00:16:27.979 --> 00:16:31.712
+And then the slide asks how to choose them to maximise it.
+
+00:16:32.412 --> 00:16:33.437
+Pause and try it.
+
+00:16:33.437 --> 00:16:39.228
+The hint for the optimisation: a band with just one station that always sends can never collide.
+
+00:16:39.228 --> 00:16:41.580
+What does it contribute to the goodput?
+
+00:16:47.580 --> 00:16:52.177
+Here is the picture of the optimal answer, which we will derive in a moment.
+
+00:16:52.177 --> 00:16:56.230
+Two bands hold a single station each, sending with probability one.
+
+00:16:56.230 --> 00:17:02.460
+The third band holds all the other N minus two stations, sending with probability one over N minus two.
+
+00:17:03.160 --> 00:17:03.764
+Part one.
+
+00:17:03.764 --> 00:17:11.411
+Another station interferes with mine only if it attempts, probability p, and picks my band, probability one third.
+
+00:17:11.411 --> 00:17:21.808
+So each other station is a problem with probability p over three, and the tagged success probability is p times one minus p over three, to the N minus one.
+
+00:17:22.508 --> 00:17:23.119
+Part two.
+
+00:17:23.119 --> 00:17:24.748
+Sum over the N stations.
+
+00:17:24.748 --> 00:17:35.676
+But each success only uses one third of the bandwidth, so the contribution is divided by three: N p over three, times one minus p over three, to the N minus one.
+
+00:17:35.676 --> 00:17:44.636
+Notice this is an ordinary slotted formula in p over three, so the best you can do is zero point three eight seven for ten stations.
+
+00:17:45.336 --> 00:17:46.082
+Part three.
+
+00:17:46.082 --> 00:17:50.081
+Now each band is its own slotted channel with N i stations.
+
+00:17:50.081 --> 00:17:57.672
+The goodput is one third times the sum over the three bands of N i p i times one minus p i to the N i minus one.
+
+00:17:58.372 --> 00:18:00.296
+Part four, the optimisation.
+
+00:18:00.296 --> 00:18:04.351
+For a band with N i stations, the best p i is one over N i.
+
+00:18:04.351 --> 00:18:11.498
+Each band contributes at most one, and only a band with a single station and p equal to one reaches one.
+
+00:18:11.498 --> 00:18:17.202
+With N at least three and every band nonempty, at most two bands can be singletons.
+
+00:18:17.202 --> 00:18:25.036
+So choose one, one, and N minus two, with p one and p two equal to one, and p three equal to one over N minus two.
+
+00:18:25.736 --> 00:18:34.935
+For ten stations, that is one third of two plus seven eighths to the seventh, which is zero point seven nine eight, twice as good as the random choice.
+
+00:18:34.935 --> 00:18:38.408
+A brute-force search over all allocations confirmed this.
+
+00:18:39.108 --> 00:18:44.628
+The pattern: goodput is the sum over bands of the bandwidth share times that band's success.
+
+00:18:44.628 --> 00:18:53.508
+And the trick for optimisation: a band with a single station that always sends has success probability one, so use singleton bands wherever you can.
+
+00:18:54.208 --> 00:18:56.626
+A quick check of the allocation idea.
+
+00:18:56.626 --> 00:19:02.180
+Three bands of one third each, three stations, one per band, all with p equal to one.
+
+00:19:02.180 --> 00:19:04.205
+What is the normalised goodput?
+
+00:19:04.205 --> 00:19:06.688
+Pause the video if you need more time.
+
+00:19:11.688 --> 00:19:17.222
+Each band contributes one, with weight one third, three bands: the goodput is one.
+
+00:19:17.222 --> 00:19:20.530
+Perfect frequency division, no collisions at all.
+
+00:19:20.530 --> 00:19:24.984
+This is the N equals three special case of the optimal allocation.
+
+00:19:25.684 --> 00:19:29.350
+Question three: Poisson slotted ALOHA with a sensing rule.
+
+00:19:29.350 --> 00:19:36.175
+Attempts, including retries, arrive as a Poisson process of rate g, and slots and frames both have length T.
+
+00:19:36.175 --> 00:19:43.254
+A station whose attempt arrives while the channel is idle schedules its transmission for the next slot boundary.
+
+00:19:43.254 --> 00:19:47.931
+If the channel is busy, it defers, and that retry is already counted in g.
+
+00:19:47.931 --> 00:19:55.262
+Propagation is negligible, and after a transmission slot, the slot right after has no transmissions under this rule.
+
+00:19:55.262 --> 00:20:02.404
+Find the steady-state probability that a slot is empty, and the goodput, and compare with ordinary slotted ALOHA.
+
+00:20:03.104 --> 00:20:04.257
+Pause and try it.
+
+00:20:04.257 --> 00:20:10.022
+The hint: express the probability that a slot is empty in terms of the previous slot.
+
+00:20:10.022 --> 00:20:11.989
+There are two disjoint cases.
+
+00:20:11.989 --> 00:20:14.024
+Then ask what a success needs.
+
+00:20:20.024 --> 00:20:21.311
+Here is the picture.
+
+00:20:21.311 --> 00:20:23.113
+Every slot is empty or busy.
+
+00:20:23.113 --> 00:20:28.068
+After a busy slot, the next slot is forced to be empty, with probability one.
+
+00:20:28.068 --> 00:20:36.369
+After an empty slot, the next one is busy if at least one attempt arrived during it, and empty with probability e to the minus G.
+
+00:20:36.369 --> 00:20:44.864
+Because a busy slot always forces an empty one, each slot depends on the one before, and the equation we need is a balance equation.
+
+00:20:45.564 --> 00:20:46.192
+Part one.
+
+00:20:46.192 --> 00:20:48.771
+A slot is empty in two disjoint ways.
+
+00:20:48.771 --> 00:20:56.162
+Either the previous slot transmitted, probability one minus P E, and then this slot is forced to be empty.
+
+00:20:56.162 --> 00:21:02.647
+Or the previous slot was empty and no attempts arrived during it: P E times e to the minus G.
+
+00:21:02.647 --> 00:21:06.412
+So P E equals one minus P E plus P E e to the minus G.
+
+00:21:06.412 --> 00:21:13.524
+Solve: P E times two minus e to the minus G equals one, so P E is one over two minus e to the minus G.
+
+00:21:14.224 --> 00:21:14.807
+Part two.
+
+00:21:14.807 --> 00:21:24.528
+A success in the current slot needs the previous slot to be empty, because otherwise the arrivals were deferred, and exactly one arrival in that slot.
+
+00:21:24.528 --> 00:21:30.879
+That is P E times G e to the minus G, which is G e to the minus G over two minus e to the minus G.
+
+00:21:30.879 --> 00:21:39.304
+The denominator is bigger than one, so this is smaller than the ordinary slotted goodput G e to the minus G, for every positive G.
+
+00:21:40.004 --> 00:21:41.200
+A numerical check.
+
+00:21:41.200 --> 00:21:51.503
+At G equal one, P E is zero point six one three, and the goodput is zero point two two five, against zero point three six eight for ordinary slotted ALOHA.
+
+00:21:51.503 --> 00:21:57.419
+A simulation of the slot process gave zero point six one two and zero point two two five.
+
+00:21:57.419 --> 00:22:05.195
+The slide's sanity check: as G goes to infinity, P E goes to one half, because busy and forced-empty slots alternate.
+
+00:22:05.195 --> 00:22:11.776
+And the discussion on the slide is important: this does not say that all sensing systems are worse.
+
+00:22:11.776 --> 00:22:16.628
+It says that this particular rule wastes a slot after every transmission.
+
+00:22:17.328 --> 00:22:24.377
+The pattern: when a rule links a slot to the previous one, write a balance equation over disjoint cases and solve it.
+
+00:22:24.377 --> 00:22:29.016
+Then a success is the right previous state together with exactly one arrival.
+
+00:22:29.716 --> 00:22:35.765
+Question four, the last and hardest ALOHA question: a receiver that alternates frequencies.
+
+00:22:35.765 --> 00:22:40.551
+Poisson attempts of rate g are split equally between two bands, A and B.
+
+00:22:40.551 --> 00:22:43.675
+Frames are T long and start at slot boundaries.
+
+00:22:43.675 --> 00:22:47.863
+Band A owns two thirds of the bandwidth, band B owns one third.
+
+00:22:47.863 --> 00:22:52.250
+The base station listens to A in odd slots and to B in even slots.
+
+00:22:52.250 --> 00:22:57.235
+A frame succeeds only if its whole transmission is heard without collision.
+
+00:22:57.235 --> 00:22:59.960
+Part one: the goodput with T-long frames.
+
+00:22:59.960 --> 00:23:04.281
+Part two: B frames last two T, and the receiver still alternates.
+
+00:23:04.281 --> 00:23:09.532
+Part three: the receiver listens to both bands at once, with B frames of two T.
+
+00:23:10.232 --> 00:23:11.388
+Pause and try it.
+
+00:23:11.388 --> 00:23:16.150
+The hint: each band gets half of the attempts, so G over two per slot.
+
+00:23:16.150 --> 00:23:21.728
+For part three, ask which other B frames can overlap a frame that lasts two slots.
+
+00:23:27.728 --> 00:23:29.058
+Here is the picture.
+
+00:23:29.058 --> 00:23:33.382
+The receiver alternates: A in the odd slots, B in the even slots.
+
+00:23:33.382 --> 00:23:41.629
+With T-long frames on both bands, a frame on A is heard only if it starts in an odd slot, and one on B only in an even slot.
+
+00:23:41.629 --> 00:23:44.024
+Each band is heard half of the time.
+
+00:23:44.724 --> 00:23:46.491
+Now frames on B last two T.
+
+00:23:46.491 --> 00:23:52.641
+A frame on B covers two consecutive slots, and the receiver spends one of them listening to A.
+
+00:23:52.641 --> 00:23:54.996
+So no B frame is ever heard in full.
+
+00:23:55.696 --> 00:23:57.111
+Write G as g times T.
+
+00:23:57.111 --> 00:24:02.434
+The attempts are split equally, so each band gets G over two attempts per slot.
+
+00:24:02.434 --> 00:24:09.778
+The chance of exactly one attempt on a band in a slot is s equals G over two times e to the minus G over two.
+
+00:24:09.778 --> 00:24:22.648
+Part one: each band is heard only half of the time, and the bandwidth shares two thirds and one third add up to one, so eta one is one half of s: G over four, times e to the minus G over two.
+
+00:24:23.348 --> 00:24:23.974
+Part two.
+
+00:24:23.974 --> 00:24:29.121
+A two T frame on B always overlaps a slot where the receiver listens to A.
+
+00:24:29.121 --> 00:24:33.085
+So no B frame can be heard fully, and only A contributes.
+
+00:24:33.085 --> 00:24:40.110
+Two thirds times one half times s gives eta two equal to G over six, times e to the minus G over two.
+
+00:24:40.110 --> 00:24:43.796
+So the goodput drops, from G over four to G over six.
+
+00:24:44.496 --> 00:24:45.226
+Part three.
+
+00:24:45.226 --> 00:24:48.414
+The receiver listens to both bands all the time.
+
+00:24:48.414 --> 00:24:53.792
+Band A contributes two thirds of s: G over three times e to the minus G over two.
+
+00:24:53.792 --> 00:25:02.888
+For band B, a two T frame that starts in a slot is hit by another B frame starting in the previous slot, the same slot, or the next slot.
+
+00:25:02.888 --> 00:25:07.470
+So no other starts in three slots, and exactly one start in this one.
+
+00:25:07.470 --> 00:25:12.051
+The probability is G over two, times e to the minus three G over two.
+
+00:25:12.051 --> 00:25:17.496
+Each success gives two slots of useful time, and B has one third of the bandwidth.
+
+00:25:18.196 --> 00:25:24.221
+Add up: G over three, e to the minus G over two, times one plus e to the minus G.
+
+00:25:24.221 --> 00:25:33.148
+At G equal one, the three goodputs are zero point one five two, zero point one zero one, and zero point two seven seven.
+
+00:25:33.848 --> 00:25:36.544
+The pattern: split G between bands first.
+
+00:25:36.544 --> 00:25:45.554
+For a frame that lasts several slots, count the slots in which another start would hurt: previous, current and next for a two-slot frame.
+
+00:25:45.554 --> 00:25:50.552
+Then multiply by the slots of useful time and by the band's bandwidth share.
+
+00:25:51.252 --> 00:25:55.328
+Question five of the new recap: a CSMA slash CD cable design.
+
+00:25:55.328 --> 00:26:05.884
+The maximum separation is eight kilometres, the signal speed is four times ten to the seven metres per second, and the bandwidth is five megabytes per second.
+
+00:26:05.884 --> 00:26:07.220
+Ideal CSMA slash CD.
+
+00:26:07.220 --> 00:26:10.160
+Part one: the minimum frame length in bytes.
+
+00:26:10.160 --> 00:26:17.442
+Part two: the frame is raised to three thousand bytes at unchanged bandwidth: does the goodput go up or down?
+
+00:26:17.442 --> 00:26:22.453
+Part three: with three thousand byte frames, what is the maximum bandwidth?
+
+00:26:22.453 --> 00:26:29.268
+Part four: what happens to the goodput if the bandwidth rises from five to seven megabytes per second?
+
+00:26:29.968 --> 00:26:32.698
+First the units, because they are the trap.
+
+00:26:32.698 --> 00:26:40.254
+Capital B, megabytes per second: five megabytes per second is five million bytes per second, forty megabits per second.
+
+00:26:40.254 --> 00:26:50.095
+The propagation time is eight thousand metres over four times ten to the seven, which is two times ten to the minus four seconds: two hundred microseconds.
+
+00:26:50.095 --> 00:26:55.936
+And the transmission time must be at least two propagation times: four hundred microseconds.
+
+00:26:56.636 --> 00:26:57.717
+Pause and try it.
+
+00:26:57.717 --> 00:27:05.603
+The hint: the minimum frame is B times two Tprop, and the bandwidth is already in bytes per second, so no division by eight.
+
+00:27:05.603 --> 00:27:11.708
+For parts two to four, ask what happens to the transmission time, and how it enters the goodput.
+
+00:27:17.708 --> 00:27:18.320
+Part one.
+
+00:27:18.320 --> 00:27:21.649
+Tprop is two times ten to the minus four seconds.
+
+00:27:21.649 --> 00:27:27.833
+The transmission time must be at least two Tprop, four times ten to the minus four seconds.
+
+00:27:27.833 --> 00:27:33.065
+Multiply by the bandwidth, five million bytes per second: two thousand bytes.
+
+00:27:33.065 --> 00:27:34.220
+The slide agrees.
+
+00:27:34.920 --> 00:27:35.498
+Part two.
+
+00:27:35.498 --> 00:27:40.891
+The goodput formula is Ttrans over Ttrans plus two Tprop times one over S minus one.
+
+00:27:40.891 --> 00:27:47.311
+Divide top and bottom by Ttrans: one over one plus two Tprop over Ttrans times one over S minus one.
+
+00:27:47.311 --> 00:27:57.455
+With three thousand byte frames at the same bandwidth, Ttrans grows from four hundred to six hundred microseconds, so the ratio two Tprop over Ttrans shrinks.
+
+00:27:57.455 --> 00:27:58.739
+The goodput goes up.
+
+00:27:58.739 --> 00:28:00.408
+S and Tprop do not change.
+
+00:28:01.108 --> 00:28:01.820
+Part three.
+
+00:28:01.820 --> 00:28:07.190
+The legal condition is Ttrans at least two Tprop, so B is at most L over two Tprop.
+
+00:28:07.190 --> 00:28:18.189
+For three thousand bytes: three thousand over four times ten to the minus four, which is seven point five million bytes per second, seven point five megabytes per second.
+
+00:28:18.189 --> 00:28:23.236
+The slide does not write this number out, but part four is designed around it.
+
+00:28:23.936 --> 00:28:24.558
+Part four.
+
+00:28:24.558 --> 00:28:29.662
+Seven megabytes per second is below seven point five, so the frame is still legal.
+
+00:28:29.662 --> 00:28:36.944
+The transmission time of three thousand bytes is now four hundred twenty-nine microseconds, shorter than six hundred.
+
+00:28:36.944 --> 00:28:41.612
+The ratio two Tprop over Ttrans grows, so the normalised goodput decreases.
+
+00:28:41.612 --> 00:28:49.952
+The slide adds an important remark: normalised goodput can fall even though a faster link may still carry more useful bits per second.
+
+00:28:50.652 --> 00:28:53.217
+To see it, pick a contention behaviour.
+
+00:28:53.217 --> 00:29:00.187
+For many stations with p equal to one over N, the wasted slots are e minus one, about one point seven two.
+
+00:29:00.187 --> 00:29:14.653
+Then the goodput is zero point three six eight at two thousand bytes and five megabytes per second, zero point four six six at three thousand bytes, and falls to zero point three eight four at seven megabytes per second.
+
+00:29:14.653 --> 00:29:20.243
+These specific numbers are our illustration, since the question leaves S unspecified.
+
+00:29:20.243 --> 00:29:24.780
+The direction, up in part two and down in part four, holds for any S.
+
+00:29:25.480 --> 00:29:33.512
+The pattern: the minimum frame is B times two Tprop, and the maximum bandwidth for a given frame is L over two Tprop.
+
+00:29:33.512 --> 00:29:37.700
+The goodput depends on a, propagation over transmission time.
+
+00:29:37.700 --> 00:29:40.926
+A longer frame lowers a and raises the goodput.
+
+00:29:40.926 --> 00:29:43.466
+A faster link raises a and lowers it.
+
+00:29:43.466 --> 00:29:46.624
+Always check the units: capital B means bytes.
+
+00:29:47.324 --> 00:29:48.102
+Quick check.
+
+00:29:48.102 --> 00:29:54.193
+A bus of two kilometres, speed two times ten to the eight, bandwidth ten megabytes per second.
+
+00:29:54.193 --> 00:29:55.878
+What is the minimum frame?
+
+00:29:55.878 --> 00:29:58.340
+Pause the video if you need more time.
+
+00:30:03.340 --> 00:30:05.411
+Propagation is ten microseconds.
+
+00:30:05.411 --> 00:30:07.547
+Two Tprop is twenty microseconds.
+
+00:30:07.547 --> 00:30:12.467
+Ten million bytes per second times twenty microseconds is two hundred bytes.
+
+00:30:12.467 --> 00:30:20.040
+If the bandwidth had been ten megabits per second, we would have gotten two hundred bits, which is twenty-five bytes.
+
+00:30:20.040 --> 00:30:21.076
+Check the units.
+
+00:30:21.776 --> 00:30:26.267
+Question six, the last of the new recap: two stations and backoff.
+
+00:30:26.267 --> 00:30:31.302
+Two Ethernet stations begin simultaneously and their first frames collide.
+
+00:30:31.302 --> 00:30:41.780
+In the simplified uncapped binary exponential backoff, after collision k each station independently chooses uniformly from zero to two to the k minus one.
+
+00:30:41.780 --> 00:30:46.338
+A further collision occurs precisely when the chosen indices match.
+
+00:30:46.338 --> 00:30:50.557
+Part one: the probability of another collision after the k-th.
+
+00:30:50.557 --> 00:30:58.109
+Part two: let K be the total number of collisions before a successful transmission, and derive P of K equals k.
+
+00:30:58.109 --> 00:31:02.600
+Part three: express the expected value of K as an infinite series.
+
+00:31:03.300 --> 00:31:04.498
+Pause and try it.
+
+00:31:04.498 --> 00:31:14.508
+The hint: to have exactly k collisions, what must happen at the first, second, up to the k minus first retry, and what must happen at retry k?
+
+00:31:20.508 --> 00:31:21.110
+Part one.
+
+00:31:21.110 --> 00:31:30.612
+After collision k, each station picks from two to the k indices, so the probability that they match, and collide again, is two to the minus k.
+
+00:31:31.312 --> 00:31:31.932
+Part two.
+
+00:31:31.932 --> 00:31:35.443
+The first collision is given, so K is at least one.
+
+00:31:35.443 --> 00:31:52.172
+To have exactly k collisions, the first k minus one retries must all collide, with probabilities one half, one quarter, and so on up to two to the minus k minus one, and then retry k must succeed, with probability one minus two to the minus k.
+
+00:31:52.172 --> 00:31:57.817
+The product of the first factors is two to the minus k times k minus one over two.
+
+00:31:57.817 --> 00:32:06.010
+So P of K equals one is one half, P of K equals two is three eighths, and P of K equals three is seven over sixty-four.
+
+00:32:06.010 --> 00:32:08.488
+The slide agrees with each of these.
+
+00:32:09.188 --> 00:32:09.951
+Part three.
+
+00:32:09.951 --> 00:32:17.581
+For a positive integer variable, the expected value is the sum over k of the probability that K is at least k.
+
+00:32:17.581 --> 00:32:25.142
+K at least k means the first k minus one retries all collided: two to the minus k times k minus one over two.
+
+00:32:25.142 --> 00:32:32.842
+The series is one plus one half plus one eighth plus one sixty-fourth, and so on, about one point six four two.
+
+00:32:32.842 --> 00:32:37.628
+As a check, the sum of k times P of K equals k gives the same number.
+
+00:32:38.328 --> 00:32:39.915
+Here is the distribution.
+
+00:32:39.915 --> 00:32:47.406
+Almost all of the probability sits on one, two and three collisions: one half, three eighths, and seven sixty-fourths.
+
+00:32:47.406 --> 00:32:53.120
+Four collisions is about one and a half percent, and five is under one tenth of a percent.
+
+00:32:53.120 --> 00:32:57.564
+The whole column adds up to one, which is a good check on the formula.
+
+00:32:57.564 --> 00:33:05.055
+And the mean, one point six four two, is smaller than the two collisions you expect with a fixed range of zero or one.
+
+00:33:05.055 --> 00:33:08.928
+That is why backoff doubles its range: it adapts to the load.
+
+00:33:09.628 --> 00:33:19.675
+The pattern: the probability of exactly k collisions is the product of the first k minus one collision probabilities, times the chance that the last one succeeds.
+
+00:33:19.675 --> 00:33:24.388
+And for the mean of a positive integer variable, sum the tail probabilities.
+
+00:33:25.088 --> 00:33:25.799
+Quick check.
+
+00:33:25.799 --> 00:33:28.760
+Two stations have just had their fourth collision.
+
+00:33:28.760 --> 00:33:31.958
+What is the probability that they pick the same index?
+
+00:33:31.958 --> 00:33:34.208
+Pause the video if you need more time.
+
+00:33:39.208 --> 00:33:43.678
+After the fourth collision the range is zero to fifteen, sixteen values.
+
+00:33:43.678 --> 00:33:48.271
+The chance of a match is one over sixteen, which is two to the minus four.
+
+00:33:48.271 --> 00:33:52.120
+After three collisions it was one eighth, as in the old recap.
+
+00:33:52.820 --> 00:33:57.455
+Now error detection, which is the same topic in both versions of the recap.
+
+00:33:57.455 --> 00:34:01.287
+A repetition code adds redundancy and can correct some errors.
+
+00:34:01.287 --> 00:34:07.714
+One dimensional even parity adds one bit and detects an odd number of flipped bits, but cannot fix them.
+
+00:34:07.714 --> 00:34:17.725
+Two dimensional parity checks every row and every column, so a single flipped bit is located where the failing row meets the failing column, and can be corrected.
+
+00:34:17.725 --> 00:34:23.102
+The check bits themselves can be flipped too, and the new recap has an example of that.
+
+00:34:23.102 --> 00:34:25.698
+Video five C explained all this in detail.
+
+00:34:25.698 --> 00:34:27.428
+Here are the recap examples.
+
+00:34:28.128 --> 00:34:33.184
+Example one, old pages thirty-two and thirty-three, new page forty-eight.
+
+00:34:33.184 --> 00:34:38.448
+Even parity is used on every row and column, and one bit flipped in transit.
+
+00:34:38.448 --> 00:34:39.764
+This table arrived.
+
+00:34:39.764 --> 00:34:46.206
+The old version asks: row one and column one report parity errors; where was the flipped bit?
+
+00:34:46.206 --> 00:34:49.392
+The new version just asks: where is the error?
+
+00:34:50.092 --> 00:34:51.224
+Pause and try it.
+
+00:34:51.224 --> 00:34:56.486
+The hint: count the ones in each row and each column, including the parity bit.
+
+00:34:56.486 --> 00:34:58.084
+Which sums come out odd?
+
+00:35:04.084 --> 00:35:04.823
+Solution.
+
+00:35:04.823 --> 00:35:10.326
+Row zero: one, zero, one, zero is two ones, plus parity zero, even.
+
+00:35:10.326 --> 00:35:19.526
+Row one: zero, one, one, zero is two ones, but the parity bit is one, so the total is three, odd, a failing row.
+
+00:35:19.526 --> 00:35:20.840
+Row two is fine.
+
+00:35:20.840 --> 00:35:24.125
+Columns: column zero has two ones, fine.
+
+00:35:24.125 --> 00:35:28.971
+Column one has just one, plus parity zero, so odd, failing.
+
+00:35:28.971 --> 00:35:31.518
+Columns two and three are fine.
+
+00:35:31.518 --> 00:35:36.364
+The only cell on both failing lines is row one, column one.
+
+00:35:36.364 --> 00:35:39.403
+Flip it back, and every check passes.
+
+00:35:39.403 --> 00:35:43.756
+The error is at the intersection, as both slides say.
+
+00:35:44.456 --> 00:35:51.986
+One detail: the new table prints a corner bit of zero, which would itself not satisfy even parity here, it should be one.
+
+00:35:51.986 --> 00:35:54.102
+This is a small slip on the slide.
+
+00:35:54.102 --> 00:35:58.832
+It does not matter, because the answer comes from the data rows and columns.
+
+00:35:59.532 --> 00:36:02.972
+Example two is only in the new recap, page forty-nine.
+
+00:36:02.972 --> 00:36:07.495
+Another block arrives, again with even parity and a single flipped bit.
+
+00:36:07.495 --> 00:36:08.705
+Where is the error?
+
+00:36:08.705 --> 00:36:15.012
+Look for failing rows and failing columns, and this time, also check the column of row parity bits.
+
+00:36:15.712 --> 00:36:16.831
+Pause and try it.
+
+00:36:16.831 --> 00:36:24.400
+The hint: check each row, each column, and the parity column itself, the three row parity bits plus the corner bit.
+
+00:36:30.400 --> 00:36:31.150
+Solution.
+
+00:36:31.150 --> 00:36:34.568
+Row zero has two ones, parity zero, fine.
+
+00:36:34.568 --> 00:36:42.238
+Row one: one, one, zero, one is three ones, plus parity bit zero, total three, odd, failing.
+
+00:36:42.238 --> 00:36:45.989
+Row two has three ones plus parity one, fine.
+
+00:36:45.989 --> 00:36:47.323
+Now the columns.
+
+00:36:47.323 --> 00:36:49.657
+Column zero: two ones, fine.
+
+00:36:49.657 --> 00:36:53.909
+Column one: three ones plus parity one, four, fine.
+
+00:36:53.909 --> 00:36:55.743
+Column two: two, fine.
+
+00:36:55.743 --> 00:36:59.494
+Column three: one plus parity one, two, fine.
+
+00:36:59.494 --> 00:37:01.828
+So no ordinary column fails.
+
+00:37:01.828 --> 00:37:10.331
+But the column of parity bits, zero, zero, one, with corner zero, has one one, so it is odd and fails.
+
+00:37:10.331 --> 00:37:19.168
+Failing row one, failing parity column: the error is at their crossing, which is row one's own parity bit.
+
+00:37:19.868 --> 00:37:24.992
+The data are fine, only the check bit flipped, and flipping it back repairs it.
+
+00:37:24.992 --> 00:37:27.068
+The slide gives the same answer.
+
+00:37:27.768 --> 00:37:32.537
+The pattern: the flipped bit is where the failing row meets the failing column.
+
+00:37:32.537 --> 00:37:39.420
+It may be a data bit, or one of the check bits, in which case the failing line is the column or row of check bits.
+
+00:37:39.420 --> 00:37:43.344
+One error is located and corrected, two errors are only detected.
+
+00:37:44.044 --> 00:37:45.914
+Did the two versions disagree?
+
+00:37:45.914 --> 00:37:47.098
+Not in any formula.
+
+00:37:47.098 --> 00:37:48.532
+I checked every number.
+
+00:37:48.532 --> 00:38:00.811
+Where they differ, the new version generalises the old one: the old backoff example is the case k equals three of the new two to the minus k, and the new definitions of goodput refine the old ones.
+
+00:38:00.811 --> 00:38:06.296
+The old numerical problems were dropped from the new version, but they remain fair game.
+
+00:38:06.296 --> 00:38:07.917
+I found three small slips.
+
+00:38:07.917 --> 00:38:16.830
+First, the 2D parity table in the new version prints a corner bit of zero, which does not satisfy even parity in example one: it should be one.
+
+00:38:16.830 --> 00:38:18.388
+The answer is unaffected.
+
+00:38:19.088 --> 00:38:27.998
+Second, in question five the slide never checks that seven megabytes per second is legal: it is, because the limit is seven point five.
+
+00:38:27.998 --> 00:38:34.928
+Third, the sensing result in question three holds only for this specific rule, as the slide itself warns.
+
+00:38:35.628 --> 00:38:37.315
+Common mix-ups from today.
+
+00:38:37.315 --> 00:38:39.847
+Capital B is bytes and small b is bits.
+
+00:38:39.847 --> 00:38:44.844
+Propagation is distance over speed and transmission is length over bandwidth.
+
+00:38:44.844 --> 00:38:49.842
+A tagged station's probability is not the network goodput: sum over stations.
+
+00:38:49.842 --> 00:38:55.618
+The pure window is two T, and every other pure station overlaps with two local intervals.
+
+00:38:55.618 --> 00:39:02.563
+The success probability per slot is not a fraction of time, and expected failures are one over S minus one.
+
+00:39:02.563 --> 00:39:05.353
+A two T frame needs silence in three slots.
+
+00:39:05.353 --> 00:39:08.988
+And in two D parity, the flipped bit may be a check bit.
+
+00:39:09.688 --> 00:39:10.814
+Let's summarize.
+
+00:39:10.814 --> 00:39:19.046
+Both recaps test the same skills: vulnerable windows, products of silences, and propagation versus transmission time.
+
+00:39:19.046 --> 00:39:30.445
+ALOHA: slotted is N p times one minus p to the N minus one, pure doubles the exponent, and the Poisson versions are G e to the minus G and G e to the minus two G.
+
+00:39:30.445 --> 00:39:38.466
+For mixed, banded, and sensing questions, compute the tagged probability first, then sum with the bandwidth share.
+
+00:39:38.466 --> 00:39:45.784
+For CSMA slash CD, the minimum frame is two Tprop times B, and the goodput is one over one plus two a A.
+
+00:39:46.484 --> 00:39:52.392
+Backoff: two to the minus k, the distribution of K, and the mean one point six four two.
+
+00:39:52.392 --> 00:39:56.756
+And in parity, the failing row and column locate the flipped bit.
+
+00:39:57.456 --> 00:40:02.120
+Before video six, close your notes and answer three questions from memory.
+
+00:40:02.120 --> 00:40:10.882
+One: slotted ALOHA with N stations and M pure stations with probability q: write the success probabilities of a slotted and a pure station.
+
+00:40:10.882 --> 00:40:21.786
+Two: eight kilometres, four times ten to the seven metres per second, five megabytes per second: the minimum frame, and the largest bandwidth for three thousand byte frames.
+
+00:40:21.786 --> 00:40:29.665
+Three: derive the probability that K equals three in the two-station backoff, and explain the mean of one point six four two.
+
+00:40:29.665 --> 00:40:33.384
+Then try the understanding questions on the course website.
+
+00:40:34.084 --> 00:40:41.572
+In the next video, video six, we leave the shared wire and meet the switch: how a LAN learns where everybody is.
+

@@ -1,0 +1,1493 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:08.641
+This is video five B, also called part two of sharing one wire, from the course Introduction to Communication Networks.
+
+00:00:08.641 --> 00:00:12.562
+In part one we met TDMA, FDMA and the ALOHA protocols.
+
+00:00:12.562 --> 00:00:17.427
+Today we improve on ALOHA by letting nodes listen before they talk.
+
+00:00:17.427 --> 00:00:31.368
+We will cover CSMA, then CSMA slash CD, the minimum frame size, goodput, Ethernet and its exponential backoff, MAC addresses, and finally WiFi with its hidden terminal problem and RTS and CTS.
+
+00:00:32.368 --> 00:00:34.605
+Here is the question for this video.
+
+00:00:34.605 --> 00:00:36.656
+ALOHA wastes most of the channel.
+
+00:00:36.656 --> 00:00:42.249
+Slotted ALOHA wastes sixty-three percent at best, and pure ALOHA more than eighty percent.
+
+00:00:42.249 --> 00:00:48.588
+People do much better in a conversation: we listen first, and if two people start together, both stop.
+
+00:00:48.588 --> 00:00:51.446
+Ethernet cables follow exactly that etiquette.
+
+00:00:51.446 --> 00:00:53.994
+WiFi cannot, so it uses a cleverer trick.
+
+00:00:53.994 --> 00:01:02.632
+By the end you will be able to compute how big a frame must be for the etiquette to work at all, and how much of the channel it keeps busy.
+
+00:01:03.332 --> 00:01:04.224
+Where are we?
+
+00:01:04.224 --> 00:01:10.192
+Still at layer two, the link layer, answering the question: who may transmit, and when?
+
+00:01:10.192 --> 00:01:15.818
+Video five A, the previous part, gave us TDMA, FDMA, slotted ALOHA and pure ALOHA.
+
+00:01:15.818 --> 00:01:19.316
+In our running story, your laptop opens a web page.
+
+00:01:19.316 --> 00:01:23.227
+If it is on WiFi, it shares the air with everyone nearby.
+
+00:01:23.227 --> 00:01:26.383
+If it is on a cable, it is a node on Ethernet.
+
+00:01:26.383 --> 00:01:33.380
+The next video is about switches, which are the reason modern wired networks rarely suffer collisions.
+
+00:01:34.080 --> 00:01:35.714
+Let's recap what we need.
+
+00:01:35.714 --> 00:01:43.098
+In slotted ALOHA, the chance that exactly one of N nodes sends is N times p times one minus p to the N minus one.
+
+00:01:43.098 --> 00:01:49.568
+The best p is one over N, and for many nodes the goodput tends to one over e, thirty-seven percent.
+
+00:01:49.568 --> 00:01:55.580
+Pure ALOHA has a window of two frame times and tops out at one over two e, eighteen percent.
+
+00:01:55.580 --> 00:02:01.200
+The key weakness: in ALOHA nobody listens, so a collision wastes the whole frame time.
+
+00:02:01.900 --> 00:02:13.655
+And from video four: if each try succeeds with probability P, the expected number of tries is one over P, so the expected number of failures before the success is one over P minus one.
+
+00:02:13.655 --> 00:02:15.124
+We will use that today.
+
+00:02:15.824 --> 00:02:18.769
+One more recap, and this one is crucial today.
+
+00:02:18.769 --> 00:02:20.690
+There are two different times.
+
+00:02:20.690 --> 00:02:26.773
+Transmission time is L over B: how long it takes to push all the bits of a frame onto the wire.
+
+00:02:26.773 --> 00:02:31.767
+Propagation time is d over v: how long one bit takes to travel along the wire.
+
+00:02:31.767 --> 00:02:35.737
+Example: a fifteen hundred byte frame is twelve thousand bits.
+
+00:02:35.737 --> 00:02:41.564
+At a hundred megabits per second, the transmission time is one hundred twenty microseconds.
+
+00:02:41.564 --> 00:02:50.015
+On a two hundred metre cable with signal speed two times ten to the eight metres per second, propagation takes just one microsecond.
+
+00:02:50.015 --> 00:02:51.488
+Bandwidth is not speed.
+
+00:02:52.188 --> 00:02:56.268
+Keep those two apart, and much of today's maths becomes easy.
+
+00:02:56.968 --> 00:02:59.723
+ALOHA's problem was that nodes were deaf.
+
+00:02:59.723 --> 00:03:02.948
+CSMA, carrier sense multiple access, fixes that.
+
+00:03:02.948 --> 00:03:08.793
+Carrier sense simply means checking whether somebody else is already using the channel.
+
+00:03:08.793 --> 00:03:14.706
+The rule on slide seventy-six: if the channel is sensed idle, transmit the entire frame.
+
+00:03:14.706 --> 00:03:16.587
+If it is sensed busy, defer.
+
+00:03:16.587 --> 00:03:20.148
+The human analogy is simple: do not interrupt others.
+
+00:03:20.148 --> 00:03:22.365
+So can there still be collisions?
+
+00:03:22.365 --> 00:03:26.464
+Yes, and the reason is the most important idea in this video.
+
+00:03:27.164 --> 00:03:29.016
+Slide seventy-seven shows it.
+
+00:03:29.016 --> 00:03:32.975
+Nodes A, B, C and D sit along a cable, and time runs downward.
+
+00:03:32.975 --> 00:03:38.531
+B starts to transmit, and its signal spreads in both directions, like a widening wedge.
+
+00:03:38.531 --> 00:03:43.384
+Node D has not heard it yet, so D senses an idle channel and starts as well.
+
+00:03:43.384 --> 00:03:47.215
+The two wedges overlap in the checkered region: a collision.
+
+00:03:47.215 --> 00:03:50.089
+The whole packet transmission time is wasted.
+
+00:03:50.089 --> 00:03:59.348
+Notice the role of distance and propagation delay: the further apart the nodes, the longer the window in which they cannot know about each other.
+
+00:04:00.048 --> 00:04:04.279
+Let's put numbers on it, using a question from the week seven recap.
+
+00:04:04.279 --> 00:04:10.500
+Two stations are at opposite ends of a link, with a one way propagation delay of eight microseconds.
+
+00:04:10.500 --> 00:04:12.865
+Station A starts sending at time zero.
+
+00:04:12.865 --> 00:04:17.904
+Its first bit travels along the cable and will arrive at B at eight microseconds.
+
+00:04:18.604 --> 00:04:21.281
+At five microseconds, B wants to send.
+
+00:04:21.281 --> 00:04:22.971
+It listens to the cable.
+
+00:04:22.971 --> 00:04:23.746
+Is it idle?
+
+00:04:23.746 --> 00:04:24.028
+Yes.
+
+00:04:24.028 --> 00:04:28.043
+A's first bit is still on its way, and has not reached B.
+
+00:04:28.043 --> 00:04:33.748
+So B honestly senses an idle channel and starts its own twenty microsecond frame.
+
+00:04:34.448 --> 00:04:40.665
+The two signals cross in the middle of the cable, at six and a half microseconds: a collision.
+
+00:04:40.665 --> 00:04:45.229
+Both stations transmitted before the other's signal could reach them.
+
+00:04:45.229 --> 00:04:50.520
+B's first bit reaches A only at thirteen microseconds, which is five plus eight.
+
+00:04:50.520 --> 00:04:55.679
+So the answers are: B sees an idle channel because A's signal has not arrived.
+
+00:04:55.679 --> 00:04:58.457
+Yes, they collide despite carrier sensing.
+
+00:04:58.457 --> 00:05:02.624
+And the first evidence of B reaches A at thirteen microseconds.
+
+00:05:03.324 --> 00:05:08.510
+The recitation defines Tprop as the longest propagation time, between any two nodes.
+
+00:05:08.510 --> 00:05:10.486
+And here is the neat conclusion.
+
+00:05:10.486 --> 00:05:15.178
+A node can collide only during the first Tprop after it starts transmitting.
+
+00:05:15.178 --> 00:05:21.352
+After that, its signal has reached everybody, and everyone else will sense a busy channel and defer.
+
+00:05:21.352 --> 00:05:27.156
+So the danger window is short when the cable is short, and the frame is long compared with it.
+
+00:05:27.856 --> 00:05:31.068
+Now: what should a node do if the channel is busy?
+
+00:05:31.068 --> 00:05:35.566
+There are three standard approaches, and the recitation compares them.
+
+00:05:35.566 --> 00:05:41.156
+One-persistent: keep listening, and the moment the channel goes idle, send immediately.
+
+00:05:41.156 --> 00:05:45.653
+The analogy is a person waiting at a door who rushes in when it opens.
+
+00:05:45.653 --> 00:05:48.223
+If two people wait, they always collide.
+
+00:05:48.223 --> 00:05:50.665
+Non-persistent: do not keep listening.
+
+00:05:50.665 --> 00:05:53.492
+Back off for a random time, then look again.
+
+00:05:53.492 --> 00:05:57.218
+Fewer collisions, but time is wasted when the load is low.
+
+00:05:57.218 --> 00:06:04.029
+P-persistent: when the channel becomes idle, send with probability p, otherwise wait a slot and try again.
+
+00:06:04.029 --> 00:06:04.864
+A compromise.
+
+00:06:05.564 --> 00:06:08.757
+The calculation pattern is one you already know.
+
+00:06:08.757 --> 00:06:14.878
+Suppose N nodes were waiting while another node transmitted, and now the channel turns idle.
+
+00:06:14.878 --> 00:06:17.606
+Under one-persistent, all N send at once.
+
+00:06:17.606 --> 00:06:22.463
+With two or more nodes, success probability is zero: a certain collision.
+
+00:06:22.463 --> 00:06:29.449
+Under p-persistent, success means exactly one node sends: N times p times one minus p to the N minus one.
+
+00:06:29.449 --> 00:06:32.243
+That is exactly the slotted ALOHA formula.
+
+00:06:32.243 --> 00:06:36.168
+With four nodes and p equal one half, it is point two five.
+
+00:06:36.168 --> 00:06:42.422
+With p equal one quarter, the best choice, it is twenty-seven over sixty-four, point four two.
+
+00:06:42.422 --> 00:06:46.148
+Non-persistent spreads the attempts out in time instead.
+
+00:06:46.848 --> 00:06:48.014
+Pause and think.
+
+00:06:48.014 --> 00:06:52.388
+Two nodes are waiting for a busy channel, and it turns idle.
+
+00:06:52.388 --> 00:06:56.324
+Which persistence scheme guarantees that they collide?
+
+00:06:56.324 --> 00:06:57.636
+A: non-persistent.
+
+00:06:57.636 --> 00:07:00.405
+B: p-persistent with p equal one half.
+
+00:07:00.405 --> 00:07:01.717
+C: one-persistent.
+
+00:07:01.717 --> 00:07:03.758
+D: none of them can collide.
+
+00:07:03.758 --> 00:07:06.528
+Pause the video if you need more time.
+
+00:07:11.528 --> 00:07:13.586
+The answer is C, one-persistent.
+
+00:07:13.586 --> 00:07:18.538
+Both nodes send the instant the channel becomes idle, so they always collide.
+
+00:07:18.538 --> 00:07:24.776
+Non-persistent and p-persistent use randomness, so there is a chance that only one of them sends.
+
+00:07:25.476 --> 00:07:27.985
+CSMA slash CD adds collision detection.
+
+00:07:27.985 --> 00:07:30.815
+The node keeps listening while it transmits.
+
+00:07:30.815 --> 00:07:37.183
+As soon as it notices a collision, it aborts, so the wasted time is short instead of a whole frame.
+
+00:07:37.183 --> 00:07:43.550
+The human analogy is the polite conversationalist: if two people start talking together, both stop.
+
+00:07:43.550 --> 00:07:45.416
+On a wire, detection is easy.
+
+00:07:45.416 --> 00:07:52.877
+The node compares the signal it sends with the signal it receives, and if they differ, someone else is also sending.
+
+00:07:52.877 --> 00:08:00.660
+On wireless, detection is difficult, because the strength of your own transmission overwhelms anything you could receive.
+
+00:08:01.360 --> 00:08:09.056
+Important for the exam: you are often asked to explain what CSMA slash CD is, and what it solves that ALOHA does not.
+
+00:08:09.056 --> 00:08:15.568
+The answer: listen while sending, abort at once on a collision, and so waste far less channel time.
+
+00:08:16.268 --> 00:08:19.297
+Compare slide seventy-nine with the CSMA picture.
+
+00:08:19.297 --> 00:08:28.940
+It is the same space-time diagram, but now each node stops transmitting when it detects the collision, which is labelled the collision detect or abort time.
+
+00:08:28.940 --> 00:08:33.452
+The overlapping region is much smaller, so far less channel time is lost.
+
+00:08:34.152 --> 00:08:37.385
+Here is the protocol of slide eighty, in two steps.
+
+00:08:37.385 --> 00:08:42.075
+Step one, carrier sense: check that the line is quiet before transmitting.
+
+00:08:42.075 --> 00:08:46.512
+Step two, collision detection: detect a collision as soon as possible.
+
+00:08:46.512 --> 00:08:52.280
+If a collision is detected, stop transmitting, wait a random time, and go back to step one.
+
+00:08:52.280 --> 00:09:02.422
+Two details are still to come: the jam signal, which tells everyone about the collision, and the exponential backoff, which decides how long the random wait is.
+
+00:09:02.422 --> 00:09:07.176
+First, one important question: how long does it take to detect a collision?
+
+00:09:07.876 --> 00:09:10.083
+Let's find out in the worst case.
+
+00:09:10.083 --> 00:09:17.441
+Nodes A and B are at the two ends of the cable, so the one way propagation time between them is exactly Tprop.
+
+00:09:17.441 --> 00:09:19.782
+A starts transmitting at time zero.
+
+00:09:19.782 --> 00:09:22.324
+Its first bit reaches B at time Tprop.
+
+00:09:23.024 --> 00:09:24.531
+Now the nastiest case.
+
+00:09:24.531 --> 00:09:28.368
+B starts transmitting just before A's first bit arrives.
+
+00:09:28.368 --> 00:09:33.095
+B has seen an idle line, so it starts, at Tprop minus a tiny epsilon.
+
+00:09:33.095 --> 00:09:39.056
+The collision happens right next to B, and B detects it almost at once, at about Tprop.
+
+00:09:39.756 --> 00:09:40.895
+But A is far away.
+
+00:09:40.895 --> 00:09:44.376
+The garbled signal has to travel all the way back to A.
+
+00:09:44.376 --> 00:09:49.818
+A will only notice the collision at about two times Tprop, again minus a tiny epsilon.
+
+00:09:49.818 --> 00:09:56.779
+And here is the catch: A can only react, abort and know it failed, if it is still transmitting at that moment.
+
+00:09:56.779 --> 00:09:59.943
+So A must still be transmitting at time two Tprop.
+
+00:09:59.943 --> 00:10:03.804
+That means the frame must take longer than two Tprop to send.
+
+00:10:03.804 --> 00:10:05.892
+A round trip, not a one-way trip.
+
+00:10:06.592 --> 00:10:08.392
+What if the frame is shorter?
+
+00:10:08.392 --> 00:10:12.428
+Then A finishes sending before the news of the collision returns.
+
+00:10:12.428 --> 00:10:15.966
+A believes the frame was delivered, but it was destroyed.
+
+00:10:15.966 --> 00:10:18.760
+Nobody knows, and the frame is silently lost.
+
+00:10:18.760 --> 00:10:22.175
+That is why CSMA slash CD needs a minimum frame length.
+
+00:10:22.175 --> 00:10:33.784
+Slide eighty-two puts it in one sentence: to ensure that a packet is transmitted without a collision, a host must be able to detect a collision before it finishes transmitting the packet.
+
+00:10:34.484 --> 00:10:39.829
+So the condition is: transmission time must be larger than two times propagation time.
+
+00:10:39.829 --> 00:10:46.603
+Writing transmission time as L over B, the minimum frame length is two times Tprop times B, measured in bits.
+
+00:10:46.603 --> 00:10:48.406
+Divide by eight to get bytes.
+
+00:10:48.406 --> 00:10:54.683
+Tprop is computed from the distance between the two farthest nodes, divided by the propagation speed.
+
+00:10:54.683 --> 00:10:59.157
+Note how it scales: double the bandwidth, and the minimum frame doubles.
+
+00:10:59.157 --> 00:11:01.892
+Double the cable length, and it doubles too.
+
+00:11:02.592 --> 00:11:19.392
+Important for the exam: this formula, L min equals two Tprop times B, was Question two, part A, item one of the 2017 Moed B exam: compute the minimum frame size so that a sender can always detect a collision before it finishes sending.
+
+00:11:20.092 --> 00:11:23.776
+Worked example one comes straight from Recitation four.
+
+00:11:23.776 --> 00:11:31.815
+A CSMA slash CD network runs at ten megabits per second, with signal speed two times ten to the eight metres per second.
+
+00:11:31.815 --> 00:11:34.963
+We add a second network twenty kilometres away.
+
+00:11:34.963 --> 00:11:38.179
+Question one: can we use sixty-four byte frames?
+
+00:11:38.179 --> 00:11:45.414
+Propagation over twenty kilometres takes one hundred microseconds, so two Tprop is two hundred microseconds.
+
+00:11:45.414 --> 00:11:51.845
+Sixty-four bytes is five hundred twelve bits, which takes only fifty-one point two microseconds.
+
+00:11:51.845 --> 00:11:59.079
+That is less than two hundred, so no: a station could finish sending before a worst case collision is heard.
+
+00:11:59.079 --> 00:12:01.156
+Question two: the smallest fix.
+
+00:12:01.856 --> 00:12:09.659
+Two Tprop times B is two hundred microseconds times ten megabits, which is two thousand bits, or two hundred fifty bytes.
+
+00:12:09.659 --> 00:12:18.752
+Question three: at a hundred megabits per second, Ttrans is ten times smaller, so we need ten times larger frames: twenty-five hundred bytes.
+
+00:12:19.452 --> 00:12:23.050
+Worked example two is Question four of the recitation.
+
+00:12:23.050 --> 00:12:27.580
+Three stations, A, B and C, with five kilometres between neighbours.
+
+00:12:27.580 --> 00:12:34.643
+The speed is six times ten to the seven metres per second, and the bandwidth is three megabits per second.
+
+00:12:34.643 --> 00:12:37.308
+What is the smallest message A can send?
+
+00:12:38.008 --> 00:12:41.346
+The farthest pair is A and C, ten kilometres apart.
+
+00:12:41.346 --> 00:12:47.826
+Propagation is ten kilometres over six times ten to the seven, which is one sixth of a millisecond.
+
+00:12:47.826 --> 00:12:50.444
+Two Tprop is one third of a millisecond.
+
+00:12:50.444 --> 00:12:58.101
+The message needs x over three million to be at least one third of a millisecond, so x is at least one thousand bits.
+
+00:12:58.101 --> 00:13:03.795
+If we looked only at A and B, five kilometres apart, five hundred bits would be enough.
+
+00:13:03.795 --> 00:13:09.424
+But the protocol must work for every pair, so the worst case rules: one thousand bits.
+
+00:13:10.124 --> 00:13:13.370
+Worked example three is from the week seven recap.
+
+00:13:13.370 --> 00:13:22.006
+Two Ethernet stations, one point eight kilometres apart, at one gigabit per second, with speed two point four times ten to the eight.
+
+00:13:22.006 --> 00:13:28.499
+Tprop is eighteen hundred over two point four times ten to the eight: seven point five microseconds.
+
+00:13:28.499 --> 00:13:39.407
+The minimum frame is two times seven point five microseconds times ten to the nine bits per second: fifteen thousand bits, which is eighteen hundred seventy-five bytes.
+
+00:13:39.407 --> 00:13:40.641
+Now turn it around.
+
+00:13:40.641 --> 00:13:49.796
+If frames are limited to five hundred twelve bytes, that is four thousand ninety-six bits, which takes four point zero nine six microseconds.
+
+00:13:50.496 --> 00:14:00.007
+Tprop can be at most half of that, two point zero four eight microseconds, which allows a cable of four hundred ninety-one point five two metres.
+
+00:14:00.007 --> 00:14:04.008
+Faster links need much longer frames, or much shorter cables.
+
+00:14:04.708 --> 00:14:05.941
+Pause and think.
+
+00:14:05.941 --> 00:14:14.034
+A CSMA slash CD cable has Tprop equal to ten microseconds, and bandwidth one hundred megabits per second.
+
+00:14:14.034 --> 00:14:16.424
+What is the minimum frame size?
+
+00:14:16.424 --> 00:14:18.505
+A: two hundred fifty bytes.
+
+00:14:18.505 --> 00:14:21.049
+B: one hundred twenty-five bytes.
+
+00:14:21.049 --> 00:14:22.744
+C: two thousand bytes.
+
+00:14:22.744 --> 00:14:24.363
+D: one thousand bits.
+
+00:14:24.363 --> 00:14:27.292
+Pause the video if you need more time.
+
+00:14:32.292 --> 00:14:33.363
+The answer is A.
+
+00:14:33.363 --> 00:14:42.668
+Two times ten microseconds times one hundred megabits per second is two thousand bits, and dividing by eight gives two hundred fifty bytes.
+
+00:14:42.668 --> 00:14:45.948
+Watch the units: two thousand is bits, not bytes.
+
+00:14:46.648 --> 00:14:53.917
+Worked example four is from exercise sheet one, question four, part A, which is a full exam style problem.
+
+00:14:53.917 --> 00:15:02.352
+Four units hang off a hub, with cables of one and a half, two and a half, half a kilometre and three and a half kilometres.
+
+00:15:02.352 --> 00:15:08.044
+The speed is two times ten to the eight, and the bandwidth is one hundred megabits.
+
+00:15:08.044 --> 00:15:09.965
+Item one: the minimum frame.
+
+00:15:09.965 --> 00:15:15.656
+The farthest pair is D and B, three and a half plus two and a half, six kilometres.
+
+00:15:15.656 --> 00:15:22.720
+Tprop is thirty microseconds, and two Tprop times B gives six thousand bits, seven hundred fifty bytes.
+
+00:15:23.420 --> 00:15:34.004
+Item two: with thousand byte frames, the transmission time is eighty microseconds, so Tprop may be at most forty microseconds: eight kilometres between any pair.
+
+00:15:34.004 --> 00:15:44.587
+A new unit E at distance x from the hub has D as its farthest partner, so three and a half plus x must be at most eight: x is at most four and a half kilometres.
+
+00:15:44.587 --> 00:15:52.936
+Item four: at one gigabit per second with E at four and a half kilometres, a thousand byte frame takes only eight microseconds.
+
+00:15:52.936 --> 00:15:53.593
+Not valid.
+
+00:15:53.593 --> 00:16:00.956
+The new minimum is two times forty microseconds times ten to the nine: eighty thousand bits, ten thousand bytes.
+
+00:16:01.656 --> 00:16:07.517
+Now the goodput of CSMA slash CD, slides eighty-three to eighty-eight, and Recitation four.
+
+00:16:07.517 --> 00:16:17.693
+The model: time is slotted, all frames have the same length, and the slot length is two times PROP, which is exactly the time a collision needs to be noticed.
+
+00:16:17.693 --> 00:16:21.686
+In any slot, each host decides to transmit with probability p.
+
+00:16:21.686 --> 00:16:24.584
+That includes new frames and retransmissions.
+
+00:16:24.584 --> 00:16:30.251
+This is the p-persistent scheme without exponential backoff, and nodes always have data.
+
+00:16:30.251 --> 00:16:35.339
+The analogy: think of a meeting where everybody keeps raising a hand at random.
+
+00:16:35.339 --> 00:16:39.912
+If exactly one hand is up, that person gets the room for a whole frame.
+
+00:16:40.612 --> 00:16:43.454
+The channel is always in one of three states.
+
+00:16:43.454 --> 00:16:44.970
+Idle: nobody is sending.
+
+00:16:44.970 --> 00:16:49.329
+Transmitting: some node got through, and a frame carries useful data.
+
+00:16:49.329 --> 00:16:56.467
+Contention: two or more nodes started within Tprop of each other, and they will find out after at most two Tprop.
+
+00:16:56.467 --> 00:17:05.120
+The picture shows a frame, then a contention interval made of several short slots, then another frame, an idle period, and another frame.
+
+00:17:05.120 --> 00:17:11.500
+The goodput is the useful frame time divided by all of the time, including contention and idle slots.
+
+00:17:12.200 --> 00:17:14.642
+Step one is the same as slotted ALOHA.
+
+00:17:14.642 --> 00:17:22.291
+The probability alpha of p that exactly one node transmits in a slot is N times p times one minus p to the N minus one.
+
+00:17:22.291 --> 00:17:33.604
+Taking the derivative gives the maximum at p equal one over N, and the value is one minus one over N to the N minus one, which tends to one over e, about point three six eight.
+
+00:17:33.604 --> 00:17:40.160
+A gentle warning: slide eighty-four writes both thirty-seven percent and forty percent as the maximum.
+
+00:17:40.160 --> 00:17:46.973
+These are two roundings of the same idea, and the next slide happens to use point four for its arithmetic.
+
+00:17:46.973 --> 00:17:49.544
+The exact limit is thirty-seven percent.
+
+00:17:50.244 --> 00:17:56.004
+Step two: define A as the expected number of slots wasted before a frame goes through.
+
+00:17:56.004 --> 00:17:58.885
+If the slot is a success, we waste nothing.
+
+00:17:58.885 --> 00:18:02.301
+If it fails, we waste one slot and then start over.
+
+00:18:02.301 --> 00:18:09.267
+That gives A equals one minus alpha times one plus A, which solves to A equals one over alpha minus one.
+
+00:18:09.267 --> 00:18:13.888
+With the slide's value, alpha equals point four, A is one point five.
+
+00:18:13.888 --> 00:18:24.940
+The coin picture says the same: a coin with a forty percent chance of heads needs two and a half tosses on average, which is one and a half failures and one success.
+
+00:18:24.940 --> 00:18:28.356
+This is exactly the geometric fact from video four.
+
+00:18:29.056 --> 00:18:35.032
+With the exact limit, one over e, A is e minus one, about one point seven two.
+
+00:18:35.732 --> 00:18:42.257
+Step three: the goodput is the transmission time divided by the transmission time plus the wasted time.
+
+00:18:42.257 --> 00:18:45.425
+The wasted time is A slots, each lasting two PROP.
+
+00:18:45.425 --> 00:18:52.204
+Dividing top and bottom by TRANSP gives one over one plus two A times a, where a is PROP divided by TRANSP.
+
+00:18:52.204 --> 00:18:54.484
+That is the one formula to remember.
+
+00:18:54.484 --> 00:19:00.123
+Now, three different constants appear in the course, and they are just three values of A.
+
+00:19:00.123 --> 00:19:07.028
+Slide eighty-eight uses A equal one and a half, from the point four coin, and gets one over one plus three a.
+
+00:19:07.728 --> 00:19:16.945
+Recitation four uses the exact limit, A equal e minus one, about one point seven two, which gives one over one plus three point four four a.
+
+00:19:16.945 --> 00:19:26.096
+And slides eighty-eight and ninety-eight also quote one over one plus five a, which they say comes from simulation and more precise models.
+
+00:19:26.096 --> 00:19:29.914
+They give no derivation, so treat five as a quoted number.
+
+00:19:29.914 --> 00:19:33.864
+In an exam, write the chain, and say which constant you use.
+
+00:19:34.564 --> 00:19:36.938
+Here are the three formulas as curves.
+
+00:19:36.938 --> 00:19:44.185
+They all start at one, when a is zero, meaning the cable is very short compared with the frame, and fall as a grows.
+
+00:19:44.185 --> 00:19:52.431
+For a equal point one, the goodput is seventy-seven percent, seventy-four percent, or sixty-seven percent, depending on the formula.
+
+00:19:52.431 --> 00:19:56.242
+Compare that with eighteen to thirty-seven percent for ALOHA.
+
+00:19:56.242 --> 00:20:01.427
+That is why Ethernet was so successful: a short cable and long frames keep a small.
+
+00:20:01.427 --> 00:20:12.172
+The goodput tends to one as propagation tends to zero, or as transmission time tends to infinity, because then the risky Tprop period is tiny compared with the useful part.
+
+00:20:12.872 --> 00:20:17.867
+Worked example five, from the week seven recap, applies exactly this chain.
+
+00:20:17.867 --> 00:20:26.191
+Six stations, p equal one sixth, a contention slot of eight microseconds, and a successful frame of one hundred microseconds.
+
+00:20:26.191 --> 00:20:37.379
+One: the probability S that exactly one station sends is six times one sixth times five sixths to the fifth, which equals five sixths to the fifth, point four zero two.
+
+00:20:37.379 --> 00:20:43.573
+Two: the expected number of wasted slots is one over S minus one, one point four eight eight.
+
+00:20:43.573 --> 00:20:53.096
+Three: the useful fraction of time is one hundred over one hundred plus eight times one point four eight eight, which is point eight nine four.
+
+00:20:53.796 --> 00:21:00.176
+The recap itself warns: a successful attempt probability is not a fraction of transmission time.
+
+00:21:00.176 --> 00:21:05.028
+Point four oh two is per slot, point eight nine four is per unit of time.
+
+00:21:05.728 --> 00:21:09.374
+Worked example six finishes the exercise sheet problem.
+
+00:21:09.374 --> 00:21:12.754
+Use p equal to one over N, and a slot of two Tprop.
+
+00:21:12.754 --> 00:21:17.527
+Goodput is Ttrans over Ttrans plus two Tprop times one over S minus one.
+
+00:21:17.527 --> 00:21:21.703
+Before E there are four units and Tprop is thirty microseconds.
+
+00:21:21.703 --> 00:21:35.424
+S is three quarters cubed, point four two two, so one over S minus one is one point three seven, wasted time is eighty-two microseconds, and the goodput is eighty over one hundred sixty-two, point four nine.
+
+00:21:35.424 --> 00:21:41.920
+After E joins at four and a half kilometres, there are five units and Tprop is forty microseconds.
+
+00:21:42.620 --> 00:21:53.516
+S is four fifths to the fourth, point four one, the wasted time is one hundred fifteen microseconds, and the goodput is eighty over one hundred ninety-five, point four one.
+
+00:21:53.516 --> 00:21:54.847
+So the goodput falls.
+
+00:21:54.847 --> 00:22:02.132
+Two things went wrong at once: more stations make success per slot less likely, and the contention slot got longer.
+
+00:22:02.832 --> 00:22:06.142
+Now the 2017 Moed B exam, Question two, part A.
+
+00:22:06.142 --> 00:22:14.310
+There is no official solution in the course folder, so everything here is our reading, built from the lecture model.
+
+00:22:14.310 --> 00:22:17.268
+N hosts share a bus and run CSMA slash CD.
+
+00:22:17.268 --> 00:22:25.859
+The packet size is the one from item one, so the transmission time is exactly two Tprop, and a slot lasts one packet time.
+
+00:22:25.859 --> 00:22:29.099
+Item one: the minimum size, two Tprop times B.
+
+00:22:29.099 --> 00:22:37.056
+Item two: the probability that a slot carries exactly one sender: N times p times one minus p to the N minus one.
+
+00:22:37.756 --> 00:22:47.213
+Item three: the expected wasted time is the expected number of failed slots, one over P success minus one, times the slot length, two Tprop.
+
+00:22:47.213 --> 00:22:51.401
+Item four: goodput is Ttrans over Ttrans plus the wasted time.
+
+00:22:51.401 --> 00:22:55.926
+Since Ttrans equals two Tprop, this simplifies to P success itself.
+
+00:22:55.926 --> 00:22:57.142
+One honest caveat.
+
+00:22:57.142 --> 00:23:00.182
+The exam says the hosts are not synchronised.
+
+00:23:00.182 --> 00:23:07.612
+If your teacher then uses a longer collision window in item two, keep the same steps for items three and four.
+
+00:23:08.312 --> 00:23:17.047
+Worked example seven is from the 2023 Moed A exam, question two, parts f and g, and the official solution is in the folder.
+
+00:23:17.047 --> 00:23:18.610
+Network C has n units.
+
+00:23:18.610 --> 00:23:21.805
+In each slot a unit sends with probability q.
+
+00:23:21.805 --> 00:23:33.381
+In this part the senders start only in every third slot, and a message is short, length T, with probability p, or long, length two T, with probability one minus p.
+
+00:23:33.381 --> 00:23:38.140
+A short message fills one third of the time, a long one two thirds.
+
+00:23:38.140 --> 00:23:43.040
+So the weight is p over three, plus two times one minus p over three.
+
+00:23:43.740 --> 00:23:51.927
+Part f, the plain network: weight times n q times one minus q to the n minus one, since exactly one sender must go.
+
+00:23:51.927 --> 00:23:55.771
+Part g adds CSMA slash CD, with propagation time zero.
+
+00:23:55.771 --> 00:24:01.537
+Now the first unit to try always wins, because everyone else senses it instantly.
+
+00:24:01.537 --> 00:24:07.374
+Success happens whenever at least one unit tries: one minus, one minus q to the n.
+
+00:24:07.374 --> 00:24:15.276
+With n equal three, q point two, p one half: part f gives point one nine two, part g gives point two four four.
+
+00:24:15.976 --> 00:24:20.057
+A conceptual question from Recitation four, question five.
+
+00:24:20.057 --> 00:24:28.220
+Does adding CSMA or CSMA slash CD improve the goodput of ALOHA, when the transmission time is larger than two Tprop?
+
+00:24:28.220 --> 00:24:29.768
+For slotted ALOHA, no.
+
+00:24:29.768 --> 00:24:37.156
+Nodes only start at slot boundaries, and when they sense at the start of a slot they always find it free.
+
+00:24:37.156 --> 00:24:42.785
+And even if CSMA slash CD detects a collision early, the slot is already wasted.
+
+00:24:42.785 --> 00:24:44.193
+For pure ALOHA, yes.
+
+00:24:44.193 --> 00:24:50.244
+A node that starts at any moment can see a transmission already in progress and defer.
+
+00:24:50.244 --> 00:24:55.240
+And CSMA slash CD stops the colliding frames early, freeing the medium.
+
+00:24:55.940 --> 00:25:02.468
+This links directly to the 2019 Moed A conceptual question about slotted versus pure ALOHA.
+
+00:25:03.168 --> 00:25:04.385
+Pause and think.
+
+00:25:04.385 --> 00:25:10.924
+CSMA slash CD goodput is one over one plus three a, where a is PROP divided by TRANSP.
+
+00:25:10.924 --> 00:25:18.452
+If the frames are made three times longer on the same cable, what happens to a, and to the goodput?
+
+00:25:18.452 --> 00:25:21.646
+A: a is three times larger, goodput rises.
+
+00:25:21.646 --> 00:25:24.916
+B: a is three times smaller, goodput rises.
+
+00:25:24.916 --> 00:25:26.361
+C: nothing changes.
+
+00:25:26.361 --> 00:25:29.630
+D: a is three times smaller, goodput falls.
+
+00:25:29.630 --> 00:25:32.520
+Pause the video if you need more time.
+
+00:25:37.520 --> 00:25:38.627
+The answer is B.
+
+00:25:38.627 --> 00:25:43.399
+Longer frames mean a larger TRANSP, so a becomes three times smaller.
+
+00:25:43.399 --> 00:25:47.963
+A smaller a makes one over one plus three a bigger, closer to one.
+
+00:25:47.963 --> 00:25:49.208
+The goodput rises.
+
+00:25:49.908 --> 00:25:54.903
+Slide eighty-nine summarises the families of MAC protocols.
+
+00:25:54.903 --> 00:26:00.998
+Channel partitioning, by time, frequency or code: that is TDMA and FDMA.
+
+00:26:00.998 --> 00:26:09.803
+Taking turns: polling from a central site, or token passing, used in Bluetooth, FDDI and IBM Token Ring.
+
+00:26:09.803 --> 00:26:15.221
+And random access: ALOHA, slotted ALOHA, CSMA and CSMA slash CD.
+
+00:26:15.221 --> 00:26:19.962
+Carrier sensing is easy on a wire, and hard on wireless.
+
+00:26:19.962 --> 00:26:26.142
+CSMA slash CD is what Ethernet uses, and CSMA slash CA is what WiFi uses.
+
+00:26:26.142 --> 00:26:28.428
+Let's finish with Ethernet.
+
+00:26:29.128 --> 00:26:33.274
+Slide ninety gives the full Ethernet algorithm, in five steps.
+
+00:26:33.274 --> 00:26:38.222
+One: the NIC receives a datagram from the network layer and makes a frame.
+
+00:26:38.222 --> 00:26:42.168
+Two: if it senses the channel idle, it starts transmitting.
+
+00:26:42.168 --> 00:26:45.444
+If busy, it waits until idle, and then transmits.
+
+00:26:45.444 --> 00:26:51.530
+Three: if it transmits the entire frame without detecting another transmission, it is done.
+
+00:26:51.530 --> 00:26:57.815
+Four: if it detects another transmission while transmitting, it aborts and sends a jam signal.
+
+00:26:57.815 --> 00:27:01.293
+Five: after aborting, it enters exponential backoff.
+
+00:27:01.293 --> 00:27:11.992
+After the m-th collision, the NIC chooses K at random from zero to two to the m minus one, waits K times five hundred twelve bit times, and returns to step two.
+
+00:27:12.692 --> 00:27:13.435
+Two details.
+
+00:27:13.435 --> 00:27:19.630
+The jam signal, forty-eight bits long, makes sure all other transmitters are aware of the collision.
+
+00:27:19.630 --> 00:27:23.656
+Without it, other nodes would hear garbled data but not know why.
+
+00:27:23.656 --> 00:27:27.497
+After the jam, everybody knows to discard the corrupted frame.
+
+00:27:27.497 --> 00:27:33.072
+The bit time is the time to send one bit: point one microsecond on a ten megabit Ethernet.
+
+00:27:33.072 --> 00:27:39.205
+So five hundred twelve bit times is fifty-one point two microseconds, and that is one backoff step.
+
+00:27:39.205 --> 00:27:49.488
+For the largest choice, K equal one thousand twenty-three, the wait is one thousand twenty-three times fifty-one point two microseconds, about fifty-two milliseconds.
+
+00:27:49.488 --> 00:27:51.284
+The slide rounds it to fifty.
+
+00:27:51.984 --> 00:27:55.086
+Why wait a random time, and why a growing range?
+
+00:27:55.086 --> 00:27:59.287
+The goal is to adapt retransmission attempts to the current load.
+
+00:27:59.287 --> 00:28:02.712
+After the first collision, choose K from zero or one.
+
+00:28:02.712 --> 00:28:07.107
+If two stations collided, they pick the same value half of the time.
+
+00:28:07.107 --> 00:28:10.596
+Analogy: two people bump into each other in a doorway.
+
+00:28:10.596 --> 00:28:13.440
+Each flips a coin to decide who steps first.
+
+00:28:14.140 --> 00:28:16.748
+If they collide again, the range doubles.
+
+00:28:16.748 --> 00:28:20.183
+After the second collision, choose from zero to three.
+
+00:28:20.183 --> 00:28:24.636
+After the third, zero to seven, and after the fourth, zero to fifteen.
+
+00:28:24.636 --> 00:28:30.997
+Each time the range doubles, so the chance that two particular stations pick the same number halves.
+
+00:28:30.997 --> 00:28:40.348
+Heavy load means many collisions, and many collisions mean longer random waits: the protocol slows itself down exactly when the channel is crowded.
+
+00:28:41.048 --> 00:28:46.913
+After ten collisions, the range is zero to one thousand twenty-three, the longest wait we computed.
+
+00:28:46.913 --> 00:28:56.393
+One more rule from Recitation four: after a successful transmission, that node's attempt counter resets to zero, and the other nodes' counters are not affected.
+
+00:28:56.393 --> 00:29:00.896
+In the recap, after three collisions two stations choose from zero to seven.
+
+00:29:00.896 --> 00:29:06.702
+The chance that they choose the same index is eight times one eighth squared, which is one eighth.
+
+00:29:06.702 --> 00:29:13.160
+If they choose different indices, the earlier one transmits first, and the later one should hear it and wait.
+
+00:29:13.860 --> 00:29:18.596
+Worked example eight is from exercise sheet one, question four, part B.
+
+00:29:18.596 --> 00:29:20.530
+Two units have just collided.
+
+00:29:20.530 --> 00:29:24.132
+Each picks a number of slots j to wait, independently.
+
+00:29:24.132 --> 00:29:28.734
+If the numbers are different, the smaller one transmits and succeeds.
+
+00:29:28.734 --> 00:29:30.668
+If equal, they collide again.
+
+00:29:30.668 --> 00:29:35.937
+X is the number of collisions until the first success, including the first one.
+
+00:29:35.937 --> 00:29:39.005
+Item one: j is always chosen from zero or one.
+
+00:29:39.005 --> 00:29:43.074
+Each round they pick equal numbers with probability one half.
+
+00:29:43.074 --> 00:29:49.410
+After the first collision, the number of extra collisions is geometric, so on average one more.
+
+00:29:49.410 --> 00:29:50.344
+E of X is two.
+
+00:29:50.344 --> 00:29:52.812
+Item two: binary exponential backoff.
+
+00:29:53.512 --> 00:30:01.300
+After the k-th collision, they pick from two to the k choices, so they collide again with probability one over two to the k.
+
+00:30:01.300 --> 00:30:09.213
+The chance that X exceeds k is the product one half times one quarter and so on: two to the minus k times k plus one over two.
+
+00:30:09.213 --> 00:30:18.697
+The expected value is the sum of these tail probabilities: one plus one half plus one eighth plus one sixty-fourth and so on, about one point six four.
+
+00:30:18.697 --> 00:30:21.837
+Exponential backoff is better than a fixed window.
+
+00:30:21.837 --> 00:30:26.296
+We derived this ourselves, there is no official solution in the folder.
+
+00:30:26.996 --> 00:30:31.652
+If your sheet does not count the first collision, subtract one from both answers.
+
+00:30:32.352 --> 00:30:36.377
+Now a real exam question, 2025 Moed B, question four, item two.
+
+00:30:36.377 --> 00:30:37.783
+Ethernet with N units.
+
+00:30:37.783 --> 00:30:48.709
+The network manager proposes that each unit always draws its waiting time from a fixed range, zero up to two to the power n minus one, with n a constant chosen in advance.
+
+00:30:48.709 --> 00:30:51.839
+Why might that be worse than exponential backoff?
+
+00:30:51.839 --> 00:30:53.245
+No calculation needed.
+
+00:30:53.245 --> 00:30:55.481
+The official answer has two halves.
+
+00:30:55.481 --> 00:31:01.423
+When there are few collisions, a large fixed range makes stations wait longer than necessary.
+
+00:31:01.423 --> 00:31:10.560
+And when there are many collisions, we want the range to become larger, to reduce the chance of colliding again, but a fixed range cannot grow.
+
+00:31:11.260 --> 00:31:17.917
+The deeper idea: the best range depends on how many stations are colliding, which changes over time.
+
+00:31:17.917 --> 00:31:21.312
+Exponential backoff adapts, a fixed range does not.
+
+00:31:21.312 --> 00:31:28.036
+Important for the exam: this idea, adapting to the load, is also the stated goal on slide ninety-one.
+
+00:31:28.736 --> 00:31:35.277
+Remember from part one that frames carry source and destination addresses, because the channel is shared.
+
+00:31:35.277 --> 00:31:39.825
+These are MAC addresses, also called LAN, physical or Ethernet addresses.
+
+00:31:39.825 --> 00:31:46.989
+Their function is to get a frame from one interface to another physically connected interface, on the same network.
+
+00:31:46.989 --> 00:31:57.330
+For most LANs a MAC address is forty-eight bits, written as six pairs of hexadecimal digits, burned into the ROM of the network card, and sometimes software settable.
+
+00:31:57.330 --> 00:31:59.635
+A MAC address works only on one link.
+
+00:31:59.635 --> 00:32:03.560
+The IP address, which we meet later, is the end to end address.
+
+00:32:04.260 --> 00:32:09.313
+Slide ninety-four shows a LAN, wired or wireless, with four computers.
+
+00:32:09.313 --> 00:32:15.520
+Each adapter has its own unique address, like one A F, B B, seven six, zero nine, A D.
+
+00:32:15.520 --> 00:32:23.316
+Every adapter on the LAN must have a different one, so that a frame can be addressed to exactly one of them.
+
+00:32:24.016 --> 00:32:26.539
+Who makes sure the addresses are unique?
+
+00:32:26.539 --> 00:32:28.809
+The IEEE administers the allocation.
+
+00:32:28.809 --> 00:32:35.179
+A manufacturer buys a portion of the address space, and so guarantees uniqueness among its own cards.
+
+00:32:35.179 --> 00:32:41.045
+The analogy on the slide is a national identity number: it belongs to you, wherever you live.
+
+00:32:41.045 --> 00:32:45.775
+The MAC address is flat: it has no structure telling you where the card is.
+
+00:32:45.775 --> 00:32:47.226
+That makes it portable.
+
+00:32:47.226 --> 00:32:51.830
+You can move a network card from one LAN to another and keep its address.
+
+00:32:51.830 --> 00:32:56.560
+The IP addresses we see later are hierarchical, and therefore not portable.
+
+00:32:57.260 --> 00:33:00.993
+Slides ninety-six and ninety-seven put Ethernet in context.
+
+00:33:00.993 --> 00:33:09.536
+The bus topology, where all nodes share one coaxial cable and can collide with each other, was popular until the mid nineteen-nineties.
+
+00:33:09.536 --> 00:33:19.407
+Today the star topology prevails: an active switch sits in the center, and each connection runs its own separate Ethernet protocol, so nodes do not collide.
+
+00:33:19.407 --> 00:33:21.685
+We study switches in the next video.
+
+00:33:21.685 --> 00:33:24.596
+Ethernet is the dominant wired LAN technology.
+
+00:33:25.296 --> 00:33:40.174
+It is cheap, about twenty dollars for a network card, it was the first widely used LAN technology, simpler and cheaper than token LANs and ATM, and it kept up with the speed race, from ten megabits to one hundred gigabits per second.
+
+00:33:40.174 --> 00:33:49.752
+That explains why CSMA slash CD, the minimum frame size and the backoff are still famous, even though the cable itself is mostly point to point today.
+
+00:33:50.452 --> 00:34:00.652
+And here is Metcalfe's original Ethernet sketch: a long yellow cable, the ether, with a terminator at the end, and stations connected by taps and an interface cable.
+
+00:34:00.652 --> 00:34:08.380
+Everything we derived, the minimum frame, the jam signal and the exponential backoff, was designed for this one shared cable.
+
+00:34:09.080 --> 00:34:11.822
+Now WiFi, IEEE eight oh two point eleven.
+
+00:34:11.822 --> 00:34:17.372
+The goal is to avoid collisions, where two or more nodes transmit at the same time.
+
+00:34:17.372 --> 00:34:20.180
+WiFi uses CSMA: sense before transmitting.
+
+00:34:20.180 --> 00:34:22.587
+But there is no collision detection.
+
+00:34:22.587 --> 00:34:26.800
+The analogy: try to listen to a whisper while you are shouting.
+
+00:34:26.800 --> 00:34:35.627
+First, it is difficult to receive while transmitting, because the received signals are weak, due to fading, next to your own signal.
+
+00:34:35.627 --> 00:34:42.982
+Second, even if it were possible, a node cannot sense all collisions: the hidden terminal and fading problems.
+
+00:34:42.982 --> 00:34:49.736
+So WiFi tries to avoid collisions, and the protocol is called CSMA slash CA, for collision avoidance.
+
+00:34:50.436 --> 00:34:52.786
+Here is the hidden terminal problem.
+
+00:34:52.786 --> 00:34:54.222
+B is the access point.
+
+00:34:54.222 --> 00:35:01.859
+A and C can both reach B, but A and C are too far apart, or a mountain is in the way, so they cannot hear each other.
+
+00:35:01.859 --> 00:35:03.948
+They are hidden from each other.
+
+00:35:04.648 --> 00:35:05.800
+Now A sends to B.
+
+00:35:05.800 --> 00:35:11.087
+C listens first, as CSMA says, hears nothing, and decides the channel is idle.
+
+00:35:11.087 --> 00:35:12.443
+So C sends to B too.
+
+00:35:12.443 --> 00:35:20.102
+The two signals collide at B, and neither A nor C can detect that, because the clash happens at B, far from both.
+
+00:35:20.102 --> 00:35:24.033
+That is why waiting for silence is not enough in wireless.
+
+00:35:24.033 --> 00:35:29.930
+Collision detection would not help either, since the senders do not hear the collision.
+
+00:35:29.930 --> 00:35:31.624
+We need a different tool.
+
+00:35:32.324 --> 00:35:34.470
+Here is the 802.11 MAC protocol.
+
+00:35:34.470 --> 00:35:42.721
+Sender: if the channel is sensed idle for a short time called DIFS, transmit the entire frame, with no collision detection.
+
+00:35:42.721 --> 00:35:46.209
+If the channel is busy, start a random backoff time.
+
+00:35:46.209 --> 00:35:50.301
+The backoff timer counts down only while the channel is idle.
+
+00:35:50.301 --> 00:35:52.045
+When it expires, transmit.
+
+00:35:52.045 --> 00:35:58.752
+If no acknowledgement arrives, assume a collision, increase the random backoff interval, and repeat.
+
+00:35:58.752 --> 00:36:05.460
+Receiver: if the frame is received correctly, return an ACK after an even shorter wait, called SIFS.
+
+00:36:05.460 --> 00:36:11.564
+The acknowledgement is how the sender learns about collisions, since it cannot detect them.
+
+00:36:12.264 --> 00:36:18.648
+And SIFS is shorter than DIFS, so the ACK gets the channel before anyone new can start.
+
+00:36:19.348 --> 00:36:21.790
+A small illustration of that backoff.
+
+00:36:21.790 --> 00:36:23.110
+The channel is busy.
+
+00:36:23.110 --> 00:36:27.268
+Station A picks a backoff of five slots, station B picks three.
+
+00:36:27.268 --> 00:36:30.370
+Both count down only while the channel is idle.
+
+00:36:30.370 --> 00:36:33.868
+After three idle slots, B reaches zero and transmits.
+
+00:36:33.868 --> 00:36:37.762
+A has two slots left and freezes its counter while B sends.
+
+00:36:37.762 --> 00:36:46.606
+When B's frame and acknowledgement are over and the channel is idle again, A resumes counting and sends after its remaining two slots.
+
+00:36:46.606 --> 00:36:53.008
+If both had picked the same number, both would transmit, collide, and receive no acknowledgement.
+
+00:36:53.008 --> 00:36:55.516
+Then each increases its backoff range.
+
+00:36:56.216 --> 00:37:03.824
+It is the same idea as Ethernet's exponential backoff, but WiFi learns about the collision only from the missing acknowledgement.
+
+00:37:04.524 --> 00:37:10.266
+To cure the hidden terminal problem, WiFi can use reservations, slide one hundred one.
+
+00:37:10.266 --> 00:37:17.610
+The analogy: before speaking at length in a classroom, you raise your hand and wait for the teacher to say go.
+
+00:37:17.610 --> 00:37:24.353
+The sender first sends a small request to send packet, RTS, to the access point, using ordinary CSMA.
+
+00:37:24.353 --> 00:37:29.227
+Two RTS packets may still collide, but they are short, so little is lost.
+
+00:37:29.227 --> 00:37:34.501
+The access point answers with a clear to send packet, CTS, which it broadcasts.
+
+00:37:34.501 --> 00:37:40.376
+Everybody in range of the access point hears it, including nodes hidden from the sender.
+
+00:37:40.376 --> 00:37:44.115
+The sender transmits its data, and everyone else defers.
+
+00:37:44.115 --> 00:37:46.452
+Long data frames no longer collide.
+
+00:37:47.152 --> 00:37:49.524
+Let's follow slide one hundred two.
+
+00:37:49.524 --> 00:37:55.013
+Stations A and B both send their RTS to the access point at nearly the same time.
+
+00:37:55.013 --> 00:37:59.756
+The two requests collide at the access point: a reservation collision.
+
+00:37:59.756 --> 00:38:03.280
+But RTS frames are tiny, so almost nothing was lost.
+
+00:38:03.980 --> 00:38:07.956
+A tries again, and this time its RTS gets through alone.
+
+00:38:07.956 --> 00:38:14.204
+The access point replies with a CTS addressed to A, and the CTS spreads to both A and B.
+
+00:38:14.904 --> 00:38:18.392
+Now A sends its big data frame with nobody interfering.
+
+00:38:18.392 --> 00:38:20.485
+The access point acknowledges it.
+
+00:38:20.485 --> 00:38:26.637
+Meanwhile B heard the CTS, so B defers for the whole period, from the CTS to the acknowledgement.
+
+00:38:26.637 --> 00:38:32.472
+That is how B, which could not hear A, still knows to stay quiet: it heard the access point.
+
+00:38:33.172 --> 00:38:35.624
+Let's turn this into exam answers.
+
+00:38:35.624 --> 00:38:43.990
+In the 2018 Moed A exam, question four, item one, you describe the CSMA slash CA protocol that an access point uses.
+
+00:38:43.990 --> 00:38:47.957
+The answer: sense the channel idle for DIFS, then send.
+
+00:38:47.957 --> 00:38:53.726
+Otherwise choose a random backoff, counting down only while the channel is idle.
+
+00:38:53.726 --> 00:39:02.236
+The receiver sends an acknowledgement after SIFS, and no acknowledgement means collision, so double the backoff range.
+
+00:39:02.236 --> 00:39:08.438
+Optionally, use RTS and CTS, where the access point's CTS makes hidden stations defer.
+
+00:39:08.438 --> 00:39:16.588
+In the 2020 Moed B exam, question four, item two, you explain why CSMA slash CD is not used in wireless networks.
+
+00:39:17.288 --> 00:39:28.047
+Your own transmission is much stronger than what you receive, so you cannot detect a collision while sending, and hidden terminals mean the clash happens at the receiver.
+
+00:39:28.047 --> 00:39:31.338
+And why is CSMA slash CA not used on wired networks?
+
+00:39:31.338 --> 00:39:38.553
+Collision detection works on a wire, aborts early and is cheaper, with no acknowledgement or reservation overhead.
+
+00:39:38.553 --> 00:39:45.008
+Important for the exam: these two short explanation questions appeared in two of the five early exams.
+
+00:39:45.708 --> 00:39:50.177
+Slide one hundred three sums up MAC protocols in practice.
+
+00:39:50.177 --> 00:39:52.334
+There are two broad classes.
+
+00:39:52.334 --> 00:40:02.120
+Centralized coordination, which includes channel partitioning, and random access: ALOHA, slotted ALOHA, CSMA and CSMA slash CD.
+
+00:40:02.120 --> 00:40:06.358
+Carrier sensing is easy on a wire and hard in wireless.
+
+00:40:06.358 --> 00:40:08.977
+CSMA slash CD is used in Ethernet.
+
+00:40:08.977 --> 00:40:11.443
+CSMA slash CA is used in 802.11.
+
+00:40:11.443 --> 00:40:17.453
+In the table: ALOHA does not listen and gets thirty-seven or eighteen percent.
+
+00:40:17.453 --> 00:40:21.845
+CSMA listens, but propagation delay still causes clashes.
+
+00:40:21.845 --> 00:40:34.404
+CSMA slash CD listens and aborts at once, needs frames longer than two Tprop, and reaches a goodput of about one over one plus three a to one over one plus five a.
+
+00:40:35.104 --> 00:40:42.856
+CSMA slash CA avoids collisions with random backoff, acknowledgements and optionally RTS and CTS.
+
+00:40:43.556 --> 00:40:44.640
+Common mix-ups.
+
+00:40:44.640 --> 00:40:54.544
+One: the minimum frame is two Tprop times B, a round trip, not one Tprop, and the answer comes out in bits, so divide by eight for bytes.
+
+00:40:54.544 --> 00:41:01.122
+Two: for Tprop use the farthest pair of nodes, and do not confuse bandwidth B with speed v.
+
+00:41:01.122 --> 00:41:09.218
+Three: CSMA does not remove collisions, because propagation delay hides a transmission that has already started.
+
+00:41:09.218 --> 00:41:20.423
+Four: the point four oh two is per slot, and point eight nine four is per unit of time; and the expected failures are one over S minus one, not one over S.
+
+00:41:20.423 --> 00:41:25.772
+Five: CSMA slash CD detects, CSMA slash CA avoids, and WiFi cannot detect.
+
+00:41:26.472 --> 00:41:31.154
+Six: backoff ranges double, and reset after a success.
+
+00:41:31.154 --> 00:41:38.784
+And seven: neither CSMA nor CSMA slash CD helps slotted ALOHA, but both help pure ALOHA.
+
+00:41:39.484 --> 00:41:40.536
+Let's summarize.
+
+00:41:40.536 --> 00:41:49.412
+CSMA means listen first, but collisions remain because of propagation delay, so the danger window is the first Tprop of a transmission.
+
+00:41:49.412 --> 00:41:53.028
+There are three persistence schemes for a busy channel.
+
+00:41:53.028 --> 00:41:59.208
+CSMA slash CD listens while sending, aborts, sends a forty-eight bit jam signal and backs off.
+
+00:41:59.208 --> 00:42:05.389
+It needs the transmission time to exceed two Tprop, so the minimum frame is two Tprop times B.
+
+00:42:05.389 --> 00:42:17.092
+The goodput uses a slot of two Tprop, success probability S, one over S minus one wasted slots per frame, and gives roughly one over one plus three a to one over one plus five a.
+
+00:42:17.792 --> 00:42:25.881
+Ethernet's exponential backoff doubles the range after each collision, in units of five hundred twelve bit times.
+
+00:42:25.881 --> 00:42:31.035
+A MAC address is forty-eight bits, flat, unique, and stored in the card.
+
+00:42:31.035 --> 00:42:39.554
+WiFi cannot detect collisions, so it uses CSMA slash CA with random backoff, acknowledgements and optional RTS and CTS.
+
+00:42:39.554 --> 00:42:42.704
+Next comes video five C, on error detection.
+
+00:42:43.404 --> 00:42:48.542
+Before you continue, close your notes and answer three questions from memory.
+
+00:42:48.542 --> 00:42:53.814
+First: why must a CSMA slash CD frame take longer than two times Tprop to send?
+
+00:42:53.814 --> 00:43:03.690
+Derive the minimum frame length, and compute it for a six kilometre cable at one hundred megabits per second, with speed two times ten to the eight.
+
+00:43:03.690 --> 00:43:06.827
+The answer should be seven hundred fifty bytes.
+
+00:43:06.827 --> 00:43:11.365
+Second: explain exponential backoff, and why a fixed range is worse.
+
+00:43:11.365 --> 00:43:19.372
+Third: why can WiFi not use collision detection, and how do CSMA slash CA and RTS and CTS cope with the hidden terminal?
+
+00:43:19.372 --> 00:43:24.444
+Then try the understanding questions under this video on the course website.
+
+00:43:25.144 --> 00:43:32.430
+Next, video five C covers error detection, and video five D is a calculations practice session.
+
+00:43:32.430 --> 00:43:34.654
+Switches follow in video six.
+
+00:43:34.654 --> 00:43:35.728
+See you there.
+

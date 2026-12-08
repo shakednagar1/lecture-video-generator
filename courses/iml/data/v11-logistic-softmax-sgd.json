@@ -1,0 +1,3393 @@
+{
+ "id": "v11-logistic-softmax-sgd",
+ "number": 11,
+ "lecture": 5,
+ "lecture_title": "Logistic regression, softmax and SGD",
+ "title": "Logistic regression, softmax and stochastic gradient descent",
+ "subtitle": "Why not count mistakes, score and distance, the sigmoid and cross-entropy, many classes, the gradient p minus y, ridge classification, SGD and mini-batches, and the lecturer's exam questions",
+ "source": "Week 5",
+ "recitation": "Recitation 5 (SGD), Recitation 6 (logistic regression, softmax), Recitation 7 (softmax gradient)",
+ "duration": 3064.7,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 84.5
+  },
+  {
+   "title": "Why not count mistakes?",
+   "start": 207.92
+  },
+  {
+   "title": "Score, distance and probability",
+   "start": 515.67
+  },
+  {
+   "title": "The cross-entropy loss",
+   "start": 1211.36
+  },
+  {
+   "title": "Many classes: softmax",
+   "start": 1471.65
+  },
+  {
+   "title": "The gradient: p minus y",
+   "start": 1788.94
+  },
+  {
+   "title": "Ridge classification and SGD",
+   "start": 2172.15
+  },
+  {
+   "title": "Exam workshop",
+   "start": 2544.81
+  },
+  {
+   "title": "Mix-ups and summary",
+   "start": 2917.11
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.89,
+   "Welcome back."
+  ],
+  [
+   0.89,
+   7.6,
+   "This is lecture five, video eleven: logistic regression, softmax, and stochastic gradient descent."
+  ],
+  [
+   7.6,
+   10.61,
+   "Until now, linear models predicted a number."
+  ],
+  [
+   10.61,
+   18.35,
+   "Today they answer a yes or no question, is this patient sick or healthy, and, better, they say how sure they are."
+  ],
+  [
+   18.35,
+   31.7,
+   "We also handle many classes, derive the wonderfully simple gradient of the cross-entropy loss, learn mini-batches, and solve the lecturer's Moed B questions seven and twelve, sixteen points on one exam."
+  ],
+  [
+   32.7,
+   34.61,
+   "Here is the question for today."
+  ],
+  [
+   34.61,
+   43.3,
+   "A rule like above thirty-eight means sick answers yes or no, but a patient at thirty-eight point one is very different from one at forty-one."
+  ],
+  [
+   43.3,
+   48.29,
+   "We want the model to say how sure it is: seventy-three percent sick, for example."
+  ],
+  [
+   48.29,
+   55.38,
+   "That is logistic regression: a score, turned into a probability, trained with a loss that gradient descent can use."
+  ],
+  [
+   55.38,
+   60.31,
+   "With three diagnoses, can a model output three probabilities that add up to one?"
+  ],
+  [
+   60.31,
+   64.13,
+   "And with a million patients, must every step read all of them?"
+  ],
+  [
+   64.13,
+   67.46,
+   "The answers: softmax, and stochastic gradient descent."
+  ],
+  [
+   68.16,
+   68.97,
+   "Where are we?"
+  ],
+  [
+   68.97,
+   71.11,
+   "In the linear block of the course."
+  ],
+  [
+   71.11,
+   75.26,
+   "In videos nine and ten we predicted numbers with the squared loss."
+  ],
+  [
+   75.26,
+   77.33,
+   "Now we go back to classification."
+  ],
+  [
+   77.33,
+   80.03,
+   "Video twelve is the support vector machine."
+  ],
+  [
+   80.03,
+   83.8,
+   "Our running example is still the patient with a temperature."
+  ],
+  [
+   84.5,
+   86.39,
+   "Four ideas before we start."
+  ],
+  [
+   86.39,
+   88.07,
+   "First, the linear score."
+  ],
+  [
+   88.07,
+   90.58,
+   "A patient is a vector x of features."
+  ],
+  [
+   90.58,
+   94.78,
+   "A linear model has one weight per feature, w, and a bias, b."
+  ],
+  [
+   94.78,
+   98.55,
+   "The score is the weighted sum plus b: a single number."
+  ],
+  [
+   98.55,
+   103.44,
+   "Add a constant feature one to x, and the bias becomes one more weight."
+  ],
+  [
+   103.44,
+   105.05,
+   "That is the bias trick."
+  ],
+  [
+   105.75,
+   106.8,
+   "Second, losses."
+  ],
+  [
+   106.8,
+   113.83,
+   "A loss measures how wrong one prediction is, and the risk is the average loss over the training set."
+  ],
+  [
+   113.83,
+   119.81,
+   "We minimize the risk by gradient descent: w becomes w minus alpha times the gradient."
+  ],
+  [
+   119.81,
+   123.6,
+   "The gradient is the slope, and alpha is the step size."
+  ],
+  [
+   124.3,
+   125.57,
+   "A tiny example."
+  ],
+  [
+   125.57,
+   130.79,
+   "The loss is w minus three, squared, with its minimum at three."
+  ],
+  [
+   130.79,
+   133.9,
+   "Its slope is two times w minus three."
+  ],
+  [
+   134.6,
+   137.79,
+   "At w equal to zero the slope is minus six."
+  ],
+  [
+   137.79,
+   142.12,
+   "A negative slope means the loss goes down when w goes up."
+  ],
+  [
+   142.82,
+   147.3,
+   "With alpha zero point one, the new w is zero point six."
+  ],
+  [
+   147.3,
+   149.09,
+   "We moved toward three."
+  ],
+  [
+   149.09,
+   151.37,
+   "Remember: no slope, no step."
+  ],
+  [
+   151.37,
+   153.74,
+   "That is what goes wrong next."
+  ],
+  [
+   154.44,
+   156.49,
+   "Third, the natural logarithm."
+  ],
+  [
+   156.49,
+   159.9,
+   "The number e is about two point seven one eight."
+  ],
+  [
+   159.9,
+   165.43,
+   "The natural log, ln, is the inverse of e to the power x, so ln of one is zero."
+  ],
+  [
+   165.43,
+   176.49,
+   "For numbers between zero and one the log is negative: ln of zero point five is minus zero point six nine, and ln of zero point one is minus two point three."
+  ],
+  [
+   176.49,
+   184.22,
+   "So minus ln of a probability is positive: zero for probability one, growing as the probability falls to zero."
+  ],
+  [
+   184.22,
+   187.27,
+   "In the lecture, log means this natural log."
+  ],
+  [
+   187.97,
+   188.98,
+   "Fourth, labels."
+  ],
+  [
+   188.98,
+   199.29,
+   "The lecture uses two conventions: minus one and plus one for the zero-one loss and the support vector machine, and zero and one for logistic regression."
+  ],
+  [
+   199.29,
+   200.3,
+   "One means sick."
+  ],
+  [
+   200.3,
+   203.35,
+   "Always check which convention a formula uses."
+  ],
+  [
+   203.35,
+   207.22,
+   "And for two classes, the two probabilities add up to one."
+  ],
+  [
+   207.92,
+   209.74,
+   "Let's start with a question."
+  ],
+  [
+   209.74,
+   216.84,
+   "For classification, the most natural loss is to count mistakes: one for a mistake, zero for a correct answer."
+  ],
+  [
+   216.84,
+   218.27,
+   "Why not train on that?"
+  ],
+  [
+   218.27,
+   220.23,
+   "Picture a ball on a staircase."
+  ],
+  [
+   220.23,
+   222.44,
+   "On a flat step, there is no slope."
+  ],
+  [
+   222.44,
+   224.98,
+   "The ball cannot tell which way to roll."
+  ],
+  [
+   224.98,
+   228.17,
+   "Counting mistakes gives exactly such a staircase."
+  ],
+  [
+   228.87,
+   238.0,
+   "What we want instead is a bowl: a loss that changes smoothly, so that at every point there is a slope, and gradient descent knows where downhill is."
+  ],
+  [
+   238.0,
+   241.45,
+   "Today's goal is to build such a loss for classification."
+  ],
+  [
+   242.15,
+   247.39,
+   "Here is the zero-one loss for one example, with labels minus one and plus one."
+  ],
+  [
+   247.39,
+   253.04,
+   "The bold one is an indicator: one when the statement inside is true, zero otherwise."
+  ],
+  [
+   253.04,
+   262.04,
+   "The model predicts the sign of w dot x, so a mistake means the sign differs from y, which is exactly when y times w dot x is negative."
+  ],
+  [
+   262.74,
+   263.43,
+   "A number."
+  ],
+  [
+   263.43,
+   268.42,
+   "A sick patient, y equal to plus one, and a positive score of two."
+  ],
+  [
+   268.42,
+   273.4,
+   "The product is two, positive, so no mistake and the loss is zero."
+  ],
+  [
+   274.1,
+   274.82,
+   "The same patient with a negative score of minus one."
+  ],
+  [
+   274.82,
+   275.88,
+   "The product is minus one, negative, so it is a mistake, and the loss is one."
+  ],
+  [
+   275.88,
+   277.34,
+   "Notice that the loss does not care how big the mistake is: minus one and minus one hundred both cost one."
+  ],
+  [
+   278.04,
+   280.53,
+   "The lecture shows the problem with the smallest example possible: one patient."
+  ],
+  [
+   280.53,
+   282.57,
+   "His feature is x equal to two, and he is sick, so y is plus one."
+  ],
+  [
+   282.57,
+   284.52,
+   "The model has just one weight, w, and the score is w times x."
+  ],
+  [
+   285.32,
+   286.1,
+   "The rule is: predict sick when w times x is above zero."
+  ],
+  [
+   286.1,
+   286.66,
+   "Since x is two, that means w above zero."
+  ],
+  [
+   286.66,
+   287.52,
+   "So for negative w the model predicts healthy, which is wrong."
+  ],
+  [
+   287.52,
+   288.2,
+   "For positive w it predicts sick, which is right."
+  ],
+  [
+   288.9,
+   289.49,
+   "Now plot the loss as a function of the weight w."
+  ],
+  [
+   289.49,
+   290.36,
+   "For every negative w, the patient is misclassified, so the loss is one."
+  ],
+  [
+   290.36,
+   290.83,
+   "For every positive w, the loss is zero."
+  ],
+  [
+   290.83,
+   291.1,
+   "The picture is a step."
+  ],
+  [
+   291.1,
+   292.02,
+   "The little open circles say the value exactly at w equal to zero is a jump."
+  ],
+  [
+   292.72,
+   293.96,
+   "Look at the slope."
+  ],
+  [
+   293.96,
+   296.85,
+   "On the left flat piece, the slope is zero."
+  ],
+  [
+   296.85,
+   299.81,
+   "On the right flat piece, the slope is zero."
+  ],
+  [
+   299.81,
+   303.04,
+   "There is nowhere that the slope tells us to go."
+  ],
+  [
+   303.74,
+   305.59,
+   "Now run gradient descent."
+  ],
+  [
+   305.59,
+   309.22,
+   "Start from a bad weight: w zero equals minus one."
+  ],
+  [
+   309.22,
+   310.41,
+   "The loss is one."
+  ],
+  [
+   310.41,
+   313.22,
+   "The patient is wrongly called healthy."
+  ],
+  [
+   313.92,
+   319.78,
+   "The gradient step is alpha times the slope, and the slope is zero, so the weight never moves."
+  ],
+  [
+   319.78,
+   323.18,
+   "Gradient descent is stuck forever at the wrong answer."
+  ],
+  [
+   323.18,
+   327.84,
+   "The zero-one loss tells us we are wrong, but gives no hint how to improve."
+  ],
+  [
+   328.54,
+   332.49,
+   "Here is the general statement, for any number of features."
+  ],
+  [
+   332.49,
+   338.88,
+   "If y times w dot x is positive, the loss is flat at zero around here, so the gradient is zero."
+  ],
+  [
+   339.58,
+   344.78,
+   "If it is negative, the loss is flat at one, and the gradient is also zero."
+  ],
+  [
+   344.78,
+   348.15,
+   "A small change in w does not change a flat loss."
+  ],
+  [
+   348.85,
+   353.46,
+   "Exactly on the boundary the loss jumps, and the gradient is not defined."
+  ],
+  [
+   354.16,
+   358.92,
+   "So the gradient descent update is w minus alpha times zero, which is w."
+  ],
+  [
+   358.92,
+   359.92,
+   "It never moves."
+  ],
+  [
+   359.92,
+   365.29,
+   "Important for the exam: this is the reason classification losses must be smooth."
+  ],
+  [
+   365.29,
+   376.48,
+   "Older exams ask which of several losses can be used with gradient or subgradient descent, and the answer is never the zero-one loss, or a loss built from sign outputs."
+  ],
+  [
+   377.18,
+   381.94,
+   "With many patients the loss is a sum of such steps, still flat or jumping."
+  ],
+  [
+   381.94,
+   385.54,
+   "The lecturer repeated this in class because it confused people."
+  ],
+  [
+   385.54,
+   391.83,
+   "In regression the output is a continuous number, so a small change in w changes the loss a little."
+  ],
+  [
+   391.83,
+   398.78,
+   "In classification the outputs are finitely many, so a small change changes nothing until some patient flips."
+  ],
+  [
+   398.78,
+   401.73,
+   "We need a loss that measures how wrong we are."
+  ],
+  [
+   402.43,
+   405.51,
+   "Compare with the squared loss from video nine."
+  ],
+  [
+   405.51,
+   411.86,
+   "It measures how far the score is from the target, and its gradient is w dot x minus y, times x."
+  ],
+  [
+   412.56,
+   418.31,
+   "Take our patient again, x equal to two, target one, w equal to minus one."
+  ],
+  [
+   418.31,
+   423.59,
+   "The gradient is minus two minus one, times two, which is minus six."
+  ],
+  [
+   423.59,
+   425.72,
+   "A clear signal: increase w."
+  ],
+  [
+   426.42,
+   434.64,
+   "With learning rate zero point one, the new w is minus one minus zero point one times minus six, which is minus zero point four."
+  ],
+  [
+   434.64,
+   437.56,
+   "The weight moved up, toward the correct side."
+  ],
+  [
+   437.56,
+   443.84,
+   "The squared loss works for numbers, but for classification we want a loss built on probabilities."
+  ],
+  [
+   444.54,
+   445.65,
+   "Pause and think."
+  ],
+  [
+   445.65,
+   448.23,
+   "One sick patient with x equal to two."
+  ],
+  [
+   448.23,
+   456.22,
+   "We run gradient descent on the zero-one loss, starting at w equal to minus one, with learning rate zero point five."
+  ],
+  [
+   456.22,
+   457.47,
+   "What happens to w?"
+  ],
+  [
+   457.47,
+   460.12,
+   "Pause the video if you need more time."
+  ],
+  [
+   465.12,
+   466.26,
+   "The answer is B."
+  ],
+  [
+   466.26,
+   473.29,
+   "The slope of the zero-one loss is zero, so each step is zero point five times zero, which is zero."
+  ],
+  [
+   473.29,
+   476.01,
+   "The weight stays at minus one forever."
+  ],
+  [
+   476.71,
+   478.69,
+   "The recitation shows real data."
+  ],
+  [
+   478.69,
+   483.03,
+   "Each point is a person, with average glucose on the horizontal axis."
+  ],
+  [
+   483.03,
+   487.74,
+   "Red dots at height zero are healthy, blue dots at height one are diabetic."
+  ],
+  [
+   487.74,
+   494.57,
+   "Around one twenty to one forty the classes overlap, with a question mark: we cannot predict with certainty."
+  ],
+  [
+   495.27,
+   499.44,
+   "So instead of the label, we predict the probability of the class."
+  ],
+  [
+   499.44,
+   510.29,
+   "The recitation first tries a plain regression line through the zero-one labels, but it goes below zero and above one, and a probability of one point four makes no sense."
+  ],
+  [
+   510.29,
+   514.97,
+   "We need to squash the line into the range zero to one: the sigmoid, soon."
+  ],
+  [
+   515.67,
+   517.9,
+   "Now the first ingredient: the score."
+  ],
+  [
+   517.9,
+   524.5,
+   "Think of the decision boundary as a border between two countries, the healthy country and the sick country."
+  ],
+  [
+   525.2,
+   531.97,
+   "A patient right next to the border: a tiny measurement error and he is in the other country, so we should be unsure."
+  ],
+  [
+   531.97,
+   537.33,
+   "A patient deep inside: even a big error does not change the country, so we can be confident."
+  ],
+  [
+   537.33,
+   542.99,
+   "How sure we are depends on the distance from the border, and that is what the score will measure."
+  ],
+  [
+   543.69,
+   547.09,
+   "A linear classifier is described by a hyperplane."
+  ],
+  [
+   547.09,
+   551.39,
+   "In two dimensions that is a line, in three dimensions a plane."
+  ],
+  [
+   551.39,
+   556.38,
+   "It is the set of all points z that satisfy w dot z plus b equal to zero."
+  ],
+  [
+   557.08,
+   561.4,
+   "For a patient x, the number w dot x plus b is called the score."
+  ],
+  [
+   561.4,
+   563.86,
+   "The lecture also calls it the logit."
+  ],
+  [
+   563.86,
+   569.2,
+   "It is zero on the hyperplane, positive on one side, and negative on the other."
+  ],
+  [
+   569.9,
+   576.36,
+   "The sign of the score tells us which side of the border the patient is on, and its size tells us how far inside."
+  ],
+  [
+   576.36,
+   582.12,
+   "The lecture states it exactly: the score is proportional to the signed distance from the hyperplane."
+  ],
+  [
+   582.12,
+   584.54,
+   "Let's see it on a picture, then derive it."
+  ],
+  [
+   585.24,
+   595.13,
+   "The lecture's figure: the hyperplane, the arrow w perpendicular to it, and dotted perpendicular distances, one for a close point and fifty for a far one."
+  ],
+  [
+   595.13,
+   602.24,
+   "The far pink point on the w side looks like an outlier this line gets wrong; the slide does not comment on it."
+  ],
+  [
+   602.94,
+   605.69,
+   "Take the line three x one plus four x two minus five equals zero."
+  ],
+  [
+   605.69,
+   608.52,
+   "The weights are w equal to three, four, and the bias is minus five."
+  ],
+  [
+   608.52,
+   611.7,
+   "The plane splits into two half-planes, the sick side, and the healthy side."
+  ],
+  [
+   612.4,
+   616.2,
+   "The vector w, three four, is perpendicular to the line."
+  ],
+  [
+   616.2,
+   618.35,
+   "It points toward the sick side."
+  ],
+  [
+   618.35,
+   622.43,
+   "Compare this arrow to a compass: it says which way is sick."
+  ],
+  [
+   623.13,
+   625.63,
+   "Now a patient at x equal to two, one."
+  ],
+  [
+   625.63,
+   630.84,
+   "His score is three times two, plus four times one, minus five, which is five."
+  ],
+  [
+   630.84,
+   632.66,
+   "Positive, so the sick side."
+  ],
+  [
+   632.66,
+   639.36,
+   "But in the picture the nearest point on the line is very close: his true distance is one, not five."
+  ],
+  [
+   639.36,
+   642.74,
+   "How do we get from the score to the true distance?"
+  ],
+  [
+   643.44,
+   645.18,
+   "The lecture's derivation."
+  ],
+  [
+   645.18,
+   651.03,
+   "By Pythagoras, the shortest way from x to the plane is perpendicular to it, along w."
+  ],
+  [
+   651.03,
+   658.63,
+   "So walk from x along the unit vector w hat, which is w divided by its length: direction without extra length."
+  ],
+  [
+   658.63,
+   666.57,
+   "The nearest point is x plus k times w hat, where k is a step length, nothing to do with the regularization lambda."
+  ],
+  [
+   667.27,
+   673.3,
+   "That nearest point lies on the plane, so it must satisfy the equation of the plane."
+  ],
+  [
+   673.3,
+   677.52,
+   "We substitute it in: w dot the point, plus b, equals zero."
+  ],
+  [
+   678.22,
+   679.73,
+   "Open the brackets."
+  ],
+  [
+   679.73,
+   683.83,
+   "We get w dot x, plus k times w dot w hat, plus b."
+  ],
+  [
+   683.83,
+   693.63,
+   "And w dot w hat is w dot w, divided by the length, which is the length squared over the length: just the length of w."
+  ],
+  [
+   694.33,
+   695.66,
+   "Now solve for k."
+  ],
+  [
+   695.66,
+   701.41,
+   "Move w dot x plus b to the other side, and divide by the length of w."
+  ],
+  [
+   701.41,
+   706.57,
+   "We get k equal to minus, w dot x plus b, over the length of w."
+  ],
+  [
+   707.27,
+   710.25,
+   "The distance from x to the plane is the size of k."
+  ],
+  [
+   710.25,
+   716.1,
+   "And the signed distance, with the sign saying which side, is the score divided by the length of w."
+  ],
+  [
+   716.1,
+   722.96,
+   "So the score is proportional to the signed distance, with the constant of proportionality equal to the length of w."
+  ],
+  [
+   723.66,
+   728.38,
+   "Back to our line, three x one plus four x two minus five."
+  ],
+  [
+   728.38,
+   734.08,
+   "So w is three, four, b is minus five, and the patient is at two, one."
+  ],
+  [
+   734.78,
+   740.49,
+   "The score is three times two, plus four times one, minus five, which is five."
+  ],
+  [
+   741.19,
+   748.85,
+   "The length of w is the square root of three squared plus four squared, which is the square root of twenty-five, which is five."
+  ],
+  [
+   749.55,
+   753.47,
+   "So the signed distance is five divided by five, which is one."
+  ],
+  [
+   753.47,
+   757.4,
+   "The patient is one unit away from the line, on the sick side."
+  ],
+  [
+   758.1,
+   760.66,
+   "We can even find the nearest point."
+  ],
+  [
+   760.66,
+   768.96,
+   "Walk back from x by one unit, along the unit vector zero point six, zero point eight, which is w divided by five."
+  ],
+  [
+   768.96,
+   771.74,
+   "We get one point four, zero point two."
+  ],
+  [
+   771.74,
+   781.14,
+   "Check: three times one point four is four point two, plus four times zero point two is zero point eight, minus five, gives zero."
+  ],
+  [
+   781.14,
+   782.46,
+   "It is on the line."
+  ],
+  [
+   783.16,
+   787.59,
+   "Here is our line with w equal to three, four, and b minus five."
+  ],
+  [
+   787.59,
+   793.43,
+   "The score of the patient is five, the length of w is five, and the distance is one."
+  ],
+  [
+   794.13,
+   795.57,
+   "Double both w and b."
+  ],
+  [
+   795.57,
+   797.08,
+   "The line is the same."
+  ],
+  [
+   797.08,
+   804.44,
+   "The score doubles to ten, but the length of w doubles too, so the distance is ten over ten, still one."
+  ],
+  [
+   804.44,
+   807.82,
+   "The score scales with w; the distance does not."
+  ],
+  [
+   807.82,
+   814.74,
+   "A bigger w means bigger scores for the same patient and, as we will see, a more confident model."
+  ],
+  [
+   815.44,
+   816.37,
+   "To summarize."
+  ],
+  [
+   816.37,
+   821.98,
+   "The score is w dot x plus b: its sign is the side, its size is how deep inside."
+  ],
+  [
+   821.98,
+   825.68,
+   "Distance is the absolute score over the length of w."
+  ],
+  [
+   825.68,
+   830.58,
+   "Scaling w and b changes the scores but not the line or the distances."
+  ],
+  [
+   830.58,
+   836.2,
+   "Near the border we want probability near one half, far away we want confidence."
+  ],
+  [
+   836.2,
+   839.18,
+   "How do we turn a score into a probability?"
+  ],
+  [
+   839.88,
+   840.98,
+   "Pause and think."
+  ],
+  [
+   840.98,
+   847.31,
+   "Same line, three x one plus four x two minus five, and a new patient at x equal to one, two."
+  ],
+  [
+   847.31,
+   849.72,
+   "What is his distance from the line?"
+  ],
+  [
+   849.72,
+   852.34,
+   "Pause the video if you need more time."
+  ],
+  [
+   857.34,
+   859.65,
+   "The answer is B, one point two."
+  ],
+  [
+   859.65,
+   865.32,
+   "The score is three times one, plus four times two, minus five, which is six."
+  ],
+  [
+   865.32,
+   867.11,
+   "The length of w is five."
+  ],
+  [
+   867.11,
+   870.91,
+   "The distance is six divided by five, one point two."
+  ],
+  [
+   870.91,
+   874.34,
+   "Answer A, six, is the score, not the distance."
+  ],
+  [
+   874.34,
+   878.0,
+   "That is the mistake the lecture is warning about."
+  ],
+  [
+   878.7,
+   881.21,
+   "Think of a light switch and a dimmer."
+  ],
+  [
+   881.21,
+   883.86,
+   "A switch is on or off: a hard decision."
+  ],
+  [
+   883.86,
+   885.42,
+   "A dimmer goes smoothly."
+  ],
+  [
+   885.42,
+   898.26,
+   "The sigmoid is a dimmer for the score: very negative gives probability near zero, very positive near one, and zero gives exactly one half, like a forecast of seventy percent chance of rain."
+  ],
+  [
+   898.96,
+   902.79,
+   "The sigmoid of s is one over one plus e to the power minus s."
+  ],
+  [
+   902.79,
+   907.69,
+   "It takes any real number s and returns a number strictly between zero and one."
+  ],
+  [
+   907.69,
+   912.84,
+   "It is also called the logistic function, which gives logistic regression its name."
+  ],
+  [
+   912.84,
+   920.87,
+   "Important for the exam: The lecturer's Moed B question seven gives you this formula and asks you to compute a probability from a score."
+  ],
+  [
+   921.57,
+   922.13,
+   "Numbers."
+  ],
+  [
+   922.13,
+   928.15,
+   "When s is zero, e to the zero is one, so the sigmoid is one over two, exactly one half."
+  ],
+  [
+   928.15,
+   938.47,
+   "When s is two, e to the minus two is zero point one three five, so the sigmoid is one over one point one three five, which is zero point eight eight."
+  ],
+  [
+   939.17,
+   941.93,
+   "And negative scores mirror positive ones."
+  ],
+  [
+   941.93,
+   947.99,
+   "The sigmoid of minus two is zero point one two, which is one minus zero point eight eight."
+  ],
+  [
+   947.99,
+   951.29,
+   "A big negative score means probability near zero."
+  ],
+  [
+   951.99,
+   953.26,
+   "Here is the curve."
+  ],
+  [
+   953.26,
+   959.12,
+   "The horizontal axis is the score, any number from minus six to plus six and beyond."
+  ],
+  [
+   959.12,
+   962.94,
+   "The vertical axis is the output, between zero and one."
+  ],
+  [
+   962.94,
+   966.82,
+   "It has an S shape, which is why it is called a sigmoid."
+  ],
+  [
+   967.52,
+   974.16,
+   "At a score of zero, we are exactly on the border, and the probability is exactly zero point five."
+  ],
+  [
+   974.16,
+   976.28,
+   "The model says: I have no idea."
+  ],
+  [
+   976.28,
+   983.6,
+   "Notice also that the curve is smooth and has a slope everywhere, unlike the staircase of the zero-one loss."
+  ],
+  [
+   984.3,
+   992.03,
+   "For large positive scores the curve flattens toward one but never reaches it; for large negative scores, toward zero."
+  ],
+  [
+   992.03,
+   994.93,
+   "So the output is always a valid probability."
+  ],
+  [
+   995.63,
+   1000.65,
+   "A score of two gives zero point eight eight, and minus two gives zero point one two."
+  ],
+  [
+   1000.65,
+   1007.27,
+   "The lecture adds that a temperature parameter could squeeze or stretch the curve, but we use the basic version."
+  ],
+  [
+   1007.97,
+   1008.98,
+   "Now the model."
+  ],
+  [
+   1008.98,
+   1015.92,
+   "The probability that patient x has label one, sick, is the sigmoid of the score, w dot x plus b."
+  ],
+  [
+   1015.92,
+   1024.0,
+   "The slide writes just w dot x, because the bias is folded into x by the bias trick, but the meaning is the same."
+  ],
+  [
+   1024.7,
+   1031.07,
+   "The probability of label zero, healthy, is what is left over: one minus the probability of sick."
+  ],
+  [
+   1031.07,
+   1035.12,
+   "By the mirror property, it is the sigmoid of minus the score."
+  ],
+  [
+   1035.82,
+   1040.63,
+   "To make a hard decision, predict sick when the probability is above one half."
+  ],
+  [
+   1040.63,
+   1047.06,
+   "That happens exactly when the score is positive, so the decision boundary is still the same hyperplane."
+  ],
+  [
+   1047.06,
+   1049.74,
+   "Logistic regression is a linear classifier."
+  ],
+  [
+   1049.74,
+   1051.8,
+   "It just adds a confidence on top."
+  ],
+  [
+   1052.5,
+   1055.42,
+   "The recitation shows it on the glucose data."
+  ],
+  [
+   1055.42,
+   1057.48,
+   "On the left, the straight line."
+  ],
+  [
+   1057.48,
+   1066.1,
+   "On the right, the sigmoid: flat near zero below about one hundred, steep in the overlap zone, flat near one above about one sixty."
+  ],
+  [
+   1066.1,
+   1070.94,
+   "It is steep exactly where the classes overlap, where the model is unsure."
+  ],
+  [
+   1071.64,
+   1073.6,
+   "The lecture's worked example."
+  ],
+  [
+   1073.6,
+   1079.24,
+   "The feature is the temperature t, and the score is z equal to t minus thirty-eight."
+  ],
+  [
+   1079.24,
+   1082.5,
+   "So w is one, and the bias is minus thirty-eight."
+  ],
+  [
+   1082.5,
+   1085.08,
+   "The border is at thirty-eight degrees."
+  ],
+  [
+   1085.78,
+   1092.08,
+   "At thirty-eight degrees the score is zero and the probability of sick is exactly zero point five."
+  ],
+  [
+   1092.08,
+   1097.93,
+   "At thirty-nine degrees the score is one, and the sigmoid of one is zero point seven three."
+  ],
+  [
+   1097.93,
+   1101.64,
+   "One degree hotter, and we are seventy-three percent sure."
+  ],
+  [
+   1102.34,
+   1108.8,
+   "At thirty-seven degrees the score is minus one, and the probability is zero point two seven."
+  ],
+  [
+   1108.8,
+   1114.77,
+   "At forty-one degrees, the score is three and the probability is zero point nine five."
+  ],
+  [
+   1114.77,
+   1117.65,
+   "Seventy-three, twenty-seven, ninety-five."
+  ],
+  [
+   1118.35,
+   1122.78,
+   "Now double the weight, so the score is two times t minus thirty-eight."
+  ],
+  [
+   1122.78,
+   1133.02,
+   "The border is still at thirty-eight, but at thirty-nine degrees the score is two, and the probability is zero point eight eight instead of zero point seven three."
+  ],
+  [
+   1133.72,
+   1135.97,
+   "Here are the numbers as a picture."
+  ],
+  [
+   1135.97,
+   1142.06,
+   "The blue curve is the probability of sick for weight one, crossing one half at thirty-eight."
+  ],
+  [
+   1142.06,
+   1150.13,
+   "The red dots are our four points: zero point two seven, zero point five, zero point seven three, and zero point nine five."
+  ],
+  [
+   1150.83,
+   1152.68,
+   "The green curve has weight two."
+  ],
+  [
+   1152.68,
+   1158.48,
+   "It is steeper: more confident far from the border, but it still crosses one half at thirty-eight."
+  ],
+  [
+   1158.48,
+   1164.63,
+   "So a larger weight means a steeper sigmoid and a more confident model, with the same decision boundary."
+  ],
+  [
+   1165.33,
+   1169.15,
+   "The direction of w, with b, decides where the border is."
+  ],
+  [
+   1169.15,
+   1172.69,
+   "The length of w decides how sharp the transition is."
+  ],
+  [
+   1172.69,
+   1177.04,
+   "Doubling w and b gives the same line but a more confident model."
+  ],
+  [
+   1177.04,
+   1185.83,
+   "Very large weights make the model extremely sure, even when wrong, which is one reason to add L2 regularization, as in video ten."
+  ],
+  [
+   1186.53,
+   1187.62,
+   "Pause and think."
+  ],
+  [
+   1187.62,
+   1189.93,
+   "The score is t minus thirty-eight."
+  ],
+  [
+   1189.93,
+   1193.26,
+   "What is the probability of sick at forty degrees?"
+  ],
+  [
+   1193.26,
+   1195.84,
+   "Pause the video if you need more time."
+  ],
+  [
+   1200.84,
+   1203.71,
+   "The answer is C, zero point eight eight."
+  ],
+  [
+   1203.71,
+   1207.43,
+   "The score is forty minus thirty-eight, which is two."
+  ],
+  [
+   1207.43,
+   1210.66,
+   "The sigmoid of two is zero point eight eight."
+  ],
+  [
+   1211.36,
+   1212.25,
+   "Now the loss."
+  ],
+  [
+   1212.25,
+   1216.26,
+   "We have a probability for each patient and the true label."
+  ],
+  [
+   1216.26,
+   1218.34,
+   "Think of a weather forecaster."
+  ],
+  [
+   1218.34,
+   1222.69,
+   "He says ninety-nine percent sunny and it rains: very surprised."
+  ],
+  [
+   1222.69,
+   1225.81,
+   "Sixty percent and it rains: mildly surprised."
+  ],
+  [
+   1225.81,
+   1229.33,
+   "Ninety-nine percent and it is sunny: not surprised."
+  ],
+  [
+   1229.33,
+   1232.79,
+   "The loss measures this surprise at the true label."
+  ],
+  [
+   1233.49,
+   1234.8,
+   "The lecture's loss."
+  ],
+  [
+   1234.8,
+   1239.91,
+   "Write p sub w of x for the probability the model gives to label one, sick."
+  ],
+  [
+   1239.91,
+   1247.03,
+   "If the patient really is sick, y equals one, and the loss is minus the natural log of that probability."
+  ],
+  [
+   1247.03,
+   1252.9,
+   "Probability near one gives a loss near zero; probability near zero gives a huge loss."
+  ],
+  [
+   1253.6,
+   1260.62,
+   "If the patient is healthy, y equals zero, the probability that the model gave to the truth is one minus p."
+  ],
+  [
+   1260.62,
+   1263.53,
+   "So the loss is minus the log of one minus p."
+  ],
+  [
+   1263.53,
+   1268.29,
+   "In both cases: minus the log of the probability given to the true class."
+  ],
+  [
+   1268.99,
+   1276.25,
+   "Both cases in one formula: minus, in brackets, y times log p, plus one minus y times log of one minus p."
+  ],
+  [
+   1276.25,
+   1281.56,
+   "When y is one the second term disappears; when y is zero the first one does."
+  ],
+  [
+   1281.56,
+   1284.21,
+   "This is the binary cross-entropy, BCE."
+  ],
+  [
+   1284.21,
+   1298.66,
+   "Important for the exam: in the lecturer's Moed B, question seven, part one, the question is which loss trains logistic regression and what it measures: cross-entropy, the negative log probability of the true class."
+  ],
+  [
+   1299.36,
+   1301.28,
+   "Here is the loss as a curve."
+  ],
+  [
+   1301.28,
+   1305.49,
+   "Horizontal: the probability the model gave to the true class."
+  ],
+  [
+   1305.49,
+   1306.79,
+   "Vertical: the loss."
+  ],
+  [
+   1306.79,
+   1310.44,
+   "Small loss when the true class gets high probability."
+  ],
+  [
+   1311.14,
+   1318.88,
+   "Take the patient from the fever model at thirty-nine degrees, where the probability of sick is zero point seven three."
+  ],
+  [
+   1318.88,
+   1325.77,
+   "If he really is sick, the loss is minus the log of zero point seven three, which is zero point three one."
+  ],
+  [
+   1325.77,
+   1326.62,
+   "A small loss."
+  ],
+  [
+   1327.32,
+   1332.01,
+   "Now suppose another patient with the very same score turns out to be healthy."
+  ],
+  [
+   1332.01,
+   1340.58,
+   "The model gave him only zero point two seven for healthy, so the loss is minus the log of zero point two seven, which is one point three one."
+  ],
+  [
+   1340.58,
+   1344.17,
+   "The same prediction costs four times more when it is wrong."
+  ],
+  [
+   1344.87,
+   1346.56,
+   "More points on the curve."
+  ],
+  [
+   1346.56,
+   1351.64,
+   "If the model gave the true class one half, the loss is zero point six nine."
+  ],
+  [
+   1351.64,
+   1355.02,
+   "At ninety-five percent, only zero point zero five."
+  ],
+  [
+   1355.02,
+   1356.98,
+   "At five percent, about three."
+  ],
+  [
+   1356.98,
+   1360.9,
+   "These are the black dots in the picture on the next slide."
+  ],
+  [
+   1361.6,
+   1363.42,
+   "Here are all those points."
+  ],
+  [
+   1363.42,
+   1368.24,
+   "The black dots: zero point zero five, zero point six nine, and three."
+  ],
+  [
+   1368.24,
+   1377.8,
+   "The cyan dot is the sick patient, zero point three one, and the pink dot is the healthy patient with the same score, one point three one."
+  ],
+  [
+   1378.5,
+   1383.38,
+   "As always, the risk is the average of the loss over the N training patients."
+  ],
+  [
+   1383.38,
+   1386.4,
+   "The big symbol means: sum over i from one to N."
+  ],
+  [
+   1387.1,
+   1387.76,
+   "A tiny example with the fever model."
+  ],
+  [
+   1387.76,
+   1388.96,
+   "A sick patient at thirty-nine degrees: loss zero point three one."
+  ],
+  [
+   1388.96,
+   1391.6,
+   "A healthy patient at thirty-seven: the model gave sick zero point two seven, so healthy zero point seven three, loss zero point three one again."
+  ],
+  [
+   1391.6,
+   1392.69,
+   "A healthy patient at thirty-nine: loss one point three one."
+  ],
+  [
+   1392.69,
+   1393.33,
+   "The average is zero point six four."
+  ],
+  [
+   1393.33,
+   1393.94,
+   "The one bad prediction dominates."
+  ],
+  [
+   1394.64,
+   1400.61,
+   "Unlike ridge regression, this risk has no closed-form solution, as the recitation points out."
+  ],
+  [
+   1400.61,
+   1402.99,
+   "We minimize it with gradient descent."
+  ],
+  [
+   1402.99,
+   1409.99,
+   "The loss is smooth, so there is a slope everywhere, and convex, so gradient descent finds the global minimum."
+  ],
+  [
+   1409.99,
+   1413.84,
+   "Next we compute this gradient, and it is beautifully simple."
+  ],
+  [
+   1414.54,
+   1415.95,
+   "Questions from class."
+  ],
+  [
+   1415.95,
+   1417.9,
+   "Does the log punish too hard?"
+  ],
+  [
+   1417.9,
+   1422.14,
+   "One wrong, confident example costs a lot, and that is intended."
+  ],
+  [
+   1422.14,
+   1431.76,
+   "A far example on the right side costs almost nothing, so the loss concentrates on wrong or near-border examples, which keep teaching the model."
+  ],
+  [
+   1431.76,
+   1433.44,
+   "Worried about an outlier?"
+  ],
+  [
+   1433.44,
+   1436.07,
+   "Add L2 regularization, as in video ten."
+  ],
+  [
+   1436.77,
+   1437.9,
+   "Pause and think."
+  ],
+  [
+   1437.9,
+   1442.29,
+   "A sick patient gets probability zero point five of being sick."
+  ],
+  [
+   1442.29,
+   1443.49,
+   "What is his loss?"
+  ],
+  [
+   1443.49,
+   1446.18,
+   "Pause the video if you need more time."
+  ],
+  [
+   1451.18,
+   1453.58,
+   "The answer is C, zero point six nine."
+  ],
+  [
+   1453.58,
+   1462.1,
+   "The loss is minus the natural log of the probability given to the truth: minus ln of zero point five, which is zero point six nine."
+  ],
+  [
+   1462.1,
+   1465.42,
+   "This is the loss of a model that says I don't know."
+  ],
+  [
+   1465.42,
+   1470.95,
+   "Any model that does better than zero point six nine on average has learned something."
+  ],
+  [
+   1471.65,
+   1474.5,
+   "How do we go from two classes to K classes?"
+  ],
+  [
+   1474.5,
+   1476.96,
+   "Think of a talent show with K judges."
+  ],
+  [
+   1476.96,
+   1481.47,
+   "Each class has its own judge, who scores the patient for that class."
+  ],
+  [
+   1481.47,
+   1486.91,
+   "Scores can be negative or huge, but we want shares of the vote that add up to one."
+  ],
+  [
+   1486.91,
+   1492.48,
+   "Step one: e to the power of each score, which makes it positive and keeps the order."
+  ],
+  [
+   1492.48,
+   1494.47,
+   "Step two: divide by the total."
+  ],
+  [
+   1494.47,
+   1495.53,
+   "That is softmax."
+  ],
+  [
+   1496.23,
+   1498.27,
+   "Here is the lecture's model."
+  ],
+  [
+   1498.27,
+   1505.1,
+   "Each class has its own weight vector w k, and the score of class k is z k, equal to w k dot x."
+  ],
+  [
+   1505.1,
+   1508.09,
+   "The bias trick removes the separate bias."
+  ],
+  [
+   1508.09,
+   1512.45,
+   "All the weight vectors form the matrix W, one row per class."
+  ],
+  [
+   1512.45,
+   1515.65,
+   "The vector of scores z is called the logits."
+  ],
+  [
+   1516.35,
+   1524.72,
+   "Softmax: the probability of class k is e to the z k, over the sum, over all classes j, of e to the z j."
+  ],
+  [
+   1525.42,
+   1531.53,
+   "Every probability is strictly between zero and one, because the exponential is positive."
+  ],
+  [
+   1531.53,
+   1533.68,
+   "And they add up to exactly one."
+  ],
+  [
+   1534.38,
+   1540.12,
+   "The loss: minus the natural log of the probability of the true class y, as before."
+  ],
+  [
+   1540.12,
+   1544.17,
+   "We optimize all the weights, the whole matrix W, together."
+  ],
+  [
+   1544.87,
+   1549.99,
+   "The lecture's worked example: three classes, with scores two, one, zero."
+  ],
+  [
+   1549.99,
+   1553.75,
+   "They can be anything, they are not probabilities yet."
+  ],
+  [
+   1554.45,
+   1561.79,
+   "Step one: e to the power of each score: seven point three nine, two point seven two, and exactly one."
+  ],
+  [
+   1561.79,
+   1563.6,
+   "All positive, order kept."
+  ],
+  [
+   1563.6,
+   1565.92,
+   "The sum is eleven point one one."
+  ],
+  [
+   1566.62,
+   1574.69,
+   "Step two: divide each by the sum: zero point six six five, zero point two four five, and zero point zero nine."
+  ],
+  [
+   1574.69,
+   1576.09,
+   "They add up to one."
+  ],
+  [
+   1576.09,
+   1579.68,
+   "The model is sixty-six percent sure of class one."
+  ],
+  [
+   1580.38,
+   1584.05,
+   "Now the loss, using the probabilities we just computed."
+  ],
+  [
+   1584.75,
+   1594.86,
+   "If the true class is one, the loss is minus ln of zero point six six five, zero point four one: small, because the truth got the biggest probability."
+  ],
+  [
+   1595.56,
+   1601.13,
+   "True class two: minus ln of zero point two four five, one point four one."
+  ],
+  [
+   1601.13,
+   1603.96,
+   "True class three: two point four one."
+  ],
+  [
+   1603.96,
+   1607.24,
+   "Less probability on the truth, bigger loss."
+  ],
+  [
+   1607.94,
+   1610.95,
+   "A sanity check: softmax with two classes."
+  ],
+  [
+   1610.95,
+   1617.33,
+   "The probability of class one is e to the z one over e to the z one plus e to the z two."
+  ],
+  [
+   1618.03,
+   1624.84,
+   "Divide top and bottom by e to the z one: one over one plus e to the minus, z one minus z two."
+  ],
+  [
+   1625.54,
+   1628.86,
+   "That is the sigmoid of the difference of the scores."
+  ],
+  [
+   1628.86,
+   1632.17,
+   "So the two-class model is a special case of softmax."
+  ],
+  [
+   1632.87,
+   1639.35,
+   "Recitation six shows the whole pipeline with four classes: a data point x with four features."
+  ],
+  [
+   1640.05,
+   1646.69,
+   "Multiplying by the weight matrix W gives the logits: ten, seven, one, and twelve."
+  ],
+  [
+   1646.69,
+   1648.33,
+   "Big gaps are normal."
+  ],
+  [
+   1649.03,
+   1658.66,
+   "Softmax gives probabilities: about zero point one one eight, zero point zero zero six, almost zero, and zero point eight seven five."
+  ],
+  [
+   1658.66,
+   1663.04,
+   "The largest logit, class four, gets the largest probability."
+  ],
+  [
+   1663.74,
+   1668.18,
+   "If the true class is four, the loss is zero point one three three."
+  ],
+  [
+   1668.18,
+   1671.4,
+   "If it were class one, two point one three three."
+  ],
+  [
+   1671.4,
+   1674.83,
+   "The training loss is the average over all examples."
+  ],
+  [
+   1675.53,
+   1685.37,
+   "A trick for the exam and for real programs: subtracting the same number from all logits does not change the softmax, because it cancels."
+  ],
+  [
+   1685.37,
+   1690.58,
+   "Subtract the largest, twelve: minus two, minus five, minus eleven, zero."
+  ],
+  [
+   1691.28,
+   1700.11,
+   "Now the exponentials are easy: zero point one three five, zero point zero zero six seven, a tiny number, and one."
+  ],
+  [
+   1700.81,
+   1702.89,
+   "The sum is one point one four two."
+  ],
+  [
+   1702.89,
+   1708.92,
+   "Class four gets one over that, zero point eight seven six, class one gets zero point one one eight."
+  ],
+  [
+   1708.92,
+   1714.35,
+   "Without the trick you would need e to the twelve, about one hundred sixty-three thousand."
+  ],
+  [
+   1715.05,
+   1717.18,
+   "One more fact, an exam question."
+  ],
+  [
+   1717.18,
+   1723.33,
+   "A bigger logit has a bigger exponential, and every class is divided by the same denominator."
+  ],
+  [
+   1723.33,
+   1726.66,
+   "So softmax never changes the order of the classes."
+  ],
+  [
+   1727.36,
+   1733.27,
+   "In numbers: logits two point one, five point three, minus one, zero point four."
+  ],
+  [
+   1733.27,
+   1737.08,
+   "The largest is class two, before and after softmax."
+  ],
+  [
+   1737.08,
+   1747.17,
+   "Important for the exam: The lecturer's Moed B question seven, part two, asks whether accuracy can be computed from the logits without softmax."
+  ],
+  [
+   1747.17,
+   1749.79,
+   "Yes, because softmax is increasing."
+  ],
+  [
+   1749.79,
+   1751.44,
+   "We redo it at the end."
+  ],
+  [
+   1752.14,
+   1753.33,
+   "Pause and think."
+  ],
+  [
+   1753.33,
+   1759.03,
+   "A four-class model gives equal scores, five, five, five, five, to a patient."
+  ],
+  [
+   1759.03,
+   1761.65,
+   "What are the softmax probabilities?"
+  ],
+  [
+   1761.65,
+   1764.5,
+   "Pause the video if you need more time."
+  ],
+  [
+   1769.5,
+   1771.89,
+   "The answer is B, one quarter each."
+  ],
+  [
+   1771.89,
+   1779.43,
+   "All four exponentials are equal, so each probability is e to the five over four e to the five, one quarter."
+  ],
+  [
+   1779.43,
+   1783.1,
+   "Softmax only cares about differences between scores."
+  ],
+  [
+   1783.1,
+   1788.24,
+   "Softmax of equal scores also appeared in the lecturer's Moed A, question nine b."
+  ],
+  [
+   1788.94,
+   1791.56,
+   "Now we derive the gradient for training."
+  ],
+  [
+   1791.56,
+   1804.0,
+   "We need three tools: the derivative of ln u is one over u, and of e to the u is e to the u; the quotient rule, f prime g minus f g prime, over g squared; and the chain rule from video three."
+  ],
+  [
+   1804.0,
+   1808.19,
+   "A one-hot label has a one at the true class and zeros elsewhere."
+  ],
+  [
+   1808.19,
+   1813.76,
+   "Think of a driver who steers by the error: training steers by prediction minus truth."
+  ],
+  [
+   1813.76,
+   1824.3,
+   "If the model gave the true class zero point seven but it should be one, push that score up; if a wrong class got zero point two but should be zero, push it down."
+  ],
+  [
+   1824.3,
+   1830.92,
+   "This is Recitation seven's exercise: the gradient of softmax plus cross-entropy is exactly p minus y."
+  ],
+  [
+   1831.62,
+   1833.22,
+   "Let c be the true class."
+  ],
+  [
+   1833.22,
+   1842.5,
+   "The loss is minus the log of p hat c; with a one-hot label y it is minus the sum of y j log p hat j, and only the true-class term survives."
+  ],
+  [
+   1842.5,
+   1847.24,
+   "Write S for the sum of exponentials, so p hat i is e to the z i over S."
+  ],
+  [
+   1847.24,
+   1856.46,
+   "We need the derivative of the loss with respect to each logit, in two steps: first the probabilities, then the chain rule through the log."
+  ],
+  [
+   1857.16,
+   1859.07,
+   "Step one, the quotient rule."
+  ],
+  [
+   1859.07,
+   1868.46,
+   "When i differs from j, the numerator e to the z i does not depend on z j, so its derivative is zero, while S has derivative e to the z j."
+  ],
+  [
+   1868.46,
+   1874.56,
+   "We get minus e to the z i times e to the z j over S squared: minus p hat i times p hat j."
+  ],
+  [
+   1875.26,
+   1878.72,
+   "When i equals j, the numerator also depends on z i."
+  ],
+  [
+   1878.72,
+   1887.54,
+   "The quotient rule gives e to the z i times S minus e to the z i squared, over S squared, which is p hat i times one minus p hat i."
+  ],
+  [
+   1888.24,
+   1891.28,
+   "Step two: the chain rule through the log."
+  ],
+  [
+   1891.28,
+   1898.3,
+   "The derivative of minus ln p hat c is minus one over p hat c, times how p hat c depends on z j."
+  ],
+  [
+   1899.0,
+   1906.13,
+   "For a wrong class, j different from c: minus one over p hat c, times minus p hat c p hat j."
+  ],
+  [
+   1906.13,
+   1908.79,
+   "Everything cancels except p hat j."
+  ],
+  [
+   1909.49,
+   1918.95,
+   "For the true class, j equal to c: minus one over p hat c, times p hat c times one minus p hat c, which is p hat c minus one."
+  ],
+  [
+   1919.65,
+   1924.93,
+   "Put them together: p hat j everywhere, except p hat c minus one at the true class."
+  ],
+  [
+   1924.93,
+   1930.53,
+   "That is the vector of probabilities minus the one-hot label y: prediction minus target."
+  ],
+  [
+   1930.53,
+   1937.86,
+   "The messy softmax collapses into something simple, which is why softmax with cross-entropy is the standard choice."
+  ],
+  [
+   1938.56,
+   1941.97,
+   "Our three-class example, with true class two."
+  ],
+  [
+   1941.97,
+   1952.58,
+   "The probabilities are zero point six six five, zero point two four five, and zero point zero nine, and the one-hot label is zero, one, zero."
+  ],
+  [
+   1953.28,
+   1961.44,
+   "The gradient p minus y is zero point six six five, minus zero point seven five five, and zero point zero nine."
+  ],
+  [
+   1961.44,
+   1966.94,
+   "The components add up to zero, always, because p and y both add up to one."
+  ],
+  [
+   1967.64,
+   1970.59,
+   "A step subtracts alpha times the gradient."
+  ],
+  [
+   1970.59,
+   1979.68,
+   "The true class has a negative gradient, so its logit goes up; the wrong classes have positive gradients, so their logits go down."
+  ],
+  [
+   1979.68,
+   1985.04,
+   "The loss, minus ln of zero point two four five, one point four one, shrinks."
+  ],
+  [
+   1985.74,
+   1991.22,
+   "Recitation seven's second exercise: the gradient with respect to the weights."
+  ],
+  [
+   1991.22,
+   2001.34,
+   "The logit z i is the sum over j of W i j times x j, so its derivative with respect to W i j is x j, and z i does not depend on the other rows."
+  ],
+  [
+   2002.04,
+   2009.5,
+   "By the chain rule, the derivative of the loss with respect to W i j is p hat i minus y i, times x j."
+  ],
+  [
+   2010.2,
+   2017.98,
+   "In matrix form: the column p minus y times the row x transposed, an outer product of size K by d plus one."
+  ],
+  [
+   2017.98,
+   2022.89,
+   "For the bias column, where x zero is one, it is just p i minus y i."
+  ],
+  [
+   2022.89,
+   2024.5,
+   "Let's fill in numbers."
+  ],
+  [
+   2025.2,
+   2032.91,
+   "Same example: error vector zero point six six five, minus zero point seven five five, zero point zero nine."
+  ],
+  [
+   2032.91,
+   2038.09,
+   "A patient with the constant one for the bias, then three, and minus two."
+  ],
+  [
+   2038.79,
+   2044.07,
+   "Each entry is the error of that class times the value of that feature."
+  ],
+  [
+   2044.07,
+   2050.86,
+   "Class one: zero point six six five, one point nine nine five, minus one point three three."
+  ],
+  [
+   2050.86,
+   2057.95,
+   "Class two: minus zero point seven five five, minus two point two six five, one point five one."
+  ],
+  [
+   2057.95,
+   2064.28,
+   "Class three: zero point zero nine, zero point two seven, minus zero point one eight."
+  ],
+  [
+   2064.98,
+   2073.16,
+   "Check: every column adds up to zero, because each column is x j times the sum of p minus y, and that sum is zero."
+  ],
+  [
+   2073.86,
+   2076.56,
+   "For two classes we get the same result."
+  ],
+  [
+   2076.56,
+   2086.99,
+   "The derivative of the loss with respect to p is minus y over p plus one minus y over one minus p; the derivative of the sigmoid is p times one minus p."
+  ],
+  [
+   2086.99,
+   2089.82,
+   "The denominators cancel: p minus y again."
+  ],
+  [
+   2090.52,
+   2098.4,
+   "With score w x plus b: the gradient for w is p minus y times x, and for the bias just p minus y."
+  ],
+  [
+   2099.1,
+   2100.11,
+   "A tiny step."
+  ],
+  [
+   2100.11,
+   2106.42,
+   "A sick patient, x equals two, with w and b equal to zero, so p is one half."
+  ],
+  [
+   2106.42,
+   2111.89,
+   "The gradient for w is minus one, and for b minus zero point five."
+  ],
+  [
+   2112.59,
+   2118.65,
+   "With learning rate zero point five, w is zero point five and b is zero point two five."
+  ],
+  [
+   2118.65,
+   2131.19,
+   "The score is one point two five, the probability of sick rises from zero point five to zero point seven eight, and the loss drops from zero point six nine to zero point two five."
+  ],
+  [
+   2131.89,
+   2132.99,
+   "Pause and think."
+  ],
+  [
+   2132.99,
+   2137.2,
+   "Same logits, two, one, zero, but now the true class is three."
+  ],
+  [
+   2137.2,
+   2141.34,
+   "What is the gradient of the loss with respect to the logits?"
+  ],
+  [
+   2141.34,
+   2143.96,
+   "Pause the video if you need more time."
+  ],
+  [
+   2148.96,
+   2150.14,
+   "The answer is B."
+  ],
+  [
+   2150.14,
+   2159.28,
+   "The probabilities are zero point six six five, zero point two four five, zero point zero nine; the label is zero, zero, one."
+  ],
+  [
+   2159.28,
+   2166.58,
+   "Subtracting gives zero point six six five, zero point two four five, and minus zero point nine one."
+  ],
+  [
+   2166.58,
+   2171.45,
+   "The entries add up to zero, and the true class gets a big push up."
+  ],
+  [
+   2172.15,
+   2175.11,
+   "A simpler alternative, from slide twenty-one."
+  ],
+  [
+   2175.11,
+   2178.34,
+   "We own a good tool for numbers: ridge regression."
+  ],
+  [
+   2178.34,
+   2183.94,
+   "Pretend the labels are numbers, minus one for healthy and plus one for sick, and fit."
+  ],
+  [
+   2183.94,
+   2189.67,
+   "To classify a new patient, take the sign of the score: closer to minus one or plus one."
+  ],
+  [
+   2189.67,
+   2192.24,
+   "We get a closed form and a convex loss."
+  ],
+  [
+   2192.94,
+   2196.18,
+   "One feature, the temperature minus thirty-eight."
+  ],
+  [
+   2196.18,
+   2200.78,
+   "Two healthy patients at minus two and minus one, labelled minus one."
+  ],
+  [
+   2200.78,
+   2204.43,
+   "Two sick patients at one and three, labelled plus one."
+  ],
+  [
+   2205.13,
+   2208.59,
+   "Ridge regression fits a line through the labels."
+  ],
+  [
+   2208.59,
+   2217.23,
+   "With no regularization, w is the sum of x y, seven, over the sum of x squared, fifteen: about zero point four six seven."
+  ],
+  [
+   2217.93,
+   2220.3,
+   "Classify by the sign of the score."
+  ],
+  [
+   2220.3,
+   2228.48,
+   "A patient at two gets zero point nine three, so sick; a patient at minus three gets minus one point four, so healthy."
+  ],
+  [
+   2228.48,
+   2232.95,
+   "The border is where the score is zero, the same hyperplane idea."
+  ],
+  [
+   2233.65,
+   2238.69,
+   "It is the ridge loss of video ten, applied to labels minus one and plus one."
+  ],
+  [
+   2239.39,
+   2245.72,
+   "The closed form is the inverse of X transposed X plus lambda I, times the average of y x."
+  ],
+  [
+   2245.72,
+   2248.07,
+   "Predict the sign of w star dot x."
+  ],
+  [
+   2248.07,
+   2250.7,
+   "Lambda is chosen on a validation set."
+  ],
+  [
+   2251.4,
+   2262.12,
+   "With lambda one, and the lecture's convention that both quantities are averages over N, w is seven quarters over fifteen quarters plus one: zero point three seven."
+  ],
+  [
+   2262.12,
+   2265.41,
+   "The weight shrinks, but every sign stays the same."
+  ],
+  [
+   2266.11,
+   2267.46,
+   "How do they compare?"
+  ],
+  [
+   2267.46,
+   2273.03,
+   "Ridge classification: a regression loss on the labels, closed form, convex, simple."
+  ],
+  [
+   2273.03,
+   2280.28,
+   "Logistic regression: the well-grounded linear classifier, with probabilities and a loss designed for labels."
+  ],
+  [
+   2280.28,
+   2282.9,
+   "In practice the results are comparable."
+  ],
+  [
+   2282.9,
+   2294.79,
+   "One remark beyond the slide: the squared loss also punishes a sick patient with a very large score, score five against label one costs sixteen, which the logistic loss does not."
+  ],
+  [
+   2295.49,
+   2297.81,
+   "Now speeding up gradient descent."
+  ],
+  [
+   2297.81,
+   2302.67,
+   "An opinion poll: ask everyone, exact but slow, full gradient descent."
+  ],
+  [
+   2302.67,
+   2307.45,
+   "Ask one random person: cheap but noisy, stochastic gradient descent."
+  ],
+  [
+   2307.45,
+   2313.71,
+   "Ask a random group of thirty-two: cheap and much less noisy, mini-batch gradient descent."
+  ],
+  [
+   2314.41,
+   2321.92,
+   "Full gradient descent: the gradient of the risk is the average of N per-example gradients, so one step needs all N."
+  ],
+  [
+   2322.62,
+   2327.5,
+   "With a million examples, one step costs a million gradient computations."
+  ],
+  [
+   2327.5,
+   2330.76,
+   "Slide twenty-two says it plainly: too expensive."
+  ],
+  [
+   2331.46,
+   2340.98,
+   "Stochastic gradient descent: sample ONE example at random, compute the gradient of its loss, and take one step, not minimize that loss to the end."
+  ],
+  [
+   2340.98,
+   2342.15,
+   "Then sample again."
+  ],
+  [
+   2342.15,
+   2344.37,
+   "Many more steps for the same cost."
+  ],
+  [
+   2345.07,
+   2356.11,
+   "Three patients at thirty-seven, thirty-nine, and forty-one degrees, so u, the temperature minus thirty-eight, is minus one, one, and three."
+  ],
+  [
+   2356.11,
+   2358.33,
+   "Labels: healthy, sick, sick."
+  ],
+  [
+   2358.33,
+   2364.6,
+   "The model is the sigmoid of w u, with w zero, so every probability is one half."
+  ],
+  [
+   2365.3,
+   2374.54,
+   "The per-example gradients are p minus y times u: minus zero point five, minus zero point five, and minus one point five."
+  ],
+  [
+   2375.24,
+   2379.88,
+   "Full gradient descent averages them: minus zero point eight three."
+  ],
+  [
+   2379.88,
+   2385.01,
+   "With learning rate zero point one, w becomes zero point zero eight three."
+  ],
+  [
+   2385.71,
+   2389.25,
+   "SGD with patient three: w is zero point one five."
+  ],
+  [
+   2389.25,
+   2392.06,
+   "With patient one: zero point zero five."
+  ],
+  [
+   2392.06,
+   2402.37,
+   "Noisy, but all in the same direction, and on average the full-gradient step, since the three gradients average to minus zero point eight three."
+  ],
+  [
+   2403.07,
+   2412.8,
+   "A mini-batch of two averages their gradients: patients one and two give w zero point zero five, patients two and three give zero point one."
+  ],
+  [
+   2412.8,
+   2415.96,
+   "Closer to the full step than single examples."
+  ],
+  [
+   2416.66,
+   2418.04,
+   "The same as a picture."
+  ],
+  [
+   2418.04,
+   2422.31,
+   "The ellipses are contour lines of the loss, the plus is the minimum."
+  ],
+  [
+   2422.31,
+   2428.15,
+   "Full-batch gradient descent walks a smooth, straight path, but every step reads all the data."
+  ],
+  [
+   2428.85,
+   2433.66,
+   "SGD makes many cheap steps but zig-zags, because each step sees one example."
+  ],
+  [
+   2433.66,
+   2441.75,
+   "One strange example can throw the weights off, but with small enough steps it recovers, and over many steps follows the average."
+  ],
+  [
+   2441.75,
+   2445.1,
+   "The order of the examples matters, but it works well."
+  ],
+  [
+   2445.8,
+   2453.12,
+   "Mini-batch is the compromise: a small random batch, less noisy than one example, much cheaper than all the data."
+  ],
+  [
+   2453.82,
+   2458.9,
+   "The recitation's version: batch GD straight, SGD jagged, mini-batch wavering."
+  ],
+  [
+   2458.9,
+   2464.31,
+   "It lists SGD's problems: noisy convergence, learning-rate tuning, more iterations."
+  ],
+  [
+   2464.31,
+   2469.13,
+   "It should still work, since the examples come from the same distribution."
+  ],
+  [
+   2469.13,
+   2477.84,
+   "Slide thirty-two adds that adaptive methods such as AdaGrad help with the learning rate, while SGD addresses the expensive gradient."
+  ],
+  [
+   2478.54,
+   2488.12,
+   "With one thousand examples: full batch uses all examples per step, so one pass over the data, an epoch, is a single exact but expensive step."
+  ],
+  [
+   2488.82,
+   2494.75,
+   "Mini-batch of ten: one epoch is one hundred steps, some noise, ten gradients per step."
+  ],
+  [
+   2494.75,
+   2501.23,
+   "In practice batch sizes are thirty-two or sixty-four, computed in parallel on a graphics card."
+  ],
+  [
+   2501.93,
+   2506.26,
+   "SGD, batch size one: a thousand cheap, noisy steps per epoch."
+  ],
+  [
+   2506.26,
+   2512.66,
+   "Stopping is the same for all: when the change is small, or after a fixed number of epochs."
+  ],
+  [
+   2513.36,
+   2514.36,
+   "Pause and think."
+  ],
+  [
+   2514.36,
+   2519.25,
+   "You have one thousand training examples, and you use mini-batches of size ten."
+  ],
+  [
+   2519.25,
+   2522.01,
+   "How many gradient steps does one epoch have?"
+  ],
+  [
+   2522.01,
+   2524.4,
+   "Pause the video if you need more time."
+  ],
+  [
+   2529.4,
+   2531.42,
+   "The answer is C, one hundred."
+  ],
+  [
+   2531.42,
+   2538.81,
+   "An epoch is one pass over all the data: one thousand divided by ten is one hundred batches, one step each."
+  ],
+  [
+   2538.81,
+   2544.11,
+   "Full batch would be one step per epoch, and plain SGD would be one thousand."
+  ],
+  [
+   2544.81,
+   2545.78,
+   "Exam workshop."
+  ],
+  [
+   2545.78,
+   2548.77,
+   "The lecturer's Moed B, question seven, ten points."
+  ],
+  [
+   2548.77,
+   2555.51,
+   "Part one, three points: which loss function trains logistic regression, and what does it measure?"
+  ],
+  [
+   2555.51,
+   2562.66,
+   "Part two, three points: a ten-class model, logits computed but the computer crashed before the softmax."
+  ],
+  [
+   2562.66,
+   2566.13,
+   "Can he compute the accuracy from the logits alone?"
+  ],
+  [
+   2566.13,
+   2576.83,
+   "Part three, four points: a spam model with weights zero point five and one point two, bias minus three; a message with four links and two spelling errors."
+  ],
+  [
+   2576.83,
+   2579.06,
+   "What is the probability of spam?"
+  ],
+  [
+   2579.76,
+   2583.88,
+   "Part one: cross-entropy, binary cross-entropy for two classes."
+  ],
+  [
+   2583.88,
+   2592.26,
+   "Write the formula, and say what it measures: how far the predicted distribution is from the truth, how surprised the model is."
+  ],
+  [
+   2592.26,
+   2599.51,
+   "It penalizes logarithmically: a confident wrong prediction costs a lot, a confident right one almost nothing."
+  ],
+  [
+   2600.21,
+   2601.15,
+   "Part two: yes."
+  ],
+  [
+   2601.15,
+   2610.32,
+   "Softmax is monotonically increasing, the classes share one denominator, so the class with the highest logit has the highest probability."
+  ],
+  [
+   2610.32,
+   2617.13,
+   "Accuracy only asks whether the most probable class is correct, so the argmax of the logits is enough."
+  ],
+  [
+   2617.13,
+   2621.78,
+   "Extra point: the loss or the confidence would need the probabilities."
+  ],
+  [
+   2622.48,
+   2623.43,
+   "Part three."
+  ],
+  [
+   2623.43,
+   2634.63,
+   "The score: w one times x one plus w two times x two plus b: zero point five times four, plus one point two times two, minus three."
+  ],
+  [
+   2635.33,
+   2641.14,
+   "Two plus two point four minus three is one point four: positive, the spam side."
+  ],
+  [
+   2641.84,
+   2649.73,
+   "The probability of spam is the sigmoid of the score, one over one plus e to the minus the score, as the exam reminds you."
+  ],
+  [
+   2650.43,
+   2658.79,
+   "e to the minus one point four is about zero point two four seven; one over one point two four seven is zero point eight zero two."
+  ],
+  [
+   2658.79,
+   2663.51,
+   "Spam with probability about eighty percent, matching the official answer."
+  ],
+  [
+   2664.21,
+   2677.7,
+   "The official answer: cross-entropy with the logarithmic penalty; yes, accuracy from the logits because softmax is monotonic; and z equals one point four, probability zero point eight zero two."
+  ],
+  [
+   2677.7,
+   2679.6,
+   "We matched all three parts."
+  ],
+  [
+   2680.3,
+   2682.19,
+   "Question twelve, six points."
+  ],
+  [
+   2682.19,
+   2687.67,
+   "Part a: state two advantages of mini-batch SGD over full-batch for deep networks."
+  ],
+  [
+   2687.67,
+   2694.57,
+   "Part b: the training loss falls during the first epochs, then fluctuates wildly and fails to converge."
+  ],
+  [
+   2694.57,
+   2700.94,
+   "What is the likely learning-rate problem, and how do you fix it, for example with a scheduler?"
+  ],
+  [
+   2701.64,
+   2703.32,
+   "Part a, any two of three."
+  ],
+  [
+   2703.32,
+   2709.53,
+   "Memory: big data and deep networks do not fit in graphics memory at once, a mini-batch does."
+  ],
+  [
+   2709.53,
+   2715.47,
+   "Speed: many small updates per epoch instead of one per full pass, so faster convergence."
+  ],
+  [
+   2715.47,
+   2723.24,
+   "Noise: the partial gradient's noise helps escape bad local minima and saddle points and tends to generalize better."
+  ],
+  [
+   2723.94,
+   2724.55,
+   "Part b."
+  ],
+  [
+   2724.55,
+   2731.43,
+   "A simple loss, w squared, with the update w becomes one minus two eta times w."
+  ],
+  [
+   2731.43,
+   2733.46,
+   "The minimum is at zero."
+  ],
+  [
+   2734.16,
+   2739.14,
+   "Small learning rate, eta zero point one: factor zero point eight."
+  ],
+  [
+   2739.14,
+   2744.34,
+   "From two: one point six, one point two eight, a slow smooth descent."
+  ],
+  [
+   2745.04,
+   2748.52,
+   "Large learning rate, eta equal to one: factor minus one."
+  ],
+  [
+   2748.52,
+   2750.89,
+   "From two to minus two to two, forever."
+  ],
+  [
+   2750.89,
+   2756.92,
+   "At the bottom of the valley the step overshoots from wall to wall, so the loss jumps up and down."
+  ],
+  [
+   2756.92,
+   2761.34,
+   "Big steps were fine at the start, so the loss fell in the first epochs."
+  ],
+  [
+   2762.04,
+   2764.21,
+   "So the learning rate is too high."
+  ],
+  [
+   2764.21,
+   2775.64,
+   "Fix: decrease it, usually with a learning-rate scheduler: big steps first, then reduce the rate as epochs pass, for example by ten every few epochs or when the loss plateaus."
+  ],
+  [
+   2776.34,
+   2790.34,
+   "The official answer: memory efficiency, update speed and convergence, and noise that helps generalization; and the learning rate is too high, so decrease it with a scheduler, for example gradually over epochs or on a plateau."
+  ],
+  [
+   2791.04,
+   2794.06,
+   "An older exam with the same sign reasoning."
+  ],
+  [
+   2794.06,
+   2798.13,
+   "Weights minus five for the intercept, then two, one, zero."
+  ],
+  [
+   2798.13,
+   2803.47,
+   "A point is classified plus when its probability exceeds an unknown cutoff c."
+  ],
+  [
+   2803.47,
+   2810.21,
+   "The sample two, two, three was classified plus: its score is minus five plus four plus two, one."
+  ],
+  [
+   2810.91,
+   2818.95,
+   "Point two, two, zero: the third weight is zero, so the score is also one, the same probability: plus."
+  ],
+  [
+   2819.65,
+   2828.39,
+   "Point one, zero, zero: score minus three, a lower probability, but the cutoff is unknown: cannot say."
+  ],
+  [
+   2829.09,
+   2834.23,
+   "Point four, four, six: score seven, higher than one, so plus."
+  ],
+  [
+   2834.23,
+   2834.99,
+   "Answer b."
+  ],
+  [
+   2834.99,
+   2840.46,
+   "It is the same monotonic idea as the lecturer's question seven part two."
+  ],
+  [
+   2841.16,
+   2842.39,
+   "More older exams."
+  ],
+  [
+   2842.39,
+   2847.64,
+   "2022 Moed A question six: does the order of the training examples matter?"
+  ],
+  [
+   2847.64,
+   2855.55,
+   "Not for convex logistic regression run to convergence, but yes for a network trained by SGD with a fixed seed."
+  ],
+  [
+   2855.55,
+   2865.33,
+   "2022 Moed B question eleven: code doing gradient ascent on the log-likelihood of a probability is a logistic-regression-type classifier."
+  ],
+  [
+   2865.33,
+   2875.18,
+   "2019 Moed B question six: train loss far below validation loss, add regularization: approximation error may rise, estimation error falls."
+  ],
+  [
+   2875.18,
+   2881.8,
+   "2022 Moed B question five: regularizing logistic regression raises bias and lowers variance."
+  ],
+  [
+   2882.5,
+   2884.11,
+   "Optimization questions."
+  ],
+  [
+   2884.11,
+   2895.23,
+   "2024 Moed B question one: stuck near a local minimum with SGD, increasing the learning rate and restarting from another random initialization might both help."
+  ],
+  [
+   2895.23,
+   2910.15,
+   "2022 Moed B question thirteen: f equal to x squared, fixed step zero point seven five, from minus two: one, minus zero point five, zero point two five; a fixed step can diverge or loop even for a convex function."
+  ],
+  [
+   2910.15,
+   2916.41,
+   "2024 Moed B question eight: two hyperparameters are the learning rate and the batch size."
+  ],
+  [
+   2917.11,
+   2918.16,
+   "Common mix-ups."
+  ],
+  [
+   2918.16,
+   2929.96,
+   "One: the zero-one loss cannot be trained, cross-entropy can, and the score is neither a distance nor a probability: distance is the absolute score over the length of w."
+  ],
+  [
+   2929.96,
+   2938.88,
+   "Two: labels are minus one and plus one for the zero-one loss, SVM and ridge classification, and zero and one for cross-entropy."
+  ],
+  [
+   2938.88,
+   2946.53,
+   "Three: probability one half means score zero, and a larger w gives a steeper sigmoid, not a different border."
+  ],
+  [
+   2946.53,
+   2957.14,
+   "Four: the gradient with respect to the logits is p minus y, and with respect to the weights it is p minus y times x transposed, so do not forget the x."
+  ],
+  [
+   2957.14,
+   2961.7,
+   "Five: with two classes, softmax is the sigmoid of the difference."
+  ],
+  [
+   2961.7,
+   2965.64,
+   "Six: an epoch is one pass over the data, N over B steps."
+  ],
+  [
+   2966.34,
+   2966.88,
+   "Summary."
+  ],
+  [
+   2966.88,
+   2971.39,
+   "The zero-one loss is a staircase, so gradient descent never moves."
+  ],
+  [
+   2971.39,
+   2979.1,
+   "The score is w dot x plus b, and the signed distance is the score over the length of w: score five, distance one."
+  ],
+  [
+   2979.1,
+   2994.05,
+   "The sigmoid turns a score into a probability, zero point two seven, zero point five, zero point seven three, zero point nine five in the fever example, and the loss is minus the log of the probability of the true class."
+  ],
+  [
+   2994.05,
+   3001.36,
+   "Softmax extends this to many classes, and the gradient of the loss with respect to the logits is p minus y."
+  ],
+  [
+   3001.36,
+   3006.61,
+   "Ridge classification takes the sign of a ridge fit to minus one and plus one."
+  ],
+  [
+   3006.61,
+   3014.46,
+   "Full gradient descent needs N gradients per step, SGD uses one random example, and mini-batches are the compromise."
+  ],
+  [
+   3014.46,
+   3017.67,
+   "In the exam: Moed B questions seven and twelve."
+  ],
+  [
+   3018.37,
+   3021.1,
+   "Before video twelve, answer from memory."
+  ],
+  [
+   3021.1,
+   3025.27,
+   "One: why can gradient descent not minimize the zero-one loss?"
+  ],
+  [
+   3025.27,
+   3035.45,
+   "For the line three x one plus four x two minus five and the patient at two, one, give the score, the length of w, the distance and the nearest point."
+  ],
+  [
+   3035.45,
+   3050.68,
+   "Two: for the fever model, the probability of sick at thirty-nine degrees, the loss if he is healthy, and the cross-entropy formula; and the softmax of two, one, zero with the gradient p minus y when the true class is three."
+  ],
+  [
+   3050.68,
+   3061.33,
+   "Three: explain SGD, mini-batch and epoch for a thousand examples and batch size ten, and why a too-high learning rate makes the loss fluctuate, and the fix."
+  ],
+  [
+   3061.33,
+   3064.0,
+   "Next video: the support vector machine."
+  ]
+ ],
+ "file": "videos/v11-logistic-softmax-sgd.mp4",
+ "captions": "videos/v11-logistic-softmax-sgd.vtt",
+ "questions": [
+  {
+   "q": "One sick patient, x = 2, y = +1. We run gradient descent on the 0-1 loss starting at w = -1. What happens?",
+   "options": [
+    "w moves up to 0 in one step",
+    "w stays at -1 forever",
+    "w jumps to +1",
+    "w oscillates between -1 and +1"
+   ],
+   "answer": 1,
+   "explain": "The 0-1 loss is a step function of w: flat (slope 0) on both sides and not differentiable at the jump. Each update is alpha x 0 = 0, so w never moves. (Lecture 5, slides 3-4.)",
+   "exam": true
+  },
+  {
+   "q": "Which loss can be minimized with gradient (or subgradient) descent for a linear classifier h(x) = sign(w . x)?",
+   "options": [
+    "The average of 1[h(x_i) != y_i]",
+    "The average of (h(x_i) - y_i)^2",
+    "The average cross-entropy of sigma(w . x_i) against y_i",
+    "The number of misclassified training examples"
+   ],
+   "answer": 2,
+   "explain": "The first, second and fourth are piecewise constant in w (they only see the sign of w . x), so their gradient is 0 or undefined. Cross-entropy of the sigmoid output is smooth. (Like the \"which loss for subgradient descent\" questions in 2018 Moed A Q4 and 2019 Moed A Q10; 2018 Moed B Q4 is the perceptron-loss version. See notes/exams_older.md.)",
+   "exam": true
+  },
+  {
+   "q": "For w = (6, 8), b = -10 and the point x = (2, 1): what is the score and what is the distance from x to the line?",
+   "options": [
+    "score 10, distance 10",
+    "score 10, distance 1",
+    "score 5, distance 1",
+    "score 10, distance 0.1"
+   ],
+   "answer": 1,
+   "explain": "Score = 6*2 + 8*1 - 10 = 10. Length of w = sqrt(36 + 64) = 10. Distance = score / length = 1. This is the lecture line 3x1 + 4x2 - 5 = 0 with w and b doubled: the same line, so the distance is the same, 1, while the score doubled."
+  },
+  {
+   "q": "Which of these is the loss used to train logistic regression, and what does it measure?",
+   "options": [
+    "Squared error; the distance between the score and the label",
+    "Cross-entropy (BCE); minus the log of the probability the model gave to the true class",
+    "0-1 loss; the number of mistakes",
+    "Hinge loss; the distance to the margin"
+   ],
+   "answer": 1,
+   "explain": "Binary cross-entropy: l = -[y ln p + (1 - y) ln(1 - p)]. It penalizes logarithmically when the model gives a low probability to the true label. (Like 2026 Moed B, Q7.1.)",
+   "exam": true
+  },
+  {
+   "q": "Softmax of the scores z = (2, 1, 0). Which probabilities do we get?",
+   "options": [
+    "(0.665, 0.245, 0.090)",
+    "(0.5, 0.33, 0.17)",
+    "(0.67, 0.33, 0.0)",
+    "(0.8, 0.15, 0.05)"
+   ],
+   "answer": 0,
+   "explain": "e^z = (7.389, 2.718, 1.000), sum 11.107, so p = (0.665, 0.245, 0.090). They add up to 1. (Lecture 5, slide 20.)"
+  },
+  {
+   "q": "A researcher has the logits of a 10-class logistic regression on a test set but not the softmax outputs. Can he compute the accuracy?",
+   "options": [
+    "No, accuracy needs the probabilities",
+    "Yes, because softmax is monotonically increasing so the largest logit is the most probable class",
+    "Yes, but only if the logits are all positive",
+    "Only for two classes"
+   ],
+   "answer": 1,
+   "explain": "All classes share the same softmax denominator and e^z is increasing, so argmax of logits = argmax of probabilities. (2026 Moed B, Q7.2.) He could not compute the loss without softmax.",
+   "exam": true
+  },
+  {
+   "q": "Spam model: w1 = 0.5, w2 = 1.2, b = -3. A message has 4 links and 2 spelling errors. P(spam) = sigma(z) with sigma(x) = 1/(1 + e^-x). Which is right?",
+   "options": [
+    "z = 1.4, P about 0.80",
+    "z = 1.4, P about 0.20",
+    "z = -1.4, P about 0.80",
+    "z = 5, P about 0.99"
+   ],
+   "answer": 0,
+   "explain": "z = 0.5*4 + 1.2*2 - 3 = 1.4, and sigma(1.4) = 1/(1 + 0.247) = 0.802. (2026 Moed B, Q7.3.)",
+   "exam": true
+  },
+  {
+   "q": "For softmax followed by cross-entropy with true class c, what is the gradient of the loss with respect to the logit z_j?",
+   "options": [
+    "p_j for j different from c, and p_c - 1 for j = c",
+    "p_j - 1 for every j",
+    "-1 / p_c for every j",
+    "p_j (1 - p_j) for every j"
+   ],
+   "answer": 0,
+   "explain": "Softmax Jacobian dp_i/dz_j = p_i (delta_ij - p_j), then chain rule through -ln p_c: the gradient is p - y with y one-hot. (Recitation 7, slide 3.)"
+  },
+  {
+   "q": "z = (2, 1, 0) and the true class is 3. What is the gradient with respect to the logits?",
+   "options": [
+    "(0.665, 0.245, -0.910)",
+    "(0.665, 0.245, 0.090)",
+    "(-0.335, 0.245, 0.090)",
+    "(0, 0, -1)"
+   ],
+   "answer": 0,
+   "explain": "p - y = (0.665, 0.245, 0.090) - (0, 0, 1) = (0.665, 0.245, -0.910). The entries add up to 0."
+  },
+  {
+   "q": "You have N = 1000 training examples and use mini-batches of size B = 10. How many gradient steps does one epoch have, and what is plain SGD?",
+   "options": [
+    "100 steps; SGD is batch size 1 (1000 steps per epoch)",
+    "10 steps; SGD is batch size 10",
+    "1000 steps; SGD is batch size 1000",
+    "100 steps; SGD uses all the data"
+   ],
+   "answer": 0,
+   "explain": "An epoch is one pass over the data: N / B = 100 steps. SGD is B = 1 (1000 steps per epoch), full-batch GD is B = N (1 step per epoch)."
+  },
+  {
+   "q": "Training loss falls during the first epochs, then fluctuates wildly and does not converge. What is the most likely problem and the fix?",
+   "options": [
+    "Learning rate too high: reduce it, for example with a learning-rate scheduler",
+    "Learning rate too low: increase it",
+    "The model is too small: add layers",
+    "Full batch is used: increase the batch size to 1"
+   ],
+   "answer": 0,
+   "explain": "Big steps are fine at the start but overshoot from wall to wall at the bottom of the valley. Decrease the learning rate over the epochs (scheduler). (Like 2026 Moed B, Q12b.)",
+   "exam": true
+  },
+  {
+   "q": "Why can gradient descent not train on the 0-1 loss, and what do we do instead? Use the one-patient example.",
+   "open": true,
+   "explain": "One sick patient, x = 2: the loss of w is 1 for w < 0 and 0 for w > 0, a step. The slope is 0 on both flat parts and undefined at the jump, so from w0 = -1 every gradient step is alpha x 0 = 0 and w never moves. With many patients the loss is a sum of steps, still flat. Instead we predict a probability, p = sigma(w . x + b), and train on the smooth cross-entropy loss -ln(p of the true class), which has a slope everywhere. (Lecture 5, slides 3-4 and 17.)"
+  },
+  {
+   "q": "Name two advantages of mini-batch SGD over full-batch gradient descent when training deep networks.",
+   "open": true,
+   "explain": "Any two of: (1) memory efficiency, a mini-batch fits in GPU memory while the whole data set does not; (2) faster updates and convergence: many small updates per epoch instead of one per pass over all the data; (3) the noise of the partial gradient helps escape bad local minima and saddle points and tends to generalize better. (2026 Moed B, Q12a.)"
+  },
+  {
+   "q": "Derive the gradient of the softmax cross-entropy loss with respect to the logits, and compute it for z = (2, 1, 0) with true class 2.",
+   "open": true,
+   "explain": "Let p_i = e^z_i / S. For i different from j, dp_i/dz_j = -p_i p_j; for i = j, dp_i/dz_i = p_i (1 - p_i). The loss is -ln p_c, so dl/dz_j = -(1/p_c) dp_c/dz_j: for j different from c this is p_j, for j = c it is p_c - 1. Hence the gradient is p - y. For z = (2,1,0), c = 2: p = (0.665, 0.245, 0.090), gradient (0.665, -0.755, 0.090), which adds up to 0. (Recitation 7, slide 3.)"
+  }
+ ],
+ "cheatsheet": [
+  "0-1 loss: l = 1[y (w . x) < 0], y in {-1, +1}. Piecewise constant: gradient 0 (or undefined at the jump), so GD never moves. Cannot be trained.",
+  "Score (logit): s = w . x + b. Sign = side of the hyperplane, size = depth. Signed distance = s / ||w||.",
+  "Nearest point on the plane: x - (s / ||w||) (w / ||w||). Example 3x1 + 4x2 - 5 = 0, x = (2,1): s = 5, ||w|| = 5, distance 1, nearest point (1.4, 0.2).",
+  "Sigmoid: sigma(s) = 1 / (1 + e^-s), values in (0, 1), sigma(0) = 0.5, sigma(-s) = 1 - sigma(s). Logistic regression: p(1 | x) = sigma(w . x + b).",
+  "Fever example z = t - 38: p(sick) = 0.27 (t=37), 0.50 (38), 0.73 (39), 0.95 (41). With w = 2: 0.88 at t = 39.",
+  "BCE: l = -[y ln p + (1 - y) ln(1 - p)] = -ln(probability of the true class), y in {0, 1}.",
+  "Loss values: p = 0.95: 0.05; 0.73: 0.31; 0.5: 0.69; 0.27: 1.31; 0.05: 3.0. The same prediction p(sick) = 0.73 costs 0.31 if sick, 1.31 if healthy.",
+  "Softmax: Soft(k | z) = e^z_k / sum_j e^z_j, with z_k = w_k . x. Positive, sums to 1, keeps the order (argmax of logits = argmax of probabilities).",
+  "Example z = (2,1,0): e^z = (7.39, 2.72, 1.00), sum 11.11, p = (0.665, 0.245, 0.090). Losses -ln p: 0.41, 1.41, 2.41.",
+  "K = 2: Soft(1 | z) = sigmoid(z1 - z2). Equal scores: probability 1/K each. Subtract max(z) before exponentiating (same result, no huge numbers).",
+  "Gradient w.r.t. logits: p - y (j != c: p_j; j = c: p_c - 1). W.r.t. W: (p - y) x^T (K x (d+1)). Binary: (p - y) x and p - y.",
+  "Ridge classification: ridge regression on y in {-1,+1}, closed form w = (X^T X + lambda I)^(-1) yx, predict sign(w . x).",
+  "GD: N gradients per step. SGD: w <- w - alpha grad l_i (one random example). Mini-batch: average over B examples; steps per epoch = N / B.",
+  "Mini-batch advantages (The lecturer B Q12a): memory, faster updates, helpful noise. Loss falls then fluctuates: learning rate too high, decrease it (scheduler)."
+ ],
+ "exam_focus": [
+  "Compute a probability from a score by hand: z = w . x + b, then sigma(z) = 1 / (1 + e^-z). The lecturer asked exactly this in Moed B Q7.3 (spam, z = 1.4, probability 0.80).",
+  "Explain why the 0-1 loss cannot be trained with gradient descent (flat, gradient 0 or undefined), and be able to say which given loss is trainable (older exams, 'which loss for subgradient descent').",
+  "Score versus distance: distance = |score| / ||w||, the score scales with w but the line and the distance do not. Needed again for the SVM margin in video 12.",
+  "2026 Moed B Q7 in full: name the loss (cross-entropy: minus log of the probability of the true class); accuracy from the logits (softmax is increasing, so argmax of logits = argmax of probabilities); and the sigmoid calculation (z = 1.4, P = 0.80).",
+  "2026 Moed B Q12: two advantages of mini-batches (memory, faster updates, noise that helps generalization), and diagnosing a learning rate that is too high (loss falls then fluctuates; decrease it, use a scheduler).",
+  "Softmax by hand: exponentials, sum, divide. Example z = (2,1,0) gives 0.665, 0.245, 0.090; the loss is minus ln of the true-class probability. K = 2 is the sigmoid of the difference.",
+  "Be able to derive the gradient p - y of softmax plus cross-entropy (Recitation 7) and to explain SGD versus mini-batch versus full-batch (steps per epoch, noise, cost)."
+ ],
+ "exam_practice": [
+  "2026 Moed B, Question 7 (10 pts): exams/IML_2026_Moed_B.pdf, page 9; official answer: exams/IML_2026_Moed_B_Answer.pdf, page 5.",
+  "2026 Moed B, Question 12 (6 pts): exams/IML_2026_Moed_B.pdf, page 14; official answer: exams/IML_2026_Moed_B_Answer.pdf, page 9 (the learning-rate scheduler idea is also in video 14).",
+  "2026 Moed A, Question 8 (logistic regression vs hard SVM, a far point; accuracy under imbalance): exams/IML_2026_Moed_A.pdf; official answer: exams/IML_2026_Moed_A_Answer.pdf (solved in video 12).",
+  "2026 Moed B, Question 11b and 11c (SGD for ridge, the single-example update): exams/IML_2026_Moed_B.pdf; official answer: exams/IML_2026_Moed_B_Answer.pdf (solved in video 10).",
+  "Older exams, no official solutions (our answers in notes/exams_older.md): 2019 Moed A Q3 (sign reasoning), 2019 Moed B Q6, 2022 Moed A Q6 (does the order of the training examples matter?), 2022 Moed B Q5, Q11 and Q13, 2024 Moed B Q1.",
+  "Older exams, no official solutions (our answers in notes/exams_older.md): 2018 Moed A Q4 and 2019 Moed A Q10 ('which loss is suitable for subgradient descent') and 2018 Moed B Q4 (the perceptron-loss version), 2019 Moed A Q3 (logistic regression, sign reasoning with beta = (-5, 2, 1, 0))."
+ ],
+ "recitation_practice": [
+  "Lecture 5, slide 3: redo the one-patient 0-1 loss example for a healthy patient (y = -1, x = 2) and find where the loss is 0 and where it is 1.",
+  "Lecture 5, slide 14: for the line 3x1 + 4x2 - 5 = 0, compute score, distance and nearest point for the patients (1, 2) and (0, 0). (Answers: score 6, distance 1.2; score -5, distance -1.)",
+  "Lecture 5, slide 16: with z = t - 38, compute p(sick) for t = 36, 38, 40, 42 and the loss of each patient if he is sick.",
+  "Recitation 6, slide 17: write the BCE for three patients of your own and compute the average loss.",
+  "Exercise 3, 6.3 Q1/Q3: logistic regression (score to probability, log loss) and why it beats ridge-as-classifier",
+  "Recitation 7, slide 3: derive the gradient p - y yourself, then check with z = (3, 0, -1) and true class 1: p = (0.936, 0.047, 0.017), gradient (-0.064, 0.047, 0.017), loss 0.066; with true class 3 the loss is 4.07.",
+  "Recitation 7, slide 4: build the 3 x 3 gradient matrix for x = (1, 3, -2), logits (2, 1, 0), true class 2, and check that every column adds up to 0.",
+  "Recitation 6, slide 20: compute the softmax of the logits (10, 7, 1, 12) by hand (subtract 12 first) and the loss for each possible true class (about 2.13, 5.13, 11.1, 0.13).",
+  "Recitation 5, slides 32-34: write the SGD and mini-batch update rules, and say how many steps one epoch has for N = 1000 and batch sizes 1, 10 and 1000.",
+  "Exercise 3, Sec 6: softmax + cross-entropy, SGD with mini-batches of 32, learning rate choice and step decay in the multiclass experiment (6.4 Q1-Q2)"
+ ],
+ "flashcards": [
+  {
+   "front": "Why can gradient descent not minimize the 0-1 loss?",
+   "back": "It is piecewise constant in w: the gradient is 0 where it is defined (loss 0 or 1) and undefined at the jump. So each GD step is alpha x 0 and w never moves.",
+   "exam": true
+  },
+  {
+   "front": "What is the score (logit) of a patient x?",
+   "back": "s = w . x + b. Sign = which side of the hyperplane, size proportional to the distance from it.",
+   "exam": false
+  },
+  {
+   "front": "Signed distance of x from the hyperplane w . z + b = 0?",
+   "back": "(w . x + b) / ||w|| = score / ||w||. Derivation: nearest point x + k w/||w||, plug into the plane, k = -(w . x + b)/||w||.",
+   "exam": false
+  },
+  {
+   "front": "Line 3x1 + 4x2 - 5 = 0, point (2, 1): score, distance, nearest point?",
+   "back": "Score 5, ||w|| = 5, distance 1, nearest point (2,1) - (0.6, 0.8) = (1.4, 0.2). Doubling (w, b): score 10, ||2w|| = 10, distance still 1.",
+   "exam": false
+  },
+  {
+   "front": "Define the sigmoid and its range.",
+   "back": "sigma(s) = 1 / (1 + e^-s). Any real s in, a number in (0, 1) out. sigma(0) = 0.5, sigma(-s) = 1 - sigma(s).",
+   "exam": true
+  },
+  {
+   "front": "Logistic regression model for two classes?",
+   "back": "p(y = 1 | x) = sigma(w . x + b), p(y = 0 | x) = 1 - p(1 | x). Predict 1 iff p > 0.5 iff score > 0: the boundary is still the hyperplane.",
+   "exam": false
+  },
+  {
+   "front": "Fever model z = t - 38: p(sick) at t = 37, 38, 39, 41?",
+   "back": "0.27, 0.50, 0.73, 0.95. With w = 2 (z = 2(t - 38)), t = 39 gives 0.88: steeper, more confident, the same 50 percent point at 38.",
+   "exam": false
+  },
+  {
+   "front": "Loss of a sick patient with p(sick) = 0.73, and of a healthy one with the same p?",
+   "back": "-ln 0.73 = 0.31 if sick; -ln 0.27 = 1.31 if healthy. Other values: p = 0.5 gives 0.69, p = 0.95 gives 0.05, p = 0.05 gives 3.0.",
+   "exam": false
+  },
+  {
+   "front": "What does doubling (w, b) do?",
+   "back": "Same hyperplane and same distances, but the scores double: the sigmoid is steeper, the model more confident.",
+   "exam": false
+  },
+  {
+   "front": "Write softmax and its two key properties.",
+   "back": "Soft(k | z) = e^z_k / sum_j e^z_j. Every value is in (0,1) and they sum to 1. It also keeps the order of the scores.",
+   "exam": false
+  },
+  {
+   "front": "Softmax of z = (2, 1, 0), and the losses?",
+   "back": "p = (0.665, 0.245, 0.090). Loss = -ln p of the true class: 0.41, 1.41, 2.41 for true class 1, 2, 3.",
+   "exam": true
+  },
+  {
+   "front": "Softmax with only 2 classes?",
+   "back": "The sigmoid of the difference: Soft(1 | z) = 1 / (1 + e^-(z1 - z2)) = sigma(z1 - z2).",
+   "exam": false
+  },
+  {
+   "front": "Can accuracy be computed from the logits alone (no softmax)?",
+   "back": "Yes. Softmax is monotonically increasing, so the largest logit is the most probable class: argmax of logits = argmax of probabilities. (2026 Moed B Q7.2.) The loss, however, needs the probabilities.",
+   "exam": true
+  },
+  {
+   "front": "Spam probability with w1 = 0.5, w2 = 1.2, b = -3, 4 links, 2 errors?",
+   "back": "z = 0.5*4 + 1.2*2 - 3 = 1.4, P = sigma(1.4) = 0.802 (2026 Moed B Q7.3).",
+   "exam": true
+  },
+  {
+   "front": "Which loss trains logistic regression and what does it measure?",
+   "back": "Cross-entropy (BCE for two classes): minus the log of the probability given to the true label. It penalizes confident wrong predictions logarithmically. (2026 Moed B Q7.1.)",
+   "exam": true
+  },
+  {
+   "front": "Gradient of softmax + cross-entropy w.r.t. the logits?",
+   "back": "p - y (prediction minus one-hot label): p_j for j != c and p_c - 1 for the true class. Its entries add up to 0.",
+   "exam": false
+  },
+  {
+   "front": "Gradient of the loss w.r.t. the weight matrix W?",
+   "back": "(p - y) x^T, a K x (d+1) outer product. Entry (i,j) = (p_i - y_i) x_j. Each column adds up to 0. The bias column is p - y.",
+   "exam": false
+  },
+  {
+   "front": "What is ridge classification?",
+   "back": "Ridge regression on labels y in {-1,+1}; classify by the sign of the score. Closed form w = (X^T X + lambda I)^(-1) yx; similar to logistic regression but less well grounded; choose lambda on a validation set.",
+   "exam": false
+  },
+  {
+   "front": "GD vs SGD vs mini-batch?",
+   "back": "GD: gradient over all N examples per step (exact, expensive). SGD: one random example per step (cheap, noisy). Mini-batch: B examples per step (compromise). Steps per epoch: 1, N, N / B.",
+   "exam": false
+  },
+  {
+   "front": "Mini-batch advantages over full batch (2026 Moed B Q12a)?",
+   "back": "Any two: memory efficiency (fits in GPU memory), faster updates and convergence (many steps per epoch), noise that helps escape bad minima and generalize better.",
+   "exam": true
+  },
+  {
+   "front": "Loss falls then fluctuates wildly: why, and what to do? (2026 Moed B Q12b)",
+   "back": "Learning rate too high: it overshoots from wall to wall near the minimum. Decrease it, e.g. a learning-rate scheduler (reduce over epochs or on a plateau).",
+   "exam": true
+  },
+  {
+   "front": "How many steps in one epoch with N = 1000 and batch size 10?",
+   "back": "100 (N / B). Full batch: 1 step. SGD (B = 1): 1000 steps.",
+   "exam": false
+  }
+ ]
+}

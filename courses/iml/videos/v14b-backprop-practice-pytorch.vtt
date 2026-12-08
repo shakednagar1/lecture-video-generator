@@ -1,0 +1,1418 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.858
+Welcome back.
+
+00:00:00.858 --> 00:00:05.280
+This is lecture six, video fourteen b: backpropagation in practice.
+
+00:00:05.280 --> 00:00:09.636
+In video fourteen a we learned the method on one neuron at a time.
+
+00:00:09.636 --> 00:00:19.668
+Today we do the same with vectors and matrices, and then on the drawing that the lecturer put in his Moed A exam, with multiplication, addition and one over x.
+
+00:00:19.668 --> 00:00:26.136
+Then an older exam question about a dead ReLU, and finally PyTorch, which does all of this for us.
+
+00:00:27.136 --> 00:00:28.069
+A quick recap.
+
+00:00:28.069 --> 00:00:33.534
+The chain rule: the derivative of a chain is the product of the local derivatives.
+
+00:00:33.534 --> 00:00:40.866
+The forward pass stores every value; the backward pass multiplies the gradient so far by the local derivative.
+
+00:00:40.866 --> 00:00:47.397
+In our scalar example the gradient was eight, four, six, two, and a dead ReLU blocks the gradient.
+
+00:00:47.397 --> 00:00:54.462
+The trick passes an error signal back, and in matrix form it uses the transpose of W and an outer product.
+
+00:00:54.462 --> 00:00:56.128
+Today we use all of that.
+
+00:00:56.828 --> 00:00:57.739
+Where are we?
+
+00:00:57.739 --> 00:01:00.544
+Still in lecture six, in the deep stage.
+
+00:01:00.544 --> 00:01:09.588
+This video is the workshop: the recitation's matrix example, then the lecturer's Moed A question, which was ten points, so we go slowly.
+
+00:01:09.588 --> 00:01:15.548
+After an older exam question about a dead ReLU, we meet PyTorch, from Recitation six.
+
+00:01:16.248 --> 00:01:21.066
+The recitation uses a slightly different notation, so let us match it.
+
+00:01:21.066 --> 00:01:25.953
+Layer i has a weight matrix W i, a bias b i, and an activation sigma i.
+
+00:01:25.953 --> 00:01:33.249
+The linear step gives z i, equal to W i times a of the previous layer, plus b i; the activation gives a i.
+
+00:01:33.249 --> 00:01:36.966
+The lecture called the activations x; here they are a.
+
+00:01:36.966 --> 00:01:44.400
+The learnable parameters are all the W's and b's, and we need the gradient of the loss with respect to each.
+
+00:01:45.100 --> 00:01:47.525
+The algorithm has two passes.
+
+00:01:47.525 --> 00:01:56.220
+Forward, layer by layer: z l equals W l times a l minus one, plus b l, and a l is the activation of z l.
+
+00:01:56.220 --> 00:02:00.484
+We keep every layer's values for the backward pass.
+
+00:02:01.184 --> 00:02:04.929
+The backward pass goes from the last layer to the first.
+
+00:02:04.929 --> 00:02:07.136
+Step one: through the activation.
+
+00:02:07.136 --> 00:02:18.705
+The gradient with respect to z l is the gradient with respect to a l, times the derivative of the activation at z l, entry by entry; for ReLU that derivative is one or zero.
+
+00:02:18.705 --> 00:02:20.912
+This is the delta of the lecture.
+
+00:02:21.612 --> 00:02:23.963
+Step two: the parameters of layer l.
+
+00:02:23.963 --> 00:02:31.343
+The weight gradient is the gradient with respect to z, times the transposed input of the layer, an outer product.
+
+00:02:31.343 --> 00:02:35.196
+The bias gradient is the gradient with respect to z itself.
+
+00:02:35.896 --> 00:02:42.481
+Step three: pass the gradient back to the previous layer, by multiplying with the transpose of W l.
+
+00:02:42.481 --> 00:02:45.475
+Then repeat from step one, one layer earlier.
+
+00:02:45.475 --> 00:02:49.000
+Now let us run this on the numbers of the recitation.
+
+00:02:49.700 --> 00:02:59.400
+The recitation's network, slide twenty-three: two inputs, a hidden layer of three ReLU units, and one linear output with no activation.
+
+00:02:59.400 --> 00:03:04.718
+W one has three rows and two columns; W two has one row and three columns.
+
+00:03:04.718 --> 00:03:06.155
+All biases are zero.
+
+00:03:06.155 --> 00:03:13.412
+The input is the vector one, two, the target y is one, and the loss is one half of the squared error.
+
+00:03:14.112 --> 00:03:15.073
+Forward pass.
+
+00:03:15.073 --> 00:03:18.400
+First linear step: W one times x, plus b one.
+
+00:03:18.400 --> 00:03:22.761
+Row one is one times one plus zero times two, which is one.
+
+00:03:22.761 --> 00:03:27.123
+Row two is zero times one plus one times two, which is two.
+
+00:03:27.123 --> 00:03:32.149
+Row three is one times one, minus one times two, which is minus one.
+
+00:03:32.149 --> 00:03:35.328
+So z one is the vector one, two, minus one.
+
+00:03:36.028 --> 00:03:38.247
+The ReLU works entry by entry.
+
+00:03:38.247 --> 00:03:42.462
+One stays one, two stays two, and minus one becomes zero.
+
+00:03:42.462 --> 00:03:44.089
+The third unit is off.
+
+00:03:44.089 --> 00:03:47.860
+Remember that: it will matter in the backward pass.
+
+00:03:48.560 --> 00:03:58.019
+The output layer has no activation, so a two equals z two: one times one, plus one times two, minus one times zero, which is three.
+
+00:03:58.019 --> 00:04:02.567
+The loss is one half of three minus one, squared, which is two.
+
+00:04:02.567 --> 00:04:05.672
+Keep z one and a one for the backward pass.
+
+00:04:06.372 --> 00:04:10.086
+Here are all the forward values on the network.
+
+00:04:10.086 --> 00:04:15.696
+Inputs one and two, hidden values one, two, zero, and the output three.
+
+00:04:15.696 --> 00:04:17.988
+One unit, the third, is zero.
+
+00:04:18.688 --> 00:04:19.651
+Now backward.
+
+00:04:19.651 --> 00:04:28.319
+The output has no activation, so the gradient with respect to z two is just the error, three minus one, which is two.
+
+00:04:28.319 --> 00:04:36.690
+The weight gradient of layer two is two times the transposed input of the layer, one, two, zero: two, four, zero.
+
+00:04:36.690 --> 00:04:38.542
+The bias gradient is two.
+
+00:04:38.542 --> 00:04:43.432
+Passing back W two transposed times two gives two, two, minus two.
+
+00:04:44.132 --> 00:04:44.861
+Layer one.
+
+00:04:44.861 --> 00:04:49.602
+The gradient arriving at the hidden layer is two, two, minus two.
+
+00:04:49.602 --> 00:04:59.083
+Multiply entry by entry by the ReLU indicator of z one, one, one, zero: the third entry is cut to zero, because that unit was off.
+
+00:04:59.083 --> 00:05:02.948
+The gradient with respect to z one is two, two, zero.
+
+00:05:03.648 --> 00:05:05.949
+Now the parameters of layer one.
+
+00:05:05.949 --> 00:05:16.522
+The weight gradient is the column two, two, zero, times the row one, two, the transposed input: an outer product, three by two, the shape of W one.
+
+00:05:16.522 --> 00:05:18.752
+Rows one and two are two, four.
+
+00:05:18.752 --> 00:05:23.139
+The whole third row is zero, because the third unit was dead.
+
+00:05:23.139 --> 00:05:25.728
+The bias gradient is two, two, zero.
+
+00:05:26.428 --> 00:05:33.234
+The picture of the backward pass: gradient two at the output, and two, two, zero at the hidden units.
+
+00:05:33.234 --> 00:05:35.390
+The dead unit is marked in pink.
+
+00:05:35.390 --> 00:05:42.196
+A unit that is off for this input receives no gradient, so its weights do not change in this example.
+
+00:05:42.896 --> 00:05:49.259
+Let us check one entry numerically, the top left entry of W one, which the backward pass says is two.
+
+00:05:49.259 --> 00:05:51.968
+Increase it from one to one point zero one.
+
+00:05:52.668 --> 00:06:08.772
+Then z one one becomes one point zero one, the hidden vector is one point zero one, two, zero, the output is three point zero one, and the loss is one half of two point zero one, squared: two point zero two zero zero five.
+
+00:06:09.472 --> 00:06:17.690
+The loss rose by zero point zero two zero zero five for a step of zero point zero one: slope about two, which matches.
+
+00:06:17.690 --> 00:06:21.520
+Same method as the numerical check in video fourteen a.
+
+00:06:22.220 --> 00:06:24.808
+Now the update, slide twenty-five.
+
+00:06:24.808 --> 00:06:30.289
+Every parameter moves against its gradient, scaled by the learning rate.
+
+00:06:30.289 --> 00:06:34.781
+The slide uses a learning rate of one, for easy arithmetic.
+
+00:06:34.781 --> 00:06:37.750
+W one becomes W one minus its gradient.
+
+00:06:37.750 --> 00:06:43.155
+The first row is one minus two, zero minus four: minus one, minus four.
+
+00:06:43.155 --> 00:06:45.134
+And so on, as you can see.
+
+00:06:45.134 --> 00:06:48.560
+The bias b one is minus two, minus two, zero.
+
+00:06:48.560 --> 00:06:53.660
+W two is minus one, minus three, minus one, and b two is minus two.
+
+00:06:54.360 --> 00:06:56.187
+But rerun the forward pass.
+
+00:06:56.187 --> 00:07:00.110
+z one is minus eleven, minus ten, minus one: all negative.
+
+00:07:00.110 --> 00:07:06.131
+Every ReLU is off, so the hidden vector is zero, and the output is just b two, minus two.
+
+00:07:06.131 --> 00:07:10.258
+The loss is one half of minus three squared: four point five.
+
+00:07:10.258 --> 00:07:11.611
+It went up from two.
+
+00:07:11.611 --> 00:07:20.203
+A learning rate of one is a big overshoot, and now every unit is dead, so no gradient would flow to layer one in the next step.
+
+00:07:20.203 --> 00:07:23.856
+The slide's learning rate is for easy arithmetic only.
+
+00:07:24.556 --> 00:07:31.705
+The same gradients with a learning rate of zero point one: subtract a tenth of each gradient.
+
+00:07:31.705 --> 00:07:40.314
+W one becomes zero point eight, minus zero point four, minus zero point two, zero point six, and one, minus one.
+
+00:07:40.314 --> 00:07:45.464
+The bias b one is minus zero point two, minus zero point two, zero.
+
+00:07:45.464 --> 00:07:52.228
+W two is zero point eight, zero point six, minus one, and b two is minus zero point two.
+
+00:07:52.928 --> 00:07:54.475
+Rerun the forward pass.
+
+00:07:54.475 --> 00:07:58.443
+z one is minus zero point two, zero point eight, minus one.
+
+00:07:58.443 --> 00:08:03.219
+After the ReLU only the middle unit is on, with value zero point eight.
+
+00:08:03.219 --> 00:08:13.980
+The output is the second-layer weight zero point six times zero point eight, minus zero point two, which is zero point two eight; only the middle weight counts.
+
+00:08:13.980 --> 00:08:19.630
+The loss is one half of zero point seven two, squared: zero point two five nine two.
+
+00:08:19.630 --> 00:08:22.051
+It fell from two to about a quarter.
+
+00:08:22.051 --> 00:08:24.069
+This is how a good step looks.
+
+00:08:24.069 --> 00:08:31.736
+Important for the exam: backpropagation gives the direction, and the learning rate decides whether the step helps.
+
+00:08:32.436 --> 00:08:33.855
+Pause and think.
+
+00:08:33.855 --> 00:08:40.328
+Same network, but now the input is two, minus one and the target is zero.
+
+00:08:40.328 --> 00:08:45.206
+What is the gradient of the loss with respect to z one?
+
+00:08:45.206 --> 00:08:48.309
+Is it A, minus one, minus one, one?
+
+00:08:48.309 --> 00:08:50.438
+B, minus one, zero, one?
+
+00:08:50.438 --> 00:08:52.655
+C, zero, minus one, zero?
+
+00:08:52.655 --> 00:08:55.226
+Or D, minus two, zero, three?
+
+00:08:55.226 --> 00:08:58.596
+Pause the video if you need more time.
+
+00:09:03.596 --> 00:09:04.863
+The answer is B.
+
+00:09:04.863 --> 00:09:15.794
+Forward: z one is two, minus one, three, so the hidden vector is two, zero, three, and the output is two plus zero minus three, minus one.
+
+00:09:15.794 --> 00:09:17.615
+The error is minus one.
+
+00:09:17.615 --> 00:09:23.160
+Passing back through W two transposed gives minus one, minus one, one.
+
+00:09:23.160 --> 00:09:30.447
+Now the second unit is off, so we multiply by the mask one, zero, one: minus one, zero, one.
+
+00:09:30.447 --> 00:09:34.724
+Notice the dead unit changed: it depends on the input.
+
+00:09:35.424 --> 00:09:41.797
+Now the main event of this video: question four of the lecturer's Moed A exam, worth ten points.
+
+00:09:41.797 --> 00:09:48.600
+A computation graph is drawn, with multiplication, addition, adding a constant, and one over x.
+
+00:09:49.300 --> 00:09:54.282
+The numbers above the wires, in green, are the forward values, already computed.
+
+00:09:54.282 --> 00:09:57.147
+The final loss has gradient one at the output.
+
+00:09:57.147 --> 00:10:03.935
+Fill in the ten gradients, A to J: each is the derivative of the loss with respect to the value on that wire.
+
+00:10:03.935 --> 00:10:12.654
+A small trap: the English key in the exam says the forward values are under the line, but the picture and the Hebrew version put them above.
+
+00:10:12.654 --> 00:10:13.775
+Trust the picture.
+
+00:10:13.775 --> 00:10:15.892
+You answer using only the letters.
+
+00:10:16.592 --> 00:10:18.967
+Here is the whole method on one slide.
+
+00:10:18.967 --> 00:10:22.030
+Start at the output, where the gradient is given.
+
+00:10:22.030 --> 00:10:29.906
+Walk backward, one gate at a time: the gradient of an input is the upstream gradient times the local derivative of that input.
+
+00:10:29.906 --> 00:10:35.969
+A plus gate has local derivatives one and one, so it copies the upstream gradient to both inputs.
+
+00:10:35.969 --> 00:10:41.219
+A times gate gives each input the upstream gradient times the other input: it swaps.
+
+00:10:41.219 --> 00:10:43.969
+A plus one gate passes the gradient through.
+
+00:10:43.969 --> 00:10:49.532
+A one over x gate has local derivative minus one over x squared, using the forward input.
+
+00:10:49.532 --> 00:10:53.720
+Important for the exam: all ten answers come from these four rules.
+
+00:10:54.420 --> 00:10:56.850
+A few pictures to remember the rules.
+
+00:10:56.850 --> 00:11:06.305
+A plus gate is like a shared bill: if the total rises by one because one part rose by one, that part gets the full blame, and so does the other.
+
+00:11:06.305 --> 00:11:08.604
+That is why the gradient is copied.
+
+00:11:08.604 --> 00:11:17.271
+A times gate is like a lever: how much input a matters depends on how big b is, so the blame of a uses b, and the blame of b uses a.
+
+00:11:17.271 --> 00:11:23.772
+A one over x gate is like a see-saw: when x goes up, the output goes down, so the sign is negative.
+
+00:11:24.472 --> 00:11:28.330
+First, the plus gate, with inputs three and minus four.
+
+00:11:28.330 --> 00:11:30.575
+The forward output is minus one.
+
+00:11:30.575 --> 00:11:35.416
+Suppose the upstream gradient, arriving from the right, is minus one.
+
+00:11:36.116 --> 00:11:39.067
+The local derivatives of a sum are one and one.
+
+00:11:39.067 --> 00:11:42.771
+So each input gets minus one times one, which is minus one.
+
+00:11:42.771 --> 00:11:46.412
+The plus gate copies the upstream gradient to every input.
+
+00:11:47.112 --> 00:11:50.835
+Now the times gate, with inputs three and minus two.
+
+00:11:50.835 --> 00:11:53.127
+The forward output is minus six.
+
+00:11:53.127 --> 00:11:55.776
+Suppose the upstream gradient is two.
+
+00:11:56.476 --> 00:12:01.194
+The local derivative with respect to a is b, and with respect to b is a.
+
+00:12:01.194 --> 00:12:07.615
+So the first input gets two times minus two, minus four, and the second gets two times three, six.
+
+00:12:07.615 --> 00:12:12.988
+The times gate swaps the inputs; mixing up which input to use is the classic slip.
+
+00:12:13.688 --> 00:12:20.600
+The plus one gate: the input is four, the forward output is five, and the upstream gradient is three.
+
+00:12:21.300 --> 00:12:27.506
+The local derivative of a plus one is one, so the gradient passes through unchanged: three.
+
+00:12:27.506 --> 00:12:29.484
+The constant just disappears.
+
+00:12:30.184 --> 00:12:35.185
+The one over x gate: the input is two, so the forward output is one half.
+
+00:12:35.185 --> 00:12:37.720
+Suppose the upstream gradient is one.
+
+00:12:38.420 --> 00:12:42.637
+The local derivative of one over a is minus one over a squared.
+
+00:12:42.637 --> 00:12:49.530
+With a equal to two, that is minus one quarter, so the gradient is one times minus zero point two five.
+
+00:12:49.530 --> 00:12:52.676
+We used the forward input, two, not the output.
+
+00:12:53.376 --> 00:12:54.811
+Now the exam graph.
+
+00:12:54.811 --> 00:13:05.085
+The five inputs: w zero equal to one, x zero equal to three, w one equal to two, x one equal to minus two, and w two equal to minus one.
+
+00:13:05.085 --> 00:13:08.862
+The first times gate gives one times three, three.
+
+00:13:08.862 --> 00:13:12.563
+The second gives two times minus two, minus four.
+
+00:13:12.563 --> 00:13:15.056
+A plus gate adds them: minus one.
+
+00:13:15.056 --> 00:13:18.078
+Another plus gate adds w two: minus two.
+
+00:13:18.078 --> 00:13:22.384
+Plus one gives minus one, and one over x gives minus one.
+
+00:13:22.384 --> 00:13:25.632
+The gradient at the output, in red, is one.
+
+00:13:26.332 --> 00:13:28.933
+Step one, the last gate: one over x.
+
+00:13:28.933 --> 00:13:31.028
+The upstream gradient is one.
+
+00:13:31.028 --> 00:13:39.265
+The local derivative is minus one over a squared, where a is the forward input of this gate, minus one, on wire A.
+
+00:13:39.265 --> 00:13:47.068
+Minus one squared is one, so the local derivative is minus one, and A equals one times minus one: minus one.
+
+00:13:47.768 --> 00:13:49.647
+Step two: the plus one gate.
+
+00:13:49.647 --> 00:13:54.881
+The constant disappears when we differentiate, so the local derivative is one.
+
+00:13:54.881 --> 00:13:57.632
+B equals A times one, which is minus one.
+
+00:13:58.332 --> 00:14:01.423
+Step three: the plus gate with two inputs.
+
+00:14:01.423 --> 00:14:05.543
+A plus gate copies the upstream gradient to both inputs.
+
+00:14:05.543 --> 00:14:12.828
+So C equals B, which is minus one, and F, the gradient of w two, also equals B, which is minus one.
+
+00:14:13.528 --> 00:14:16.109
+Step four: the first plus gate.
+
+00:14:16.109 --> 00:14:17.191
+Again a copy.
+
+00:14:17.191 --> 00:14:22.768
+D equals C, which is minus one, and E equals C, which is minus one.
+
+00:14:23.468 --> 00:14:34.214
+Step five: the first times gate, with inputs w zero equal to one and x zero equal to three, and upstream gradient D equal to minus one.
+
+00:14:34.214 --> 00:14:39.865
+The gradient of w zero is D times the other input, x zero: minus three.
+
+00:14:39.865 --> 00:14:40.661
+That is J.
+
+00:14:40.661 --> 00:14:44.800
+The gradient of x zero is D times w zero: minus one.
+
+00:14:44.800 --> 00:14:45.596
+That is I.
+
+00:14:46.296 --> 00:14:56.658
+Step six: the second times gate, with inputs w one equal to two and x one equal to minus two, and upstream gradient E equal to minus one.
+
+00:14:56.658 --> 00:15:02.708
+H, the gradient of w one, is E times x one, minus one times minus two, plus two.
+
+00:15:02.708 --> 00:15:08.381
+G, the gradient of x one, is E times w one, minus one times two, minus two.
+
+00:15:08.381 --> 00:15:11.784
+Watch the signs: two minus signs make a plus.
+
+00:15:12.484 --> 00:15:13.855
+All ten gradients.
+
+00:15:13.855 --> 00:15:16.749
+A, B, C, D, E and F are all minus one.
+
+00:15:16.749 --> 00:15:21.622
+G is minus two, H is plus two, I is minus one, J is minus three.
+
+00:15:21.622 --> 00:15:24.135
+This matches the official answer.
+
+00:15:24.135 --> 00:15:28.781
+Important for the exam: write the rule you used at each gate.
+
+00:15:28.781 --> 00:15:34.492
+If you slip on one arithmetic step, the marker can still follow your logic.
+
+00:15:35.192 --> 00:15:37.990
+And here is the official answer from the exam.
+
+00:15:37.990 --> 00:15:41.336
+Compare it with what we computed: the same ten numbers.
+
+00:15:42.036 --> 00:15:43.521
+How can we be sure?
+
+00:15:43.521 --> 00:15:50.865
+The whole graph is one formula: one over, one plus, w zero x zero plus w one x one plus w two.
+
+00:15:50.865 --> 00:15:59.148
+With the numbers, one plus minus two is minus one, and one over minus one is minus one, as the exam shows.
+
+00:15:59.848 --> 00:16:02.934
+Call the denominator s, which is minus one.
+
+00:16:02.934 --> 00:16:10.037
+By the chain rule, the derivative with respect to w zero is minus one over s squared, times x zero.
+
+00:16:10.037 --> 00:16:13.123
+That is minus one times three, minus three.
+
+00:16:13.123 --> 00:16:13.984
+It equals J.
+
+00:16:14.684 --> 00:16:16.814
+A numerical nudge also agrees.
+
+00:16:16.814 --> 00:16:30.377
+Change w zero to one point zero one: the denominator becomes minus zero point nine seven, the loss is minus one point zero three zero nine, and the slope is about minus three point zero nine.
+
+00:16:30.377 --> 00:16:31.868
+Close to minus three.
+
+00:16:32.568 --> 00:16:33.602
+Pause and think.
+
+00:16:33.602 --> 00:16:40.129
+A times gate has inputs a equal to five and b equal to minus three, and the upstream gradient is two.
+
+00:16:40.129 --> 00:16:42.520
+What are the gradients of a and of b?
+
+00:16:42.520 --> 00:16:44.976
+Pause the video if you need more time.
+
+00:16:49.976 --> 00:16:51.160
+The answer is A.
+
+00:16:51.160 --> 00:16:53.380
+A times gate swaps the inputs.
+
+00:16:53.380 --> 00:16:59.225
+The gradient of a is the upstream gradient two times b, minus three: minus six.
+
+00:16:59.225 --> 00:17:02.481
+The gradient of b is two times a, five: ten.
+
+00:17:02.481 --> 00:17:07.808
+A plus gate would have copied two to both, and answer C is that mistake.
+
+00:17:08.508 --> 00:17:13.860
+As secondary practice, an older exam question: 2024 Moed B, worth ten points.
+
+00:17:13.860 --> 00:17:21.088
+Not written by the lecturer, but it is the one older question that looks like a small backpropagation exercise.
+
+00:17:21.088 --> 00:17:33.876
+A small network is drawn, the activations are given, and there are five short parts: true or false, bias terms, the output, a claim about backpropagation, and the number of parameters.
+
+00:17:34.576 --> 00:17:36.140
+Here is the network.
+
+00:17:36.140 --> 00:17:41.458
+The inputs are i one equal to plus one and i two equal to minus one.
+
+00:17:41.458 --> 00:17:44.116
+A constant node h zero equals one.
+
+00:17:44.116 --> 00:17:51.076
+Two hidden neurons, h one and h two, have a ReLU, and the output o one has no activation.
+
+00:17:51.076 --> 00:17:55.534
+The six weights: w one equals three, from i one to h one.
+
+00:17:55.534 --> 00:17:58.505
+W two equals one, from i one to h two.
+
+00:17:58.505 --> 00:18:01.633
+W three equals two, from i two to h two.
+
+00:18:01.633 --> 00:18:04.761
+W four equals one, from h zero to o one.
+
+00:18:04.761 --> 00:18:09.688
+W five and w six both equal one, from h one and h two to o one.
+
+00:18:10.388 --> 00:18:15.495
+Part one: the claim is that this is a fully connected feedforward network.
+
+00:18:15.495 --> 00:18:24.742
+False: in a fully connected network every neuron links to every neuron of the next layer, and the edge from i two to h one is missing.
+
+00:18:24.742 --> 00:18:26.881
+Part two: are there bias terms?
+
+00:18:26.881 --> 00:18:27.157
+Yes.
+
+00:18:27.157 --> 00:18:33.092
+The constant node h zero, equal to one, times w four, is a bias for the output neuron.
+
+00:18:33.092 --> 00:18:35.300
+The hidden neurons have no bias.
+
+00:18:36.000 --> 00:18:38.463
+Part three: compute the output.
+
+00:18:38.463 --> 00:18:43.390
+Neuron h one: three times one is three, and the ReLU keeps it.
+
+00:18:43.390 --> 00:18:51.257
+Neuron h two: one times one plus two times minus one is minus one, and the ReLU turns it into zero.
+
+00:18:51.257 --> 00:19:00.792
+The output is w four times one, plus w five times three, plus w six times zero: one plus three plus zero, equal to four.
+
+00:19:01.492 --> 00:19:07.275
+Part four: running backpropagation on this input, the weight w two is not updated.
+
+00:19:07.275 --> 00:19:08.263
+True or false?
+
+00:19:08.263 --> 00:19:16.937
+Write the path from w two to the loss: through the output, the weight w six, the ReLU of neuron h two, and the input i one.
+
+00:19:16.937 --> 00:19:21.028
+The gradient is the product of the four local derivatives.
+
+00:19:21.728 --> 00:19:28.400
+The pre-activation of h two is minus one, so the ReLU is off, and its indicator is zero.
+
+00:19:29.100 --> 00:19:35.786
+So the gradient for w two is zero, and the claim is true: w two does not change on this input.
+
+00:19:35.786 --> 00:19:40.978
+Important for the exam: this is the dead ReLU idea from video fourteen a.
+
+00:19:40.978 --> 00:19:44.676
+A weight in front of an off ReLU gets zero gradient.
+
+00:19:45.376 --> 00:19:47.509
+Part five: how many parameters?
+
+00:19:47.509 --> 00:19:50.193
+Count the weights, w one to w six: six.
+
+00:19:50.193 --> 00:19:54.528
+The weight w four is the bias of the output, and it is counted.
+
+00:19:54.528 --> 00:19:55.973
+So the answer is six.
+
+00:19:55.973 --> 00:20:04.025
+In the picture, the dead neuron h two is marked, with the edges that carry the blocked gradient to w two highlighted.
+
+00:20:04.025 --> 00:20:08.704
+That is the whole question: ten points for a few lines of reasoning.
+
+00:20:09.404 --> 00:20:12.913
+Now PyTorch, starting with tensors, its basic object.
+
+00:20:12.913 --> 00:20:18.804
+A tensor is an array of numbers: a single number, a vector, a matrix, or more dimensions.
+
+00:20:18.804 --> 00:20:26.550
+An everyday picture: a calculator with a paper tape, which does the arithmetic and also keeps a record of every step.
+
+00:20:26.550 --> 00:20:29.860
+That record is what we need for the backward pass.
+
+00:20:29.860 --> 00:20:39.062
+Tensors are like numpy arrays, but they can run on a GPU, and PyTorch records the computational graph and computes gradients automatically.
+
+00:20:39.062 --> 00:20:41.180
+This feature is called autograd.
+
+00:20:41.880 --> 00:20:46.310
+Slide thirty-four shows a tensor as a small object with five fields.
+
+00:20:46.310 --> 00:20:47.743
+Data holds the values.
+
+00:20:47.743 --> 00:20:50.870
+Grad will hold the gradient, and starts as None.
+
+00:20:50.870 --> 00:20:53.801
+Grad f n records how the tensor was computed.
+
+00:20:53.801 --> 00:20:56.146
+Is leaf says whether it is an input.
+
+00:20:56.146 --> 00:21:01.032
+Requires grad says whether PyTorch should track it; by default it does not.
+
+00:21:01.732 --> 00:21:07.597
+If we create a with requires grad equal to True, PyTorch tracks every operation that uses it.
+
+00:21:07.597 --> 00:21:12.580
+Parameters that we want to train, the weights and biases, are created this way.
+
+00:21:13.280 --> 00:21:14.860
+Now c equals a times b.
+
+00:21:14.860 --> 00:21:21.869
+The result c is not a leaf: its grad f n is Mul Backward, a record that it came from a multiplication.
+
+00:21:21.869 --> 00:21:28.328
+Chained together, these records are the computation graph we drew by hand in video fourteen a.
+
+00:21:29.028 --> 00:21:34.339
+Calling c dot backward walks the graph backward, applying the local derivatives.
+
+00:21:34.339 --> 00:21:39.319
+The gradient of a appears in a dot grad: it is one times b, which is three.
+
+00:21:39.319 --> 00:21:43.236
+Exactly the times gate rule from the exam: swap the inputs.
+
+00:21:43.936 --> 00:21:47.281
+Creating tensors, slides thirty-five to thirty-seven.
+
+00:21:47.281 --> 00:21:52.962
+From a Python list with torch dot tensor, or from a numpy array with torch dot from numpy.
+
+00:21:52.962 --> 00:21:57.507
+Ones like gives ones with the same shape and type as an existing tensor.
+
+00:21:57.507 --> 00:22:01.357
+Rand like gives random values, and here we override the type.
+
+00:22:01.357 --> 00:22:06.280
+For a new shape, give a tuple of dimensions to torch dot rand, ones, or zeros.
+
+00:22:06.980 --> 00:22:10.744
+Every tensor has a shape, a data type, and a device.
+
+00:22:10.744 --> 00:22:12.988
+By default it lives on the CPU.
+
+00:22:12.988 --> 00:22:19.502
+If a GPU is available, we move it with dot to cuda, and computations on it run on the GPU.
+
+00:22:19.502 --> 00:22:25.220
+That is why networks train fast: the big matrix multiplications run on the GPU.
+
+00:22:25.920 --> 00:22:27.683
+Indexing works like numpy.
+
+00:22:27.683 --> 00:22:29.852
+Tensor of zero is the first row.
+
+00:22:29.852 --> 00:22:32.360
+Colon comma zero is the first column.
+
+00:22:32.360 --> 00:22:35.546
+Dot dot dot comma minus one is the last column.
+
+00:22:35.546 --> 00:22:38.122
+We can assign: set column one to zero.
+
+00:22:38.122 --> 00:22:46.325
+Torch dot cat glues tensors together, here three copies side by side along dimension one, giving a four by twelve tensor.
+
+00:22:46.325 --> 00:22:49.104
+There are over a hundred such operations.
+
+00:22:49.804 --> 00:22:50.509
+Operations.
+
+00:22:50.509 --> 00:22:52.690
+The at sign is the matrix product.
+
+00:22:52.690 --> 00:22:57.755
+A plain star is the element-wise product, the circled dot of the backward pass.
+
+00:22:57.755 --> 00:23:04.039
+Sum adds up all the entries into a one-element tensor, and dot item turns it into a Python number.
+
+00:23:04.039 --> 00:23:10.708
+For the four by four tensor of ones with column one zeroed, there are twelve ones, so the sum is twelve.
+
+00:23:11.408 --> 00:23:20.191
+A little experiment that is not on the slides, but connects everything: the scalar network of video fourteen a, in PyTorch.
+
+00:23:20.191 --> 00:23:23.833
+The four parameters are tensors with requires grad.
+
+00:23:23.833 --> 00:23:32.687
+We compute z one, the ReLU, the output and the loss in the same four lines as by hand, and PyTorch quietly builds the graph.
+
+00:23:32.687 --> 00:23:37.400
+The values are three, three, five, and the loss is two, as before.
+
+00:23:38.100 --> 00:23:40.004
+Now one line: L dot backward.
+
+00:23:40.004 --> 00:23:45.061
+PyTorch walks the graph backward and fills the grad field of every parameter.
+
+00:23:45.061 --> 00:23:49.986
+Printing them: eight, four, six, two, the same numbers we computed by hand.
+
+00:23:49.986 --> 00:23:53.467
+The backward pass of the lecture is one line of code.
+
+00:23:53.467 --> 00:23:57.276
+The rest of this video is about the other lines around it.
+
+00:23:57.976 --> 00:23:59.380
+Pause and think.
+
+00:23:59.380 --> 00:24:04.204
+After L dot backward, what does w two dot grad contain?
+
+00:24:04.204 --> 00:24:06.134
+Is it A, tensor eight?
+
+00:24:06.134 --> 00:24:07.362
+B, tensor six?
+
+00:24:07.362 --> 00:24:08.678
+C, tensor four?
+
+00:24:08.678 --> 00:24:09.643
+Or D, None?
+
+00:24:09.643 --> 00:24:12.976
+Pause the video if you need more time.
+
+00:24:17.976 --> 00:24:19.478
+The answer is B, six.
+
+00:24:19.478 --> 00:24:27.201
+The gradient with respect to w two is the error o minus y, two, times the input of that layer, x one, three.
+
+00:24:27.201 --> 00:24:35.424
+Eight is the gradient of w one, four is the gradient of b one, and None is what grad holds before we call backward.
+
+00:24:36.124 --> 00:24:36.738
+Now data.
+
+00:24:36.738 --> 00:24:42.335
+A dataset is a class that gives you one example at a time, an image and its label.
+
+00:24:42.335 --> 00:24:47.523
+Many are pre-loaded, for images, text and audio, and you can write your own.
+
+00:24:47.523 --> 00:24:58.444
+The recitation uses FashionMNIST: twenty-eight by twenty-eight greyscale pictures of clothes, such as ankle boots, shirts, bags, and trousers, with ten classes.
+
+00:24:59.144 --> 00:24:59.740
+The code.
+
+00:24:59.740 --> 00:25:02.257
+ToTensor turns an image into a tensor.
+
+00:25:02.257 --> 00:25:06.695
+The target transform turns the integer label into a one-hot vector.
+
+00:25:06.695 --> 00:25:19.016
+A dataset gives one example at a time, but for training we want mini-batches in a new random order each epoch: that is the DataLoader, with batch size sixty-four and shuffle equals True.
+
+00:25:19.016 --> 00:25:27.230
+Looping over it gives batches of images of shape sixty-four, one, twenty-eight, twenty-eight: batch, channel, height, width.
+
+00:25:27.230 --> 00:25:34.516
+One note: the slide prints the labels as shape sixty-four, which fits a version without the one-hot transform.
+
+00:25:34.516 --> 00:25:37.232
+With it, they would be sixty-four by ten.
+
+00:25:37.932 --> 00:25:39.974
+Now the model, slide forty-four.
+
+00:25:39.974 --> 00:25:45.843
+A model is a class that inherits from nn dot Module, and the constructor creates the layers.
+
+00:25:45.843 --> 00:25:51.712
+Flatten turns each two-dimensional image into an array of seven hundred eighty-four numbers.
+
+00:25:51.712 --> 00:25:56.625
+Sequential is an ordered container: data passes through the modules in order.
+
+00:25:56.625 --> 00:26:06.896
+First a linear layer from seven hundred eighty-four to five hundred twelve, then a ReLU, another linear layer and a ReLU, and a last linear layer to ten outputs.
+
+00:26:06.896 --> 00:26:10.788
+The last layer has no ReLU, as in every network we have seen.
+
+00:26:11.488 --> 00:26:20.921
+The forward method says what happens to an input: flatten it, run it through the stack, return the result: the logits, ten raw scores, one per class.
+
+00:26:20.921 --> 00:26:28.455
+There is no backward method: PyTorch builds the backward pass itself, from the operations recorded in the forward pass.
+
+00:26:28.455 --> 00:26:30.544
+That is the autograd we just saw.
+
+00:26:30.544 --> 00:26:38.584
+Important: the lecture's can-do list says you should be able to write a fully connected network with ReLU, and this is the way.
+
+00:26:39.284 --> 00:26:43.236
+Let us follow the shapes, for a batch of sixty-four images.
+
+00:26:43.236 --> 00:26:47.054
+The input is sixty-four, one, twenty-eight, twenty-eight.
+
+00:26:47.054 --> 00:26:51.944
+Flatten gives sixty-four by seven hundred eighty-four, one row per image.
+
+00:26:51.944 --> 00:26:56.164
+The first linear layer gives sixty-four by five hundred twelve.
+
+00:26:56.164 --> 00:26:58.508
+The ReLU does not change the shape.
+
+00:26:59.208 --> 00:27:02.326
+The second linear layer keeps five hundred twelve.
+
+00:27:02.326 --> 00:27:05.757
+The last gives sixty-four by ten: ten logits per image.
+
+00:27:05.757 --> 00:27:10.497
+These go into the loss function, here cross entropy, which gives one number.
+
+00:27:10.497 --> 00:27:19.104
+Rule of thumb: the output size of each layer must match the input size of the next, and the last output size equals the number of classes.
+
+00:27:19.804 --> 00:27:22.369
+How many parameters does this model have?
+
+00:27:22.369 --> 00:27:24.996
+Count weights plus biases, layer by layer.
+
+00:27:24.996 --> 00:27:35.068
+Layer one: seven hundred eighty-four times five hundred twelve weights, plus five hundred twelve biases, which is four hundred one thousand, nine hundred twenty.
+
+00:27:35.768 --> 00:27:45.392
+Layer two: five hundred twelve times five hundred twelve, plus five hundred twelve, which is two hundred sixty-two thousand, six hundred fifty-six.
+
+00:27:46.092 --> 00:27:53.234
+Layer three: five hundred twelve times ten, plus ten, which is five thousand, one hundred thirty.
+
+00:27:53.234 --> 00:27:55.884
+ReLU and Flatten have no parameters.
+
+00:27:56.584 --> 00:28:00.919
+The total is six hundred sixty-nine thousand, seven hundred six.
+
+00:28:00.919 --> 00:28:13.720
+Important for the exam: counting parameters of a small network, weights times inputs plus biases, appeared in the 2024 exam question we solved earlier in this video, and in a 2022 question.
+
+00:28:14.420 --> 00:28:16.064
+A word about the output.
+
+00:28:16.064 --> 00:28:19.831
+The model returns logits: raw scores, any real numbers.
+
+00:28:19.831 --> 00:28:29.351
+The loss function, nn dot Cross Entropy Loss, already contains the softmax, so we give it logits and do not add a softmax inside the model.
+
+00:28:29.351 --> 00:28:36.063
+At test time, for probabilities we apply softmax ourselves, and the predicted class is the argmax.
+
+00:28:36.063 --> 00:28:43.940
+Before training the network is guessing, so the loss is about the natural log of ten, two point three zero two six.
+
+00:28:44.640 --> 00:28:47.124
+Now the heart of the matter: training.
+
+00:28:47.124 --> 00:28:50.850
+This is the last slide of the lecture, slide forty-eight.
+
+00:28:50.850 --> 00:28:52.680
+Let us read it line by line.
+
+00:28:53.380 --> 00:29:01.085
+First we create the optimizer, here plain SGD, and tell it which tensors to train: the model's parameters.
+
+00:29:01.085 --> 00:29:04.428
+The learning rate is zero point zero zero one.
+
+00:29:04.428 --> 00:29:07.481
+Then for every epoch, the same five steps.
+
+00:29:07.481 --> 00:29:10.970
+One: y pred equals model of X, the forward pass.
+
+00:29:10.970 --> 00:29:11.988
+Two: the loss.
+
+00:29:11.988 --> 00:29:17.657
+Three: zero grad, which clears the gradients left from the previous iteration.
+
+00:29:17.657 --> 00:29:23.399
+Four: loss dot backward, the backward pass, the backpropagation we did by hand.
+
+00:29:23.399 --> 00:29:28.996
+Five: optimizer dot step, which updates every parameter against its gradient.
+
+00:29:29.696 --> 00:29:31.932
+The five calls next to the theory.
+
+00:29:31.932 --> 00:29:35.417
+The forward pass computes and stores the z's and a's.
+
+00:29:35.417 --> 00:29:38.179
+The loss turns the output into one number.
+
+00:29:38.179 --> 00:29:40.218
+Zero grad erases old gradients.
+
+00:29:40.218 --> 00:29:43.900
+The backward pass fills the gradient of every parameter.
+
+00:29:43.900 --> 00:29:49.292
+The step updates each parameter: theta minus the learning rate times the gradient.
+
+00:29:49.292 --> 00:29:53.633
+Backpropagation only computes the gradient; the optimizer uses it.
+
+00:29:53.633 --> 00:29:56.000
+Mixing them up is a classic mistake.
+
+00:29:56.700 --> 00:29:57.582
+Why zero grad?
+
+00:29:57.582 --> 00:30:01.801
+Because backward does not overwrite the gradients, it adds to them.
+
+00:30:01.801 --> 00:30:12.444
+In our little experiment the first backward gives eight; another forward and backward without clearing adds a new eight to the old one, and w one dot grad shows sixteen.
+
+00:30:12.444 --> 00:30:16.852
+The step would use a mixture of old and new gradients, which is wrong.
+
+00:30:16.852 --> 00:30:20.316
+Zero grad clears them, so every iteration starts fresh.
+
+00:30:21.016 --> 00:30:26.294
+Slide forty-five of the recitation gives a complete training loop as a function.
+
+00:30:26.294 --> 00:30:32.562
+It loops over the DataLoader, so each iteration works on one mini-batch of sixty-four examples.
+
+00:30:32.562 --> 00:30:37.378
+Inside, the same calls: forward pass, loss, backward, step and zero grad.
+
+00:30:37.378 --> 00:30:41.007
+The three boxed lines are backward, step and zero grad.
+
+00:30:41.007 --> 00:30:50.177
+Here zero grad comes at the end of each iteration, in the lecture before backward; both are fine, as long as it happens once per iteration.
+
+00:30:50.177 --> 00:30:53.608
+Model dot train switches the model to training mode.
+
+00:30:54.308 --> 00:30:55.332
+A small remark.
+
+00:30:55.332 --> 00:31:02.914
+Slide forty-eight passes all of X in every step: full-batch gradient descent, although week five called it SGD.
+
+00:31:02.914 --> 00:31:09.129
+The recitation's loop uses a DataLoader, so every step uses one mini-batch: mini-batch SGD.
+
+00:31:09.129 --> 00:31:17.598
+The steps are cheaper and noisier, and the noise helps escape local minima and saddle points, as we saw in video fourteen a.
+
+00:31:17.598 --> 00:31:25.316
+One epoch is one complete pass over the training set, made of many steps, and training usually needs many epochs.
+
+00:31:26.016 --> 00:31:27.165
+Pause and think.
+
+00:31:27.165 --> 00:31:32.405
+In a PyTorch training loop you forget optimizer dot zero grad completely.
+
+00:31:32.405 --> 00:31:33.338
+What happens?
+
+00:31:33.338 --> 00:31:37.286
+A, nothing, PyTorch clears the gradients automatically.
+
+00:31:37.286 --> 00:31:42.814
+B, the gradients of all batches add up in dot grad, so the updates are wrong.
+
+00:31:42.814 --> 00:31:44.824
+C, backward raises an error.
+
+00:31:44.824 --> 00:31:47.264
+D, the learning rate becomes zero.
+
+00:31:47.264 --> 00:31:49.992
+Pause the video if you need more time.
+
+00:31:54.992 --> 00:31:56.024
+The answer is B.
+
+00:31:56.024 --> 00:31:59.765
+Backward adds to the grad field, it does not overwrite it.
+
+00:31:59.765 --> 00:32:08.538
+Without zero grad, the gradients of all previous batches accumulate, so the update direction becomes a mixture of old and new gradients.
+
+00:32:08.538 --> 00:32:12.344
+PyTorch does not clear them for you, and there is no error.
+
+00:32:13.044 --> 00:32:15.189
+Slide forty-six shows the result.
+
+00:32:15.189 --> 00:32:26.696
+Before training, the network is just guessing: accuracy seven point three percent, and an average loss of two point three zero four eight, almost exactly the natural log of ten.
+
+00:32:26.696 --> 00:32:30.012
+With ten classes, guessing gives about ten percent.
+
+00:32:30.712 --> 00:32:39.795
+After twenty epochs of SGD, the accuracy is seventy-eight point one percent and the average loss is zero point six two six.
+
+00:32:39.795 --> 00:32:42.527
+The loss fell, and the accuracy rose.
+
+00:32:42.527 --> 00:32:47.032
+That is the whole story: forward, backward, step, many times.
+
+00:32:47.732 --> 00:32:48.791
+Using the model.
+
+00:32:48.791 --> 00:32:54.418
+We take a test example, run it through the model, apply softmax, and take the argmax.
+
+00:32:54.418 --> 00:32:59.449
+Here the real class is nine, an ankle boot, and the predicted class is nine.
+
+00:32:59.449 --> 00:33:01.171
+Slide forty-seven: saving.
+
+00:33:01.171 --> 00:33:05.672
+We save the learned parameters, the state dict, with torch dot save.
+
+00:33:05.672 --> 00:33:14.940
+To load, we first create a model of the same architecture, then load the state dict into it; the message says all keys matched successfully.
+
+00:33:14.940 --> 00:33:17.588
+A saved model is just a file of numbers.
+
+00:33:18.288 --> 00:33:24.468
+A last remark from Recitation seven, which linked a video on escaping local minima with momentum.
+
+00:33:24.468 --> 00:33:28.800
+Plain SGD uses only the current mini-batch gradient, which is noisy.
+
+00:33:28.800 --> 00:33:35.999
+Momentum keeps a running average of the past gradients, like a heavy ball that keeps rolling through small bumps.
+
+00:33:35.999 --> 00:33:40.331
+In PyTorch it is one more argument, momentum equals zero point nine.
+
+00:33:40.331 --> 00:33:47.976
+We study momentum, Adam and AdamW later in the course; the lecturer's Moed A exam has a question on them, so remember the name.
+
+00:33:48.676 --> 00:33:53.292
+If an exam asks for the training loop in pseudocode, this is the answer.
+
+00:33:53.292 --> 00:33:56.689
+Initialize the parameters and choose a learning rate.
+
+00:33:56.689 --> 00:34:14.189
+For each epoch and each mini-batch: forward pass, storing the values; compute the loss; zero the gradients; backward pass, which is backpropagation, giving the gradient of the loss with respect to every parameter; update: theta becomes theta minus alpha times the gradient.
+
+00:34:14.189 --> 00:34:18.677
+Stop after enough epochs, or when the validation loss stops improving.
+
+00:34:18.677 --> 00:34:28.036
+Important for the exam: name the forward pass, the loss, the backward pass and the update, and say that the gradients are cleared every iteration.
+
+00:34:28.736 --> 00:34:33.253
+A second older question: 2024 Moed B, question one, about optimization.
+
+00:34:33.253 --> 00:34:39.678
+Part one asks for an advantage of analytical methods, part two for an advantage of numerical methods.
+
+00:34:39.678 --> 00:34:48.520
+Part three shows a W-shaped loss curve with two valleys and claims that gradient descent is guaranteed to converge to the optimal solution.
+
+00:34:48.520 --> 00:34:55.136
+Part four is about training a neural network with SGD when you worry you are stuck near a local minimum.
+
+00:34:55.836 --> 00:34:56.569
+Part three.
+
+00:34:56.569 --> 00:34:57.835
+The claim is false.
+
+00:34:57.835 --> 00:35:06.964
+If we start in the basin of the shallower valley, gradient descent slides down into it, and then the gradient is zero, so it stays there.
+
+00:35:06.964 --> 00:35:09.896
+That is a local minimum, not the global one.
+
+00:35:09.896 --> 00:35:12.828
+A guarantee holds only for convex functions.
+
+00:35:13.528 --> 00:35:18.548
+Part four, b: restarting training with a different random initialisation might help.
+
+00:35:18.548 --> 00:35:22.971
+A new starting point may land in a different valley, perhaps a deeper one.
+
+00:35:22.971 --> 00:35:28.768
+That is also why training the same network several times with different seeds is common practice.
+
+00:35:29.468 --> 00:35:30.263
+The answers.
+
+00:35:30.263 --> 00:35:39.138
+One: an analytical solution is exact, needs no learning rate or iterations, and gives the true global optimum, as in ridge regression.
+
+00:35:39.138 --> 00:35:47.218
+Two: numerical methods work when there is no closed form, as for neural networks, and scale to big data with mini-batches.
+
+00:35:47.218 --> 00:35:51.456
+Three: false, because gradient descent stops at a local minimum.
+
+00:35:51.456 --> 00:36:01.192
+Four, a: increasing the learning rate and running more steps might help, since a big step can jump out of a narrow valley, but it can also diverge.
+
+00:36:01.192 --> 00:36:05.365
+Four, b: restarting from a different initialisation might help.
+
+00:36:05.365 --> 00:36:09.140
+In true or false questions, 'might help' is usually true.
+
+00:36:09.840 --> 00:36:10.897
+Common mix-ups.
+
+00:36:10.897 --> 00:36:19.567
+One: at a times gate, using the same input instead of the other one; a plus gate copies the gradient, it does not split it.
+
+00:36:19.567 --> 00:36:28.166
+Two: at a one over x gate, forgetting the minus sign, or using the output instead of the input; minus times minus is plus.
+
+00:36:28.166 --> 00:36:33.312
+Three: using the forward value of the wrong wire: label every wire first.
+
+00:36:33.612 --> 00:36:44.942
+Four: the weight gradient uses the input of the layer, the bias gradient does not, the ReLU derivative looks at z before the ReLU, and a dead ReLU blocks the gradient.
+
+00:36:44.942 --> 00:36:53.084
+Five: backpropagation computes the gradient, the optimizer uses it, and forgetting zero grad makes gradients accumulate.
+
+00:36:53.084 --> 00:36:57.765
+Six: a softmax inside the model with a loss that already contains it.
+
+00:36:57.765 --> 00:37:01.836
+And the loss is not convex, so there is no global guarantee.
+
+00:37:02.536 --> 00:37:06.756
+The last slide of the lecture lists what you should be able to do.
+
+00:37:06.756 --> 00:37:15.773
+Fill a confusion matrix, compute precision, recall and F one, say why accuracy is not enough, and read an ROC curve: that was video thirteen.
+
+00:37:15.773 --> 00:37:31.567
+Explain why stacked linear layers are still linear, write a fully connected network with ReLU, run a forward and a backward pass on a small network, and explain why backpropagation costs order L and not L squared: videos fourteen a and fourteen b.
+
+00:37:31.567 --> 00:37:33.613
+Use this list as your checklist.
+
+00:37:33.613 --> 00:37:39.688
+If you can do all five from a blank page, you are ready for the exam questions on this lecture.
+
+00:37:40.388 --> 00:37:40.918
+Summary.
+
+00:37:40.918 --> 00:37:51.584
+In matrix form, backpropagation uses the activation derivative, an outer product for the weights, the bias gradient, and the transpose to pass the gradient back.
+
+00:37:51.584 --> 00:38:00.792
+In the example a dead unit gave a zero row in the gradient of layer one; a learning rate of one made the loss go up, zero point one worked.
+
+00:38:00.792 --> 00:38:07.748
+On a graph: plus copies, times swaps, plus one passes through, one over x gives minus one over x squared.
+
+00:38:08.048 --> 00:38:14.496
+The lecturer's answers: A to F minus one, G minus two, H two, I minus one, J minus three.
+
+00:38:14.496 --> 00:38:18.034
+In the 2024 question w two got zero gradient.
+
+00:38:18.034 --> 00:38:24.875
+In PyTorch, backward is backpropagation, step is the update, zero grad every iteration.
+
+00:38:24.875 --> 00:38:32.816
+A dead ReLU gives zero gradient, a too big learning rate raises the loss, and the loss is non-convex.
+
+00:38:33.516 --> 00:38:36.589
+Before video fifteen, answer from memory.
+
+00:38:36.589 --> 00:38:38.912
+One: state the four gate rules.
+
+00:38:38.912 --> 00:38:46.482
+A times gate with inputs four and minus three and upstream gradient five: what are the two gradients?
+
+00:38:46.482 --> 00:38:54.876
+And for L equals one over, one plus w times x, with w equal to two and x equal to one: the gradients of w and x.
+
+00:38:55.176 --> 00:39:06.040
+Two: z one is three, minus two, one, and the arriving gradient is one, four, minus two: what is the gradient with respect to z one, and which weights get none?
+
+00:39:06.040 --> 00:39:09.593
+Why can a too big learning rate make the loss go up?
+
+00:39:09.593 --> 00:39:16.631
+Three: write the training loop in pseudocode: which call is backpropagation, which is gradient descent?
+
+00:39:16.631 --> 00:39:19.295
+Why does a dead ReLU stop the gradient?
+
+00:39:19.295 --> 00:39:21.072
+See you in the next video.
+

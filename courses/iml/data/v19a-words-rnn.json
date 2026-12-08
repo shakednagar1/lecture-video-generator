@@ -1,0 +1,2630 @@
+{
+ "id": "v19a-words-rnn",
+ "number": 19,
+ "label": "19a",
+ "lecture": 8,
+ "lecture_title": "RNNs and transformers",
+ "title": "From words to vectors, and recurrent neural networks",
+ "subtitle": "Tokens, one-hot vectors and embeddings, convolution on text, the recurrent state, the unrolled RNN, backpropagation through time, why gradients vanish or explode, and the lecturer's Moed B Q2",
+ "source": "Week 8, slides 1-38",
+ "recitation": "none",
+ "duration": 2391.4,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Words to vectors",
+   "start": 193.61
+  },
+  {
+   "title": "Convolution on text",
+   "start": 515.99
+  },
+  {
+   "title": "The recurrent idea",
+   "start": 848.79
+  },
+  {
+   "title": "Unrolling the RNN",
+   "start": 1333.0
+  },
+  {
+   "title": "Backprop through time",
+   "start": 1548.07
+  },
+  {
+   "title": "Power of W and challenges",
+   "start": 1628.82
+  },
+  {
+   "title": "Moed B Q2 workshop",
+   "start": 2046.8
+  },
+  {
+   "title": "Summary",
+   "start": 2281.52
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.87,
+   "Welcome back."
+  ],
+  [
+   0.87,
+   3.55,
+   "This is lecture eight, video nineteen a."
+  ],
+  [
+   3.55,
+   16.41,
+   "We turn words into numbers, see why a plain convolution is not enough for language, and meet the recurrent network: how it is drawn, how it is trained, and why its gradients vanish or explode."
+  ],
+  [
+   16.41,
+   20.5,
+   "At the end we solve a full question from the lecturer's Moed B exam."
+  ],
+  [
+   20.5,
+   24.12,
+   "Video nineteen b covers attention and the Transformer."
+  ],
+  [
+   25.12,
+   26.25,
+   "Today's question."
+  ],
+  [
+   26.25,
+   29.36,
+   "A customer writes: I am happy with my computer."
+  ],
+  [
+   29.36,
+   30.75,
+   "Positive or negative?"
+  ],
+  [
+   30.75,
+   36.25,
+   "A network only multiplies and adds numbers, so problem one is how to feed it words."
+  ],
+  [
+   36.25,
+   43.48,
+   "Problem two is memory: in Jack has a ball, he gave it to Bob, the word it refers to ball, several words back."
+  ],
+  [
+   43.48,
+   46.53,
+   "How can a network look back that far, cheaply?"
+  ],
+  [
+   46.53,
+   49.58,
+   "With a small piece of memory called the state."
+  ],
+  [
+   50.28,
+   59.24,
+   "We are in the deep learning stage, week eight, after very deep networks, residual blocks and convolution in week seven, up to video sixteen b."
+  ],
+  [
+   59.24,
+   63.78,
+   "Videos seventeen and eighteen were exam practice for weeks one to seven."
+  ],
+  [
+   63.78,
+   67.82,
+   "Our running example now: the review I am happy with my computer."
+  ],
+  [
+   68.52,
+   70.84,
+   "Two ideas from week seven come back."
+  ],
+  [
+   70.84,
+   73.6,
+   "First, the gradient in a very deep network."
+  ],
+  [
+   73.6,
+   83.96,
+   "If every layer uses the same weight w, the gradient reaching the first weight contains w multiplied by itself L minus one times, where L is the number of layers."
+  ],
+  [
+   83.96,
+   89.04,
+   "Remember this power: it is the recurrent network's trouble later in this video."
+  ],
+  [
+   89.74,
+   90.29,
+   "Numbers."
+  ],
+  [
+   90.29,
+   102.29,
+   "With w equal to zero point nine, the factor is zero point eight one after three layers, zero point three nine after ten, and zero point zero zero six after fifty: almost gone."
+  ],
+  [
+   102.29,
+   110.66,
+   "With w equal to one point one: one point two one, two point three six, and about one hundred and seven after fifty layers."
+  ],
+  [
+   110.66,
+   112.79,
+   "That is the exploding gradient."
+  ],
+  [
+   112.79,
+   120.12,
+   "Important for the exam: The lecturer's Moed B question asks why this repeated power appears in recurrent networks."
+  ],
+  [
+   120.82,
+   122.72,
+   "Week seven gave two fixes."
+  ],
+  [
+   122.72,
+   127.48,
+   "Exploding gradients: clip the gradient, capping every coordinate."
+  ],
+  [
+   127.48,
+   133.61,
+   "Vanishing gradients: use a residual block, which adds the input back, x plus f of x."
+  ],
+  [
+   133.61,
+   135.3,
+   "That was video fifteen."
+  ],
+  [
+   136.0,
+   138.32,
+   "The second idea: convolution."
+  ],
+  [
+   138.32,
+   145.38,
+   "Cut the input into tokens: six tokens, one number each: one, two, zero, three, one, two."
+  ],
+  [
+   145.38,
+   151.07,
+   "A convolution looks at a small window of neighbouring tokens at a time."
+  ],
+  [
+   151.77,
+   155.96,
+   "Take a window of three tokens, the first is one, two, zero."
+  ],
+  [
+   155.96,
+   162.29,
+   "Multiply place by place with a small list of weights, here one, zero, minus one, and add."
+  ],
+  [
+   162.29,
+   167.42,
+   "The same weights are used at every window position: we slide them along."
+  ],
+  [
+   168.12,
+   174.62,
+   "First window: one times one, plus two times zero, plus zero times minus one, equals one."
+  ],
+  [
+   174.62,
+   178.39,
+   "Six tokens and a window of three give four outputs."
+  ],
+  [
+   179.09,
+   182.89,
+   "The other windows give minus one, minus one, one."
+  ],
+  [
+   182.89,
+   186.23,
+   "The output: one, minus one, minus one, one."
+  ],
+  [
+   186.23,
+   190.82,
+   "The big win: only three weights, whatever the input length."
+  ],
+  [
+   190.82,
+   192.91,
+   "We now apply this to words."
+  ],
+  [
+   193.61,
+   197.7,
+   "Here is the task that runs through the whole lecture."
+  ],
+  [
+   197.7,
+   203.48,
+   "The review is a sentence, six words long: I, am, happy, with, my, computer."
+  ],
+  [
+   204.18,
+   211.36,
+   "We want a classifier that reads it and outputs a label y: one for a positive review, zero for a negative one."
+  ],
+  [
+   211.36,
+   216.7,
+   "Like the sick or healthy patient, but the input is a sentence, not a temperature."
+  ],
+  [
+   217.4,
+   219.38,
+   "And that is the difficulty."
+  ],
+  [
+   219.38,
+   222.66,
+   "A temperature is a number, but a word is not."
+  ],
+  [
+   222.66,
+   225.95,
+   "A neural network multiplies and adds numbers."
+  ],
+  [
+   225.95,
+   232.16,
+   "So we turn each word into a vector, in three steps: ids, one-hot vectors, embeddings."
+  ],
+  [
+   232.86,
+   234.28,
+   "Think of a library."
+  ],
+  [
+   234.28,
+   237.33,
+   "Every book has a unique catalogue number."
+  ],
+  [
+   237.33,
+   243.43,
+   "We do the same for words: a dictionary with one unique id for every possible word."
+  ],
+  [
+   243.43,
+   249.38,
+   "One for a, two for apple, three for bob, four for cat, and so on, up to d words."
+  ],
+  [
+   250.08,
+   253.9,
+   "Next, we cut the sentence into pieces called tokens."
+  ],
+  [
+   253.9,
+   259.85,
+   "For text, the simplest tokenizer just splits the sentence on the space character."
+  ],
+  [
+   259.85,
+   264.55,
+   "Our review becomes six tokens: I, am, happy, with, my, computer."
+  ],
+  [
+   265.25,
+   269.08,
+   "Now we replace every token by its dictionary id."
+  ],
+  [
+   269.08,
+   280.1,
+   "On the slide, the sentence becomes thirty-four, five, fifty-six, seventy-eight, twelve, ninety-one: six words, six ids, in the same order."
+  ],
+  [
+   280.8,
+   281.67,
+   "Two warnings."
+  ],
+  [
+   281.67,
+   287.01,
+   "This tokenizer is case sensitive: a capital I and a small i are different words."
+  ],
+  [
+   287.01,
+   294.68,
+   "And these ids come from an imaginary big dictionary; the next slides use a tiny one, so the numbers will not match."
+  ],
+  [
+   295.38,
+   303.43,
+   "An id is just a label: word fifty-six is not bigger than word five, so we cannot feed it into a network."
+  ],
+  [
+   303.43,
+   307.69,
+   "Think of a hotel with d rooms and exactly one light on."
+  ],
+  [
+   307.69,
+   314.89,
+   "The one-hot vector of the word with id i has d numbers: a one in position i, zeros elsewhere."
+  ],
+  [
+   314.89,
+   322.4,
+   "With three words: happy is one, zero, zero; glad is zero, one, zero; computer is zero, zero, one."
+  ],
+  [
+   323.1,
+   331.27,
+   "With a real dictionary of fifty thousand words, each word becomes a vector of fifty thousand numbers, and only one of them is a one."
+  ],
+  [
+   331.27,
+   333.13,
+   "That is long and mostly empty."
+  ],
+  [
+   333.83,
+   344.84,
+   "A deeper problem: any two different one-hot vectors differ in exactly two places, so the distance between any two words is the square root of two, about one point four one."
+  ],
+  [
+   344.84,
+   350.73,
+   "Happy and glad, nearly the same in meaning, look exactly as different as happy and computer."
+  ],
+  [
+   350.73,
+   353.49,
+   "A one-hot vector cannot express similarity."
+  ],
+  [
+   354.19,
+   358.09,
+   "The fix is a linear layer applied to the one-hot vector."
+  ],
+  [
+   358.09,
+   362.4,
+   "Its weight matrix E is a table with one column for every word."
+  ],
+  [
+   362.4,
+   369.64,
+   "Each column is the embedding of that word: short, here only two numbers, and dense, with no empty slots."
+  ],
+  [
+   369.64,
+   373.82,
+   "Here the dictionary is: one happy, two glad, three computer."
+  ],
+  [
+   374.52,
+   381.14,
+   "The layer computes e equals E times x, where x is the one-hot vector and e is the embedding."
+  ],
+  [
+   381.14,
+   387.05,
+   "Take the word glad, whose one-hot vector is zero, one, zero, and multiply E by it."
+  ],
+  [
+   387.75,
+   395.87,
+   "Row by row: point nine times zero, plus point eight times one, plus minus point seven times zero, is point eight."
+  ],
+  [
+   395.87,
+   402.56,
+   "Point two times zero, plus point three times one, plus point nine times zero, is point three."
+  ],
+  [
+   402.56,
+   407.24,
+   "The result, point eight, point three, is exactly column two of E."
+  ],
+  [
+   407.94,
+   409.81,
+   "So we never need to multiply."
+  ],
+  [
+   409.81,
+   413.57,
+   "Multiplying by a one-hot vector just picks out one column."
+  ],
+  [
+   413.57,
+   418.17,
+   "The embedding layer is a table lookup: for word i, read column e sub i."
+  ],
+  [
+   418.17,
+   422.96,
+   "The entries of E are weights, learned by backpropagation like all weights."
+  ],
+  [
+   423.66,
+   428.33,
+   "This is the lecture's worked example: the same dictionary and matrix E."
+  ],
+  [
+   428.33,
+   431.29,
+   "Draw each embedding as an arrow in the plane."
+  ],
+  [
+   431.29,
+   434.71,
+   "Happy points to the right, at point nine, point two."
+  ],
+  [
+   434.71,
+   438.85,
+   "Glad is almost the same direction, at point eight, point three."
+  ],
+  [
+   438.85,
+   443.39,
+   "Computer points up and to the left, at minus point seven, point nine."
+  ],
+  [
+   444.09,
+   446.3,
+   "Compare with the one-hot vectors."
+  ],
+  [
+   446.3,
+   452.94,
+   "There, every pair of words is at distance the square root of two, which is one point four one four."
+  ],
+  [
+   452.94,
+   457.5,
+   "Happy and glad, happy and computer, glad and computer: all the same."
+  ],
+  [
+   458.2,
+   459.47,
+   "Now the embeddings."
+  ],
+  [
+   459.47,
+   465.72,
+   "Happy and glad are only point one four apart: the difference is point one and minus point one."
+  ],
+  [
+   465.72,
+   471.78,
+   "Happy and computer are one point seven five apart, and glad and computer one point six two."
+  ],
+  [
+   471.78,
+   476.04,
+   "The two sentiment words sit close together, and computer is far."
+  ],
+  [
+   476.74,
+   486.43,
+   "These numbers pretend that training has already happened: in real training E starts random, and backpropagation moves the columns until similar words are close."
+  ],
+  [
+   487.13,
+   488.14,
+   "Pause and think."
+  ],
+  [
+   488.14,
+   493.59,
+   "A dictionary of ten thousand words, and each word gets an embedding with fifty numbers."
+  ],
+  [
+   493.59,
+   495.91,
+   "How many numbers are in the matrix E?"
+  ],
+  [
+   495.91,
+   498.29,
+   "Pause the video if you need more time."
+  ],
+  [
+   503.29,
+   505.89,
+   "The answer is B, five hundred thousand."
+  ],
+  [
+   505.89,
+   511.43,
+   "E has one column per word, ten thousand columns, and each column has fifty numbers."
+  ],
+  [
+   511.43,
+   515.29,
+   "Fifty times ten thousand is five hundred thousand weights."
+  ],
+  [
+   515.99,
+   519.26,
+   "Now every word has a vector, so we can build a network."
+  ],
+  [
+   519.26,
+   525.49,
+   "Last week's convolution works on tokens, and a sentence is a row of tokens, each the embedding of a word."
+  ],
+  [
+   525.49,
+   528.05,
+   "Here each embedding has just three numbers."
+  ],
+  [
+   528.05,
+   533.15,
+   "Think of reading through a small window that shows a few neighbouring words at a time."
+  ],
+  [
+   533.85,
+   537.99,
+   "Pick the token with, and a window of three tokens centred on it."
+  ],
+  [
+   537.99,
+   543.68,
+   "The number g is the half window, so the window has two g plus one tokens: here g is one."
+  ],
+  [
+   543.68,
+   549.5,
+   "The context of token i is the three embeddings stacked into one tall column, nine numbers."
+  ],
+  [
+   550.2,
+   555.24,
+   "A weight matrix W maps this tall column to the output features of token i."
+  ],
+  [
+   555.24,
+   560.76,
+   "As in week seven, the same W is used for every token i: the shared weight matrix."
+  ],
+  [
+   561.46,
+   562.28,
+   "In symbols."
+  ],
+  [
+   562.28,
+   571.14,
+   "The context of token i, c sub i, is x sub i minus g, up to x sub i, up to x sub i plus g, stacked into one tall column."
+  ],
+  [
+   571.14,
+   576.12,
+   "Here x sub i is the embedding of token i, and g is the half window."
+  ],
+  [
+   576.82,
+   582.79,
+   "And the output for token i is z sub i equals W times c sub i, the same W for all i."
+  ],
+  [
+   582.79,
+   590.13,
+   "The price: if the embedding has m numbers and the output has n, then W is n by two g plus one times m."
+  ],
+  [
+   590.13,
+   591.93,
+   "It grows with the window."
+  ],
+  [
+   591.93,
+   597.97,
+   "For n and m equal to one hundred and g equal to two, that is fifty thousand weights."
+  ],
+  [
+   598.67,
+   606.37,
+   "As in week seven, we add a non-linearity after a convolution: the ReLU, which turns negative numbers to zero."
+  ],
+  [
+   606.37,
+   611.68,
+   "Here x is the input, first a convolution with weights W one, then the ReLU."
+  ],
+  [
+   612.38,
+   616.1,
+   "Then a second convolution with its own weights, W two."
+  ],
+  [
+   616.8,
+   623.08,
+   "And a skip connection: we carry the input x around the block unchanged, and add it to the result."
+  ],
+  [
+   623.08,
+   629.68,
+   "Think of a motorway bypass beside a winding road: the input can always travel on the bypass untouched."
+  ],
+  [
+   630.38,
+   639.19,
+   "The block is f of x equals conv W two of ReLU of conv W one of x, plus x: the residual block from video fifteen."
+  ],
+  [
+   639.19,
+   645.48,
+   "One trap: on this slide t counts layers, but from the next chapter t means time."
+  ],
+  [
+   646.18,
+   650.94,
+   "Big windows are expensive, because W grows with the window."
+  ],
+  [
+   650.94,
+   658.92,
+   "A cheaper idea: take three neighbours with two numbers each: two, six; four, three; and nine, zero."
+  ],
+  [
+   659.62,
+   662.33,
+   "Before using W, average the window."
+  ],
+  [
+   662.33,
+   664.57,
+   "Think of mixing three paints."
+  ],
+  [
+   664.57,
+   669.6,
+   "First number: two plus four plus nine, divided by three, is five."
+  ],
+  [
+   669.6,
+   674.31,
+   "Second: six plus three plus zero, divided by three, is three."
+  ],
+  [
+   674.31,
+   679.88,
+   "The context is the single vector five, three, as short as one embedding."
+  ],
+  [
+   680.58,
+   688.34,
+   "In symbols: c sub i equals one over two g plus one, times the sum over j from minus g to g of x sub i plus j."
+  ],
+  [
+   688.34,
+   691.55,
+   "That is exactly the average we just computed."
+  ],
+  [
+   692.25,
+   695.42,
+   "And then the output is again W times c sub i."
+  ],
+  [
+   695.42,
+   701.13,
+   "But now W only sees one averaged embedding, so it is n by m, whatever the window."
+  ],
+  [
+   701.83,
+   702.76,
+   "Compare sizes."
+  ],
+  [
+   702.76,
+   712.33,
+   "A plain convolution with n and m equal to one hundred and g equal to two needs one hundred times five times one hundred: fifty thousand weights."
+  ],
+  [
+   712.33,
+   718.32,
+   "Averaging first needs one hundred times one hundred: ten thousand, even for a huge window."
+  ],
+  [
+   718.32,
+   721.91,
+   "This is the lecture's way to scale to a large context."
+  ],
+  [
+   721.91,
+   730.22,
+   "The slide calls it a separable convolution, not the usual meaning of that name: remember, average first, then a linear layer."
+  ],
+  [
+   730.92,
+   732.35,
+   "But there is a price."
+  ],
+  [
+   732.35,
+   738.48,
+   "Every token in the window counts exactly the same, so the order inside the window is lost."
+  ],
+  [
+   738.48,
+   742.78,
+   "Reverse the three tokens, and the average is still five, three."
+  ],
+  [
+   743.48,
+   752.91,
+   "A natural improvement: instead of one third each, learn one weight alpha for each position in the window, alpha minus g up to alpha g."
+  ],
+  [
+   752.91,
+   758.4,
+   "Say alpha is point two, point five, point three: the middle token counts most."
+  ],
+  [
+   759.1,
+   764.22,
+   "The context becomes the sum over j of alpha sub j times x sub i plus j."
+  ],
+  [
+   764.22,
+   775.66,
+   "First number: point two times two, plus point five times four, plus point three times nine, is point four plus two plus two point seven, equals five point one."
+  ],
+  [
+   775.66,
+   781.64,
+   "Second number: one point two plus one point five plus zero, equals two point seven."
+  ],
+  [
+   781.64,
+   784.59,
+   "The output is again W times this context."
+  ],
+  [
+   785.29,
+   789.65,
+   "Different positions now have different weights, so some order survives."
+  ],
+  [
+   789.65,
+   793.59,
+   "But the weights are learned once, then fixed for every sentence."
+  ],
+  [
+   793.59,
+   798.68,
+   "A slide typo: the last weight is written alpha sub d, but it should be alpha sub g."
+  ],
+  [
+   799.38,
+   801.72,
+   "Here is why that is not good enough."
+  ],
+  [
+   801.72,
+   804.91,
+   "Sentence one: Jack has a ball, he gave it to Bob."
+  ],
+  [
+   804.91,
+   808.67,
+   "Reading it, the word it refers to ball, three places back."
+  ],
+  [
+   808.67,
+   813.54,
+   "So the weight alpha at minus three should be large: it should land on ball."
+  ],
+  [
+   814.24,
+   818.24,
+   "Sentence two: Jack has a ball, on a cloudy day, he gave it to Bob."
+  ],
+  [
+   818.24,
+   819.7,
+   "It still refers to ball."
+  ],
+  [
+   819.7,
+   826.55,
+   "But the learned weight is the same fixed alpha at minus three, and three places back from it is now the word day."
+  ],
+  [
+   826.55,
+   828.67,
+   "The weight lands on the wrong word."
+  ],
+  [
+   829.37,
+   832.66,
+   "To be right here we would need the weight at minus seven."
+  ],
+  [
+   832.66,
+   838.79,
+   "But one fixed set of weights cannot be alpha minus three in one sentence and alpha minus seven in another."
+  ],
+  [
+   838.79,
+   843.41,
+   "The conclusion of the lecture: the context should depend on the sentence itself."
+  ],
+  [
+   843.41,
+   848.09,
+   "Two answers follow: the recurrent network now, and attention in video nineteen b."
+  ],
+  [
+   848.79,
+   855.0,
+   "How can a network use the whole past of a sentence, without a fixed window and without paying for it?"
+  ],
+  [
+   855.0,
+   861.82,
+   "Think of your memory of a conversation: the last sentence is clear, and what was said ten minutes ago is faint."
+  ],
+  [
+   861.82,
+   863.73,
+   "Memory fades smoothly with age."
+  ],
+  [
+   863.73,
+   864.71,
+   "Let's copy that."
+  ],
+  [
+   864.71,
+   868.16,
+   "Here are the tokens up to time t: x sub t is the newest."
+  ],
+  [
+   868.86,
+   880.19,
+   "The context at time t is z sub t equals w prime times x sub t, plus the sum over i from one to t minus one of w to the power i, times x sub t minus i."
+  ],
+  [
+   880.19,
+   886.99,
+   "The newest token has weight w prime, one step back w, two steps back w squared, and so on."
+  ],
+  [
+   886.99,
+   889.86,
+   "This is an exponential moving average."
+  ],
+  [
+   890.56,
+   892.71,
+   "Here are the weights as bars."
+  ],
+  [
+   892.71,
+   900.61,
+   "The newest token gets w prime, the one before gets w, then w squared, w cubed, w to the fourth, and so on."
+  ],
+  [
+   900.61,
+   905.89,
+   "If the absolute value of w is below one, the bars shrink as we go back."
+  ],
+  [
+   906.59,
+   907.87,
+   "A number example."
+  ],
+  [
+   907.87,
+   912.46,
+   "Take w equal to point five, and w prime equal to point seven."
+  ],
+  [
+   912.46,
+   921.71,
+   "The weights from newest to oldest are point seven, point five, point two five, point one two five, point zero six two five."
+  ],
+  [
+   922.41,
+   924.49,
+   "Two properties from the slide."
+  ],
+  [
+   924.49,
+   929.63,
+   "One: the context is the entire sequence, with nearer tokens weighing more."
+  ],
+  [
+   929.63,
+   930.88,
+   "Two: it is causal."
+  ],
+  [
+   930.88,
+   935.25,
+   "Only the past and the present affect z sub t, never the future."
+  ],
+  [
+   935.25,
+   938.58,
+   "It sounds expensive, since the sum grows with t."
+  ],
+  [
+   938.58,
+   940.17,
+   "A trick makes it cheap."
+  ],
+  [
+   940.87,
+   944.03,
+   "Define a new quantity called the state, s sub t."
+  ],
+  [
+   944.03,
+   950.35,
+   "It is the same kind of sum, but starting from i equals zero, so the newest token has weight one."
+  ],
+  [
+   950.35,
+   952.06,
+   "The state stores the past."
+  ],
+  [
+   952.76,
+   959.78,
+   "Now take the old state, s sub t minus one, and multiply by w: every weight gets one more factor of w."
+  ],
+  [
+   959.78,
+   968.46,
+   "Rename j equal to i plus one, and the sum becomes the sum over j from one to t minus one of w to the j times x sub t minus j."
+  ],
+  [
+   968.46,
+   972.08,
+   "That is exactly the long sum in the context formula."
+  ],
+  [
+   972.78,
+   979.26,
+   "So the context is z sub t equals w prime times x sub t, plus w times the old state."
+  ],
+  [
+   979.26,
+   980.44,
+   "Just two terms."
+  ],
+  [
+   980.44,
+   983.41,
+   "We never go back through the sequence."
+  ],
+  [
+   984.11,
+   990.71,
+   "The state itself is updated the same way: s sub t equals x sub t plus w times s sub t minus one."
+  ],
+  [
+   990.71,
+   996.76,
+   "The newest token enters with weight one, and everything older gets one more factor of w."
+  ],
+  [
+   996.76,
+   998.48,
+   "This is the state update."
+  ],
+  [
+   998.48,
+   1003.57,
+   "Each step costs a constant number of operations, however long the past is."
+  ],
+  [
+   1004.27,
+   1010.0,
+   "Check with numbers: tokens one, two, four, w prime point seven, w point five."
+  ],
+  [
+   1010.0,
+   1016.18,
+   "The state after two tokens is two plus point five times one, equals two point five."
+  ],
+  [
+   1016.18,
+   1026.89,
+   "Then z three is point seven times four plus point five times two point five: two point eight plus one point two five, equals four point oh five."
+  ],
+  [
+   1026.89,
+   1036.05,
+   "The long way, point seven times four, plus point five times two, plus point two five times one, is also four point oh five."
+  ],
+  [
+   1036.75,
+   1039.87,
+   "Now we can watch the state work on our review."
+  ],
+  [
+   1039.87,
+   1043.87,
+   "The rule: new state equals new word plus w times old state."
+  ],
+  [
+   1043.87,
+   1048.22,
+   "Before reading anything, the state is empty: s zero equals zero."
+  ],
+  [
+   1048.22,
+   1053.72,
+   "Think of a rolling snowball: it picks up each new word, and the older snow melts."
+  ],
+  [
+   1054.42,
+   1056.17,
+   "Read the first word, I."
+  ],
+  [
+   1056.17,
+   1060.21,
+   "The old state is multiplied by w, and added to x one."
+  ],
+  [
+   1060.21,
+   1063.94,
+   "Since the old state is zero, s one is just x one."
+  ],
+  [
+   1064.64,
+   1065.3,
+   "Read am."
+  ],
+  [
+   1065.3,
+   1071.63,
+   "Now s two equals x two plus w times s one, which is x two plus w times x one."
+  ],
+  [
+   1071.63,
+   1075.49,
+   "The older word I has been multiplied by w once."
+  ],
+  [
+   1076.19,
+   1077.07,
+   "Read happy."
+  ],
+  [
+   1077.07,
+   1085.57,
+   "s three is x three plus w s two, which expands to x three, plus w times x two, plus w squared times x one."
+  ],
+  [
+   1085.57,
+   1089.58,
+   "Older words fade: the word I was multiplied twice."
+  ],
+  [
+   1090.28,
+   1093.41,
+   "A number check with w equal to point five."
+  ],
+  [
+   1093.41,
+   1106.96,
+   "With one-number tokens one, two, four: s one is one, s two is two plus point five, equal to two point five, and s three is four plus one point two five, equal to five point two five."
+  ],
+  [
+   1107.66,
+   1109.85,
+   "The lecture now generalizes."
+  ],
+  [
+   1109.85,
+   1113.37,
+   "Instead of single numbers, use full matrices."
+  ],
+  [
+   1113.37,
+   1120.18,
+   "The state update is s sub t equals W C times x sub t, plus W D times s sub t minus one."
+  ],
+  [
+   1120.18,
+   1123.62,
+   "W C says how the new token enters the state."
+  ],
+  [
+   1123.62,
+   1126.98,
+   "W D says how the old state is carried over."
+  ],
+  [
+   1127.68,
+   1136.05,
+   "The output at time t is z sub t equals W A times x sub t, plus W B times s sub t minus one."
+  ],
+  [
+   1136.05,
+   1143.23,
+   "The scalar case is W A equal w prime, W B equal w, W C equal one, W D equal w."
+  ],
+  [
+   1143.23,
+   1149.02,
+   "Important: these four matrices are the same at every time step."
+  ],
+  [
+   1149.72,
+   1151.61,
+   "A tiny example, my own."
+  ],
+  [
+   1151.61,
+   1153.67,
+   "Two numbers in the state."
+  ],
+  [
+   1153.67,
+   1159.28,
+   "W C is the identity, W D is point five, point one, zero, point five."
+  ],
+  [
+   1159.28,
+   1162.9,
+   "After the first token the state is one, one."
+  ],
+  [
+   1162.9,
+   1168.01,
+   "Carry the old state: W D times s one is point six, point five."
+  ],
+  [
+   1168.01,
+   1174.85,
+   "Add the new token, say zero, two: the new state s two is point six, two point five."
+  ],
+  [
+   1175.55,
+   1182.89,
+   "Notice the point one outside the diagonal: part of the second number of the old state leaked into the first number of the new one."
+  ],
+  [
+   1182.89,
+   1186.96,
+   "That is what the slide means by letting dimensions depend on each other."
+  ],
+  [
+   1186.96,
+   1191.36,
+   "With the scalar choices, this layer is exactly the exponential moving average."
+  ],
+  [
+   1192.06,
+   1200.31,
+   "Important for the exam: this is the non-linear recurrent neural network, or RNN, word for word in the lecturer's Moed B exam."
+  ],
+  [
+   1200.31,
+   1205.47,
+   "Wrap the linear update in a non-linearity sigma, such as a ReLU or a tanh."
+  ],
+  [
+   1205.47,
+   1208.55,
+   "The state s sub t is the memory of the past."
+  ],
+  [
+   1208.55,
+   1216.09,
+   "Because of sigma, the memory no longer fades by a fixed rule: how much the past matters depends on the data."
+  ],
+  [
+   1216.09,
+   1220.0,
+   "The same W C, W D and sigma are used at every time step."
+  ],
+  [
+   1220.7,
+   1222.67,
+   "A number example, my own."
+  ],
+  [
+   1222.67,
+   1232.51,
+   "Scalars, tanh as the non-linearity, W C equal to one, W D equal to point five, empty start state, tokens one, minus one, two."
+  ],
+  [
+   1232.51,
+   1237.32,
+   "The tanh squashes any number into the range minus one to one."
+  ],
+  [
+   1237.32,
+   1244.8,
+   "First token: one plus point five times zero is one, and tanh of one is point seven six one six."
+  ],
+  [
+   1245.5,
+   1247.19,
+   "Second token, minus one."
+  ],
+  [
+   1247.19,
+   1258.09,
+   "We add point five times the old state point seven six one six, which is point three eight zero eight, so the input to tanh is minus point six one nine two."
+  ],
+  [
+   1258.09,
+   1261.12,
+   "Its tanh is minus point five five zero six."
+  ],
+  [
+   1261.82,
+   1263.02,
+   "Third token, two."
+  ],
+  [
+   1263.02,
+   1272.9,
+   "Two plus point five times minus point five five zero six is one point seven two four seven, and tanh of that is point nine three eight four."
+  ],
+  [
+   1272.9,
+   1275.02,
+   "The state is now close to one."
+  ],
+  [
+   1275.72,
+   1277.04,
+   "Why is this adaptive?"
+  ],
+  [
+   1277.04,
+   1279.55,
+   "For large inputs, tanh is flat near one."
+  ],
+  [
+   1279.55,
+   1292.09,
+   "A strong token, say x equal to five, gives about point nine nine nine eight whatever the old state was (the exact number differs a little, but it is always about one): the old memory is almost erased."
+  ],
+  [
+   1292.09,
+   1293.41,
+   "Small inputs keep it."
+  ],
+  [
+   1293.41,
+   1296.48,
+   "The slide gives this as intuition, not a theorem."
+  ],
+  [
+   1297.18,
+   1298.31,
+   "Pause and think."
+  ],
+  [
+   1298.31,
+   1303.61,
+   "The state update is: new state equals new token plus w times the old state."
+  ],
+  [
+   1303.61,
+   1308.63,
+   "With w equal to point five, an empty start state, and tokens two, four."
+  ],
+  [
+   1308.63,
+   1311.1,
+   "What is the state after two tokens?"
+  ],
+  [
+   1311.1,
+   1313.79,
+   "Pause the video if you need more time."
+  ],
+  [
+   1318.79,
+   1320.46,
+   "The answer is B, five."
+  ],
+  [
+   1320.46,
+   1326.3,
+   "After the first token, s one is two plus point five times zero, which is two."
+  ],
+  [
+   1326.3,
+   1332.3,
+   "After the second token, s two is four plus point five times two, which is five."
+  ],
+  [
+   1333.0,
+   1337.08,
+   "Let's draw the network one piece at a time, as the lecture does."
+  ],
+  [
+   1337.08,
+   1345.87,
+   "Think of a factory with one machine and a conveyor belt of words: the machine reads a word and passes a note to itself for the next round."
+  ],
+  [
+   1345.87,
+   1349.44,
+   "Start with the initial state, s zero, a vector of zeros."
+  ],
+  [
+   1349.44,
+   1351.29,
+   "Below it we place the tokens."
+  ],
+  [
+   1351.99,
+   1352.59,
+   "Step one."
+  ],
+  [
+   1352.59,
+   1357.01,
+   "The old state s zero goes through the matrix W D into a plus node."
+  ],
+  [
+   1357.01,
+   1361.1,
+   "The first token x one goes up through W C into the same node."
+  ],
+  [
+   1361.1,
+   1366.72,
+   "The sum goes through the non-linearity sigma, and the result is the new state s one."
+  ],
+  [
+   1367.42,
+   1377.72,
+   "Step two is the same machine again: s one goes through W D, token x two goes through W C, add, apply sigma, and out comes s two."
+  ],
+  [
+   1378.42,
+   1382.54,
+   "And a third copy for token x three, giving s three."
+  ],
+  [
+   1382.54,
+   1391.74,
+   "Every copy follows the same formula at the bottom: s sub t equals sigma of W C x sub t plus W D s sub t minus one."
+  ],
+  [
+   1392.44,
+   1396.05,
+   "Continue for all N tokens, up to the final state s N."
+  ],
+  [
+   1396.05,
+   1399.11,
+   "This picture is the network unrolled in time."
+  ],
+  [
+   1399.11,
+   1402.85,
+   "The crucial point: the copies are not different layers."
+  ],
+  [
+   1402.85,
+   1408.29,
+   "They are the same weights W C, W D and the same sigma, reused at every position."
+  ],
+  [
+   1408.29,
+   1413.06,
+   "That is parameter sharing across time, and we will see its price soon."
+  ],
+  [
+   1413.76,
+   1415.21,
+   "Now add the outputs."
+  ],
+  [
+   1415.21,
+   1425.0,
+   "At step one, the output z one comes from a second plus node: the old state s zero goes up through W B, and the token x one through W A."
+  ],
+  [
+   1425.0,
+   1430.23,
+   "So x one has two arrows leaving it: W C to the state, W A to the output."
+  ],
+  [
+   1430.23,
+   1435.16,
+   "On the slides the output uses the previous state, s sub t minus one."
+  ],
+  [
+   1435.86,
+   1440.16,
+   "The same repeats for z two, z three, up to z N."
+  ],
+  [
+   1440.16,
+   1453.32,
+   "The two formulas now: s sub t equals sigma of W C x sub t plus W D s sub t minus one, and z sub t equals W A x sub t plus W B s sub t minus one."
+  ],
+  [
+   1453.32,
+   1456.7,
+   "The same four matrices at every step."
+  ],
+  [
+   1457.4,
+   1459.1,
+   "To train, we need a loss."
+  ],
+  [
+   1459.1,
+   1461.56,
+   "Put a loss box L above every output."
+  ],
+  [
+   1461.56,
+   1468.65,
+   "Each loss compares z sub t with the correct answer at time t, for example the right label for that word."
+  ],
+  [
+   1468.65,
+   1470.43,
+   "The total loss is the sum."
+  ],
+  [
+   1470.43,
+   1476.43,
+   "This picture, with an input, an output and a loss at every step, is called many to many."
+  ],
+  [
+   1477.13,
+   1482.74,
+   "Many to one: we read the whole sequence, but keep only the last output, with one loss."
+  ],
+  [
+   1482.74,
+   1489.73,
+   "This is our sentiment task: read I am happy with my computer word by word, and at the end output one label."
+  ],
+  [
+   1489.73,
+   1496.52,
+   "The slide drops the labels W A and W B in this drawing, but the output is still computed from the state."
+  ],
+  [
+   1497.22,
+   1500.53,
+   "One to many: only the first input x one is given."
+  ],
+  [
+   1500.53,
+   1510.31,
+   "Later steps have no input; the state keeps evolving through W D and sigma, and every step produces an output from the previous state through W B."
+  ],
+  [
+   1510.31,
+   1514.23,
+   "A use, my own example: generating a caption from an image."
+  ],
+  [
+   1514.23,
+   1516.25,
+   "Every output has its own loss."
+  ],
+  [
+   1516.95,
+   1517.74,
+   "Pause and think."
+  ],
+  [
+   1517.74,
+   1522.65,
+   "An RNN reads a whole movie review, word by word, and outputs a single number, positive or negative."
+  ],
+  [
+   1522.65,
+   1523.59,
+   "Which layout is it?"
+  ],
+  [
+   1523.59,
+   1525.47,
+   "Pause the video if you need more time."
+  ],
+  [
+   1530.47,
+   1532.42,
+   "The answer is B, many to one."
+  ],
+  [
+   1532.42,
+   1537.31,
+   "Every word is an input, but only the last output, with one loss, is used."
+  ],
+  [
+   1537.31,
+   1542.81,
+   "Many to many would give an output for every word, for example a tag for each word."
+  ],
+  [
+   1542.81,
+   1547.37,
+   "One to many would start from a single input and generate a sequence."
+  ],
+  [
+   1548.07,
+   1550.59,
+   "How do we train the unrolled network?"
+  ],
+  [
+   1550.59,
+   1556.72,
+   "It is a deep network, so we use backpropagation, here called backpropagation through time."
+  ],
+  [
+   1556.72,
+   1559.25,
+   "The figure is from Stanford's CS231n."
+  ],
+  [
+   1559.25,
+   1565.45,
+   "Pink boxes are inputs, green boxes hidden states, blue boxes outputs, all feeding one loss."
+  ],
+  [
+   1565.45,
+   1570.76,
+   "Forward: run through the entire sequence, left to right, and compute the loss."
+  ],
+  [
+   1570.76,
+   1576.56,
+   "Backward: go through it right to left, along the red arrow, to compute the gradients."
+  ],
+  [
+   1577.26,
+   1581.12,
+   "For a very long sequence, that is expensive in time and memory."
+  ],
+  [
+   1581.12,
+   1584.18,
+   "The fix is truncated backpropagation through time."
+  ],
+  [
+   1584.18,
+   1591.42,
+   "Cut the sequence into chunks, and run forward and backward through one chunk at a time, instead of the whole sequence."
+  ],
+  [
+   1592.12,
+   1599.29,
+   "The important detail: when we move on to the second chunk, the hidden state is still carried forward from the first chunk."
+  ],
+  [
+   1599.29,
+   1600.82,
+   "The memory is never reset."
+  ],
+  [
+   1600.82,
+   1604.99,
+   "But the gradient only goes back through the steps of the current chunk."
+  ],
+  [
+   1604.99,
+   1610.69,
+   "The gray arrow covers everything going forward, and the red backward arrow covers only the chunk."
+  ],
+  [
+   1611.39,
+   1613.26,
+   "And it repeats for later chunks."
+  ],
+  [
+   1613.26,
+   1618.79,
+   "The lecture only shows this in pictures: forward through everything, backward through a window."
+  ],
+  [
+   1618.79,
+   1628.12,
+   "This limits the cost, and cuts the long chain of multiplications that we study next, but it does not remove the problem for dependencies longer than the window."
+  ],
+  [
+   1628.82,
+   1635.52,
+   "The main question of this video: why does the gradient of a recurrent network contain a power of W D?"
+  ],
+  [
+   1635.52,
+   1642.81,
+   "An unrolled recurrent network is a deep network with L layers, one per token, all sharing the same matrix W D."
+  ],
+  [
+   1642.81,
+   1649.18,
+   "In week seven, the same weight w in every layer gave w to the power L minus one in the gradient."
+  ],
+  [
+   1649.18,
+   1651.56,
+   "Now the same happens, with a matrix."
+  ],
+  [
+   1651.56,
+   1653.16,
+   "Let's see it in symbols."
+  ],
+  [
+   1653.86,
+   1655.18,
+   "We take the linear recurrent layer, and three tokens."
+  ],
+  [
+   1655.18,
+   1657.22,
+   "The state update at time three is s three equals W C x three plus W D times s two."
+  ],
+  [
+   1657.92,
+   1665.16,
+   "Now replace s two by its own update, W C x two plus W D s one, and multiply out."
+  ],
+  [
+   1665.16,
+   1671.41,
+   "We get W C x three, plus W D W C x two, plus W D squared times s one."
+  ],
+  [
+   1671.41,
+   1676.4,
+   "The first state s one has been multiplied by W D twice."
+  ],
+  [
+   1677.1,
+   1684.68,
+   "With L tokens, the same pattern gives s L equals some terms, plus W D to the power L minus one, times s one."
+  ],
+  [
+   1684.68,
+   1689.38,
+   "The first state is multiplied L minus one times by the same matrix."
+  ],
+  [
+   1689.38,
+   1694.16,
+   "The very first words of a review sit at the far end of this product."
+  ],
+  [
+   1694.86,
+   1696.22,
+   "Now the gradient."
+  ],
+  [
+   1696.22,
+   1710.68,
+   "The derivative of s sub t with respect to s sub t minus one: in the linear layer, s sub t is W C x sub t plus W D times s sub t minus one, so the derivative is just the matrix W D."
+  ],
+  [
+   1711.38,
+   1723.49,
+   "By the chain rule from video three, the gradient of the loss with respect to s sub t minus one is the transposed Jacobian, W D transposed, times the gradient with respect to s sub t."
+  ],
+  [
+   1723.49,
+   1727.16,
+   "The transpose appears because the gradient is a column."
+  ],
+  [
+   1727.16,
+   1731.42,
+   "One step back in time multiplies the gradient by W D transposed."
+  ],
+  [
+   1732.12,
+   1735.86,
+   "Apply this L minus one times, from time L back to time one."
+  ],
+  [
+   1735.86,
+   1742.98,
+   "The gradient reaching the first state is W D transposed to the power L minus one, times the gradient at the end."
+  ],
+  [
+   1742.98,
+   1744.88,
+   "That is the lecture's formula."
+  ],
+  [
+   1744.88,
+   1750.79,
+   "It follows the path through the states; a loss attached to a middle step adds a shorter path."
+  ],
+  [
+   1751.49,
+   1754.85,
+   "Last week's rule for powers of a matrix applies."
+  ],
+  [
+   1754.85,
+   1763.32,
+   "Along each eigen-direction of W D, with eigenvalue lambda, the gradient is multiplied by lambda to the power L minus one."
+  ],
+  [
+   1763.32,
+   1766.89,
+   "Largest absolute eigenvalue above one: it explodes."
+  ],
+  [
+   1766.89,
+   1768.78,
+   "All below one: it vanishes."
+  ],
+  [
+   1768.78,
+   1776.54,
+   "A precision: this is exact for a symmetric matrix; in general the singular values play the role of eigenvalues."
+  ],
+  [
+   1777.24,
+   1779.88,
+   "Check with numbers, my own example."
+  ],
+  [
+   1779.88,
+   1785.23,
+   "Scalars: W C equals one, W D equals point nine, tokens one, two, three."
+  ],
+  [
+   1785.23,
+   1791.34,
+   "The states: s one is one, s two is two point nine, s three is five point six one."
+  ],
+  [
+   1791.34,
+   1804.0,
+   "The formula agrees: three plus point nine times two, plus point nine squared times one, is three plus one point eight plus point eight one, which is five point six one."
+  ],
+  [
+   1804.0,
+   1807.32,
+   "Now the powers, with the week seven numbers."
+  ],
+  [
+   1808.02,
+   1815.47,
+   "A weight of point nine gives point eight one after three steps, point three nine after ten, point zero zero six after fifty."
+  ],
+  [
+   1815.47,
+   1821.12,
+   "A weight of one point one gives one point two one, two point three six, one hundred and seven."
+  ],
+  [
+   1821.12,
+   1826.77,
+   "Point five to the ninth is about two thousandths, and two to the ninth is five hundred twelve."
+  ],
+  [
+   1826.77,
+   1830.91,
+   "A weight shared across time acts like the same weight in every layer."
+  ],
+  [
+   1831.61,
+   1840.56,
+   "Small factors give vanishing gradients: the first words get almost no learning signal, so the network cannot learn long links like it and ball."
+  ],
+  [
+   1840.56,
+   1846.56,
+   "Large factors give exploding gradients: huge updates, a loss that jumps or becomes not-a-number."
+  ],
+  [
+   1847.26,
+   1849.97,
+   "And fifty tokens is a short paragraph."
+  ],
+  [
+   1849.97,
+   1854.46,
+   "Real documents are longer, so the problem is worse in practice."
+  ],
+  [
+   1855.16,
+   1860.17,
+   "My own addition, not on the slide, but the exam answer mentions it."
+  ],
+  [
+   1860.17,
+   1867.88,
+   "In the real RNN the state is sigma of a sub t, where a sub t is W C x sub t plus W D s sub t minus one."
+  ],
+  [
+   1867.88,
+   1875.2,
+   "By the chain rule, one step back multiplies by a diagonal matrix of sigma prime values, times W D."
+  ],
+  [
+   1875.9,
+   1885.94,
+   "Over L minus one steps we get a product of L minus one such factors, so W D still appears L minus one times, with sigma prime factors between."
+  ],
+  [
+   1885.94,
+   1893.64,
+   "For tanh, sigma prime is at most one, and for a ReLU zero or one, so the factors can only shrink the product."
+  ],
+  [
+   1894.34,
+   1895.89,
+   "A number example, mine."
+  ],
+  [
+   1895.89,
+   1910.37,
+   "A scalar W D of one point five looks explosive, but if sigma prime is about point five, each step multiplies by point seven five, and after forty-nine steps we get about seven point six times ten to the minus seven."
+  ],
+  [
+   1910.37,
+   1915.82,
+   "The non-linearity can make the gradient vanish even when W D alone would explode."
+  ],
+  [
+   1916.52,
+   1919.48,
+   "Slide thirty-eight sums up the challenges."
+  ],
+  [
+   1919.48,
+   1930.26,
+   "One: backpropagation through one recurrent layer with L tokens is backpropagation through L layers that share weights: vanishing and exploding gradients."
+  ],
+  [
+   1930.26,
+   1936.25,
+   "Two: better variants, GRU and LSTM, add gates (my own explanation, not on the slide)."
+  ],
+  [
+   1936.25,
+   1939.85,
+   "Three: training allows only sequential computation."
+  ],
+  [
+   1939.85,
+   1944.29,
+   "Four: new state-space models, such as Mamba, aim to solve that."
+  ],
+  [
+   1944.99,
+   1954.78,
+   "The sequential problem: the state at time t needs the state at time t minus one, so we compute s one, then s two, then s three, one after the other."
+  ],
+  [
+   1955.48,
+   1963.08,
+   "A convolution is different: each output depends only on its own window, so all outputs are computed at once on a GPU."
+  ],
+  [
+   1963.08,
+   1968.54,
+   "For the recurrent network, step four waits for step three, which waits for step two."
+  ],
+  [
+   1968.54,
+   1970.17,
+   "No parallelism over time."
+  ],
+  [
+   1970.87,
+   1977.22,
+   "That is why attention replaced recurrent networks in many tasks, the topic of video nineteen b."
+  ],
+  [
+   1977.22,
+   1984.5,
+   "The same fact appears in the lecturer's Moed A, question nine: step t cannot start before step t minus one finishes."
+  ],
+  [
+   1985.2,
+   1987.23,
+   "How do we fight these problems?"
+  ],
+  [
+   1987.23,
+   1992.73,
+   "Exploding gradients: gradient clipping from video fifteen, capping every coordinate."
+  ],
+  [
+   1992.73,
+   1999.81,
+   "Vanishing gradients: skip connections, the residual idea of video fifteen, or the gates of an LSTM or a GRU."
+  ],
+  [
+   1999.81,
+   2007.73,
+   "Truncated backpropagation through time shortens the backward chain, but does not fix dependencies longer than the window."
+  ],
+  [
+   2007.73,
+   2009.9,
+   "Clipping does not cure vanishing."
+  ],
+  [
+   2010.6,
+   2011.71,
+   "Pause and think."
+  ],
+  [
+   2011.71,
+   2016.08,
+   "A scalar RNN has W D equal to point nine, and no non-linearity."
+  ],
+  [
+   2016.08,
+   2017.75,
+   "It runs on fifty tokens."
+  ],
+  [
+   2017.75,
+   2023.1,
+   "About what factor multiplies the gradient on its way back to the first token?"
+  ],
+  [
+   2023.1,
+   2025.74,
+   "Pause the video if you need more time."
+  ],
+  [
+   2030.74,
+   2033.66,
+   "The answer is C, about point zero zero six."
+  ],
+  [
+   2033.66,
+   2041.14,
+   "Fifty tokens means forty-nine multiplications, and point nine to the forty-ninth is about point zero zero six."
+  ],
+  [
+   2041.14,
+   2046.1,
+   "With one point one, you would get about one hundred and seven: exploding."
+  ],
+  [
+   2046.8,
+   2051.64,
+   "Now the exam question: The lecturer's Moed B, question two, six points."
+  ],
+  [
+   2051.64,
+   2054.75,
+   "The non-linear RNN as presented in class."
+  ],
+  [
+   2054.75,
+   2066.02,
+   "For input x sub t, the state update is s sub t equals sigma of W C x sub t plus W D s sub t minus one, where sigma is a non-linearity such as a ReLU."
+  ],
+  [
+   2066.02,
+   2069.13,
+   "The output is z sub t equals W A s sub t."
+  ],
+  [
+   2069.13,
+   2075.03,
+   "Part a, three points: what are the vanishing and exploding gradient phenomena?"
+  ],
+  [
+   2075.03,
+   2079.12,
+   "Briefly describe what happens to the gradient in each."
+  ],
+  [
+   2079.12,
+   2088.73,
+   "Part b, three points: with reference to the state update equation, explain why exploding and vanishing gradients occur in RNNs."
+  ],
+  [
+   2089.43,
+   2089.92,
+   "Part a."
+  ],
+  [
+   2089.92,
+   2097.75,
+   "The output uses W A times s sub t, the new state; our slides used the old state, but this changes nothing below."
+  ],
+  [
+   2097.75,
+   2104.32,
+   "Vanishing gradients: going backward in time, the gradients become very small, tending to zero."
+  ],
+  [
+   2104.32,
+   2111.39,
+   "The network stops learning the early parts of the sequence: it struggles with long-term dependencies."
+  ],
+  [
+   2112.09,
+   2117.63,
+   "Exploding gradients: the gradients become huge, tending to infinity or to not-a-number."
+  ],
+  [
+   2117.63,
+   2122.78,
+   "The result: aggressive weight updates, instability, collapse of the optimization."
+  ],
+  [
+   2122.78,
+   2128.26,
+   "Important for the exam: say what happens to the gradient and what it does to training."
+  ],
+  [
+   2128.26,
+   2130.62,
+   "That is what the three points reward."
+  ],
+  [
+   2131.32,
+   2138.18,
+   "A tip: use the words backward in time, and give both the value of the gradient and the consequence."
+  ],
+  [
+   2138.18,
+   2140.05,
+   "Now part b, the harder one."
+  ],
+  [
+   2140.75,
+   2144.28,
+   "Part b: with reference to the state update equation."
+  ],
+  [
+   2144.28,
+   2145.64,
+   "So we start from it."
+  ],
+  [
+   2145.64,
+   2153.11,
+   "The state s sub t depends on the previous state only through the matrix W D: the only link between time steps."
+  ],
+  [
+   2153.81,
+   2155.82,
+   "To train, we differentiate."
+  ],
+  [
+   2155.82,
+   2164.97,
+   "One step back in time multiplies by a diagonal matrix of the derivative of sigma, times W D: the same chain rule as before."
+  ],
+  [
+   2165.67,
+   2172.37,
+   "Going L steps back in time, which is backpropagation through time, we multiply L such factors."
+  ],
+  [
+   2172.37,
+   2184.06,
+   "Because of parameter sharing, the same W D is in every factor: the derivative contains W D multiplied by itself L times, a power of W D, with the sigma prime terms."
+  ],
+  [
+   2184.76,
+   2189.22,
+   "Finally, the eigenvalues of W D decide the size of that power."
+  ],
+  [
+   2189.22,
+   2194.48,
+   "Smaller than one in absolute value: it goes to zero, vanishing gradients."
+  ],
+  [
+   2194.48,
+   2198.65,
+   "Larger than one: it goes to infinity, exploding gradients."
+  ],
+  [
+   2198.65,
+   2204.63,
+   "That is the official reasoning; the output equation W A s sub t is irrelevant here."
+  ],
+  [
+   2205.33,
+   2211.16,
+   "Now an answer that fits the exam's limit: clear and concise, justify each answer."
+  ],
+  [
+   2211.16,
+   2213.39,
+   "Three ideas, one sentence each."
+  ],
+  [
+   2213.39,
+   2219.22,
+   "First: the same matrix W D is used at every time step, that is parameter sharing."
+  ],
+  [
+   2219.92,
+   2233.87,
+   "Second: in backpropagation through time over L steps, the derivative of s sub t with respect to s sub t minus L multiplies W D, with the derivative of sigma, L times: a power of W D."
+  ],
+  [
+   2234.57,
+   2240.82,
+   "Third: eigenvalues of W D smaller than one: the power goes to zero, vanishing."
+  ],
+  [
+   2240.82,
+   2244.67,
+   "Larger than one: it goes to infinity, exploding."
+  ],
+  [
+   2245.37,
+   2247.55,
+   "This matches the official answer."
+  ],
+  [
+   2247.55,
+   2258.53,
+   "If the question asked for a remedy, add: gradient clipping against exploding, skip connections or gated cells such as the LSTM against vanishing, as in video fifteen."
+  ],
+  [
+   2258.53,
+   2261.84,
+   "Nothing much more: convoluted answers lose points."
+  ],
+  [
+   2262.54,
+   2265.31,
+   "Here is the official solution page, to compare."
+  ],
+  [
+   2265.31,
+   2275.63,
+   "Part a describes vanishing and exploding gradients; part b explains the power of W D through parameter sharing and backpropagation through time, with the eigenvalue condition."
+  ],
+  [
+   2275.63,
+   2280.82,
+   "Check that you can write all of it in your own words, with the equation in front of you."
+  ],
+  [
+   2281.52,
+   2282.58,
+   "Common mix-ups."
+  ],
+  [
+   2282.58,
+   2287.29,
+   "A token id is a label, and E times a one-hot vector picks a column."
+  ],
+  [
+   2287.29,
+   2293.76,
+   "The state is memory, not the answer, and the same W C, W D and sigma are used at every step."
+  ],
+  [
+   2293.76,
+   2302.06,
+   "The unrolled network is one cell copied, not L layers, and truncated backpropagation cuts the gradient, not the state."
+  ],
+  [
+   2302.06,
+   2308.54,
+   "The gradient has W D transposed to the power L minus one, and clipping fixes exploding only."
+  ],
+  [
+   2308.54,
+   2314.09,
+   "And the output uses the old state on the slides, the new state in the lecturer's exam."
+  ],
+  [
+   2314.79,
+   2315.9,
+   "Let's summarize."
+  ],
+  [
+   2315.9,
+   2322.74,
+   "Words become numbers: ids, one-hot vectors, then an embedding, a column lookup in a learned matrix."
+  ],
+  [
+   2322.74,
+   2328.41,
+   "Averaging a window loses order, and a fixed average cannot follow it back to ball."
+  ],
+  [
+   2328.41,
+   2334.01,
+   "The recurrent state, s t equals x t plus w times s t minus one, fixes the memory."
+  ],
+  [
+   2334.01,
+   2343.0,
+   "With matrices and a non-linearity it is the recurrent network, one cell copied per token, trained by backpropagation through time."
+  ],
+  [
+   2343.0,
+   2351.57,
+   "The gradient to the first state is W D transposed to the power L minus one: eigenvalues below one vanish, above one explode."
+  ],
+  [
+   2351.57,
+   2354.06,
+   "You have solved Moed B question two."
+  ],
+  [
+   2354.76,
+   2357.8,
+   "Before video nineteen b, answer from memory."
+  ],
+  [
+   2357.8,
+   2371.63,
+   "One: write the state update of the non-linear recurrent network, say which weights are shared, and run it for w equal to point five and tokens one, two, four: one, two point five, five point two five."
+  ],
+  [
+   2371.63,
+   2380.68,
+   "Two: draw the unrolled network, derive why the gradient has a power of W D, and explain vanishing and exploding in three sentences."
+  ],
+  [
+   2380.68,
+   2384.62,
+   "Three: the state squeezes the whole past into one vector."
+  ],
+  [
+   2384.62,
+   2388.01,
+   "What would let the word it look directly at ball?"
+  ],
+  [
+   2388.01,
+   2390.71,
+   "That is self-attention, the next video."
+  ]
+ ],
+ "file": "videos/v19a-words-rnn.mp4",
+ "captions": "videos/v19a-words-rnn.vtt",
+ "questions": [
+  {
+   "q": "E = [[0.9, 0.8, -0.7], [0.2, 0.3, 0.9]] (columns: happy, glad, computer). What is the embedding of \"computer\", and how is it computed?",
+   "options": [
+    "(0.8, 0.3), by multiplying E with [0, 1, 0]",
+    "(-0.7, 0.9): column 3, the same as E times [0, 0, 1]",
+    "(0.9, 0.2), the first column",
+    "(-0.7, 0.8), the first row"
+   ],
+   "answer": 1,
+   "explain": "E times the one-hot vector [0, 0, 1] picks column 3 = (-0.7, 0.9). No multiplication is needed: it is a lookup."
+  },
+  {
+   "q": "Window of 3 tokens, embedding size m = 100, output size n = 100. How many weights does W have for (a) plain conv on the stacked window, (b) averaging first and then W?",
+   "options": [
+    "(a) 30,000, (b) 10,000",
+    "(a) 10,000, (b) 30,000",
+    "(a) 30,000, (b) 30,000",
+    "(a) 300, (b) 100"
+   ],
+   "answer": 0,
+   "explain": "(a) W is n x (3m) = 100 x 300 = 30,000. (b) After averaging, W is n x m = 100 x 100 = 10,000, independent of the window size."
+  },
+  {
+   "q": "Why is a fixed weighted average of the window not enough for \"Jack has a ball, on a cloudy day, he gave it to Bob\"?",
+   "options": [
+    "The window is too small to hold the embeddings",
+    "The weight alpha at offset -3 points to \"ball\" in a shorter sentence but to \"day\" here: the weights are fixed, the context should depend on the sentence",
+    "Averages cannot be computed for text",
+    "There are too many weights"
+   ],
+   "answer": 1,
+   "explain": "The needed position of \"ball\" changes with the sentence (-3 in one, -7 in the other), but alpha is the same for every sentence.",
+   "exam": false
+  },
+  {
+   "q": "In the non-linear RNN s_t = sigma(W_C x_t + W_D s_(t-1)), which of these changes from one time step to the next?",
+   "options": [
+    "W_C",
+    "W_D",
+    "sigma",
+    "The state s_t (the weights W_C, W_D and sigma stay the same)"
+   ],
+   "answer": 3,
+   "explain": "The weights are shared across time (parameter sharing); only the state and the token change. This sharing is what produces a power of W_D in the gradient (derived in this video). (Like 2026 Moed B, Q2: the RNN update.)",
+   "exam": true
+  },
+  {
+   "q": "Scalar tanh RNN with W_C = 1, W_D = 0.5, s_0 = 0 and tokens x = (1, -1). What is s_2 (rounded to 2 decimals)?",
+   "options": [
+    "-0.55",
+    "0.76",
+    "-0.62",
+    "0.38"
+   ],
+   "answer": 0,
+   "explain": "s_1 = tanh(1) = 0.7616. s_2 = tanh(-1 + 0.5 x 0.7616) = tanh(-0.6192) = -0.55. (-0.62 is the input of tanh, before squashing.)"
+  },
+  {
+   "q": "In the unrolled RNN, which of these weights differ between time step 1 and time step 5?",
+   "options": [
+    "W_C",
+    "W_D",
+    "sigma",
+    "None of the weights: only the state and the token change"
+   ],
+   "answer": 3,
+   "explain": "Parameter sharing: W_C, W_D, sigma (and W_A, W_B) are the same at every step. (Like 2026 Moed B Q2: the shared W_D is the reason for the power.)",
+   "exam": true
+  },
+  {
+   "q": "The gradient of the loss with respect to the first state, linear layer, is:",
+   "options": [
+    "W_D times the gradient at the end",
+    "(W_D^T)^(L-1) times dL/ds_L",
+    "W_D^T once",
+    "dL/ds_L divided by L"
+   ],
+   "answer": 1,
+   "explain": "Each step back multiplies by W_D^T (chain rule), L - 1 times."
+  },
+  {
+   "q": "A scalar weight 0.9 is used at each of 50 steps. About what factor multiplies the gradient to the first token (0.9^49)? And for 1.1?",
+   "options": [
+    "0.006 and 107",
+    "0.45 and 55",
+    "107 and 0.006",
+    "0.9 and 1.1"
+   ],
+   "answer": 0,
+   "explain": "0.9^49 is about 0.006 (vanishing) and 1.1^49 is about 107 (exploding).",
+   "exam": true
+  },
+  {
+   "q": "Which statement about truncated backpropagation through time is correct?",
+   "options": [
+    "The state is reset to zero at each chunk",
+    "The state is carried forward, but gradients are only propagated back through the current chunk",
+    "The whole sequence is back-propagated but in chunks of random words",
+    "It removes the vanishing gradient problem completely"
+   ],
+   "answer": 1,
+   "explain": "The hidden state continues across chunks; only the backward pass is limited. Long dependencies beyond the chunk are still not learned."
+  },
+  {
+   "q": "Which problem of RNN training is NOT solved by gradient clipping?",
+   "options": [
+    "Exploding gradients",
+    "Vanishing gradients",
+    "Huge weight updates",
+    "NaN losses"
+   ],
+   "answer": 1,
+   "explain": "Clipping caps the gradient size, so it only helps with exploding gradients. Vanishing needs skip connections or gated cells (LSTM, GRU)."
+  },
+  {
+   "q": "Why can an RNN not be trained in parallel over the time steps?",
+   "options": [
+    "It has too many weights",
+    "State t needs state t - 1, so the steps must be computed one after another",
+    "Its loss is not differentiable",
+    "The weights are shared"
+   ],
+   "answer": 1,
+   "explain": "The recurrence s_t = sigma(W_C x_t + W_D s_(t-1)) makes step t wait for step t - 1. (Also part of 2026 Moed A Q9a.)",
+   "exam": true
+  },
+  {
+   "q": "Explain why a recurrent state gives a cheap, adaptive context, using the update s_t = sigma(W_C x_t + W_D s_(t-1)). Why can the state be updated in constant time per token?",
+   "open": true,
+   "explain": "The state s_(t-1) already summarises the whole past, so to read token t we only combine the token x_t with the old state through two matrices (and sigma): a constant number of operations whatever the length of the past. The context is the whole sequence, with older tokens fading through repeated multiplication by W_D, and the non-linearity makes the effective memory depend on the data (a large input can overwrite the old state). The same weights are used at every step, so the number of weights does not depend on the sentence length.",
+   "exam": true
+  },
+  {
+   "q": "2026 Moed B Q2: for s_t = sigma(W_C x_t + W_D s_(t-1)), define vanishing and exploding gradients briefly (a), and explain why they occur in RNNs with reference to the state update (b).",
+   "open": true,
+   "explain": "(a) Vanishing: the gradient becomes very small (towards 0) as we go backward in time, so the early parts of the sequence are not learned. Exploding: the gradient becomes huge (infinity or NaN): aggressive weight updates, instability, collapse of the optimization. (b) s_t depends on s_(t-1) through W_D, and by parameter sharing the same W_D is used at all steps. In backpropagation through time over L steps, the derivative of s_t with respect to s_(t-L) multiplies W_D (and the derivative of sigma) L times: a power of W_D. If the eigenvalues of W_D are smaller than 1 the power goes to 0 (vanishing); if larger than 1 it goes to infinity (exploding). (2026 Moed B, Q2.)",
+   "exam": true
+  },
+  {
+   "q": "Derive, step by step, why the gradient of the loss with respect to s_1 contains (W_D^T)^(L-1) in the linear RNN, and say what changes when sigma is added.",
+   "open": true,
+   "explain": "Unroll: s_3 = W_C x_3 + W_D s_2 = W_C x_3 + W_D W_C x_2 + W_D^2 s_1, so s_L contains W_D^(L-1) s_1. Chain rule: ds_t/ds_(t-1) = W_D, so dL/ds_(t-1) = W_D^T dL/ds_t. Applying it L - 1 times gives dL/ds_1 = (W_D^T)^(L-1) dL/ds_L. With sigma each factor becomes diag(sigma-prime(a_t)) W_D, a product of L - 1 Jacobians: the same argument, with extra sigma-prime factors (at most 1 for tanh) that can only shrink the product further."
+  }
+ ],
+ "cheatsheet": [
+  "Tokenize: dictionary with a unique id per word; split on spaces; the sentence becomes a list of ids. A token id is a label, not a quantity.",
+  "One-hot: length-d vector with a 1 at position id. Any two words are at distance sqrt(2). Embedding: e = E x, E has one column per word (embedding size x d); with one-hot x it is the lookup of column i; E is learned.",
+  "1D conv on text: c_i = [x_(i-g), ..., x_i, ..., x_(i+g)] stacked, z_i = W c_i, same W for all i. W is n x (2g+1) m. Non-linearity ReLU, skip connection f(x) = conv_W2(ReLU(conv_W1(x))) + x.",
+  "Average the window: c_i = (1/(2g+1)) sum_(j=-g..g) x_(i+j), z_i = W c_i; W is n x m, independent of g, but the order inside the window is lost. Weighted average: c_i = sum_j alpha_j x_(i+j) (alpha fixed after training).",
+  "A fixed weighting cannot follow the sentence: 'it' to 'ball' is offset -3 in one sentence and -7 in another. The context must depend on the sentence.",
+  "Exponential moving average: z_t = w' x_t + sum_(i=1..t-1) w^i x_(t-i). Causal, nearer tokens weigh more (|w| < 1). Fast update: state s_t = sum_(i=0..t-1) w^i x_(t-i); z_t = w' x_t + w s_(t-1); s_t = x_t + w s_(t-1). Constant work per token. Example w = 0.5, x = (1,2,4): s = 1, 2.5, 5.25.",
+  "Linear recurrent layer: z_t = W_A x_t + W_B s_(t-1), s_t = W_C x_t + W_D s_(t-1) (scalar case: W_A = w', W_B = w, W_C = 1, W_D = w).",
+  "Non-linear RNN: s_t = sigma(W_C x_t + W_D s_(t-1)), same weights at every step; tanh example W_C = 1, W_D = 0.5, x = (1,-1,2): s = 0.7616, -0.5506, 0.9384.",
+  "Unrolled RNN: s_t = sigma(W_C x_t + W_D s_(t-1)), z_t = W_A x_t + W_B s_(t-1) (exam: z_t = W_A s_t); one copy per token, the SAME W_A..W_D and sigma at every step; s_0 = 0.",
+  "Many to many: input, output, loss at each step. Many to one: only the last output and loss (sentiment). One to many: one input at the start, outputs at every step (generation). BPTT: forward through the whole sequence, then backward. Truncated BPTT: run forward/backward in chunks, carry the hidden state forward forever, backpropagate only through the last chunk.",
+  "Linear RNN: s_3 = W_C x_3 + W_D W_C x_2 + W_D^2 s_1; s_L = ... + W_D^(L-1) s_1. Gradient: ds_t/ds_(t-1) = W_D, dL/ds_(t-1) = W_D^T dL/ds_t, so dL/ds_1 = (W_D^T)^(L-1) dL/ds_L. With sigma: each factor diag(sigma'(a_t)) W_D.",
+  "Eigenvalue rule: a largest |lambda| > 1 explodes, all |lambda| < 1 vanishes (symmetric W_D; in general singular values). 0.9^49 = 0.006, 1.1^49 = 107. Vanishing: the gradient tends to 0 going back in time, early tokens are not learned. Exploding: huge/NaN gradients, unstable updates.",
+  "Remedies: gradient clipping (exploding only), residual/skip connections, gates (GRU, LSTM), truncated BPTT (shorter chain).",
+  "RNN training is sequential: s_t needs s_(t-1), so no parallelism over time (Moed A Q9a); state-space models such as Mamba address this."
+ ],
+ "exam_focus": [
+  "Know the non-linear RNN update s_t = sigma(W_C x_t + W_D s_(t-1)) cold: what each matrix does and that W_C, W_D, sigma are shared at every time step. The lecturer's Moed B Q2 states exactly this update.",
+  "Moed B Q2: define vanishing and exploding gradients (what happens to the gradient value and the effect on training), and explain with the update: parameter sharing, BPTT over L steps, a power of W_D, eigenvalues smaller or larger than 1.",
+  "Be able to unroll s_3 by hand and show W_D^2 s_1, then state dL/ds_1 = (W_D^T)^(L-1) dL/ds_L and the numbers 0.9^49 = 0.006 versus 1.1^49 = 107.",
+  "Run the state update for a few tokens with real numbers (scalar s_t = x_t + w s_(t-1); tanh version), and write the output both as W_A x_t + W_B s_(t-1) (slides) and W_A s_t (exam).",
+  "Know why RNN training is sequential (state t needs state t - 1; also Moed A Q9a) and the remedies: gradient clipping (exploding only), skip connections, gates (LSTM, GRU).",
+  "Know many to many, many to one (sentiment), one to many, truncated BPTT (carry the state, backpropagate only through a chunk); embedding = column lookup E x; one-hot vectors are all at distance sqrt(2)."
+ ],
+ "exam_practice": [
+  "2026 Moed B, Question 2 (exams/IML_2026_Moed_B.pdf, page 3): vanishing and exploding gradients in the non-linear RNN; official answer: exams/IML_2026_Moed_B_Answer.pdf (page 2). Solved at the end of this video.",
+  "2026 Moed A, Question 9a (exams/IML_2026_Moed_A.pdf): why RNNs train sequentially, compared with masked transformers (the RNN half is in this video, the transformer half in video 19b); official answer: exams/IML_2026_Moed_A_Answer.pdf",
+  "No older exam asks about embeddings or RNNs (checked in notes/exams_older.md), so the self-check problems below are the practice for the first half."
+ ],
+ "recitation_practice": [
+  "Lecture 8, slide 10: write E for a dictionary of your own with 3 words and 2-dimensional embeddings, and compute the embedding of each word as E times its one-hot vector.",
+  "Lecture 8, slide 18: run s_t = x_t + w s_(t-1) for w = 0.8 and x = (1, 0, 0, 0); watch the weight of the first token fade (1, 0.8, 0.64, 0.512).",
+  "Lecture 8, slide 20: run the tanh RNN with W_C = 1, W_D = 0.5 on x = (2, 2, -2) and compare with a ReLU version.",
+  "Self-check: three neighbouring tokens (1, 1), (3, 5), (8, 0). Compute the plain average and the weighted average with alpha = (0.5, 0.25, 0.25).",
+  "Lecture 8, slide 37: run the linear RNN with W_C = 1, W_D = 0.5 on x = (4, 2, 1) and check s_3 against the formula x_3 + 0.5 x_2 + 0.25 x_1 (answer: 1 + 1 + 1 = 3).",
+  "Lecture 8, slides 21-32: draw the unrolled RNN for 4 tokens in the many-to-one layout, labelling every matrix.",
+  "Lecture 8, slide 37: compute 0.5^9 and 2^9, and say which problem each causes.",
+  "Self-check: write the Moed B Q2(b) answer in three sentences without looking at the notes, then compare with the official answer."
+ ],
+ "flashcards": [
+  {
+   "front": "What is tokenization (for text)?",
+   "back": "Cut the text into tokens (simplest: split on spaces) and replace each token by its unique dictionary id. A token id is only a label.",
+   "exam": false
+  },
+  {
+   "front": "What is a one-hot vector? What is wrong with it?",
+   "back": "A length-d vector, a single 1 at the position of the word id. All pairs of different words are at distance sqrt(2), so it cannot express that words are similar.",
+   "exam": false
+  },
+  {
+   "front": "What is the embedding layer?",
+   "back": "e = E x, a linear layer on the one-hot vector. E has one learned column per dictionary word, so E x is just the lookup of column i.",
+   "exam": false
+  },
+  {
+   "front": "Why is E times a one-hot vector a lookup?",
+   "back": "Every entry of x is 0 except one entry that is 1, so the product keeps only the matching column of E.",
+   "exam": false
+  },
+  {
+   "front": "Context of a token in a 1D conv on text?",
+   "back": "c_i = [x_(i-g), ..., x_i, ..., x_(i+g)] stacked into one column (kernel size 2g+1); z_i = W c_i with the same W for every i.",
+   "exam": false
+  },
+  {
+   "front": "Average the window and then apply W: gain and price?",
+   "back": "W is n x m, independent of the window size (10,000 instead of 50,000 weights for n = m = 100, g = 2), but every token counts equally, so the order inside the window is lost.",
+   "exam": false
+  },
+  {
+   "front": "Why is a (fixed) weighted average of the window not enough?",
+   "back": "The weights alpha are the same for every sentence, but the useful token (e.g. \"ball\" for \"it\") can sit at different offsets. The context must depend on the sentence.",
+   "exam": false
+  },
+  {
+   "front": "Exponential moving average context?",
+   "back": "z_t = w' x_t + sum_(i=1..t-1) w^i x_(t-i): whole past, nearer tokens weigh more (|w| < 1), causal (no future).",
+   "exam": false
+  },
+  {
+   "front": "What is the fast update with a state?",
+   "back": "s_t = x_t + w s_(t-1) (state = running summary of the past) and z_t = w' x_t + w s_(t-1). Constant work per token.",
+   "exam": false
+  },
+  {
+   "front": "Linear recurrent layer: the four matrices?",
+   "back": "z_t = W_A x_t + W_B s_(t-1) and s_t = W_C x_t + W_D s_(t-1). Full matrices let dimensions depend on each other; same matrices at every step.",
+   "exam": false
+  },
+  {
+   "front": "Write the non-linear RNN update (2026 Moed B Q2).",
+   "back": "s_t = sigma(W_C x_t + W_D s_(t-1)); exam output z_t = W_A s_t. W_C, W_D, sigma shared across all time steps.",
+   "exam": true
+  },
+  {
+   "front": "Why does the non-linearity make the context adaptive?",
+   "back": "A large input saturates sigma (e.g. tanh near 1) and overwrites the old state, a small input keeps the memory: the effective context length depends on the data.",
+   "exam": false
+  },
+  {
+   "front": "Run s_t = x_t + w s_(t-1), w = 0.5, x = (1,2,4).",
+   "back": "s_1 = 1, s_2 = 2.5, s_3 = 5.25 (= 4 + 0.5 x 2 + 0.25 x 1).",
+   "exam": false
+  },
+  {
+   "front": "Powers from week 7: 0.9^49 and 1.1^49?",
+   "back": "0.9^49 is about 0.006 (vanishing), 1.1^49 is about 107 (exploding). The same weight multiplied L - 1 times.",
+   "exam": true
+  },
+  {
+   "front": "What is the unrolled RNN?",
+   "back": "The same cell copied once per token (s_t = sigma(W_C x_t + W_D s_(t-1))), with the same weights in every copy: parameter sharing across time.",
+   "exam": true
+  },
+  {
+   "front": "Many to many / many to one / one to many?",
+   "back": "Input+output+loss at every step / only the last output and loss (e.g. sentiment) / one input at the start, an output at every step (generation).",
+   "exam": false
+  },
+  {
+   "front": "What is backpropagation through time (BPTT)?",
+   "back": "Forward through the entire sequence to compute the loss, then backward through the entire sequence to compute the gradients of the unrolled network.",
+   "exam": false
+  },
+  {
+   "front": "What is truncated BPTT?",
+   "back": "Run forward and backward through chunks. The hidden state is carried forward forever, but the gradient is only propagated back through the current chunk.",
+   "exam": false
+  },
+  {
+   "front": "Unroll s_3 in the linear RNN.",
+   "back": "s_3 = W_C x_3 + W_D W_C x_2 + W_D^2 s_1. In general s_L = ... + W_D^(L-1) s_1.",
+   "exam": true
+  },
+  {
+   "front": "Gradient of the loss w.r.t. s_1 in the linear RNN?",
+   "back": "(W_D^T)^(L-1) dL/ds_L: each step back multiplies by W_D^T.",
+   "exam": true
+  },
+  {
+   "front": "What changes with a non-linearity sigma?",
+   "back": "Each factor becomes diag(sigma'(a_t)) W_D (a Jacobian), so the product has extra sigma-prime factors; same argument.",
+   "exam": false
+  },
+  {
+   "front": "When do gradients vanish or explode in an RNN?",
+   "back": "Eigenvalues (singular values) of W_D smaller than 1: the power W_D^(L-1) goes to 0 (vanishing). Larger than 1: it goes to infinity (exploding).",
+   "exam": true
+  },
+  {
+   "front": "Define vanishing gradients (Moed B Q2a).",
+   "back": "The gradients become very small (tend to 0) as we go backward in time: the network stops learning the early parts of the sequence (long-term dependencies).",
+   "exam": true
+  },
+  {
+   "front": "Define exploding gradients (Moed B Q2a).",
+   "back": "The gradients become huge (infinity or NaN): aggressive weight updates, instability, collapse of the optimization.",
+   "exam": true
+  },
+  {
+   "front": "Why is RNN training sequential?",
+   "back": "State t needs state t - 1, so step t cannot start before step t - 1 finishes: no parallelism over time (unlike convolution).",
+   "exam": true
+  },
+  {
+   "front": "Remedies for exploding and vanishing gradients in RNNs?",
+   "back": "Exploding: gradient clipping. Vanishing: skip/residual connections, gated cells (LSTM, GRU). Truncated BPTT shortens the chain. Clipping does not fix vanishing.",
+   "exam": false
+  }
+ ]
+}

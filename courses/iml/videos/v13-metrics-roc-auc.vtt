@@ -1,0 +1,1421 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.919
+Welcome back.
+
+00:00:00.919 --> 00:00:04.949
+This is lecture six, video thirteen: performance metrics.
+
+00:00:04.949 --> 00:00:09.190
+So far we judged a classifier with one number, its accuracy.
+
+00:00:09.190 --> 00:00:19.512
+Here you will see why that number can lie, and learn the real tools: the confusion matrix, precision, recall, the ROC curve and the area under it.
+
+00:00:20.512 --> 00:00:21.614
+Here is the hook.
+
+00:00:21.614 --> 00:00:25.697
+A model reports ninety nine percent accuracy on a rare disease.
+
+00:00:25.697 --> 00:00:26.929
+Is it a good model?
+
+00:00:26.929 --> 00:00:30.429
+By the end you will see that it can be a terrible one.
+
+00:00:30.429 --> 00:00:33.800
+We are in week six, still in the linear models part.
+
+00:00:33.800 --> 00:00:38.272
+Last week gave us logistic regression and the support vector machine.
+
+00:00:38.272 --> 00:00:41.189
+Now we ask: how good is a classifier, really?
+
+00:00:41.189 --> 00:00:48.449
+First the confusion matrix and the metrics built from it, then the curves, then video fourteen, neural networks.
+
+00:00:48.449 --> 00:00:54.088
+The lecturer asked about this topic in both of his twenty twenty six exams, and we solve both.
+
+00:00:54.788 --> 00:00:56.168
+First, what you need.
+
+00:00:56.168 --> 00:01:02.934
+Accuracy is the share of test examples the model gets right: one minus the zero one loss from week one.
+
+00:01:02.934 --> 00:01:08.321
+Logistic regression outputs a score between zero and one, the probability of sick.
+
+00:01:08.321 --> 00:01:15.613
+A threshold turns the score into a decision; the usual choice is sick if the score is at least zero point five.
+
+00:01:15.613 --> 00:01:19.292
+And we always measure on a test set the model never saw.
+
+00:01:19.992 --> 00:01:23.705
+Remember our running example, the patient with a temperature.
+
+00:01:23.705 --> 00:01:27.600
+The patient comes in, with a temperature of thirty nine degrees.
+
+00:01:28.300 --> 00:01:33.251
+The model turns this into a score: the probability that the patient is sick.
+
+00:01:33.251 --> 00:01:35.596
+A high score means more likely sick.
+
+00:01:36.296 --> 00:01:38.940
+Then we compare the score to a threshold.
+
+00:01:38.940 --> 00:01:44.744
+Here, zero point five, but this is a choice that WE make, not something the model learned.
+
+00:01:45.444 --> 00:01:48.108
+The result is a decision: sick or healthy.
+
+00:01:48.108 --> 00:01:53.499
+The threshold is a knob: turning it changes the decisions without changing the model.
+
+00:01:53.499 --> 00:01:56.037
+This knob is why the whole video exists.
+
+00:01:56.037 --> 00:02:00.857
+And remember the football prophets: judged only by how often they are right.
+
+00:02:00.857 --> 00:02:03.204
+Today we learn that this hides a lot.
+
+00:02:03.904 --> 00:02:05.865
+Now the setup, from slide six.
+
+00:02:05.865 --> 00:02:08.154
+Two classes, positive and negative.
+
+00:02:08.154 --> 00:02:16.915
+Positive does not mean good: it means the class we hunt for, like the sick patient, the fraudulent cheque, the intruder in the camera.
+
+00:02:16.915 --> 00:02:21.557
+The model gives every sample a score, higher for more likely positives.
+
+00:02:21.557 --> 00:02:25.284
+If the score is above the threshold, we predict positive.
+
+00:02:25.284 --> 00:02:27.637
+The score need not be a probability.
+
+00:02:27.637 --> 00:02:36.464
+And even for logistic regression you may move the threshold, say from zero point five to zero point seven, and get different decisions.
+
+00:02:36.464 --> 00:02:38.752
+Here there are exactly two classes.
+
+00:02:39.452 --> 00:02:41.926
+An everyday analogy: a smoke alarm.
+
+00:02:41.926 --> 00:02:45.601
+The thing we hunt for, the positive, is a real fire.
+
+00:02:45.601 --> 00:02:47.580
+Everything else is negative.
+
+00:02:47.580 --> 00:02:52.316
+The alarm makes a decision, and there are four possible situations.
+
+00:02:53.016 --> 00:02:56.433
+The alarm rings and there is a real fire: good.
+
+00:02:56.433 --> 00:02:59.849
+The alarm is silent and there is no fire: good.
+
+00:02:59.849 --> 00:03:03.774
+The alarm is silent while the house burns: a disaster.
+
+00:03:03.774 --> 00:03:08.136
+And the alarm rings for burnt toast: annoying, but harmless.
+
+00:03:08.836 --> 00:03:12.959
+So there are two ways to be wrong, and they are not equally bad.
+
+00:03:12.959 --> 00:03:18.949
+This is exactly why one number, accuracy, which treats both mistakes the same, is not enough.
+
+00:03:18.949 --> 00:03:21.268
+Let us name the four cells properly.
+
+00:03:21.968 --> 00:03:24.400
+The confusion matrix, from slide seven.
+
+00:03:24.400 --> 00:03:28.702
+On the test set, we count how many samples fall in each of four bins.
+
+00:03:28.702 --> 00:03:33.440
+The rows are the actual class, and the columns are what the model predicted.
+
+00:03:34.140 --> 00:03:40.194
+Top left, true positive, written T P: the patient is sick and the model said sick.
+
+00:03:40.194 --> 00:03:44.771
+Bottom right, true negative, T N: healthy, and called healthy.
+
+00:03:44.771 --> 00:03:47.724
+These two cells are the correct answers.
+
+00:03:48.424 --> 00:03:54.210
+Top right, false negative, F N: the patient is sick, but the model said healthy.
+
+00:03:54.210 --> 00:03:55.946
+We missed a sick person.
+
+00:03:55.946 --> 00:04:01.876
+Bottom left, false positive, F P: the patient is healthy, but the model said sick.
+
+00:04:01.876 --> 00:04:02.889
+A false alarm.
+
+00:04:02.889 --> 00:04:09.904
+Statisticians also call a false positive a type one error, and a false negative a type two error.
+
+00:04:10.604 --> 00:04:12.595
+A trick to never mix them up.
+
+00:04:12.595 --> 00:04:16.781
+The second word is what the model said: positive or negative.
+
+00:04:16.781 --> 00:04:21.106
+The first word says whether the model was right: true or false.
+
+00:04:21.106 --> 00:04:25.567
+So a false negative means the model said negative, and was wrong.
+
+00:04:25.567 --> 00:04:31.676
+Accuracy is simply the correct cells over everything: T P plus T N, divided by the total.
+
+00:04:32.376 --> 00:04:39.048
+Now the lecture's worked example, slide eight: six patients, our running sick or healthy example.
+
+00:04:39.048 --> 00:04:43.038
+Each dot is a patient, placed at the score the model gave.
+
+00:04:43.038 --> 00:04:48.678
+The letter is the truth, which the model does not know: S for sick, H for healthy.
+
+00:04:48.678 --> 00:04:58.170
+From left to right the scores are zero point two, zero point four, zero point six, zero point seven, zero point eight and zero point nine.
+
+00:04:58.170 --> 00:05:03.742
+The healthy patients are at zero point two, zero point four and zero point seven.
+
+00:05:03.742 --> 00:05:08.832
+The sick ones are at zero point six, zero point eight and zero point nine.
+
+00:05:09.532 --> 00:05:11.355
+Threshold zero point five.
+
+00:05:11.355 --> 00:05:21.032
+Everything to the right is called sick: four patients, with scores zero point six, zero point seven, zero point eight and zero point nine.
+
+00:05:21.032 --> 00:05:26.572
+The two on the left, at zero point two and zero point four, are called healthy.
+
+00:05:27.272 --> 00:05:28.868
+Compare with the truth.
+
+00:05:28.868 --> 00:05:31.852
+Five patients are right, shown with a tick.
+
+00:05:31.852 --> 00:05:37.751
+One is wrong: the healthy patient at zero point seven was called sick, a false alarm.
+
+00:05:37.751 --> 00:05:39.416
+Now count in the matrix.
+
+00:05:40.116 --> 00:05:44.454
+Sick and called sick: three patients, so T P is three.
+
+00:05:44.454 --> 00:05:48.310
+Sick but called healthy: nobody, so F N is zero.
+
+00:05:48.310 --> 00:05:54.817
+Healthy but called sick: one patient, the one at zero point seven, so F P is one.
+
+00:05:54.817 --> 00:05:59.316
+Healthy and called healthy: two patients, so T N is two.
+
+00:06:00.016 --> 00:06:03.692
+Three plus zero plus one plus two is six patients.
+
+00:06:03.692 --> 00:06:08.324
+Keep these four numbers: T P three, F N zero, F P one, T N two.
+
+00:06:08.324 --> 00:06:15.088
+Every metric on the next slides is built from them, and we compute each one on this example.
+
+00:06:15.788 --> 00:06:19.527
+Metric one, accuracy: correct cells over everything.
+
+00:06:19.527 --> 00:06:23.698
+T P plus T N is three plus two, five, out of six patients.
+
+00:06:23.698 --> 00:06:26.718
+Five sixths, about zero point eight three.
+
+00:06:26.718 --> 00:06:31.608
+The football prophet again: the share of predictions that came true.
+
+00:06:31.608 --> 00:06:34.700
+It is the only metric we used before today.
+
+00:06:35.400 --> 00:06:41.785
+Metric two: the true positive rate, T P R, also called recall, also called sensitivity.
+
+00:06:41.785 --> 00:06:43.472
+Three names, one thing.
+
+00:06:43.472 --> 00:06:47.949
+Look only at the top row, the patients who are actually sick.
+
+00:06:47.949 --> 00:06:49.637
+What share did we find?
+
+00:06:49.637 --> 00:06:51.692
+T P divided by T P plus F N.
+
+00:06:51.692 --> 00:06:55.214
+Here three out of three: one, a hundred percent.
+
+00:06:55.214 --> 00:06:57.196
+Analogy: a fisherman's net.
+
+00:06:57.196 --> 00:07:01.305
+Of all the fish in the lake, how many did the net catch?
+
+00:07:01.305 --> 00:07:03.360
+We found every sick patient.
+
+00:07:04.060 --> 00:07:07.272
+Metric three, the false positive rate, F P R.
+
+00:07:07.272 --> 00:07:10.840
+Now the bottom row, the actually healthy patients.
+
+00:07:10.840 --> 00:07:13.409
+What share did we wrongly call sick?
+
+00:07:13.409 --> 00:07:16.692
+F P divided by F P plus T N: one out of three.
+
+00:07:16.692 --> 00:07:23.044
+Airport analogy: of all the innocent passengers, the share the detector wrongly beeps at.
+
+00:07:23.744 --> 00:07:25.562
+Metric four, specificity.
+
+00:07:25.562 --> 00:07:31.745
+Same bottom row, but now we count the ones we got right: T N divided by T N plus F P.
+
+00:07:31.745 --> 00:07:32.981
+Two out of three.
+
+00:07:32.981 --> 00:07:41.783
+So specificity and the false positive rate add up to one: F P R is one minus specificity, here one third plus two thirds.
+
+00:07:41.783 --> 00:07:47.456
+Sensitivity is how good we are on the positives, specificity on the negatives.
+
+00:07:48.156 --> 00:07:49.812
+Metric five, precision.
+
+00:07:49.812 --> 00:07:55.140
+Now a column, not a row: the left column, everybody the model called sick.
+
+00:07:55.140 --> 00:07:57.012
+What share really is sick?
+
+00:07:57.012 --> 00:08:02.052
+T P divided by T P plus F P: three out of four, zero point seven five.
+
+00:08:02.052 --> 00:08:08.460
+In the net analogy: of everything in the net, how much is fish and how much is old boots?
+
+00:08:08.460 --> 00:08:10.908
+Recall asks about the actual sick.
+
+00:08:10.908 --> 00:08:13.788
+Precision asks about the predicted sick.
+
+00:08:14.488 --> 00:08:16.437
+Metric six, the F one score.
+
+00:08:16.437 --> 00:08:20.891
+We want both precision and recall high, and F one combines them.
+
+00:08:20.891 --> 00:08:27.434
+It is their harmonic mean: two times precision times recall, divided by precision plus recall.
+
+00:08:27.434 --> 00:08:37.734
+Here, two times zero point seven five times one is one point five, divided by one point seven five: six sevenths, about zero point eight five seven.
+
+00:08:37.734 --> 00:08:40.379
+Why harmonic and not a simple average?
+
+00:08:40.379 --> 00:08:41.910
+It punishes imbalance.
+
+00:08:41.910 --> 00:08:53.534
+If precision is one but recall is only zero point zero one, the plain average is about zero point five, which sounds fine, but F one is only about zero point zero two.
+
+00:08:53.534 --> 00:08:55.552
+A model must be good at both.
+
+00:08:56.252 --> 00:08:59.151
+The whole table for the six patients.
+
+00:08:59.151 --> 00:09:00.796
+Accuracy five sixths.
+
+00:09:00.796 --> 00:09:04.400
+Recall, also called sensitivity or T P R, one.
+
+00:09:04.400 --> 00:09:06.750
+False positive rate one third.
+
+00:09:06.750 --> 00:09:08.552
+Specificity two thirds.
+
+00:09:08.552 --> 00:09:10.511
+Precision three quarters.
+
+00:09:10.511 --> 00:09:12.000
+F one six sevenths.
+
+00:09:12.000 --> 00:09:22.028
+Remember the pairs: recall is the top row, F P R and specificity are the bottom row, and precision is the odd one out, a column.
+
+00:09:22.728 --> 00:09:25.797
+Why accuracy alone is not enough: slide ten.
+
+00:09:25.797 --> 00:09:30.749
+A test set of a hundred samples, ninety nine positive and one negative.
+
+00:09:30.749 --> 00:09:33.888
+A lazy predictor says positive for everybody.
+
+00:09:33.888 --> 00:09:38.003
+All ninety nine positives are found, so T P is ninety nine.
+
+00:09:38.003 --> 00:09:41.769
+The single negative is called positive, so F P is one.
+
+00:09:41.769 --> 00:09:43.513
+The other cells are zero.
+
+00:09:43.513 --> 00:09:50.976
+Everyday version: a desert weather forecaster who says sunny every day is almost always right, and useless.
+
+00:09:51.676 --> 00:09:55.086
+Accuracy: ninety nine correct out of a hundred.
+
+00:09:55.086 --> 00:09:56.537
+Ninety nine percent.
+
+00:09:56.537 --> 00:09:57.916
+It looks excellent.
+
+00:09:58.616 --> 00:10:03.179
+Sensitivity: ninety nine out of ninety nine positives found.
+
+00:10:03.179 --> 00:10:04.548
+A hundred percent.
+
+00:10:04.548 --> 00:10:05.384
+Also great.
+
+00:10:06.084 --> 00:10:08.188
+Specificity: zero out of one.
+
+00:10:08.188 --> 00:10:09.131
+Zero percent!
+
+00:10:09.131 --> 00:10:11.452
+Not a single negative was found.
+
+00:10:11.452 --> 00:10:15.660
+And here is the metric that exposes the trivial predictor.
+
+00:10:16.360 --> 00:10:18.845
+Precision is ninety nine percent too.
+
+00:10:18.845 --> 00:10:24.150
+The moral: accuracy hides that the classifier is useless on the negative class.
+
+00:10:24.150 --> 00:10:30.664
+Sensitivity and specificity reported separately show each class, and the problem appears at once.
+
+00:10:31.364 --> 00:10:36.739
+Slide eleven shows the case that matters most: detection, finding rare positives.
+
+00:10:36.739 --> 00:10:41.251
+Ten thousand samples, of which one percent, a hundred, are positive.
+
+00:10:41.251 --> 00:10:46.360
+A predictor guesses at random: it says positive with probability one percent.
+
+00:10:46.360 --> 00:10:51.536
+It finds one percent of the hundred positives: T P is one, F N is ninety nine.
+
+00:10:51.536 --> 00:11:00.428
+It also flags one percent of the nine thousand nine hundred negatives: F P is ninety nine, T N is nine thousand eight hundred and one.
+
+00:11:01.128 --> 00:11:09.930
+Accuracy: the correct cells are one plus nine thousand eight hundred and one, which is nine thousand eight hundred and two, out of ten thousand.
+
+00:11:09.930 --> 00:11:11.214
+Ninety eight percent.
+
+00:11:11.214 --> 00:11:12.192
+Looks excellent.
+
+00:11:12.892 --> 00:11:15.109
+Sensitivity: one out of a hundred.
+
+00:11:15.109 --> 00:11:15.892
+One percent!
+
+00:11:15.892 --> 00:11:19.804
+This detector missed ninety nine of the hundred sick people.
+
+00:11:20.504 --> 00:11:25.509
+Specificity: nine thousand eight hundred and one out of nine thousand nine hundred.
+
+00:11:25.509 --> 00:11:26.714
+Ninety nine percent.
+
+00:11:26.714 --> 00:11:32.744
+Looks excellent again, because most samples are negative and nearly all of them are called negative.
+
+00:11:33.444 --> 00:11:38.886
+Precision: one out of a hundred alarms; ninety nine percent of the alarms are false.
+
+00:11:38.886 --> 00:11:44.005
+So accuracy and specificity look great while the detector finds almost nothing.
+
+00:11:44.005 --> 00:11:47.244
+Sensitivity and precision expose it: both are low.
+
+00:11:47.944 --> 00:11:52.068
+Slide twelve organises this: two natural pairs of metrics.
+
+00:11:52.068 --> 00:11:54.557
+First, sensitivity and specificity.
+
+00:11:54.557 --> 00:11:59.108
+Sensitivity is the red row, the share of actual positives found.
+
+00:11:59.108 --> 00:12:03.730
+Specificity is the blue row, the share of actual negatives found.
+
+00:12:03.730 --> 00:12:06.290
+It is symmetric: one rate per class.
+
+00:12:06.290 --> 00:12:10.912
+The lecturer said to use it when the data is relatively balanced.
+
+00:12:11.612 --> 00:12:13.923
+Second pair: precision and recall.
+
+00:12:13.923 --> 00:12:15.418
+Recall is the red row.
+
+00:12:15.418 --> 00:12:21.467
+Precision is the green column: of everything called positive, how much is truly positive.
+
+00:12:21.467 --> 00:12:26.225
+Look at the greyed cell: the true negatives appear in neither formula.
+
+00:12:26.225 --> 00:12:29.419
+This pair cares only about detecting positives.
+
+00:12:29.419 --> 00:12:35.468
+The lecturer said: use it for detection, when positives are rare, a needle in a haystack.
+
+00:12:36.168 --> 00:12:37.705
+So, which metric when?
+
+00:12:37.705 --> 00:12:44.832
+If the classes are balanced and both matter, use sensitivity and specificity: one rate for each class.
+
+00:12:45.532 --> 00:12:50.370
+If the positives are rare and we want to find them, use precision and recall.
+
+00:12:50.370 --> 00:12:53.260
+They ignore the huge number of true negatives.
+
+00:12:53.960 --> 00:12:57.166
+If you need a single number for that pair, use F one.
+
+00:12:57.166 --> 00:13:02.792
+And whatever you do, never trust accuracy alone when one class is much bigger than the other.
+
+00:13:03.492 --> 00:13:04.770
+Pause and think.
+
+00:13:04.770 --> 00:13:09.564
+T P is eight, F N is four, F P is two and T N is eighty six.
+
+00:13:09.564 --> 00:13:12.600
+Compute the recall, and the precision.
+
+00:13:12.600 --> 00:13:15.636
+Pause the video if you need more time.
+
+00:13:20.636 --> 00:13:21.768
+The answer is A.
+
+00:13:21.768 --> 00:13:26.933
+Recall is T P over T P plus F N: eight over twelve, zero point six seven.
+
+00:13:26.933 --> 00:13:30.188
+Precision is eight over ten, zero point eight.
+
+00:13:30.188 --> 00:13:38.324
+The accuracy would be ninety four percent, which looks great and hides that a third of the sick people were missed.
+
+00:13:39.024 --> 00:13:40.926
+Now the lecturer's exam questions.
+
+00:13:40.926 --> 00:13:44.589
+First, Moed A, question eight, part b, three points.
+
+00:13:44.589 --> 00:13:47.970
+A doctor trained two models to detect a disease.
+
+00:13:47.970 --> 00:13:54.169
+Both reached ninety nine percent accuracy on the test set, but the disease is very rare.
+
+00:13:54.169 --> 00:13:59.311
+Explain why accuracy is unreliable here, and give a more suitable metric.
+
+00:13:59.311 --> 00:14:03.960
+Part a, about support vector machines, was solved in video twelve.
+
+00:14:04.660 --> 00:14:06.365
+The reasoning in numbers.
+
+00:14:06.365 --> 00:14:11.070
+Ten thousand people are tested, and one percent, a hundred, are sick.
+
+00:14:11.070 --> 00:14:16.390
+A model that says healthy to everybody never finds a sick person: T P is zero.
+
+00:14:16.390 --> 00:14:21.982
+Its accuracy is nine thousand nine hundred over ten thousand: ninety nine percent.
+
+00:14:21.982 --> 00:14:23.278
+Excellent on paper.
+
+00:14:23.278 --> 00:14:27.574
+But its recall is zero out of a hundred, and its F one is zero.
+
+00:14:27.574 --> 00:14:29.620
+The disease is never detected.
+
+00:14:30.320 --> 00:14:33.110
+The problem is deeper than one lazy model.
+
+00:14:33.110 --> 00:14:37.030
+Take two models with the same ninety nine percent accuracy.
+
+00:14:37.030 --> 00:14:39.289
+Model P says healthy to everybody.
+
+00:14:39.289 --> 00:14:45.733
+Model Q is a real detector: it finds ninety of the hundred sick people, with ninety false alarms.
+
+00:14:45.733 --> 00:14:47.792
+Compare them, metric by metric.
+
+00:14:48.492 --> 00:14:51.604
+Accuracy: P gets nine thousand nine hundred right.
+
+00:14:51.604 --> 00:14:57.329
+Q gets ninety plus nine thousand eight hundred and ten, which is nine thousand nine hundred.
+
+00:14:57.329 --> 00:14:58.885
+Both ninety nine percent.
+
+00:14:58.885 --> 00:15:00.876
+Accuracy cannot tell them apart.
+
+00:15:01.576 --> 00:15:04.386
+Recall: P finds nobody, recall zero.
+
+00:15:04.386 --> 00:15:08.680
+Q finds ninety out of a hundred, recall ninety percent.
+
+00:15:09.380 --> 00:15:15.782
+Precision: for P, nobody is called sick, so it is zero divided by zero, undefined.
+
+00:15:15.782 --> 00:15:21.716
+For Q, ninety true alarms out of a hundred and eighty alarms: fifty percent.
+
+00:15:22.416 --> 00:15:26.100
+F one: zero for P, about zero point six four for Q.
+
+00:15:26.100 --> 00:15:28.267
+Now the models clearly differ.
+
+00:15:28.267 --> 00:15:33.106
+Accuracy is blind because the healthy majority dominates the count.
+
+00:15:33.106 --> 00:15:37.440
+Recall, precision and F one look only at the positive class.
+
+00:15:38.140 --> 00:15:41.189
+What to write, following the official answer.
+
+00:15:41.189 --> 00:15:52.909
+One: with imbalanced data a trivial model that labels everyone healthy reaches very high accuracy, ninety nine percent if one percent are sick, yet is useless for detection.
+
+00:15:52.909 --> 00:15:55.890
+Two: the majority class dominates the count.
+
+00:15:55.890 --> 00:15:57.788
+Three: name a better metric.
+
+00:15:57.788 --> 00:16:02.937
+The official answer lists recall, which is sensitivity, precision, or F one.
+
+00:16:02.937 --> 00:16:08.018
+Sensitivity with specificity, or the precision recall curve, would also do.
+
+00:16:08.018 --> 00:16:10.660
+Three points: the reason, and a metric.
+
+00:16:11.360 --> 00:16:13.899
+Now Moed B, question ten, nine points.
+
+00:16:13.899 --> 00:16:18.709
+A model detects a rare disease present in one percent of the population.
+
+00:16:18.709 --> 00:16:27.662
+Part a: the disease is fatal and highly contagious; which of precision and recall do we maximize at the expense of the other, and why?
+
+00:16:27.662 --> 00:16:32.072
+Part b: why does F one give a more reliable picture than accuracy?
+
+00:16:32.072 --> 00:16:40.757
+Part c is about lowering the threshold from zero point five to zero point one; we answer it later in this video, after the curves.
+
+00:16:40.757 --> 00:16:41.960
+Now parts a and b.
+
+00:16:42.660 --> 00:16:43.175
+Part a.
+
+00:16:43.175 --> 00:16:45.972
+Think about the two kinds of mistakes.
+
+00:16:45.972 --> 00:16:49.578
+A false negative is a sick person called healthy.
+
+00:16:49.578 --> 00:16:53.406
+Recall, T P over T P plus F N, counts exactly those.
+
+00:16:53.406 --> 00:16:57.527
+A missed patient goes home, infects others, and may die.
+
+00:16:57.527 --> 00:17:00.324
+So we want recall as high as possible.
+
+00:17:01.024 --> 00:17:02.064
+What do we pay?
+
+00:17:02.064 --> 00:17:04.838
+Precision, which counts false positives.
+
+00:17:04.838 --> 00:17:11.357
+To catch everybody we accept many false alarms: healthy people tested or isolated for nothing.
+
+00:17:11.357 --> 00:17:13.576
+Annoying, but nobody dies of it.
+
+00:17:14.276 --> 00:17:23.132
+So: maximise recall, also called sensitivity, at the expense of precision, because a false negative is far more costly than a false positive.
+
+00:17:23.132 --> 00:17:28.533
+The official answer: we prefer a false alarm, to make sure we catch every sick person.
+
+00:17:28.533 --> 00:17:33.871
+Careful: for a harmless condition with an expensive treatment, the answer would flip.
+
+00:17:33.871 --> 00:17:36.572
+Always argue from which mistake costs more.
+
+00:17:37.272 --> 00:17:37.727
+Part b.
+
+00:17:37.727 --> 00:17:48.197
+With ninety nine percent healthy people, the all healthy model has ninety nine percent accuracy but is useless: T P is zero, so recall is zero and F one is zero.
+
+00:17:48.197 --> 00:17:53.919
+F one is the harmonic mean of precision and recall, so it is small unless both are high.
+
+00:17:53.919 --> 00:17:58.991
+It never counts the true negatives, so the healthy majority cannot inflate it.
+
+00:17:58.991 --> 00:18:03.413
+It forces the model to find the sick minority without many mistakes.
+
+00:18:03.413 --> 00:18:06.144
+That is the official answer in a nutshell.
+
+00:18:06.844 --> 00:18:13.275
+Slide thirteen starts with a problem: everything so far depended on a threshold that WE chose.
+
+00:18:13.275 --> 00:18:14.507
+Same six patients.
+
+00:18:14.507 --> 00:18:25.180
+With a high threshold, zero point eight five, only the patient at zero point nine is called sick: one sick patient found, one out of three, no false alarms.
+
+00:18:25.880 --> 00:18:34.304
+With threshold zero point five, the one we used: all three sick patients are found, but one healthy patient raises a false alarm.
+
+00:18:35.004 --> 00:18:44.768
+With a very low threshold, zero point one, everybody is called sick: all three sick patients are found, but all three healthy ones are false alarms.
+
+00:18:44.768 --> 00:18:51.036
+Same model, same patients, three different matrices, so three different values of every metric.
+
+00:18:51.736 --> 00:18:56.655
+The solution is a curve that describes the model for all thresholds at once.
+
+00:18:56.655 --> 00:19:01.704
+We slide the threshold from high to low, and compute a point at each position.
+
+00:19:01.704 --> 00:19:14.066
+The R O C curve, receiver operating characteristic, plots one point per threshold: horizontally one minus specificity, the false positive rate; vertically sensitivity, the true positive rate.
+
+00:19:14.066 --> 00:19:18.274
+The P R curve plots recall horizontally and precision vertically.
+
+00:19:18.274 --> 00:19:20.992
+Each point is one choice of the threshold.
+
+00:19:21.692 --> 00:19:25.663
+Slide fourteen, the worked example, same six patients.
+
+00:19:25.663 --> 00:19:33.165
+A patient is called sick if the score is at least the threshold, and we place one point per threshold.
+
+00:19:33.165 --> 00:19:38.975
+First, zero point nine five: higher than every score, so nobody is called sick.
+
+00:19:38.975 --> 00:19:42.064
+T P is zero, F P is zero, both rates zero.
+
+00:19:42.064 --> 00:19:44.564
+We start at the corner, zero zero.
+
+00:19:45.264 --> 00:19:47.850
+Threshold zero point eight five.
+
+00:19:47.850 --> 00:19:53.185
+The patient at zero point nine is called sick, and really is sick.
+
+00:19:53.185 --> 00:19:56.742
+T P is one, T P R is one third, F P is zero.
+
+00:19:56.742 --> 00:19:59.328
+Straight up, to zero, one third.
+
+00:20:00.028 --> 00:20:02.598
+Threshold zero point seven five.
+
+00:20:02.598 --> 00:20:07.498
+The patient at zero point eight is also sick and called sick.
+
+00:20:07.498 --> 00:20:11.514
+T P is two, T P R is two thirds, F P R still zero.
+
+00:20:11.514 --> 00:20:13.924
+Up again, to zero, two thirds.
+
+00:20:14.624 --> 00:20:16.988
+Threshold zero point six five.
+
+00:20:16.988 --> 00:20:23.133
+The patient at zero point seven is called sick, but is healthy: a false alarm.
+
+00:20:23.133 --> 00:20:27.703
+F P is one, so F P R is one third; T P R stays two thirds.
+
+00:20:27.703 --> 00:20:30.224
+Right, to one third, two thirds.
+
+00:20:30.924 --> 00:20:35.288
+Threshold zero point five, the one we used before.
+
+00:20:35.288 --> 00:20:43.056
+The patient at zero point six is sick: T P is three, T P R is one, F P R still one third.
+
+00:20:43.056 --> 00:20:44.977
+Up, to one third, one.
+
+00:20:44.977 --> 00:20:49.428
+This is our earlier example: three, zero, one, two.
+
+00:20:50.128 --> 00:20:52.235
+Threshold zero point three.
+
+00:20:52.235 --> 00:20:56.761
+The healthy patient at zero point four is now called sick.
+
+00:20:56.761 --> 00:21:01.131
+F P is two, so F P R is two thirds, and T P R stays one.
+
+00:21:01.131 --> 00:21:03.160
+Right, to two thirds, one.
+
+00:21:03.860 --> 00:21:05.848
+Threshold zero point one.
+
+00:21:05.848 --> 00:21:10.618
+The last healthy patient, at zero point two, is called sick.
+
+00:21:10.618 --> 00:21:13.878
+F P is three, F P R is one, T P R is one.
+
+00:21:13.878 --> 00:21:19.364
+We arrive at the opposite corner, one, one: everybody is called sick.
+
+00:21:20.064 --> 00:21:23.582
+The whole curve: a staircase from zero zero to one one.
+
+00:21:23.582 --> 00:21:33.114
+Each time the threshold crosses a sick patient, the curve steps up by one third; each time it crosses a healthy patient, it steps right by one third.
+
+00:21:33.114 --> 00:21:38.040
+So the shape depends only on the order of the scores, not their exact values.
+
+00:21:38.740 --> 00:21:44.464
+With thousands of samples and dense thresholds, the steps become tiny and the staircase looks smooth.
+
+00:21:44.464 --> 00:21:47.524
+Here is the lecture's own figure for the same example.
+
+00:21:48.224 --> 00:21:55.138
+On the left, the six patients with the thresholds as red ticks, and the green tick at zero point five.
+
+00:21:55.138 --> 00:21:56.561
+Below, the staircase.
+
+00:21:56.561 --> 00:21:58.256
+It matches what we built.
+
+00:21:58.956 --> 00:22:05.658
+The lecture only drew the ROC curve, so let us also compute the P R points for the same data.
+
+00:22:05.658 --> 00:22:13.514
+At zero point nine five nobody is called positive, so precision is zero over zero: undefined, and we skip it.
+
+00:22:13.514 --> 00:22:18.487
+At zero point eight five: recall one third, precision one out of one.
+
+00:22:18.487 --> 00:22:24.108
+At zero point seven five: recall two thirds, precision two out of two, so one.
+
+00:22:24.808 --> 00:22:32.455
+At zero point six five the healthy patient joins: recall stays two thirds, precision falls to two out of three.
+
+00:22:32.455 --> 00:22:36.589
+At zero point five: recall one, precision three out of four.
+
+00:22:36.589 --> 00:22:39.276
+At zero point three: three out of five.
+
+00:22:39.276 --> 00:22:44.167
+At zero point one everybody is called sick: three out of six, one half.
+
+00:22:44.167 --> 00:22:48.921
+Recall never goes down as the threshold falls, but precision zigzags.
+
+00:22:48.921 --> 00:22:51.952
+That is why the lecturer's question says generally.
+
+00:22:52.652 --> 00:22:55.080
+Slide fifteen: reading the curves.
+
+00:22:55.080 --> 00:23:00.722
+On the left, the R O C plot: false positive rate across, true positive rate up.
+
+00:23:00.722 --> 00:23:06.364
+The perfect model sits at the top left: zero false alarms, all positives found.
+
+00:23:06.364 --> 00:23:15.434
+The red diagonal is a random model, a coin flip: if a coin says positive with probability p, then T P R and F P R both equal p.
+
+00:23:15.434 --> 00:23:17.363
+On the right, the P R plot.
+
+00:23:17.363 --> 00:23:22.362
+The perfect model sits at the top right, recall one and precision one.
+
+00:23:22.362 --> 00:23:33.860
+The random model is a horizontal line at the fraction of positives, here thirty percent, because with random answers precision stays the same at every threshold.
+
+00:23:34.560 --> 00:23:38.132
+A better model has a curve closer to the perfect corner.
+
+00:23:38.132 --> 00:23:41.449
+On R O C the blue curve bulges towards the top left.
+
+00:23:41.449 --> 00:23:46.680
+On P R it stays high and only falls at the end, to the random level at recall one.
+
+00:23:47.380 --> 00:23:55.924
+A worse model, in orange, is lower: on the ROC plot closer to the diagonal, on the PR plot closer to the random line.
+
+00:23:56.624 --> 00:23:58.257
+Remember the directions.
+
+00:23:58.257 --> 00:24:00.706
+For R O C, better means up and left.
+
+00:24:00.706 --> 00:24:03.087
+For P R, better means up and right.
+
+00:24:03.087 --> 00:24:09.617
+A curve that dominates another along its entire length is better, whatever threshold you choose.
+
+00:24:09.617 --> 00:24:15.536
+If two curves cross, neither is better everywhere: choose by the region you care about.
+
+00:24:16.236 --> 00:24:18.785
+What does moving along the curve mean?
+
+00:24:18.785 --> 00:24:20.731
+An example from the lecturer.
+
+00:24:20.731 --> 00:24:28.915
+At a high threshold: false positive rate zero point two, so specificity zero point eight, and recall only zero point five.
+
+00:24:28.915 --> 00:24:33.276
+We find half of the sick patients, but rarely raise false alarms.
+
+00:24:33.976 --> 00:24:36.840
+Now lower the threshold, to the other point.
+
+00:24:36.840 --> 00:24:46.799
+Recall rises to zero point nine five, but the false positive rate rises to zero point six, so specificity falls from zero point eight to zero point four.
+
+00:24:46.799 --> 00:24:52.723
+That is the trade-off: to raise recall you usually move right and absorb more false alarms.
+
+00:24:52.723 --> 00:25:00.664
+Important for the exam: The lecturer's Moed B question ten asks exactly what lowering the threshold does to precision and recall.
+
+00:25:01.364 --> 00:25:04.837
+Slide sixteen: the area under the curve, A U C.
+
+00:25:04.837 --> 00:25:12.151
+A curve that dominates another is better, but curves often cross, and we want one number per model.
+
+00:25:12.151 --> 00:25:17.176
+The A U C is the area under the R O C curve, or under the P R curve.
+
+00:25:17.176 --> 00:25:21.240
+A random model, the diagonal, has area zero point five.
+
+00:25:21.240 --> 00:25:23.382
+A perfect model has area one.
+
+00:25:23.382 --> 00:25:24.860
+Better means larger.
+
+00:25:25.560 --> 00:25:29.791
+For the six patients, the staircase sits on a three by three grid.
+
+00:25:29.791 --> 00:25:32.996
+Eight of the nine squares are under the staircase.
+
+00:25:32.996 --> 00:25:39.149
+The missing square is above the two thirds step, between false positive rate zero and one third.
+
+00:25:39.149 --> 00:25:40.944
+So the area is eight ninths.
+
+00:25:41.644 --> 00:25:43.687
+Let us compute the area exactly.
+
+00:25:43.687 --> 00:25:51.028
+Cut the area under the staircase into two rectangles, and add them up: width times height, plus width times height.
+
+00:25:51.728 --> 00:25:57.865
+The left rectangle spans false positive rate from zero to one third, and its height is two thirds.
+
+00:25:57.865 --> 00:26:04.064
+The right rectangle spans from one third to one, so its width is two thirds, and its height is one.
+
+00:26:04.764 --> 00:26:07.565
+One third times two thirds is two ninths.
+
+00:26:07.565 --> 00:26:09.956
+Two thirds times one is six ninths.
+
+00:26:09.956 --> 00:26:13.509
+Together, eight ninths, about zero point eight nine.
+
+00:26:13.509 --> 00:26:16.788
+Matching the count of eight squares out of nine.
+
+00:26:17.488 --> 00:26:19.377
+A second way to understand it.
+
+00:26:19.377 --> 00:26:24.604
+Take every pair of one sick and one healthy patient: three times three, nine pairs.
+
+00:26:24.604 --> 00:26:28.886
+For each pair, did the model give the sick patient the higher score?
+
+00:26:28.886 --> 00:26:31.846
+Eight of the nine pairs are in the right order.
+
+00:26:31.846 --> 00:26:38.584
+Only one is wrong: the sick patient at zero point six scores below the healthy patient at zero point seven.
+
+00:26:38.984 --> 00:26:46.694
+So the A U C is eight ninths: the probability that a random sick patient scores higher than a random healthy one.
+
+00:26:46.694 --> 00:26:55.496
+A warning from the lecture notes: the slide shows an A U C example only for R O C, not P R, but the idea of area applies to both.
+
+00:26:56.196 --> 00:27:00.851
+Slide seventeen: sometimes we need only one number at one operating point.
+
+00:27:00.851 --> 00:27:03.933
+First, recall at one percent false positive rate.
+
+00:27:03.933 --> 00:27:11.795
+The story: you cannot afford more than one percent false alarms, for example because each one costs a human an hour to check.
+
+00:27:11.795 --> 00:27:17.519
+Find the threshold where the false positive rate is one percent, and read the recall there.
+
+00:27:17.519 --> 00:27:18.588
+Higher is better.
+
+00:27:19.288 --> 00:27:22.306
+Second, precision at ninety nine percent recall.
+
+00:27:22.306 --> 00:27:28.278
+The story: you must catch at least ninety nine percent of the positives, as in fraud detection.
+
+00:27:28.278 --> 00:27:33.622
+Find the threshold where recall is ninety nine percent, and read the precision there.
+
+00:27:33.622 --> 00:27:39.406
+Typical detection tasks: the security camera watching for an intruder, and fraud on cheques.
+
+00:27:39.406 --> 00:27:43.744
+Both are rare events, so precision and recall are the right language.
+
+00:27:44.444 --> 00:27:45.492
+Pause and think.
+
+00:27:45.492 --> 00:27:52.371
+If the R O C curve is exactly the diagonal, what does the model do, and what is its area under the curve?
+
+00:27:52.371 --> 00:27:54.860
+Pause the video if you need more time.
+
+00:27:59.860 --> 00:28:00.958
+The answer is B.
+
+00:28:00.958 --> 00:28:11.250
+On the diagonal the true positive rate equals the false positive rate at every threshold: sick patients are called sick just as often as healthy ones.
+
+00:28:11.250 --> 00:28:12.897
+The score tells nothing.
+
+00:28:12.897 --> 00:28:15.916
+It is a coin flip, and the area is one half.
+
+00:28:16.616 --> 00:28:19.106
+Now part c of Moed B question ten.
+
+00:28:19.106 --> 00:28:22.914
+The model outputs the probability of disease, y hat.
+
+00:28:22.914 --> 00:28:25.917
+The default threshold is zero point five.
+
+00:28:25.917 --> 00:28:32.215
+If we lower it to zero point one, how does this generally affect precision and recall?
+
+00:28:32.215 --> 00:28:32.801
+Justify.
+
+00:28:32.801 --> 00:28:39.977
+On our six patients: at zero point five, T P three, F P one, precision three quarters, recall one.
+
+00:28:39.977 --> 00:28:49.571
+At zero point one everybody is called sick: T P is still three, F P is now three, so precision falls to three out of six, one half.
+
+00:28:49.571 --> 00:28:50.816
+Recall stays one.
+
+00:28:51.516 --> 00:28:55.716
+All the thresholds of the worked example, as the threshold falls.
+
+00:28:55.716 --> 00:28:58.236
+Recall only goes up, or stays the same.
+
+00:28:58.236 --> 00:29:06.830
+Precision generally goes down, but not always: from zero point six five to zero point five it rose from two thirds to three quarters.
+
+00:29:06.830 --> 00:29:09.156
+That is why the exam says generally.
+
+00:29:09.856 --> 00:29:10.834
+What to write.
+
+00:29:10.834 --> 00:29:16.144
+One: a lower threshold is more lenient, so more samples are called positive.
+
+00:29:16.144 --> 00:29:21.524
+Two: recall goes up or stays the same, because T P goes up and F N goes down.
+
+00:29:21.524 --> 00:29:29.558
+Three: precision goes down or stays the same, because many more healthy people are called sick, so F P rises a lot.
+
+00:29:29.558 --> 00:29:33.820
+You can add that this is a move along the R O C or P R curve.
+
+00:29:33.820 --> 00:29:41.296
+The official answer says exactly this: three points for the direction of each metric and the justification.
+
+00:29:41.996 --> 00:29:44.920
+Now two older exam questions on curves.
+
+00:29:44.920 --> 00:29:50.992
+First, 2018 Moed A, question one: which statement about the R O C curve is false?
+
+00:29:50.992 --> 00:29:56.465
+A: a curve through the point zero one can be always correct on positives.
+
+00:29:56.465 --> 00:30:03.212
+B: if curve A is always above curve B, then A has a lower zero one loss for any threshold.
+
+00:30:03.212 --> 00:30:07.035
+C: the same, but for a larger area under the curve.
+
+00:30:07.035 --> 00:30:09.884
+D: the diagonal is a random coin flip.
+
+00:30:10.584 --> 00:30:11.333
+Check them.
+
+00:30:11.333 --> 00:30:17.121
+A is true: the point zero one means a true positive rate of one with no false alarms.
+
+00:30:17.121 --> 00:30:25.564
+D is true: a coin saying positive with probability p gives T P R and F P R both equal to p, so you slide along the diagonal.
+
+00:30:25.564 --> 00:30:29.309
+C is false: the area is an average over all thresholds.
+
+00:30:29.309 --> 00:30:38.365
+Curves can cross, and the zero one loss also depends on the class proportions, so a larger area says nothing about a given threshold.
+
+00:30:38.365 --> 00:30:44.016
+B is doubtful for similar reasons: the thresholds of two models are not comparable.
+
+00:30:44.716 --> 00:30:46.005
+So the answer is C.
+
+00:30:46.005 --> 00:30:50.957
+Important: this exam has no official solution; this is our own reasoning.
+
+00:30:50.957 --> 00:30:57.604
+Remember: curves and areas describe a model across all thresholds, not the error at one threshold.
+
+00:30:58.304 --> 00:31:01.622
+Now 2019 Moed A, question two, ROC arithmetic.
+
+00:31:01.622 --> 00:31:07.609
+An engine alarm has the ROC curve T P R equals one minus, one minus F P R, squared.
+
+00:31:07.609 --> 00:31:15.832
+It is tuned so that the alarm rings for a healthy engine with probability zero point two: F P R is zero point two.
+
+00:31:15.832 --> 00:31:22.035
+Of a thousand flights, three hundred had an engine problem and seven hundred had none.
+
+00:31:22.035 --> 00:31:24.920
+What is the expected number of mistakes?
+
+00:31:25.620 --> 00:31:29.370
+Step one: plug the false positive rate into the curve.
+
+00:31:29.370 --> 00:31:31.801
+One minus zero point eight squared.
+
+00:31:31.801 --> 00:31:38.676
+Zero point eight squared is zero point six four, so the true positive rate is zero point three six.
+
+00:31:39.376 --> 00:31:42.439
+Step two: the misses, which are false negatives.
+
+00:31:42.439 --> 00:31:48.373
+Of the three hundred flights with a problem, a share of zero point six four are not detected.
+
+00:31:48.373 --> 00:31:52.840
+Three hundred times zero point six four is one hundred and ninety two.
+
+00:31:53.540 --> 00:31:55.515
+Step three: the false alarms.
+
+00:31:55.515 --> 00:32:04.844
+Of the seven hundred fine flights, a share of zero point two ring the alarm: seven hundred times zero point two is one hundred and forty.
+
+00:32:05.544 --> 00:32:12.211
+Total mistakes: one hundred and ninety two plus one hundred and forty, three hundred and thirty two.
+
+00:32:12.211 --> 00:32:12.811
+Answer a.
+
+00:32:12.811 --> 00:32:20.877
+The method: from a point on the R O C curve, rebuild the confusion matrix using the class sizes, then count the mistakes.
+
+00:32:20.877 --> 00:32:24.744
+No official solution for this older exam; this is our own.
+
+00:32:25.444 --> 00:32:31.249
+The last older question: 2024 Moed B, question seven, on a precision recall curve.
+
+00:32:31.249 --> 00:32:37.973
+The classifier outputs a probability, and we predict positive if it is above a threshold alpha.
+
+00:32:37.973 --> 00:32:40.593
+One: how to always get precision one?
+
+00:32:40.593 --> 00:32:41.796
+Set alpha to one.
+
+00:32:41.796 --> 00:32:51.352
+Nobody is predicted positive, T P and F P are zero, and the exam defines precision as one in that case: the zero over zero case we met.
+
+00:32:51.352 --> 00:32:53.476
+Two: expected recall one half?
+
+00:32:53.476 --> 00:32:55.812
+Flip a fair coin for each sample.
+
+00:32:55.812 --> 00:33:00.484
+Three: do we change the link function between points of the curve?
+
+00:33:00.884 --> 00:33:02.903
+False, we change the threshold.
+
+00:33:02.903 --> 00:33:06.616
+Four: is the random forest better across the whole graph?
+
+00:33:06.616 --> 00:33:08.179
+False, the curves cross.
+
+00:33:08.179 --> 00:33:16.777
+Five: the hospital marks patients as healthy, healthy is the positive class, and accepts at most two sick out of ten marked healthy.
+
+00:33:16.777 --> 00:33:20.034
+That means precision of at least zero point eight.
+
+00:33:20.034 --> 00:33:27.003
+Choose the model with the largest recall at precision zero point eight: in the figure, logistic regression.
+
+00:33:27.003 --> 00:33:29.804
+Again our own solution, no official answer.
+
+00:33:30.504 --> 00:33:31.573
+Common mix-ups.
+
+00:33:31.573 --> 00:33:35.637
+One: positive is the class we hunt for, not the good one.
+
+00:33:35.637 --> 00:33:42.980
+Two: recall is about the actual positives, a row; precision is about the predicted positives, a column.
+
+00:33:42.980 --> 00:33:44.191
+People swap them.
+
+00:33:44.191 --> 00:33:59.162
+Three: the false positive rate is one minus specificity; ninety nine percent accuracy means nothing when ninety nine percent of the data is one class; precision is zero over zero when nobody is called positive.
+
+00:33:59.162 --> 00:34:04.936
+Four: a confusion matrix belongs to one threshold; a curve covers all thresholds.
+
+00:34:04.936 --> 00:34:16.200
+Five: on R O C, better is up and left and random is the diagonal; on P R, better is up and right and random is a horizontal line at the fraction of positives.
+
+00:34:16.600 --> 00:34:21.325
+Six: a larger area does not mean a lower error at a given threshold.
+
+00:34:21.325 --> 00:34:27.995
+Seven: R O C uses the true negatives, so with rare positives it can look good; P R ignores them.
+
+00:34:27.995 --> 00:34:35.152
+Eight: when the threshold falls, recall never falls, but precision generally falls and sometimes rises.
+
+00:34:35.852 --> 00:34:36.490
+Summary.
+
+00:34:36.490 --> 00:34:39.757
+A classifier is a score plus a threshold.
+
+00:34:39.757 --> 00:34:43.741
+The confusion matrix counts T P, F N, F P and T N.
+
+00:34:43.741 --> 00:34:55.854
+Recall is T P over T P plus F N, the false positive rate is one minus specificity, precision is T P over T P plus F P, and F one is their harmonic mean.
+
+00:34:55.854 --> 00:35:08.684
+For the six patients at threshold zero point five: accuracy five sixths, recall one, false positive rate one third, precision three quarters, F one six sevenths.
+
+00:35:09.084 --> 00:35:17.439
+Accuracy fails on imbalanced data: use sensitivity and specificity for balanced data, precision and recall for detection.
+
+00:35:17.439 --> 00:35:26.969
+A curve covers all thresholds; the six patient R O C area is eight ninths; a lower threshold raises recall and generally lowers precision.
+
+00:35:26.969 --> 00:35:36.636
+In the lecturer's exams: why accuracy fails, maximise recall for a fatal contagious disease, F one beats accuracy, and what a lower threshold does.
+
+00:35:37.336 --> 00:35:41.699
+Before the next video, close your notes and answer from memory.
+
+00:35:41.699 --> 00:35:48.900
+One: draw the confusion matrix and write the formulas for recall, precision and the false positive rate.
+
+00:35:48.900 --> 00:35:55.756
+A model says healthy to everybody and one percent are sick: compute its accuracy, recall and F one.
+
+00:35:55.756 --> 00:36:04.619
+Two: build the R O C staircase for the six patients, compute its area, and say where the perfect model sits on R O C and on P R.
+
+00:36:04.619 --> 00:36:08.289
+Three: fatal contagious disease, precision or recall?
+
+00:36:08.289 --> 00:36:13.344
+And does a larger area for model A mean a lower error at every threshold?
+
+00:36:13.344 --> 00:36:13.898
+Why not?
+
+00:36:13.898 --> 00:36:16.807
+Next: neural networks and backpropagation.
+
+00:36:16.807 --> 00:36:17.776
+See you there.
+

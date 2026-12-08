@@ -1,0 +1,1858 @@
+{
+ "id": "v09-dns",
+ "number": 9,
+ "lecture": 4,
+ "lecture_title": "IP",
+ "title": "DNS: turning names into addresses",
+ "subtitle": "How a name like www.cnn.com becomes an IP address, who answers, and why caching makes it fast",
+ "source": "Lecture 4, slides 27-44",
+ "recitation": "Recitation 6 (Layer 3) and Week 7 Recap",
+ "duration": 1636.7,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Names vs. addresses",
+   "start": 90.1
+  },
+  {
+   "title": "The DNS hierarchy",
+   "start": 290.2
+  },
+  {
+   "title": "How a lookup works",
+   "start": 425.88
+  },
+  {
+   "title": "Caching and root servers",
+   "start": 704.06
+  },
+  {
+   "title": "Records and registering",
+   "start": 901.75
+  },
+  {
+   "title": "Exam: DNS in Q1",
+   "start": 1178.15
+  },
+  {
+   "title": "Summary",
+   "start": 1519.05
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.9,
+   "Welcome back."
+  ],
+  [
+   0.9,
+   6.22,
+   "This is video nine, still in lecture four: DNS, turning names into addresses."
+  ],
+  [
+   6.22,
+   10.57,
+   "You type www dot cnn dot com into your browser and press Enter."
+  ],
+  [
+   10.57,
+   16.02,
+   "But routers, switches and the whole network layer only understand IP addresses."
+  ],
+  [
+   16.02,
+   23.2,
+   "So who turns the name into a number, and how can that possibly be fast when there are billions of names?"
+  ],
+  [
+   23.2,
+   25.34,
+   "That is the Domain Name System."
+  ],
+  [
+   26.34,
+   27.75,
+   "Here is where we are."
+  ],
+  [
+   27.75,
+   32.89,
+   "DNS is an application layer protocol, with a simple client and server design."
+  ],
+  [
+   32.89,
+   40.57,
+   "In the last video, DHCP gave your laptop its own address and the address of a DNS server, and ARP found the router."
+  ],
+  [
+   40.57,
+   44.71,
+   "In our running story, your laptop is about to open a web page."
+  ],
+  [
+   44.71,
+   48.79,
+   "It knows the name, but to send anything it needs the address."
+  ],
+  [
+   48.79,
+   51.93,
+   "This video explains how that translation works."
+  ],
+  [
+   52.63,
+   54.73,
+   "Quick recap of what you need."
+  ],
+  [
+   54.73,
+   61.69,
+   "An IP address is a thirty-two bit hierarchical number that tells routers where to send a packet."
+  ],
+  [
+   61.69,
+   67.64,
+   "DHCP already told us the address of our DNS server, so we can talk to it directly."
+  ],
+  [
+   67.64,
+   70.18,
+   "A client asks and a server answers."
+  ],
+  [
+   70.18,
+   76.05,
+   "DNS messages travel inside UDP, which is why the exam tables write UDP slash DNS."
+  ],
+  [
+   76.05,
+   81.71,
+   "The standard DNS port is fifty-three, though that number is not on the slides."
+  ],
+  [
+   81.71,
+   89.4,
+   "And hierarchy, like country, city, street, is the idea we saw in IP prefixes, and the one DNS is built on."
+  ],
+  [
+   90.1,
+   91.4,
+   "Names and addresses."
+  ],
+  [
+   91.4,
+   94.27,
+   "To call someone you need their phone number."
+  ],
+  [
+   94.27,
+   95.96,
+   "You can't just dial Alice."
+  ],
+  [
+   95.96,
+   98.89,
+   "To mail a letter you need the street address."
+  ],
+  [
+   98.89,
+   102.61,
+   "On the Internet, to reach Google you need its IP address."
+  ],
+  [
+   102.61,
+   105.67,
+   "The lecture asks: does anyone know Google's IP?"
+  ],
+  [
+   105.67,
+   108.08,
+   "Nobody does, and that is the problem."
+  ],
+  [
+   108.08,
+   115.44,
+   "People can't remember numbers, so we need human-readable names that map to IP addresses, like a giant phone book."
+  ],
+  [
+   116.14,
+   118.17,
+   "The lecture compares the two."
+  ],
+  [
+   118.17,
+   127.61,
+   "Names are for humans: easy to remember, variable length, any characters, and they tell you little or nothing about where the server is."
+  ],
+  [
+   127.61,
+   131.46,
+   "Examples are www dot cnn dot com and bbc dot co dot uk."
+  ],
+  [
+   131.46,
+   139.99,
+   "IP addresses are for routers: numeric, fixed length, binary, and hierarchical, so they are related to the host's location."
+  ],
+  [
+   139.99,
+   149.57,
+   "Examples are sixty-four dot two thirty-six dot sixteen dot twenty, and two twelve dot fifty-eight dot two twenty-four dot one thirty-one."
+  ],
+  [
+   150.27,
+   152.58,
+   "Why separate names from addresses?"
+  ],
+  [
+   152.58,
+   154.62,
+   "Four reasons from the lecture."
+  ],
+  [
+   154.62,
+   156.58,
+   "Names are easier to remember."
+  ],
+  [
+   156.58,
+   165.68,
+   "Addresses can change underneath: you can move the site to a new address, or renumber when you change provider, and users never notice."
+  ],
+  [
+   165.68,
+   170.91,
+   "A single name can map to many addresses, for example four replicas of a site."
+  ],
+  [
+   170.91,
+   178.24,
+   "That lets you balance load, cut latency by picking a nearby server, and tailor content to the person asking."
+  ],
+  [
+   178.24,
+   184.21,
+   "And many names can map to one address, like aliases www dot cnn dot com and cnn dot com."
+  ],
+  [
+   184.91,
+   186.9,
+   "Here is the aliasing picture."
+  ],
+  [
+   186.9,
+   189.23,
+   "One machine can have many aliases."
+  ],
+  [
+   189.23,
+   194.58,
+   "The names reddit, foursquare and huffington post all point to the same server."
+  ],
+  [
+   194.58,
+   197.46,
+   "This is aliasing: many names, one machine."
+  ],
+  [
+   198.16,
+   202.37,
+   "And the other direction: one domain can map to multiple machines."
+  ],
+  [
+   202.37,
+   206.0,
+   "www dot google dot com points to four different servers."
+  ],
+  [
+   206.0,
+   210.02,
+   "Different users get different answers, which spreads the load."
+  ],
+  [
+   210.02,
+   215.66,
+   "Remember these two directions: they correspond to two different DNS record types later."
+  ],
+  [
+   216.36,
+   218.07,
+   "Now the most important use."
+  ],
+  [
+   218.07,
+   224.9,
+   "A content delivery network, or CDN, is a set of servers spread around the world that hold copies of content."
+  ],
+  [
+   224.9,
+   230.35,
+   "Take two users asking for the same name: one on the west coast, one on the east coast."
+  ],
+  [
+   231.05,
+   235.46,
+   "DNS can give each of them a different address, the one of a nearby server."
+  ],
+  [
+   235.46,
+   240.41,
+   "The west coast user gets the west server, the east coast user gets the east server."
+  ],
+  [
+   241.11,
+   245.84,
+   "The lecture's note: responses may vary based on geography, the ISP, and more."
+  ],
+  [
+   245.84,
+   249.29,
+   "So the same name does not always return the same answer."
+  ],
+  [
+   249.29,
+   255.99,
+   "This is something you should remember when we reach caching: the answer for you may not be the answer for me."
+  ],
+  [
+   256.69,
+   257.94,
+   "Pause and think."
+  ],
+  [
+   257.94,
+   269.23,
+   "www dot google dot com maps to four different IP addresses, while www dot reddit dot com and www dot foursquare dot com both map to the same IP."
+  ],
+  [
+   269.23,
+   272.84,
+   "Which is aliasing and which is load balancing?"
+  ],
+  [
+   272.84,
+   275.82,
+   "Pause the video if you need more time."
+  ],
+  [
+   280.82,
+   281.87,
+   "The answer is B."
+  ],
+  [
+   281.87,
+   286.41,
+   "One name pointing to many machines is load balancing, or replication."
+  ],
+  [
+   286.41,
+   289.5,
+   "Many names pointing to one machine is aliasing."
+  ],
+  [
+   290.2,
+   292.42,
+   "Now the Domain Name System itself."
+  ],
+  [
+   292.42,
+   296.41,
+   "It was proposed in nineteen eighty-three by Paul Mockapetris."
+  ],
+  [
+   296.41,
+   303.85,
+   "At a high level, it is a distributed database: there is no single central server, but a hierarchy of name servers."
+  ],
+  [
+   303.85,
+   309.21,
+   "It has a simple client and server design, and it is an application layer protocol."
+  ],
+  [
+   309.21,
+   317.56,
+   "And the namespace is hierarchical, replacing the original flat list: dot com, then google dot com, then mail dot google dot com."
+  ],
+  [
+   317.56,
+   320.83,
+   "Virtually every application you use depends on it."
+  ],
+  [
+   321.53,
+   323.95,
+   "The analogy is an organization chart."
+  ],
+  [
+   323.95,
+   328.08,
+   "A big company isn't run by one person who knows every employee."
+  ],
+  [
+   328.08,
+   332.74,
+   "The CEO knows the department heads, and each head knows their own team."
+  ],
+  [
+   332.74,
+   334.25,
+   "DNS works the same way."
+  ],
+  [
+   334.25,
+   336.67,
+   "The root knows the top-level domains."
+  ],
+  [
+   336.67,
+   339.89,
+   "Each top-level domain knows the domains below it."
+  ],
+  [
+   339.89,
+   342.25,
+   "And each domain knows its own hosts."
+  ],
+  [
+   342.25,
+   347.69,
+   "Data is organized as a tree, and each zone is authoritative for its own local data."
+  ],
+  [
+   348.39,
+   350.74,
+   "Here is the tree from the lecture."
+  ],
+  [
+   350.74,
+   353.64,
+   "At the top is the root, which has no name."
+  ],
+  [
+   353.64,
+   356.68,
+   "Below it are the top-level domains, or TLDs."
+  ],
+  [
+   356.68,
+   361.25,
+   "Generic ones like com, edu, mil and org, and country ones like uk."
+  ],
+  [
+   361.25,
+   364.01,
+   "There is also a special one called arpa."
+  ],
+  [
+   364.71,
+   369.44,
+   "Below each TLD are domains: google under com, darpa under mil."
+  ],
+  [
+   369.44,
+   377.67,
+   "The slide's example: www dot darpa dot mil maps to one twenty-eight dot nine dot one seventy-six dot twenty."
+  ],
+  [
+   378.37,
+   382.37,
+   "Edu has a child bar, which has two children, west and east."
+  ],
+  [
+   382.37,
+   384.82,
+   "Under west is foo, under east is my."
+  ],
+  [
+   384.82,
+   390.18,
+   "The full name my dot east dot bar dot edu is read from the leaf up to the root."
+  ],
+  [
+   390.18,
+   393.64,
+   "The least significant label, the host, comes first."
+  ],
+  [
+   394.34,
+   397.37,
+   "Another example: usr dot cam dot ac dot uk."
+  ],
+  [
+   397.37,
+   402.72,
+   "Same rule: the most specific label is on the left, and the TLD on the right."
+  ],
+  [
+   402.72,
+   407.65,
+   "Compare with IP addresses, where the most general part is on the left."
+  ],
+  [
+   407.65,
+   409.7,
+   "Names go the other way round."
+  ],
+  [
+   410.4,
+   412.64,
+   "And arpa has a child called in-addr."
+  ],
+  [
+   412.64,
+   417.32,
+   "It is used for reverse lookups, which go from an IP address back to a name."
+  ],
+  [
+   417.32,
+   419.82,
+   "We'll meet it again with the PTR record."
+  ],
+  [
+   419.82,
+   425.18,
+   "Each node of this tree is served by a name server, so no machine holds the whole tree."
+  ],
+  [
+   425.88,
+   427.71,
+   "Now, how does a lookup work?"
+  ],
+  [
+   427.71,
+   430.13,
+   "The analogy is asking for directions."
+  ],
+  [
+   430.13,
+   432.42,
+   "You ask a stranger where a shop is."
+  ],
+  [
+   432.42,
+   436.15,
+   "They don't know, but they say: ask at the tourist office."
+  ],
+  [
+   436.15,
+   439.95,
+   "At the tourist office they say: it's next door, ask there."
+  ],
+  [
+   439.95,
+   441.78,
+   "You do the walking yourself."
+  ],
+  [
+   441.78,
+   449.17,
+   "This is an iterative query: each server either gives the answer, or says I don't know, but ask this other server."
+  ],
+  [
+   449.17,
+   451.66,
+   "Let's see it in the lecture's example."
+  ],
+  [
+   452.36,
+   458.79,
+   "The host cs dot huji dot ac dot il wants the IP address of gaia dot cs dot umass dot edu."
+  ],
+  [
+   458.79,
+   461.61,
+   "It doesn't talk to the whole hierarchy."
+  ],
+  [
+   461.61,
+   468.85,
+   "It asks its local DNS server, here with address one thirty-two dot sixty-five dot sixteen dot seven."
+  ],
+  [
+   468.85,
+   470.15,
+   "This is arrow one."
+  ],
+  [
+   470.15,
+   473.4,
+   "The local server is also called the resolver."
+  ],
+  [
+   474.1,
+   478.08,
+   "The local server has nothing cached, so it starts at the top."
+  ],
+  [
+   478.08,
+   480.17,
+   "Arrow two goes to a root server."
+  ],
+  [
+   480.17,
+   483.75,
+   "Every resolver knows the addresses of the root servers."
+  ],
+  [
+   484.45,
+   491.56,
+   "Arrow three: the root says I don't know this name, but ask the edu server, and tells the resolver where it is."
+  ],
+  [
+   491.56,
+   493.24,
+   "This is called a referral."
+  ],
+  [
+   493.94,
+   497.61,
+   "Arrow four: the resolver asks the edu server."
+  ],
+  [
+   498.31,
+   510.48,
+   "Arrow five: the edu server doesn't know the host either, but it knows who is responsible for umass dot edu: the authoritative server, dns dot cs dot umass dot edu."
+  ],
+  [
+   510.48,
+   511.75,
+   "Another referral."
+  ],
+  [
+   512.45,
+   516.5,
+   "Arrow six: the resolver asks the authoritative server."
+  ],
+  [
+   517.2,
+   523.08,
+   "Arrow seven: this server holds the real record for the host, so it answers with the IP address."
+  ],
+  [
+   523.08,
+   527.72,
+   "An authoritative server is the one that holds the official data for a zone."
+  ],
+  [
+   528.42,
+   532.16,
+   "Arrow eight: the local server returns the answer to the host."
+  ],
+  [
+   532.16,
+   537.56,
+   "Count them: eight messages, all before a single byte of the web page has been requested."
+  ],
+  [
+   537.56,
+   542.78,
+   "The lecture says this can add more than a second of latency before a download starts."
+  ],
+  [
+   542.78,
+   545.6,
+   "This is why caching matters, in a few minutes."
+  ],
+  [
+   546.3,
+   547.8,
+   "Two words you must know."
+  ],
+  [
+   547.8,
+   553.72,
+   "In a recursive query, you ask a server to do the whole job for you and return the final answer."
+  ],
+  [
+   553.72,
+   554.28,
+   "You wait."
+  ],
+  [
+   554.28,
+   556.84,
+   "The host does this with its local server."
+  ],
+  [
+   557.54,
+   566.02,
+   "In an iterative query, the server answers only with what it knows, usually a referral to the next server, and the asker continues by itself."
+  ],
+  [
+   566.02,
+   570.87,
+   "The local server does this with the root, the TLD and the authoritative servers."
+  ],
+  [
+   570.87,
+   578.75,
+   "Recitation six describes it as recursive queries from top to bottom, with authoritative servers responsible for a specific domain."
+  ],
+  [
+   579.45,
+   584.92,
+   "So in the lecture's picture, host to local server is recursive, arrows one and eight."
+  ],
+  [
+   584.92,
+   588.84,
+   "Local server to the others is iterative, arrows two to seven."
+  ],
+  [
+   588.84,
+   595.15,
+   "The local server is working on behalf of the host, and it is the one that also caches the results."
+  ],
+  [
+   595.85,
+   601.68,
+   "Here is the same walk-through with the actual records, for www dot google dot com."
+  ],
+  [
+   601.68,
+   604.6,
+   "Assume nothing is cached at the resolver."
+  ],
+  [
+   604.6,
+   606.52,
+   "Step one: ask the resolver."
+  ],
+  [
+   606.52,
+   617.34,
+   "Step two: it queries a root server and gets a delegation: com has name server a dot gtld dash servers dot net, together with that name server's address."
+  ],
+  [
+   617.34,
+   626.02,
+   "Step three: it asks the com servers, which say google dot com has name server ns one dot google dot com, with its address."
+  ],
+  [
+   626.02,
+   632.86,
+   "Step four: it asks the google dot com servers, and gets www dot google dot com with its address."
+  ],
+  [
+   633.56,
+   645.47,
+   "Look closely at the root's answer on this slide: the address printed for a dot gtld dash servers dot net is seventy-four dot two hundred and ninety-two dot one twenty-four dot fifty-nine."
+  ],
+  [
+   645.47,
+   647.45,
+   "That is not a valid IP address."
+  ],
+  [
+   647.45,
+   654.33,
+   "Each of the four numbers must be between zero and two fifty-five, and two hundred and ninety-two is too big."
+  ],
+  [
+   654.33,
+   657.71,
+   "The slide is illustrative only, so don't memorize it."
+  ],
+  [
+   657.71,
+   669.75,
+   "The pattern is what matters: each server answers with an NS record pointing down to the next server, plus the A record with its address, and only the last server returns the final A record."
+  ],
+  [
+   670.45,
+   671.6,
+   "Pause and think."
+  ],
+  [
+   671.6,
+   676.21,
+   "A resolver with an empty cache looks up www dot example dot com."
+  ],
+  [
+   676.21,
+   679.09,
+   "Which servers does it contact, in order?"
+  ],
+  [
+   679.09,
+   681.82,
+   "Pause the video if you need more time."
+  ],
+  [
+   686.82,
+   687.83,
+   "The answer is B."
+  ],
+  [
+   687.83,
+   697.87,
+   "It starts at a root server, which refers it to the dot com servers, which refer it to the authoritative server for example dot com, which returns the A record."
+  ],
+  [
+   697.87,
+   703.36,
+   "Each answer is a referral to the next level down, until the last one gives the address."
+  ],
+  [
+   704.06,
+   708.8,
+   "Eight messages for every lookup would be too slow, so DNS uses caching."
+  ],
+  [
+   708.8,
+   716.62,
+   "The analogy is your contact list: you look up a number once, write it down, and don't call directory enquiries again."
+  ],
+  [
+   716.62,
+   719.62,
+   "DNS servers cache the responses they receive."
+  ],
+  [
+   719.62,
+   725.64,
+   "Each response includes a time to live, or TTL, which says how long the answer may be kept."
+  ],
+  [
+   725.64,
+   729.04,
+   "When the TTL expires, the server deletes the entry."
+  ],
+  [
+   729.74,
+   731.37,
+   "The lecture's reasoning."
+  ],
+  [
+   731.37,
+   736.32,
+   "Top-level servers very rarely change, so caching their addresses is safe."
+  ],
+  [
+   736.32,
+   743.92,
+   "Popular sites like www dot cnn dot com are visited constantly, so the local server often already has the answer."
+  ],
+  [
+   743.92,
+   746.97,
+   "So most lookups skip most of the eight steps."
+  ],
+  [
+   746.97,
+   756.67,
+   "The price is that cached data can be stale: if a site changes its address, some resolvers will keep serving the old one until the TTL runs out."
+  ],
+  [
+   756.67,
+   759.38,
+   "Remember this, because the exam asks it."
+  ],
+  [
+   760.08,
+   762.01,
+   "A tiny example with numbers."
+  ],
+  [
+   762.01,
+   771.18,
+   "A resolver caches www dot example dot com with address one dot two dot three dot four and a TTL of one hundred seconds, at time zero."
+  ],
+  [
+   771.18,
+   777.79,
+   "At sixty seconds a client asks: the resolver answers from the cache, without contacting anybody."
+  ],
+  [
+   777.79,
+   784.34,
+   "At a hundred and fifty seconds, the TTL has expired, so it asks the authoritative server again."
+  ],
+  [
+   784.34,
+   791.92,
+   "And if the site changed its address at thirty seconds, the client at sixty seconds still received the old one."
+  ],
+  [
+   791.92,
+   795.92,
+   "A short TTL spreads changes faster but costs more queries."
+  ],
+  [
+   796.62,
+   798.7,
+   "Now the top of the tree, the root."
+  ],
+  [
+   798.7,
+   800.84,
+   "Every uncached lookup starts there."
+  ],
+  [
+   800.84,
+   806.42,
+   "The lecture shows the first root server, in Virginia in the United States, run by Verisign."
+  ],
+  [
+   806.42,
+   809.91,
+   "The question on the slide: how do we make the root scale?"
+  ],
+  [
+   809.91,
+   814.69,
+   "If every resolver in the world went to one machine in one city, it would melt."
+  ],
+  [
+   815.39,
+   829.86,
+   "The first answer is thirteen root server names, A to M, run by different organizations: Verisign, the University of Maryland, NASA, ICANN, and others, in the US, London, Stockholm and Tokyo."
+  ],
+  [
+   829.86,
+   833.6,
+   "But a root server is a name, with one IP address."
+  ],
+  [
+   833.6,
+   834.82,
+   "Does this scale?"
+  ],
+  [
+   834.82,
+   837.79,
+   "Thirteen machines for the whole planet?"
+  ],
+  [
+   837.79,
+   838.93,
+   "Not even close."
+  ],
+  [
+   839.63,
+   841.42,
+   "The real answer is anycast."
+  ],
+  [
+   841.42,
+   848.12,
+   "The same IP address is announced from many places at once, and the network sends you to a nearby one."
+  ],
+  [
+   848.12,
+   852.43,
+   "So each of the thirteen letters is really many physical machines."
+  ],
+  [
+   852.43,
+   862.91,
+   "Slide forty-one shows letter J at twenty-one locations, F with thirty-seven more, K with sixteen more, I with twenty-nine more, and C and M with several more."
+  ],
+  [
+   862.91,
+   867.09,
+   "So thirteen root addresses, but hundreds of machines worldwide."
+  ],
+  [
+   867.09,
+   874.65,
+   "Two terms to be careful with: replication means many copies, and anycast is how a client reaches the nearest copy."
+  ],
+  [
+   875.35,
+   877.26,
+   "To remember about root servers."
+  ],
+  [
+   877.26,
+   882.5,
+   "Thirteen root addresses, letters A to M, but hundreds of machines, thanks to anycast."
+  ],
+  [
+   882.5,
+   886.26,
+   "Every resolver knows them, so it can always start at the top."
+  ],
+  [
+   886.26,
+   889.28,
+   "The root only gives referrals to the TLD servers."
+  ],
+  [
+   889.28,
+   901.05,
+   "And in the next video you will see that large attacks on the root in two thousand two and two thousand fifteen went almost unnoticed, because the root information is cached almost everywhere."
+  ],
+  [
+   901.75,
+   904.19,
+   "Now what exactly does DNS store?"
+  ],
+  [
+   904.19,
+   907.24,
+   "Think of labels on boxes in a warehouse."
+  ],
+  [
+   907.24,
+   909.98,
+   "DNS stores resource records, or RRs."
+  ],
+  [
+   909.98,
+   914.1,
+   "Each is a four-part entry: name, value, type, and TTL."
+  ],
+  [
+   914.1,
+   916.84,
+   "The type says how to read the value."
+  ],
+  [
+   916.84,
+   919.58,
+   "Let's go through the types you need."
+  ],
+  [
+   920.28,
+   925.08,
+   "Type A: the name is a host name, the value is its IP address."
+  ],
+  [
+   925.08,
+   927.52,
+   "This is the most common record."
+  ],
+  [
+   927.52,
+   935.93,
+   "It is the answer you finally want: www dot kernel dot org maps to a single IP address, from Recitation six."
+  ],
+  [
+   936.63,
+   944.97,
+   "Type NS: the name is a domain, such as foo dot com, and the value is the host name of the authoritative name server for that domain."
+  ],
+  [
+   944.97,
+   949.71,
+   "This is what gets returned in referrals: it points to the next server down."
+  ],
+  [
+   950.41,
+   956.96,
+   "Type CNAME: the name is an alias, and the value is the canonical name, the real one."
+  ],
+  [
+   956.96,
+   962.72,
+   "For example, www dot cs dot mit dot edu is really eecsweb dot mit dot edu."
+  ],
+  [
+   962.72,
+   967.79,
+   "This is how aliasing, from the beginning of the video, is stored."
+  ],
+  [
+   968.49,
+   977.81,
+   "Type MX: the value is the name of the mail server for the domain, and it also includes a weight, or preference, so there can be a backup mail server."
+  ],
+  [
+   977.81,
+   981.06,
+   "This is where email for foobar dot com is delivered."
+  ],
+  [
+   981.76,
+   985.44,
+   "Type PTR: for reverse lookups, from an address to a name."
+  ],
+  [
+   985.44,
+   990.34,
+   "The name is the IP address written in reverse, followed by in-addr dot arpa."
+  ],
+  [
+   990.34,
+   1000.98,
+   "So seventy-eight dot fifty-six dot thirty-four dot twelve in-addr arpa is the pointer for the machine with IP twelve dot thirty-four dot fifty-six dot seventy-eight."
+  ],
+  [
+   1000.98,
+   1001.82,
+   "Why reversed?"
+  ],
+  [
+   1001.82,
+   1007.95,
+   "Because names are most general on the right, and the first number of an IP is the most general."
+  ],
+  [
+   1008.65,
+   1012.98,
+   "To fix it in memory, here are the questions each one answers."
+  ],
+  [
+   1012.98,
+   1015.11,
+   "Which IP belongs to this name?"
+  ],
+  [
+   1015.11,
+   1015.75,
+   "That's A."
+  ],
+  [
+   1015.75,
+   1018.23,
+   "Who is responsible for this domain?"
+  ],
+  [
+   1018.23,
+   1018.45,
+   "NS."
+  ],
+  [
+   1018.45,
+   1021.36,
+   "Is this just another name for a real one?"
+  ],
+  [
+   1021.36,
+   1021.78,
+   "CNAME."
+  ],
+  [
+   1021.78,
+   1023.34,
+   "Where do I send email?"
+  ],
+  [
+   1023.34,
+   1023.56,
+   "MX."
+  ],
+  [
+   1023.56,
+   1025.97,
+   "And which name belongs to this IP?"
+  ],
+  [
+   1025.97,
+   1026.26,
+   "PTR."
+  ],
+  [
+   1026.26,
+   1034.14,
+   "Recitation six treats A and NS as the two main types, and those are the two used in the referrals you just saw."
+  ],
+  [
+   1034.84,
+   1037.91,
+   "Now a story: how does a new name get into DNS?"
+  ],
+  [
+   1037.91,
+   1040.64,
+   "You just created a startup called FooBar."
+  ],
+  [
+   1040.64,
+   1043.91,
+   "First, get a block of IP addresses from your ISP."
+  ],
+  [
+   1043.91,
+   1050.59,
+   "The lecture's example is two twelve dot forty-four dot nine dot one twenty-eight, slash twenty-four."
+  ],
+  [
+   1050.59,
+   1058.93,
+   "A technical note: a slash twenty-four block would normally start at dot zero, so the printed address is just an illustration."
+  ],
+  [
+   1058.93,
+   1062.27,
+   "Next you register foobar dot com with a registrar."
+  ],
+  [
+   1062.97,
+   1070.79,
+   "You give the registrar the name and the IP address of your authoritative name server, called dns one dot foobar dot com."
+  ],
+  [
+   1071.49,
+   1076.11,
+   "The registrar inserts two records into the dot com TLD server."
+  ],
+  [
+   1076.11,
+   1083.63,
+   "First, foobar dot com, dns one dot foobar dot com, type NS: the domain and who is responsible for it."
+  ],
+  [
+   1083.63,
+   1093.09,
+   "Second, dns one dot foobar dot com, two twelve dot forty-four dot nine dot one twenty-nine, type A: the address of that server."
+  ],
+  [
+   1093.79,
+   1104.98,
+   "Then, on your own authoritative server, you put the real records: an A record for www dot foobar dot com, and an MX record for foobar dot com."
+  ],
+  [
+   1104.98,
+   1111.84,
+   "From now on, a lookup for www dot foobar dot com goes root, then com, then your server."
+  ],
+  [
+   1112.54,
+   1116.17,
+   "Why does the TLD need two records, not just the NS record?"
+  ],
+  [
+   1116.17,
+   1119.98,
+   "Because of a circular problem that Recitation six calls glue."
+  ],
+  [
+   1119.98,
+   1124.3,
+   "Name servers are identified by name, like dns one dot foobar dot com."
+  ],
+  [
+   1124.3,
+   1131.3,
+   "But to look up that name, you need to ask the foobar dot com server, which is the server you are trying to find."
+  ],
+  [
+   1131.3,
+   1131.86,
+   "A circle."
+  ],
+  [
+   1131.86,
+   1137.74,
+   "So the parent adds a glue record: the address of the name server, right next to the NS record."
+  ],
+  [
+   1137.74,
+   1141.56,
+   "In the lecture, that is the second record we just registered."
+  ],
+  [
+   1142.26,
+   1143.36,
+   "Pause and think."
+  ],
+  [
+   1143.36,
+   1149.38,
+   "The dot com server returns the NS record: foobar dot com NS dns one dot foobar dot com."
+  ],
+  [
+   1149.38,
+   1154.15,
+   "Why must it also include the A record for dns one dot foobar dot com?"
+  ],
+  [
+   1154.15,
+   1156.78,
+   "Pause the video if you need more time."
+  ],
+  [
+   1161.78,
+   1162.83,
+   "The answer is B."
+  ],
+  [
+   1162.83,
+   1174.29,
+   "Without the address, the resolver would have to look up dns one dot foobar dot com, which requires asking foobar dot com's server, which is exactly the one it is looking for."
+  ],
+  [
+   1174.29,
+   1177.45,
+   "The extra A record, the glue, breaks the circle."
+  ],
+  [
+   1178.15,
+   1179.06,
+   "Now the exam."
+  ],
+  [
+   1179.06,
+   1184.8,
+   "DNS appears in every exam, inside the Question 1 message table you met last video."
+  ],
+  [
+   1184.8,
+   1189.43,
+   "DNS adds two rows: the query and the response, both UDP slash DNS."
+  ],
+  [
+   1189.43,
+   1196.44,
+   "The query goes from the host's IP to the DNS server's IP, and the response comes back the other way."
+  ],
+  [
+   1196.44,
+   1204.49,
+   "The MAC columns depend on where the DNS server is: on the host's LAN, the destination MAC is the DNS server itself."
+  ],
+  [
+   1204.49,
+   1206.32,
+   "Behind R0, it is R0's MAC."
+  ],
+  [
+   1206.32,
+   1210.94,
+   "Important for the exam: this is the single most repeated DNS item."
+  ],
+  [
+   1210.94,
+   1219.98,
+   "And the resolver's own lookups to the root and the TLD happen far away from the host's LAN, so follow the LAN the question names."
+  ],
+  [
+   1220.68,
+   1226.29,
+   "Case one: the DNS server is behind R0, as in 2023 Moed A and 2025 Moed B."
+  ],
+  [
+   1226.29,
+   1231.06,
+   "After the four DHCP rows, the host runs ARP for R0's MAC only."
+  ],
+  [
+   1231.06,
+   1240.36,
+   "Then the DNS query goes out with source MAC the host and destination MAC R0, and the response arrives with source MAC R0."
+  ],
+  [
+   1240.36,
+   1245.81,
+   "Finally the real message to the website, again with destination MAC R0."
+  ],
+  [
+   1245.81,
+   1250.27,
+   "Never send an ARP request for the DNS server in this case."
+  ],
+  [
+   1250.97,
+   1257.63,
+   "Case two: the DNS server is on the host's own side of R0, as in 2023 Moed B and 2025 Moed A."
+  ],
+  [
+   1257.63,
+   1268.64,
+   "In 2025 Moed A it is on the very same LAN; in 2023 Moed B it is on another LAN joined to the host's by switches, so there is still no router in between."
+  ],
+  [
+   1268.64,
+   1272.48,
+   "Now the host must first ARP for the DNS server's MAC."
+  ],
+  [
+   1272.48,
+   1277.62,
+   "The query and response go directly between the host and the DNS server."
+  ],
+  [
+   1277.62,
+   1281.89,
+   "Only afterwards, for the website, does the host ARP for R0."
+  ],
+  [
+   1281.89,
+   1285.58,
+   "The same two DNS rows, but different MAC addresses."
+  ],
+  [
+   1285.58,
+   1289.49,
+   "Always check the figure for where the DNS server sits."
+  ],
+  [
+   1290.19,
+   1292.88,
+   "The exams also ask short explanations."
+  ],
+  [
+   1292.88,
+   1299.9,
+   "In 2019 Moed B, Question four, part one, you must explain briefly how DNS works and what it is for."
+  ],
+  [
+   1299.9,
+   1314.99,
+   "A good answer is two or three sentences: DNS maps names to IP addresses; the resolver queries the root, then the TLD, then the authoritative server, following referrals, and caches the answers with a time to live."
+  ],
+  [
+   1314.99,
+   1321.44,
+   "Exam instructions say a good answer is short and exact, and extra information loses points."
+  ],
+  [
+   1322.14,
+   1325.75,
+   "Now the caching timeline, from the Week Seven recap."
+  ],
+  [
+   1325.75,
+   1334.37,
+   "Important for the exam: the Week Seven recap uses exactly this style, and the related caching idea was asked in 2025 Moed B."
+  ],
+  [
+   1334.37,
+   1339.79,
+   "A recursive resolver caches three records at time zero, each with its own TTL."
+  ],
+  [
+   1339.79,
+   1344.44,
+   "The website's A record has a TTL of one hundred and twenty seconds."
+  ],
+  [
+   1344.44,
+   1347.92,
+   "The NS record for example dot edu has six hundred."
+  ],
+  [
+   1347.92,
+   1351.88,
+   "The NS record for dot edu has three thousand six hundred."
+  ],
+  [
+   1351.88,
+   1355.84,
+   "At seventy-five seconds, the website changes its address."
+  ],
+  [
+   1356.54,
+   1360.62,
+   "Question one: what answer does a client get at ninety seconds?"
+  ],
+  [
+   1360.62,
+   1364.9,
+   "The A record's TTL has not expired, so the resolver still has it."
+  ],
+  [
+   1364.9,
+   1369.84,
+   "It returns the old address, two oh three dot zero dot one thirteen dot ten."
+  ],
+  [
+   1369.84,
+   1374.85,
+   "The client may be sent to the wrong place, even though the site has changed."
+  ],
+  [
+   1374.85,
+   1376.7,
+   "That's the price of caching."
+  ],
+  [
+   1377.4,
+   1382.81,
+   "Question two: at a hundred and fifty seconds, which server must the resolver ask?"
+  ],
+  [
+   1382.81,
+   1385.14,
+   "The A record expired at one twenty."
+  ],
+  [
+   1385.14,
+   1396.23,
+   "But the NS record for example dot edu is valid until six hundred, so the resolver already knows the authoritative server and asks ns one dot example dot edu directly."
+  ],
+  [
+   1396.23,
+   1401.04,
+   "It skips the root and the TLD, because those referrals are still cached."
+  ],
+  [
+   1401.74,
+   1407.2,
+   "Question three: at six hundred and fifty seconds, which earlier referral has expired?"
+  ],
+  [
+   1407.2,
+   1411.07,
+   "The authoritative NS referral, which expired at six hundred."
+  ],
+  [
+   1411.07,
+   1418.79,
+   "The resolver may need to ask the dot edu server again, whose own record is still valid until three thousand six hundred."
+  ],
+  [
+   1418.79,
+   1424.32,
+   "The simplifying assumption: new queries only refresh the entries they actually obtain."
+  ],
+  [
+   1424.32,
+   1430.56,
+   "Rule: each record expires on its own clock, and a lookup starts from the deepest cached referral."
+  ],
+  [
+   1431.26,
+   1437.44,
+   "Here is the same idea in a short exam question, 2025 Moed B, Question four, part one."
+  ],
+  [
+   1437.44,
+   1444.72,
+   "The university moves its moodle server to a new IP address and updates the authoritative DNS server."
+  ],
+  [
+   1444.72,
+   1449.38,
+   "After the change, some students can't connect, while others can."
+  ],
+  [
+   1449.38,
+   1449.67,
+   "Why?"
+  ],
+  [
+   1450.37,
+   1454.97,
+   "Students at home use their ISP's resolver, which cached the old record."
+  ],
+  [
+   1454.97,
+   1461.01,
+   "Until its TTL expires, it keeps handing out the old address, so those students can't connect."
+  ],
+  [
+   1461.01,
+   1466.33,
+   "Students on campus use a resolver that has refreshed, so they get the new address."
+  ],
+  [
+   1467.03,
+   1472.46,
+   "The answer is caching: some resolvers hold the old record until its TTL runs out."
+  ],
+  [
+   1472.46,
+   1474.14,
+   "That is the whole answer."
+  ],
+  [
+   1474.14,
+   1479.7,
+   "A good model answer is two sentences, and a good tip is to name the TTL explicitly."
+  ],
+  [
+   1480.4,
+   1481.53,
+   "Pause and think."
+  ],
+  [
+   1481.53,
+   1490.98,
+   "A resolver cached www dot site dot com with address five dot five dot five dot five at time zero, with a TTL of three hundred seconds."
+  ],
+  [
+   1490.98,
+   1495.71,
+   "The site moves to six dot six dot six dot six at a hundred seconds."
+  ],
+  [
+   1495.71,
+   1499.73,
+   "What does a client asking at two hundred seconds receive?"
+  ],
+  [
+   1499.73,
+   1502.41,
+   "Pause the video if you need more time."
+  ],
+  [
+   1507.41,
+   1508.52,
+   "The answer is B."
+  ],
+  [
+   1508.52,
+   1514.96,
+   "The TTL runs until three hundred seconds, so the resolver still answers with the old address."
+  ],
+  [
+   1514.96,
+   1518.35,
+   "The client gets stale data until the TTL expires."
+  ],
+  [
+   1519.05,
+   1520.08,
+   "Common mix-ups."
+  ],
+  [
+   1520.08,
+   1524.94,
+   "DNS maps names to IP addresses; ARP maps IP addresses to MAC addresses."
+  ],
+  [
+   1524.94,
+   1530.96,
+   "Aliasing, many names for one machine, is not load balancing, one name for many machines."
+  ],
+  [
+   1530.96,
+   1537.87,
+   "In an iterative query, the server returns a referral; in a recursive one it returns the final answer."
+  ],
+  [
+   1537.87,
+   1543.96,
+   "Thirteen root servers means thirteen addresses, but hundreds of machines through anycast."
+  ],
+  [
+   1543.96,
+   1548.07,
+   "The TTL says how long an answer may be cached, nothing more."
+  ],
+  [
+   1548.07,
+   1554.5,
+   "And an NS record gives a server's name, not its address, which is why glue records are needed."
+  ],
+  [
+   1555.2,
+   1556.32,
+   "Let's summarize."
+  ],
+  [
+   1556.32,
+   1564.18,
+   "Names are for humans and addresses are for routers, and separating them allows aliases, load balancing and CDNs."
+  ],
+  [
+   1564.18,
+   1572.26,
+   "DNS is a distributed hierarchical database: root, TLD and authoritative servers, with names read from leaf to root."
+  ],
+  [
+   1572.26,
+   1578.85,
+   "A lookup goes from the host to the local resolver, which follows referrals down the hierarchy."
+  ],
+  [
+   1578.85,
+   1583.42,
+   "Caching with TTL makes it fast, and anycast makes the root scale."
+  ],
+  [
+   1583.42,
+   1589.87,
+   "The record types are A, NS, CNAME, MX and PTR, and glue records break circular dependencies."
+  ],
+  [
+   1589.87,
+   1595.21,
+   "For the exam: the DNS rows in the Question one table, and caching timelines."
+  ],
+  [
+   1595.91,
+   1598.75,
+   "Before video ten, answer these from memory."
+  ],
+  [
+   1598.75,
+   1607.54,
+   "One: a resolver with an empty cache looks up www dot example dot com: which servers does it ask, in order, and what does each return?"
+  ],
+  [
+   1607.54,
+   1613.56,
+   "Two: which records does the registrar insert when you register foobar dot com, and why two?"
+  ],
+  [
+   1613.56,
+   1621.62,
+   "Three: a cached record has a TTL of a hundred and twenty seconds and the site changes its address at seventy-five seconds."
+  ],
+  [
+   1621.62,
+   1624.33,
+   "Who gets the old address, and until when?"
+  ],
+  [
+   1624.33,
+   1627.31,
+   "Then try the questions on the course website."
+  ],
+  [
+   1627.31,
+   1636.04,
+   "In the next video, we'll see how attackers abuse everything we just learned: DNS spoofing, cache poisoning, and the Kaminsky attack."
+  ]
+ ],
+ "file": "videos/v09-dns.mp4",
+ "captions": "videos/v09-dns.vtt",
+ "questions": [
+  {
+   "q": "A name that maps to four different servers, so that users are spread among them, is an example of:",
+   "options": [
+    "Aliasing",
+    "Load balancing / replication",
+    "Reverse lookup",
+    "Glue"
+   ],
+   "answer": 1,
+   "explain": "One name to many machines = load balancing. Many names to one machine = aliasing (CNAME)."
+  },
+  {
+   "q": "Which of these is a hierarchical domain name read from the most specific label to the most general?",
+   "options": [
+    "edu.bar.east.my",
+    "my.east.bar.edu",
+    "bar.my.edu.east",
+    "my/east/bar/edu"
+   ],
+   "answer": 1,
+   "explain": "Names read from leaf to root: my.east.bar.edu. The TLD (edu) is the most general and sits on the right."
+  },
+  {
+   "q": "A host asks its local DNS server for gaia.cs.umass.edu and the local server contacts a root server, then the edu server, then the authoritative server. Which statement is correct?",
+   "options": [
+    "Host to local server is iterative; local server to others is recursive",
+    "Host to local server is recursive; local server to others is iterative",
+    "Everything is recursive",
+    "Everything is iterative"
+   ],
+   "answer": 1,
+   "explain": "In the lecture's picture the host's query is recursive (arrows 1, 8) and the local server queries iteratively (arrows 2-7)."
+  },
+  {
+   "q": "What does a root server return when asked for www.google.com?",
+   "options": [
+    "The IP address of www.google.com",
+    "A referral: the .com name servers (NS plus A/glue)",
+    "An error",
+    "The MAC address of Google"
+   ],
+   "answer": 1,
+   "explain": "Root and TLD servers answer with referrals (NS records with their addresses); only the authoritative server returns the final A record."
+  },
+  {
+   "q": "The 13 'root servers' of DNS are actually:",
+   "options": [
+    "13 physical machines",
+    "13 addresses, each served by many machines via anycast",
+    "13 organizations with one server each",
+    "A single machine with 13 names"
+   ],
+   "answer": 1,
+   "explain": "Thirteen letters A-M, but hundreds of machines, since the same IP address is announced from many places (anycast)."
+  },
+  {
+   "q": "Which record type gives the host name of the authoritative name server for a domain?",
+   "options": [
+    "A",
+    "NS",
+    "MX",
+    "PTR"
+   ],
+   "answer": 1,
+   "explain": "NS: the name is a domain, the value is the host name of its authoritative server. A gives an address, MX a mail server, PTR a reverse mapping."
+  },
+  {
+   "q": "Why does the .com TLD server return an A record (glue) together with the NS record for dns1.foobar.com?",
+   "options": [
+    "To lower the TTL",
+    "To avoid the circular problem of finding the server's address using that same server",
+    "Because MX records need it",
+    "To enable reverse lookups"
+   ],
+   "answer": 1,
+   "explain": "NS records give a NAME. To find the name's address you would need that very server. The glue A record breaks the circle. (Recitation 6.)"
+  },
+  {
+   "q": "Slide 43 shows the address 74.292.124.59 for a.gtld-servers.net. What is wrong with it?",
+   "options": [
+    "Nothing",
+    "292 is not a valid octet (must be 0-255): the slide is only illustrative",
+    "It is an IPv6 address",
+    "It should have 5 numbers"
+   ],
+   "answer": 1,
+   "explain": "Each number of an IPv4 address is 8 bits, so at most 255. The slide's value is just an illustration."
+  },
+  {
+   "q": "A resolver cached portal.example.edu A 203.0.113.10 with TTL 120 s at t = 0. The site changes its IP at t = 75 s. What does the resolver return to a client at t = 90 s?",
+   "options": [
+    "The new IP",
+    "The old IP 203.0.113.10",
+    "An error",
+    "It asks the root server"
+   ],
+   "answer": 1,
+   "explain": "The record is still valid until t = 120 s, so the old address is returned (stale). (Like the Week 7 Recap and 2025 Moed B.)",
+   "exam": true
+  },
+  {
+   "q": "Host H boots and sends to a hostname. The DNS server is on H's own LAN. What is the destination MAC of the DNS query frame?",
+   "options": [
+    "R0's MAC",
+    "The DNS server's MAC",
+    "Broadcast",
+    "The website's MAC"
+   ],
+   "answer": 1,
+   "explain": "A target on the same LAN is reached directly after an ARP for its MAC. If the DNS server were behind R0, the answer would be R0's MAC. (Like 2025 Moed A and 2023 Moed B, Q1. In 2023 Moed A the DNS server is behind R0, so the answer there is R0's MAC.)",
+   "exam": true
+  },
+  {
+   "q": "After a university changes the IP of its server and updates its authoritative DNS server, some students cannot reach the new server and others can. Explain briefly why. (Like 2025 Moed B, Q4.1.)",
+   "open": true,
+   "explain": "DNS caching. Recursive resolvers (for example the students' ISPs) cache the old A record until its TTL expires, so students behind those resolvers still get the old IP. Students whose resolver has refreshed (record expired) get the new address."
+  },
+  {
+   "q": "Describe all the servers a resolver with an empty cache contacts to resolve www.example.com, and what each returns. Then say which of these answers can be cached and for how long.",
+   "open": true,
+   "explain": "Root server: referral to the .com servers (NS plus glue A). .com server: referral to the authoritative server of example.com (NS plus A). Authoritative server: the A record of www.example.com. The resolver returns the address to the client. Every answer can be cached for the TTL it carries, so later lookups can skip the root or TLD steps."
+  }
+ ],
+ "cheatsheet": [
+  "Names (human, variable, no location) vs addresses (routers, fixed, hierarchical). Separating them allows aliases, load balancing, CDNs.",
+  "DNS = distributed hierarchical database: root, TLD (com, edu, uk ...), authoritative servers; names read from leaf to root (my.east.bar.edu).",
+  "Lookup: host asks local resolver (recursive); resolver asks root, TLD, authoritative in turn (iterative referrals), then answers the host.",
+  "Caching: every answer has a TTL; the resolver keeps it until then. Stale answers possible until the TTL expires.",
+  "Root: 13 addresses (A-M), hundreds of machines through anycast (same IP announced from many places).",
+  "Records are (name, value, type, ttl): A (name to IP), NS (domain to authoritative server name), CNAME (alias to canonical name), MX (mail server + preference), PTR (reverse, in-addr.arpa).",
+  "Registering foobar.com: registrar adds (foobar.com, dns1.foobar.com, NS) and (dns1.foobar.com, IP, A: glue) to the .com server; you add A and MX on your own server.",
+  "Glue: the parent returns the NS server's address too, to avoid a circular lookup.",
+  "Slide 43 error: 74.292.124.59 is not a valid IP (292 > 255).",
+  "Q1 table: DNS query src IP host, dst IP DNS server; dst MAC = DNS server if on the same LAN, else R0 (response: src MAC = R0)."
+ ],
+ "exam_focus": [
+  "DNS rows in the Question 1 message table (every exam): query and response, with the MAC columns depending on whether the DNS server is on the host's LAN or behind R0.",
+  "Caching and TTL: stale answers, expiry times of each record, and which server the resolver asks next (Week 7 Recap timeline; the 2025 Moed B Q4.1 moved-server question).",
+  "Iterative resolution: root, TLD, authoritative referrals; recursive versus iterative; records A and NS, and glue.",
+  "A short exam-style explanation of what DNS is and how it works (2019 Moed B)."
+ ],
+ "exam_practice": [
+  "Q1 'host boots and sends to a hostname' message table, DNS rows: 2023 Moed A Q1.5 (exam/67594_2023_1_1_1.pdf; official solution exam/exam - solved/Exam_2023A_-_solution.pdf, DNS behind R0), 2025 Moed A Q1.4 (exam/67594_2025_1_1_1.pdf; solution exam/exam - solved/moed-a-sol.pdf, DNS on the host's LAN), 2025 Moed B Q1.4 (exam/67594_2025_1_2_1.pdf; solution exam/exam - solved/moed-b-sol.pdf, DNS behind R0).",
+  "2025 Moed B, Question 4 part 1: server IP moved, why do some students fail to connect? (exam/67594_2025_1_2_1.pdf; official solution exam/exam - solved/moed-b-sol.pdf).",
+  "2019 Moed B, Question 4 part 1: explain briefly how ARP, DNS, DHCP and Link State work, 1 point each; DNS is part (b) (exam/67594_2019_1_2_1.pdf).",
+  "Week 7 Recap (Recitations/Week 7 Recap.pdf), DNS cache timeline slides (t = 90 s, 150 s, 650 s) and the iterative resolution example.",
+  "Recitation 6 (Recitations/Recitation 6.pdf), DNS slides 59-73 (A and NS records, TTL, glue, full example) and Problem 1 (slides 74-75)."
+ ]
+}

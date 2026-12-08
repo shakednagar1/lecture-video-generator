@@ -1,0 +1,1487 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.825
+Welcome back.
+
+00:00:00.825 --> 00:00:05.839
+This is lecture three, LANs, and this is video six: switches and self-learning.
+
+00:00:05.839 --> 00:00:07.553
+Here is a question for you.
+
+00:00:07.553 --> 00:00:11.806
+A switch is a box with lots of sockets, and you never configure it.
+
+00:00:11.806 --> 00:00:15.360
+So how does it know which cable leads to which computer?
+
+00:00:16.360 --> 00:00:17.129
+Where are we?
+
+00:00:17.129 --> 00:00:23.219
+We are at the link layer, layer two, where machines in the same local network talk using MAC addresses.
+
+00:00:23.219 --> 00:00:28.362
+In the last video, you saw how machines share one wire without talking over each other.
+
+00:00:28.362 --> 00:00:35.457
+In this video, we connect many such networks using a switch, and we see how a switch learns by itself where everyone is.
+
+00:00:35.457 --> 00:00:42.257
+In the next video, we'll see what goes wrong when switches are connected in a loop, and the protocol that fixes it.
+
+00:00:42.257 --> 00:00:47.992
+And in our running story, the web request from your laptop passes through exactly these switches.
+
+00:00:48.692 --> 00:00:51.377
+Before we start, let's recap four ideas.
+
+00:00:51.377 --> 00:00:55.941
+First, a MAC address identifies a network card on the local network.
+
+00:00:55.941 --> 00:00:57.216
+Every card has one.
+
+00:00:57.216 --> 00:01:00.773
+In the exams, you won't see long hexadecimal numbers.
+
+00:01:00.773 --> 00:01:06.210
+You'll see names, and the question says the MAC address of H one is simply H one.
+
+00:01:06.210 --> 00:01:09.297
+Second, a frame is a packet at the link layer.
+
+00:01:09.297 --> 00:01:13.458
+It carries a source MAC address and a destination MAC address.
+
+00:01:13.458 --> 00:01:17.552
+Third, a broadcast frame is addressed to everyone in the LAN.
+
+00:01:17.552 --> 00:01:20.103
+And Ethernet is the common technology.
+
+00:01:20.103 --> 00:01:27.620
+An Ethernet LAN can be a shared wire, which the exams draw as a thick bar and call a bus, or it can be switched.
+
+00:01:28.320 --> 00:01:29.107
+Second recap.
+
+00:01:29.107 --> 00:01:32.316
+Two words that sound alike but mean different things.
+
+00:01:32.316 --> 00:01:39.036
+A collision domain is the set of machines whose transmissions can interfere with each other on the shared wire.
+
+00:01:39.036 --> 00:01:44.182
+A broadcast domain is the set of machines that receive each other's broadcast frames.
+
+00:01:44.182 --> 00:01:47.210
+With a hub, the whole hub is one collision domain.
+
+00:01:47.210 --> 00:01:50.782
+With a switch, every link becomes its own collision domain.
+
+00:01:50.782 --> 00:01:59.621
+In the lecture's drawings, each thick bar, each LAN segment, is called a broadcast domain, and the switches interconnect them into one bigger LAN.
+
+00:01:59.621 --> 00:02:03.980
+But a broadcast frame is still flooded by the switches to every segment.
+
+00:02:03.980 --> 00:02:05.373
+Only a router stops it.
+
+00:02:05.373 --> 00:02:08.400
+Remember this, because it will matter in the exam.
+
+00:02:09.100 --> 00:02:09.872
+Third recap.
+
+00:02:09.872 --> 00:02:13.412
+Network boxes are classified by the layer they work at.
+
+00:02:13.412 --> 00:02:15.021
+A hub works at layer one.
+
+00:02:15.021 --> 00:02:17.402
+It does not look at addresses at all.
+
+00:02:17.402 --> 00:02:25.576
+Whatever bits come in on one port are repeated on all the other ports, so everyone shares one wire and collisions are possible.
+
+00:02:25.576 --> 00:02:27.378
+A switch works at layer two.
+
+00:02:27.378 --> 00:02:34.521
+It reads the MAC addresses in frames, and it keeps some state, a table, so it can send frames in a smarter way.
+
+00:02:34.521 --> 00:02:36.452
+A router works at layer three.
+
+00:02:36.452 --> 00:02:40.571
+It reads IP addresses and moves data between different networks.
+
+00:02:40.571 --> 00:02:41.794
+That's video eight.
+
+00:02:41.794 --> 00:02:43.660
+Today the star is the switch.
+
+00:02:44.360 --> 00:02:46.086
+Here is an everyday picture.
+
+00:02:46.086 --> 00:02:49.476
+A hub is a room where everybody shares one loudspeaker.
+
+00:02:49.476 --> 00:02:54.838
+Whatever one person says, everybody hears, and if two people speak at once, it's chaos.
+
+00:02:54.838 --> 00:02:59.215
+A switch is like a clerk at a desk with a list: Dana sits at door four.
+
+00:02:59.215 --> 00:03:01.803
+A message for Dana goes to door four only.
+
+00:03:01.803 --> 00:03:06.919
+So two different pairs of people can talk at the same time, in different corridors.
+
+00:03:06.919 --> 00:03:14.008
+And the really clever part: the clerk writes his own list, using the return address on every envelope that arrives.
+
+00:03:14.008 --> 00:03:17.336
+That's self-learning, and we'll get there in a minute.
+
+00:03:18.036 --> 00:03:20.195
+Here is the lecture's definition.
+
+00:03:20.195 --> 00:03:22.288
+A switch is a link-layer device.
+
+00:03:22.288 --> 00:03:24.839
+It stores and forwards Ethernet frames.
+
+00:03:24.839 --> 00:03:32.557
+It reads the destination MAC address of each incoming frame and selectively forwards it to one or more outgoing links.
+
+00:03:32.557 --> 00:03:41.387
+When it forwards a frame onto a segment that is a shared wire, it uses CSMA/CD, the access method from the last video, to get its turn.
+
+00:03:41.387 --> 00:03:42.695
+Two more properties.
+
+00:03:42.695 --> 00:03:47.078
+A switch is transparent: the hosts are unaware that switches exist.
+
+00:03:47.078 --> 00:03:52.245
+A host just puts the destination MAC address in a frame, and the frame arrives.
+
+00:03:52.245 --> 00:03:55.385
+And a switch is plug-and-play and self-learning.
+
+00:03:55.385 --> 00:03:59.244
+You plug in the cables and it works, with no configuration.
+
+00:03:59.944 --> 00:04:04.990
+One note on the slide's first line, which says a switch breaks broadcast domains.
+
+00:04:04.990 --> 00:04:08.354
+That wording is loose, so here is the precise version.
+
+00:04:08.354 --> 00:04:12.217
+A switch separates collision domains: every link gets its own.
+
+00:04:12.217 --> 00:04:16.951
+It joins LAN segments, which the lecture calls domains, into one bigger LAN.
+
+00:04:16.951 --> 00:04:21.374
+A broadcast frame is still flooded through the switch to every segment.
+
+00:04:21.374 --> 00:04:23.368
+Only a router stops a broadcast.
+
+00:04:24.068 --> 00:04:28.356
+Let's compare a hub and a switch with the same six computers.
+
+00:04:28.356 --> 00:04:32.152
+Here are A, B and C, and A prime, B prime and C prime.
+
+00:04:32.152 --> 00:04:34.401
+On the left they hang off a hub.
+
+00:04:34.401 --> 00:04:36.932
+On the right they hang off a switch.
+
+00:04:37.632 --> 00:04:42.374
+Suppose A sends to A prime, and at the same moment B prime sends to B.
+
+00:04:42.374 --> 00:04:44.880
+With a hub, there is one shared wire.
+
+00:04:44.880 --> 00:04:48.063
+The two frames overlap, and we get a collision.
+
+00:04:48.063 --> 00:04:50.976
+Both senders must stop and try again later.
+
+00:04:51.676 --> 00:04:55.066
+With a switch, both frames go through at the same time.
+
+00:04:55.066 --> 00:05:01.108
+A's frame travels to A prime on its own link, and B prime's frame travels to B on a different one.
+
+00:05:01.108 --> 00:05:02.156
+Nothing collides.
+
+00:05:02.156 --> 00:05:06.964
+This is exactly what the lecture means by multiple simultaneous transmissions.
+
+00:05:07.664 --> 00:05:11.137
+So, with a hub, everyone is in one collision domain.
+
+00:05:11.137 --> 00:05:14.744
+With a switch, every link is its own collision domain.
+
+00:05:15.444 --> 00:05:17.559
+Here is the lecture's picture.
+
+00:05:17.559 --> 00:05:21.224
+One switch with six interfaces, numbered one to six.
+
+00:05:21.224 --> 00:05:31.515
+Six computers are attached, one on each interface: A on interface one, B on two, C on three, A prime on four, B prime on five, and C prime on six.
+
+00:05:31.515 --> 00:05:33.347
+Keep this picture in mind.
+
+00:05:33.347 --> 00:05:36.660
+We'll use it for the whole self-learning story.
+
+00:05:37.360 --> 00:05:42.423
+A to A prime and B prime to B can transmit simultaneously, without collisions.
+
+00:05:42.423 --> 00:05:44.824
+That is not possible with a dumb hub.
+
+00:05:45.524 --> 00:05:45.810
+Why?
+
+00:05:45.810 --> 00:05:50.247
+First, hosts have dedicated, direct connections to the switch.
+
+00:05:50.247 --> 00:05:53.396
+Nobody shares their cable with anybody else.
+
+00:05:54.096 --> 00:05:56.158
+Second, the switch buffers frames.
+
+00:05:56.158 --> 00:06:03.192
+If two frames want to leave through the same interface at the same moment, one waits in memory while the other goes.
+
+00:06:03.892 --> 00:06:11.351
+Third, the Ethernet protocol is still used on each link, but no collisions occur, because the links are full duplex.
+
+00:06:11.351 --> 00:06:17.588
+A full duplex link carries data in both directions at the same time, one wire for each direction.
+
+00:06:17.588 --> 00:06:20.932
+So a host and the switch never fight over the cable.
+
+00:06:21.632 --> 00:06:24.269
+And so each link is its own collision domain.
+
+00:06:24.269 --> 00:06:30.656
+A collision domain with only two machines, which can send in both directions at once, can't have a collision.
+
+00:06:31.356 --> 00:06:32.246
+Quick check.
+
+00:06:32.246 --> 00:06:36.623
+A hub is replaced by a switch, with the same six computers.
+
+00:06:36.623 --> 00:06:37.587
+What changes?
+
+00:06:37.587 --> 00:06:38.403
+A: nothing.
+
+00:06:38.403 --> 00:06:44.635
+B: each link becomes its own collision domain, so two conversations can run at once.
+
+00:06:44.635 --> 00:06:48.195
+C: broadcast frames now reach only one computer.
+
+00:06:48.195 --> 00:06:51.385
+Or D: the computers need new MAC addresses.
+
+00:06:51.385 --> 00:06:54.204
+Pause the video if you need more time.
+
+00:06:59.204 --> 00:07:00.232
+The answer is B.
+
+00:07:00.232 --> 00:07:07.236
+A switch reads the MAC addresses and gives every host its own link, so several conversations can run at once.
+
+00:07:07.236 --> 00:07:09.613
+A is wrong, a switch is much smarter.
+
+00:07:09.613 --> 00:07:13.469
+C is wrong, because a broadcast frame still goes everywhere.
+
+00:07:13.469 --> 00:07:19.316
+And D is wrong, because switches are transparent: the hosts don't even know they are there.
+
+00:07:20.016 --> 00:07:22.627
+Think of a reception desk with six doors.
+
+00:07:22.627 --> 00:07:26.130
+A visitor arrives through door one and says: I am Dana.
+
+00:07:26.130 --> 00:07:28.932
+The clerk writes down: Dana equals door one.
+
+00:07:28.932 --> 00:07:30.779
+Later, someone asks for Dana.
+
+00:07:30.779 --> 00:07:35.301
+The clerk looks at the list and sends the message straight to door one.
+
+00:07:35.301 --> 00:07:41.352
+If a name isn't on the list yet, the clerk sends the message out of every other door and waits.
+
+00:07:41.352 --> 00:07:44.472
+When Dana answers, the clerk learns where she is.
+
+00:07:44.472 --> 00:07:46.192
+That's the whole algorithm.
+
+00:07:46.192 --> 00:07:47.784
+Now let's do it properly.
+
+00:07:48.484 --> 00:07:51.149
+Here is the same switch with six interfaces.
+
+00:07:51.149 --> 00:07:58.900
+The question on the slide: how does the switch know that A prime is reachable via interface four and B prime via interface five?
+
+00:07:59.600 --> 00:08:02.233
+The answer: each switch has a switch table.
+
+00:08:02.233 --> 00:08:09.642
+Each entry has three fields: the MAC address of a host, the interface through which to reach that host, and a time stamp.
+
+00:08:09.642 --> 00:08:13.928
+The time stamp is used to forget old entries, we'll come back to that.
+
+00:08:14.628 --> 00:08:19.493
+The next question: how are entries created and maintained in the switch table?
+
+00:08:19.493 --> 00:08:21.613
+Surely a human does not type them.
+
+00:08:21.613 --> 00:08:24.420
+And indeed, the switch learns them by itself.
+
+00:08:25.120 --> 00:08:26.477
+This is self-learning.
+
+00:08:26.477 --> 00:08:33.325
+When a frame is received, the switch learns the location of the sender: the LAN segment the frame came in from.
+
+00:08:33.325 --> 00:08:37.088
+It records the sender and interface pair in its switch table.
+
+00:08:37.088 --> 00:08:41.529
+Here, A sends a frame to A prime, so the frame arrives on interface one.
+
+00:08:41.529 --> 00:08:45.909
+The switch writes: A is on interface one, with a time to live of sixty.
+
+00:08:45.909 --> 00:08:47.698
+That time to live is a timer.
+
+00:08:47.698 --> 00:08:50.227
+When it runs out, the entry is forgotten.
+
+00:08:50.227 --> 00:08:57.568
+The slide doesn't give units, so just think of it as a countdown, which is refreshed every time a frame from A arrives.
+
+00:08:58.268 --> 00:09:00.917
+Now the full algorithm, from slide seven.
+
+00:09:00.917 --> 00:09:04.147
+It's pseudo-code, and you should know it by heart.
+
+00:09:04.147 --> 00:09:07.700
+When a frame is received, the switch does three things.
+
+00:09:08.400 --> 00:09:12.093
+Step one: record the link associated with the sending host.
+
+00:09:12.093 --> 00:09:17.163
+That is the learning step, and note that it uses the source address of the frame.
+
+00:09:17.163 --> 00:09:24.423
+Important for the exam: learning always uses the source address, and forwarding always uses the destination address.
+
+00:09:24.423 --> 00:09:27.240
+Mixing those up is the root of many mistakes.
+
+00:09:27.940 --> 00:09:32.211
+Step two: index the switch table using the destination address.
+
+00:09:32.211 --> 00:09:37.228
+Step three: if an entry is found for the destination, there are two cases.
+
+00:09:37.928 --> 00:09:42.733
+If the destination is on the segment from which the frame arrived, drop the frame.
+
+00:09:42.733 --> 00:09:47.363
+Nobody else needs it, because the destination already heard it on that segment.
+
+00:09:47.363 --> 00:09:52.520
+Otherwise, forward the frame on the interface indicated by the table, and only that one.
+
+00:09:53.220 --> 00:09:56.351
+And if no entry is found for the destination, flood.
+
+00:09:56.351 --> 00:10:01.408
+Flooding means: forward on all interfaces except the one on which the frame arrived.
+
+00:10:01.408 --> 00:10:07.790
+Flooding looks wasteful, but it's safe: the destination is somewhere out there, and it will get the frame.
+
+00:10:07.790 --> 00:10:10.860
+And when it answers, the switch learns where it is.
+
+00:10:11.560 --> 00:10:14.883
+Now let's run the algorithm on the lecture's example.
+
+00:10:14.883 --> 00:10:17.892
+The switch is plugged in and its table is empty.
+
+00:10:17.892 --> 00:10:26.419
+A small warning about slide eight: its picture still carries the caption 'initially empty', which is a leftover from the previous slide.
+
+00:10:26.419 --> 00:10:30.494
+The table it shows is the table after the two frames, not before.
+
+00:10:30.494 --> 00:10:33.880
+We'll build it step by step, so you won't be confused.
+
+00:10:34.580 --> 00:10:36.836
+Frame one: A sends to A prime.
+
+00:10:36.836 --> 00:10:39.468
+The frame arrives on interface one.
+
+00:10:39.468 --> 00:10:42.401
+Step one, learn: A is on interface one.
+
+00:10:42.401 --> 00:10:44.357
+Step two, look up A prime.
+
+00:10:44.357 --> 00:10:45.635
+There's no entry.
+
+00:10:45.635 --> 00:10:54.584
+So, step three, flood: the switch sends a copy out of interfaces two, three, four, five and six, everything except one.
+
+00:10:54.584 --> 00:11:01.729
+Every host gets a copy, but only A prime accepts it, because the frame is addressed to A prime.
+
+00:11:01.729 --> 00:11:03.308
+The others ignore it.
+
+00:11:04.008 --> 00:11:06.201
+Frame two: A prime replies to A.
+
+00:11:06.201 --> 00:11:08.188
+It arrives on interface four.
+
+00:11:08.188 --> 00:11:09.969
+Learn: A prime is on four.
+
+00:11:09.969 --> 00:11:12.093
+Now look up the destination, A.
+
+00:11:12.093 --> 00:11:14.903
+There is an entry: A is on interface one.
+
+00:11:14.903 --> 00:11:22.029
+That is not the interface the frame arrived on, so the switch sends the frame only out of interface one.
+
+00:11:22.029 --> 00:11:23.605
+This is selective send.
+
+00:11:23.605 --> 00:11:26.414
+B, C and the others never see this frame.
+
+00:11:26.414 --> 00:11:31.416
+The table now has two entries, which is exactly the table on slide eight.
+
+00:11:32.116 --> 00:11:35.129
+Let's continue a bit, with numbers of our own.
+
+00:11:35.129 --> 00:11:37.225
+Frame three: B sends to A prime.
+
+00:11:37.225 --> 00:11:40.304
+It arrives on interface two, so learn B on two.
+
+00:11:40.304 --> 00:11:45.478
+A prime is already known on four, so the frame goes only out of interface four.
+
+00:11:45.478 --> 00:11:50.260
+No flooding this time, because the switch already knows where A prime is.
+
+00:11:50.960 --> 00:11:52.984
+Frame four: C prime sends to B.
+
+00:11:52.984 --> 00:11:54.354
+Learn C prime on six.
+
+00:11:54.354 --> 00:11:57.161
+B is known on two, so send only out of two.
+
+00:11:57.161 --> 00:12:07.344
+Notice the pattern: every frame teaches the switch about its sender, and every frame is delivered using what the switch already knows about its destination.
+
+00:12:07.344 --> 00:12:11.000
+After a short while, almost nothing needs to be flooded.
+
+00:12:11.700 --> 00:12:15.457
+One more case, which is the DROP branch in the pseudo-code.
+
+00:12:15.457 --> 00:12:23.417
+Imagine that interface one does not lead to a single host, but to a shared segment, a bus, with two hosts on it, A and A two.
+
+00:12:23.417 --> 00:12:30.358
+When A sends to A two, the frame arrives on interface one, and the table says A two is also on interface one.
+
+00:12:30.358 --> 00:12:34.751
+The frame came from that very segment, so A two has already heard it.
+
+00:12:34.751 --> 00:12:36.471
+The switch drops the frame.
+
+00:12:36.471 --> 00:12:39.527
+You'll see exactly this in the exam trace later.
+
+00:12:39.527 --> 00:12:48.060
+And a note on aging: if a host moves, the old entry stays wrong until its timer runs out or the host sends a frame from its new place.
+
+00:12:48.760 --> 00:12:49.533
+Your turn.
+
+00:12:49.533 --> 00:12:53.474
+A switch table holds: A on port one, B on port two.
+
+00:12:53.474 --> 00:12:57.493
+A frame from C arrives on port three, destined to D.
+
+00:12:57.493 --> 00:12:59.348
+What does the switch do?
+
+00:12:59.348 --> 00:13:00.198
+A: drop it.
+
+00:13:00.198 --> 00:13:02.362
+B: send it only to port one.
+
+00:13:02.362 --> 00:13:07.617
+C: learn C on port three, then flood out of every port except three.
+
+00:13:07.617 --> 00:13:10.399
+Or D: wait until D announces itself.
+
+00:13:10.399 --> 00:13:13.336
+Pause the video if you need more time.
+
+00:13:18.336 --> 00:13:19.419
+The answer is C.
+
+00:13:19.419 --> 00:13:24.766
+Step one is always to learn the source, so C goes into the table on port three.
+
+00:13:24.766 --> 00:13:26.052
+Then it looks up D.
+
+00:13:26.052 --> 00:13:30.857
+D is not in the table, so the switch floods on every port except three.
+
+00:13:30.857 --> 00:13:31.872
+It never waits.
+
+00:13:32.572 --> 00:13:34.995
+Switches can be connected together.
+
+00:13:34.995 --> 00:13:37.211
+Here are four of them in a tree.
+
+00:13:37.211 --> 00:13:38.665
+S four is at the top.
+
+00:13:38.665 --> 00:13:41.296
+Below it are S one, S two and S three.
+
+00:13:41.296 --> 00:13:43.165
+S one has hosts A, B and C.
+
+00:13:43.165 --> 00:13:45.034
+S two has hosts D, E and F.
+
+00:13:45.034 --> 00:13:47.042
+S three has hosts G, H and I.
+
+00:13:47.042 --> 00:13:50.642
+The red numbers are the port numbers of each switch.
+
+00:13:50.642 --> 00:14:00.197
+The slide asks: sending from A to I, how does S one know to forward the frame via S four, and how does S four know to send it via S three?
+
+00:14:00.197 --> 00:14:05.390
+The slide's wording mentions G, but the example is about I, so we'll use I.
+
+00:14:05.390 --> 00:14:12.244
+The answer on the slide: self-learning, and it works exactly the same as in the single-switch case!
+
+00:14:12.944 --> 00:14:16.866
+Slide ten leaves this as an exercise, so let's do it.
+
+00:14:16.866 --> 00:14:19.381
+All the switch tables start empty.
+
+00:14:19.381 --> 00:14:20.935
+A sends a frame to I.
+
+00:14:20.935 --> 00:14:23.155
+It reaches S one on port four.
+
+00:14:23.155 --> 00:14:25.523
+S one learns: A is on port four.
+
+00:14:25.523 --> 00:14:31.442
+I is unknown, so S one floods the frame on its other ports: three, two, and one.
+
+00:14:31.442 --> 00:14:34.328
+B and C get a copy, and so does S four.
+
+00:14:35.028 --> 00:14:37.974
+The frame arrives at S four on port three.
+
+00:14:37.974 --> 00:14:40.358
+S four learns: A is on port three.
+
+00:14:40.358 --> 00:14:44.076
+It doesn't know I, so it floods on ports two and one.
+
+00:14:44.076 --> 00:14:48.705
+S two and S three both receive it on their port one, their uplink.
+
+00:14:48.705 --> 00:14:50.739
+Both learn: A is on port one.
+
+00:14:50.739 --> 00:14:53.123
+And both flood to all their hosts.
+
+00:14:53.123 --> 00:14:57.612
+Only I accepts the frame, but now four switches know where A is.
+
+00:14:58.312 --> 00:14:59.765
+Now I replies to A.
+
+00:14:59.765 --> 00:15:02.595
+The reply enters S three on port two.
+
+00:15:02.595 --> 00:15:05.118
+S three learns: I is on port two.
+
+00:15:05.118 --> 00:15:11.848
+It looks up A, and A is on port one, so S three forwards only on port one, up to S four.
+
+00:15:12.548 --> 00:15:17.137
+S four receives it on port one and learns: I is on port one.
+
+00:15:17.137 --> 00:15:23.103
+A is known on port three, so S four sends it only out of port three, to S one.
+
+00:15:23.103 --> 00:15:26.392
+S one learns: I is on port one, its uplink.
+
+00:15:26.392 --> 00:15:29.376
+A is on port four, so it delivers to A.
+
+00:15:29.376 --> 00:15:35.342
+Look at S two: it never saw the reply at all, and its table still says only A.
+
+00:15:35.342 --> 00:15:38.478
+So the final tables: S one knows A and I.
+
+00:15:38.478 --> 00:15:40.160
+S three knows A and I.
+
+00:15:40.160 --> 00:15:41.767
+S four knows A and I.
+
+00:15:41.767 --> 00:15:43.220
+S two knows only A.
+
+00:15:43.920 --> 00:15:48.805
+Slide eleven shows what this looks like in real life: an institution's network.
+
+00:15:48.805 --> 00:15:55.175
+A central switch connects a mail server, a web server, and a router that leads to the external network.
+
+00:15:55.175 --> 00:16:00.122
+The central switch also connects to three other switches, each with three hosts.
+
+00:16:00.122 --> 00:16:01.606
+It's a tree of switches.
+
+00:16:01.606 --> 00:16:07.728
+Every switch is plug-and-play and learns by itself, so nobody has to configure thousands of tables.
+
+00:16:08.428 --> 00:16:11.812
+Check yourself on the four-switch tree.
+
+00:16:11.812 --> 00:16:14.067
+A sent to I and I replied.
+
+00:16:14.067 --> 00:16:16.583
+The tables were empty before.
+
+00:16:16.583 --> 00:16:19.099
+Which switch never learned I?
+
+00:16:19.099 --> 00:16:19.880
+A: S one.
+
+00:16:19.880 --> 00:16:20.661
+B: S two.
+
+00:16:20.661 --> 00:16:21.616
+C: S three.
+
+00:16:21.616 --> 00:16:22.483
+D: S four.
+
+00:16:22.483 --> 00:16:25.780
+Pause the video if you need more time.
+
+00:16:30.780 --> 00:16:32.334
+The answer is B, S two.
+
+00:16:32.334 --> 00:16:35.375
+S two saw A's flooded frame, so it learned A.
+
+00:16:35.375 --> 00:16:41.051
+But it was not on the path of the reply, which went from S three to S four to S one.
+
+00:16:41.051 --> 00:16:44.700
+So S two never saw I as a sender, and never learned I.
+
+00:16:45.400 --> 00:16:47.502
+So far our switches formed a tree.
+
+00:16:47.502 --> 00:16:54.054
+But real network designers want redundancy: if one cable or switch breaks, another path should still work.
+
+00:16:54.054 --> 00:16:58.814
+That means extra cables, and extra cables create cycles, which we call loops.
+
+00:16:58.814 --> 00:17:02.399
+And the self-learning we just saw was designed for a tree.
+
+00:17:02.399 --> 00:17:04.624
+So what happens when there's a loop?
+
+00:17:05.324 --> 00:17:07.142
+Here is the lecture's example.
+
+00:17:07.142 --> 00:17:13.082
+Two switches are connected to each other by two LAN segments, so there are two paths between them.
+
+00:17:13.082 --> 00:17:17.083
+Host B is on the top segment, and host A is on the bottom segment.
+
+00:17:17.083 --> 00:17:21.871
+Each switch has port one on the bottom segment and port two on the top segment.
+
+00:17:21.871 --> 00:17:24.356
+The slide's title: unstable switch table!
+
+00:17:25.056 --> 00:17:26.475
+Now A sends a frame.
+
+00:17:26.475 --> 00:17:31.798
+It travels along the bottom segment, and both switches hear it on port one.
+
+00:17:31.798 --> 00:17:33.856
+Both learn: A is on port one.
+
+00:17:33.856 --> 00:17:34.992
+So far, correct.
+
+00:17:35.692 --> 00:17:38.988
+The destination is unknown, so both switches flood.
+
+00:17:38.988 --> 00:17:42.285
+Each puts a copy of the frame onto the top segment.
+
+00:17:42.285 --> 00:17:44.935
+So there are now two copies of A's frame.
+
+00:17:44.935 --> 00:17:47.068
+Duplication is the first problem.
+
+00:17:47.768 --> 00:17:49.732
+And here is the second problem.
+
+00:17:49.732 --> 00:17:54.864
+Switch one now hears switch two's copy on port two, and thinks: A is on port two!
+
+00:17:54.864 --> 00:17:56.384
+It overwrites its table.
+
+00:17:56.384 --> 00:17:57.968
+Switch two does the same.
+
+00:17:57.968 --> 00:18:03.924
+They then flood the frames again, back onto the bottom segment, and it goes around and around.
+
+00:18:03.924 --> 00:18:10.893
+The entry for A flips between port one and port two, which is why the slide says the switch table is unstable.
+
+00:18:10.893 --> 00:18:16.152
+Ethernet frames carry no hop counter, so copies can circulate forever and multiply.
+
+00:18:16.152 --> 00:18:19.256
+A broadcast storm can bring down a whole network.
+
+00:18:19.956 --> 00:18:21.883
+So loops cause three problems.
+
+00:18:21.883 --> 00:18:23.296
+Frames are duplicated.
+
+00:18:23.296 --> 00:18:26.765
+Frames can circulate forever, eating up the bandwidth.
+
+00:18:26.765 --> 00:18:29.849
+And the switch tables become wrong and unstable.
+
+00:18:29.849 --> 00:18:39.228
+The fix, which is the topic of the next video, is to keep all the cables for redundancy, but to use only a loop-free subset of them at any moment.
+
+00:18:39.928 --> 00:18:43.170
+Now let's see why a loop-free structure works.
+
+00:18:43.170 --> 00:18:46.412
+Slides thirteen to eighteen are one animation.
+
+00:18:46.412 --> 00:18:50.712
+The thick black bars are LAN segments, the broadcast domains.
+
+00:18:50.712 --> 00:18:55.434
+The green circles are switches, each joining two or three segments.
+
+00:18:55.434 --> 00:18:56.914
+A, B and C are hosts.
+
+00:18:56.914 --> 00:18:59.240
+There are no cycles: it's a tree.
+
+00:18:59.240 --> 00:19:03.328
+The caption says: a message from A will mark A's location.
+
+00:19:04.028 --> 00:19:06.529
+A sends a message on its own segment.
+
+00:19:06.529 --> 00:19:10.652
+The switch right above A hears it, and learns: A is below me.
+
+00:19:11.352 --> 00:19:14.775
+The switch forwards the frame up onto the next segment.
+
+00:19:14.775 --> 00:19:18.696
+The switch above that hears it, and also learns: A is below me.
+
+00:19:19.396 --> 00:19:21.471
+The frame spreads to more segments.
+
+00:19:21.471 --> 00:19:24.614
+The switch on the left learns that A is to its right.
+
+00:19:24.614 --> 00:19:28.172
+The two switches on the right learn that A is to their left.
+
+00:19:28.172 --> 00:19:31.492
+Every switch is now learning the correct direction of A.
+
+00:19:32.192 --> 00:19:38.768
+The frame is copied onto the far segments, including B's segment on the left, and C's segment on the right.
+
+00:19:39.468 --> 00:19:42.849
+And the frame reaches the hosts: C and B receive it.
+
+00:19:42.849 --> 00:19:49.675
+In a tree, every switch learns the correct direction of A, and every segment sees the frame exactly once.
+
+00:19:49.675 --> 00:19:53.576
+There are no loops, so no duplicates and no unstable tables.
+
+00:19:53.576 --> 00:19:58.452
+That is why the next video's goal is to build a tree on top of any network.
+
+00:19:59.152 --> 00:20:02.766
+Now the most important part of this video for the exam.
+
+00:20:02.766 --> 00:20:08.483
+Every exam in this course has a Question 1 built on a big network figure like this one.
+
+00:20:08.483 --> 00:20:12.754
+It has thick bars, which are Ethernet LANs, labeled with letters.
+
+00:20:12.754 --> 00:20:14.134
+Squares are switches.
+
+00:20:14.134 --> 00:20:15.383
+Diamonds are hosts.
+
+00:20:15.383 --> 00:20:16.894
+And R zero is a router.
+
+00:20:16.894 --> 00:20:19.391
+This one is from the 2025 Moed A exam.
+
+00:20:19.391 --> 00:20:25.240
+Question 1 always asks you, first, how many spanning trees form, which is the next video.
+
+00:20:25.240 --> 00:20:32.008
+And then it asks a six-item question: for each of six UDP messages, on which LANs is the message heard?
+
+00:20:33.008 --> 00:20:35.599
+Let's read the conventions of the question.
+
+00:20:35.599 --> 00:20:37.708
+All the table entries live forever.
+
+00:20:37.708 --> 00:20:42.650
+Before the first message, the ARP tables are full and the switch tables are empty.
+
+00:20:42.650 --> 00:20:48.074
+Every host knows the IP address of its destination, and the MAC address of its own router.
+
+00:20:48.074 --> 00:20:52.593
+So no ARP requests are needed in this item, and we only watch the switches.
+
+00:20:52.593 --> 00:20:57.475
+The messages are sent in the order given, so earlier messages teach the switches.
+
+00:20:57.475 --> 00:21:00.006
+And the MAC address of a host is its name.
+
+00:21:00.006 --> 00:21:06.333
+Finally, you must use the spanning trees from item one, because a switch forwards only on its tree ports.
+
+00:21:06.333 --> 00:21:08.864
+In this video, we take the trees as given.
+
+00:21:08.864 --> 00:21:11.576
+Next video, you'll learn how to compute them.
+
+00:21:12.276 --> 00:21:15.571
+Here is the method, the one you'll use in the exam.
+
+00:21:15.571 --> 00:21:17.186
+Step zero: know the tree.
+
+00:21:17.186 --> 00:21:18.671
+Which ports are active?
+
+00:21:18.671 --> 00:21:21.061
+Step one: decide the destination MAC.
+
+00:21:21.061 --> 00:21:26.423
+If the destination host is on the same side of the router, it's the host's own MAC.
+
+00:21:26.423 --> 00:21:32.043
+If it's on the other side of the router, the sender doesn't know the destination's MAC.
+
+00:21:32.043 --> 00:21:38.309
+It addresses the frame to its router, R zero, and R zero will send a new frame on its other side.
+
+00:21:38.309 --> 00:21:49.485
+Step two: at every switch that hears the frame, learn the source, then forward by the destination: known elsewhere, send only there; known on this LAN, drop; unknown, flood.
+
+00:21:49.485 --> 00:21:53.103
+Step three: keep a notebook of what each switch learned.
+
+00:21:53.103 --> 00:21:56.268
+Step four: write the LANs that carried the frame.
+
+00:21:56.968 --> 00:21:59.344
+Step zero for our example network.
+
+00:21:59.344 --> 00:22:03.189
+Here's the tree from video seven, drawn on the network.
+
+00:22:03.189 --> 00:22:09.479
+The router R zero splits the network into two sides, and STP runs separately on each side.
+
+00:22:09.479 --> 00:22:11.995
+On the left side, S one is the root.
+
+00:22:11.995 --> 00:22:14.721
+On the right side, S seven is the root.
+
+00:22:14.721 --> 00:22:16.748
+Solid lines are active ports.
+
+00:22:16.748 --> 00:22:19.264
+Dashed grey lines are blocked ports.
+
+00:22:19.264 --> 00:22:27.512
+Notice that S four, S five, S six and S nine are greyed out: they have no active port at all, so they forward nothing.
+
+00:22:27.512 --> 00:22:31.216
+Take that on trust for now; video seven explains why.
+
+00:22:31.916 --> 00:22:34.487
+Message a: H two sends to H three.
+
+00:22:34.487 --> 00:22:37.664
+H two is on LAN G and H three is on LAN B.
+
+00:22:37.664 --> 00:22:43.184
+Both are on the left of R zero, so the destination MAC is H three itself.
+
+00:22:43.184 --> 00:22:45.302
+All switch tables are empty.
+
+00:22:45.302 --> 00:22:46.436
+Let's trace it.
+
+00:22:47.136 --> 00:22:49.304
+The frame appears on LAN G.
+
+00:22:49.304 --> 00:22:51.794
+Which switches are active on G?
+
+00:22:51.794 --> 00:22:52.677
+Only S one.
+
+00:22:52.677 --> 00:22:54.042
+S six is blocked.
+
+00:22:54.042 --> 00:22:55.969
+S one learns H two on G.
+
+00:22:55.969 --> 00:23:01.751
+It doesn't know H three, so it floods to its other active LANs: F and A.
+
+00:23:01.751 --> 00:23:03.598
+On F, S three hears it.
+
+00:23:03.598 --> 00:23:07.051
+It learns H two on F and floods to E and B.
+
+00:23:07.051 --> 00:23:08.737
+On B, S two hears it.
+
+00:23:08.737 --> 00:23:12.270
+It learns H two on B, and floods to D and C.
+
+00:23:12.270 --> 00:23:18.454
+So the frame was heard on every LAN of the left tree: A, B, C, D, E, F and G.
+
+00:23:18.454 --> 00:23:21.264
+That matches the official solution.
+
+00:23:21.264 --> 00:23:25.440
+And look at the panel: three switches learned H two.
+
+00:23:26.140 --> 00:23:28.642
+Message b: H five sends to H two.
+
+00:23:28.642 --> 00:23:32.207
+H five is on LAN K, on the right of the router.
+
+00:23:32.207 --> 00:23:33.799
+H two is on the left.
+
+00:23:33.799 --> 00:23:36.453
+So H five does not use H two's MAC.
+
+00:23:36.453 --> 00:23:41.307
+It sends the frame to its router: the destination MAC is R zero.
+
+00:23:41.307 --> 00:23:44.416
+R zero is attached to LAN H on this side.
+
+00:23:44.416 --> 00:23:46.084
+This is the first leg.
+
+00:23:46.784 --> 00:23:53.572
+On the right tree, S seven is active on K, and it floods, since R zero is unknown.
+
+00:23:53.572 --> 00:23:55.228
+It sends to L and M.
+
+00:23:55.228 --> 00:23:57.297
+S eight on L floods to H.
+
+00:23:57.297 --> 00:23:59.450
+S eleven on M floods to I.
+
+00:23:59.450 --> 00:24:03.009
+And S ten, which is also on K, floods to J.
+
+00:24:03.009 --> 00:24:04.499
+S nine is blocked.
+
+00:24:04.499 --> 00:24:08.142
+So leg one was heard on K, L, M, H, I and J.
+
+00:24:08.142 --> 00:24:10.129
+R zero receives it on H.
+
+00:24:10.129 --> 00:24:15.344
+R zero now builds a new frame and sends it onto its other side.
+
+00:24:16.044 --> 00:24:17.277
+The second leg.
+
+00:24:17.277 --> 00:24:23.112
+R zero sends a new frame, source R zero, destination H two, onto LAN A.
+
+00:24:23.112 --> 00:24:25.084
+Now, who is active on A?
+
+00:24:25.084 --> 00:24:25.988
+Only S one.
+
+00:24:25.988 --> 00:24:33.303
+And here is the crucial point: S one has already learned H two, on LAN G, from message a.
+
+00:24:33.303 --> 00:24:35.028
+So it does not flood.
+
+00:24:35.028 --> 00:24:37.412
+It sends the frame only to G.
+
+00:24:37.412 --> 00:24:40.781
+S three, S two and the rest never see it.
+
+00:24:40.781 --> 00:24:48.589
+The answer to message b is A and G on the left, together with K, L, M, H, I and J on the right.
+
+00:24:48.589 --> 00:24:54.588
+That is exactly the official solution, which says H, I, J, K, L, M, A, G.
+
+00:24:55.288 --> 00:24:56.497
+Let me stress this.
+
+00:24:56.497 --> 00:25:00.059
+This is the most common way to lose points in this item.
+
+00:25:00.059 --> 00:25:04.512
+A student floods the second leg to F, E and B, as if S one were empty.
+
+00:25:04.512 --> 00:25:07.248
+But S one had learned H two from message a.
+
+00:25:07.248 --> 00:25:14.500
+On a graded exam sheet I found a comment, translated: the switch three did not learn H two, so it must flood to B.
+
+00:25:14.500 --> 00:25:19.780
+One of the six sets was wrong because the student forgot a switch's learning state.
+
+00:25:19.780 --> 00:25:21.244
+The cure is mechanical.
+
+00:25:21.244 --> 00:25:23.916
+After every message, update your notebook.
+
+00:25:23.916 --> 00:25:27.160
+Before every switch decision, look at the notebook.
+
+00:25:27.860 --> 00:25:30.528
+Message c: H three sends to H two.
+
+00:25:30.528 --> 00:25:32.177
+Both are on the left.
+
+00:25:32.177 --> 00:25:37.121
+The frame appears on LAN B, where S three and S two are active.
+
+00:25:37.121 --> 00:25:39.318
+S three learns H three on B.
+
+00:25:39.318 --> 00:25:44.420
+It knows H two is on F, from message a, so it forwards only to F.
+
+00:25:44.420 --> 00:25:45.989
+S two also hears it.
+
+00:25:45.989 --> 00:25:50.855
+It learned H two on B earlier, and the frame arrived on B too.
+
+00:25:50.855 --> 00:25:52.582
+Same LAN, so it drops.
+
+00:25:52.582 --> 00:25:54.779
+It doesn't flood to D and C.
+
+00:25:54.779 --> 00:26:01.607
+On F, S one hears it, learns H three on F, knows H two is on G, and forwards only to G.
+
+00:26:01.607 --> 00:26:03.177
+The answer: B, F, G.
+
+00:26:03.177 --> 00:26:05.924
+That matches the official solution.
+
+00:26:06.624 --> 00:26:09.297
+Message d: H one sends to H four.
+
+00:26:09.297 --> 00:26:16.831
+H one is on LAN D and H four is on the right of R zero, so this is addressed to R zero again.
+
+00:26:16.831 --> 00:26:18.532
+S two is active on D.
+
+00:26:18.532 --> 00:26:23.797
+S two has never seen R zero as a sender, so it floods to C and B.
+
+00:26:23.797 --> 00:26:25.661
+On B, S three hears it.
+
+00:26:25.661 --> 00:26:29.954
+It also doesn't know R zero, so it floods to E and F.
+
+00:26:29.954 --> 00:26:36.435
+On F, S one knows R zero is on A, learned from message b, so it sends only to A.
+
+00:26:36.435 --> 00:26:39.432
+So the left leg: D, C, B, E, F and A.
+
+00:26:39.432 --> 00:26:41.376
+R zero receives it on A.
+
+00:26:42.076 --> 00:26:46.098
+Second leg: R zero sends to H four on LAN H.
+
+00:26:46.098 --> 00:26:52.863
+No right-hand switch knows H four yet, so they flood along the right tree.
+
+00:26:52.863 --> 00:26:56.429
+S eight is the only active switch on H.
+
+00:26:56.429 --> 00:26:57.800
+It floods to L.
+
+00:26:57.800 --> 00:27:00.817
+S seven, on L, floods to K and M.
+
+00:27:00.817 --> 00:27:04.839
+S ten floods to J, and S eleven floods to I.
+
+00:27:04.839 --> 00:27:09.136
+The right side hears it on H, L, K, M, J and I.
+
+00:27:09.136 --> 00:27:20.380
+The official answer for message d is therefore all the left LANs except G, plus H to M: A, B, C, D, E, F, H, I, J, K, L, M.
+
+00:27:21.080 --> 00:27:23.633
+Message e: H four sends to H three.
+
+00:27:23.633 --> 00:27:27.280
+Different sides, so the destination MAC is R zero.
+
+00:27:27.280 --> 00:27:32.021
+The frame appears on LAN L, where S eight and S seven are active.
+
+00:27:32.021 --> 00:27:37.054
+S eight learned R zero on H from message d, so it forwards only to H.
+
+00:27:37.054 --> 00:27:42.743
+S seven learned R zero on L, because R zero's frame came through S eight to L.
+
+00:27:42.743 --> 00:27:44.785
+So S seven drops this frame.
+
+00:27:44.785 --> 00:27:46.901
+It does not flood to K and M.
+
+00:27:46.901 --> 00:27:49.016
+This leg is heard on L and H.
+
+00:27:49.716 --> 00:27:53.506
+Second leg: R zero sends to H three on LAN A.
+
+00:27:53.506 --> 00:27:58.979
+S one learned H three on F from message c, so it sends only to F.
+
+00:27:58.979 --> 00:28:03.443
+S three knows H three is on B, so it sends only to B.
+
+00:28:03.443 --> 00:28:08.158
+S two hears it on B, knows H three is on B, so it drops.
+
+00:28:08.158 --> 00:28:10.432
+The left leg is A, F and B.
+
+00:28:10.432 --> 00:28:13.548
+The official answer is L, H, A, F, B.
+
+00:28:14.248 --> 00:28:14.932
+Last one.
+
+00:28:14.932 --> 00:28:17.516
+Message f: H five sends to H four.
+
+00:28:17.516 --> 00:28:21.772
+Both are on the right of R zero, so no router is needed.
+
+00:28:21.772 --> 00:28:23.520
+The frame appears on K.
+
+00:28:23.520 --> 00:28:27.168
+Two switches are active on K: S seven and S ten.
+
+00:28:27.168 --> 00:28:32.032
+S seven learned H four on L in message e, so it sends only to L.
+
+00:28:32.032 --> 00:28:34.236
+But S ten never heard H four.
+
+00:28:34.236 --> 00:28:35.376
+It floods to J.
+
+00:28:35.376 --> 00:28:39.936
+This is the trap: S ten is a switch that most people forget.
+
+00:28:39.936 --> 00:28:41.836
+The answer is K, L and J.
+
+00:28:41.836 --> 00:28:45.256
+And that matches the official solution again.
+
+00:28:45.956 --> 00:28:47.445
+Here are the six answers.
+
+00:28:47.445 --> 00:28:50.602
+Our method matched every one of the official answers.
+
+00:28:50.602 --> 00:28:54.712
+Notice that the order inside the answer doesn't matter, only the set.
+
+00:28:54.712 --> 00:28:57.750
+But the order of the messages matters a great deal.
+
+00:28:57.750 --> 00:29:03.111
+If you had run the same six messages in a different order, the answers would be different.
+
+00:29:03.111 --> 00:29:04.124
+Now try your own.
+
+00:29:04.824 --> 00:29:06.672
+Try one yourself.
+
+00:29:06.672 --> 00:29:14.171
+After the six messages, H one sends one more UDP message, to H three.
+
+00:29:14.171 --> 00:29:16.236
+Which LANs hear it?
+
+00:29:16.236 --> 00:29:19.062
+A: A, B, C, D, E, F and G.
+
+00:29:19.062 --> 00:29:20.257
+B: D and B.
+
+00:29:20.257 --> 00:29:21.344
+C: D only.
+
+00:29:21.344 --> 00:29:23.518
+Or D: D, B, F and G.
+
+00:29:23.518 --> 00:29:27.648
+Pause the video if you need more time.
+
+00:29:32.648 --> 00:29:34.512
+The answer is B: D and B.
+
+00:29:34.512 --> 00:29:38.239
+The frame is on LAN D, where only S two is active.
+
+00:29:38.239 --> 00:29:42.190
+S two knows H three is on LAN B, so it forwards to B.
+
+00:29:42.190 --> 00:29:47.408
+On B, S three hears it, but it knows H three is on B too, so it drops.
+
+00:29:47.408 --> 00:29:48.526
+Nothing floods.
+
+00:29:48.526 --> 00:29:55.832
+With empty tables, the answer would have been the whole tree, A to G, so the tables really matter.
+
+00:29:56.532 --> 00:29:58.406
+Let's list the common mix-ups.
+
+00:29:58.406 --> 00:30:03.278
+Learning uses the source address, and forwarding uses the destination address.
+
+00:30:03.278 --> 00:30:07.400
+A switch floods on every port except the one the frame came in on.
+
+00:30:07.400 --> 00:30:11.960
+If the destination is on the same port as the arrival, drop, don't flood.
+
+00:30:11.960 --> 00:30:17.519
+A switch only knows senders it has actually heard, so a switch off the path never learns.
+
+00:30:17.519 --> 00:30:21.454
+A switch splits collision domains but not the broadcast domain.
+
+00:30:21.454 --> 00:30:26.388
+And extra cables are fine for redundancy, but active loops break self-learning.
+
+00:30:27.088 --> 00:30:27.617
+Summary.
+
+00:30:27.617 --> 00:30:33.574
+A switch is a plug-and-play, transparent layer-two device that stores and forwards frames.
+
+00:30:33.574 --> 00:30:38.869
+Every link is its own collision domain, so several transmissions happen at once.
+
+00:30:38.869 --> 00:30:45.818
+Self-learning: learn the source and its interface, look up the destination, then forward, drop, or flood.
+
+00:30:45.818 --> 00:30:50.584
+Several switches in a tree use the same algorithm with no configuration.
+
+00:30:50.584 --> 00:30:55.283
+Loops cause duplicated frames, endless circulation and unstable tables.
+
+00:30:55.283 --> 00:31:01.504
+And in the exam, trace the UDP messages in order, with a notebook of what each switch learned.
+
+00:31:02.204 --> 00:31:07.713
+Before you start video seven, close your notes and answer these three questions from memory.
+
+00:31:07.713 --> 00:31:09.449
+Saying them aloud works best.
+
+00:31:09.449 --> 00:31:17.473
+Then try the questions under this video on the course website, and the 2025 Moed A trace from scratch, without looking at my notebook.
+
+00:31:17.473 --> 00:31:21.844
+In the next video, we solve the loop problem: the Spanning Tree Protocol.
+
+00:31:21.844 --> 00:31:25.796
+And you'll see how to compute the trees that this trace relied on.
+

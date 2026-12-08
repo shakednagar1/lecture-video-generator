@@ -1,0 +1,1712 @@
+[
+ {
+  "video": "1",
+  "front": "What is a network (in this course)?",
+  "back": "Nodes (routers, switches) plus links (fiber, copper, radio) that carry data between hosts. Its goal: transmit data between end users.",
+  "exam": false
+ },
+ {
+  "video": "1",
+  "front": "Node vs link vs host?",
+  "back": "Nodes pass data along (routers, switches); links are the physical connections; hosts are the end users (laptops, phones, servers) at the edge.",
+  "exam": false
+ },
+ {
+  "video": "1",
+  "front": "Network vs distributed system?",
+  "back": "The network is the infrastructure carrying data; the distributed system is the set of hosts that use it. The network creates no data of its own, apart from control data.",
+  "exam": false
+ },
+ {
+  "video": "1",
+  "front": "Bandwidth vs bitrate?",
+  "back": "Bandwidth = bits per second a link can carry. Bitrate = bits per second an application needs.",
+  "exam": false
+ },
+ {
+  "video": "1",
+  "front": "Propagation delay formula?",
+  "back": "Tprop = distance / signal speed (about 2/3 of c in fiber). Depends on distance, not on packet size.",
+  "exam": true
+ },
+ {
+  "video": "1",
+  "front": "Transmission delay formula?",
+  "back": "Ttrans = packet size / bandwidth (L / B). Depends on bandwidth, not on distance.",
+  "exam": true
+ },
+ {
+  "video": "1",
+  "front": "Bandwidth vs propagation speed: which delay does each affect?",
+  "back": "Bandwidth sets transmission delay (L/B); signal speed and distance set propagation delay. More bandwidth does not make the signal travel faster.",
+  "exam": true
+ },
+ {
+  "video": "1",
+  "front": "Processing delay vs queueing delay?",
+  "back": "Processing = time per hop to read the header. Queueing = time waiting in router buffers (congestion).",
+  "exam": true
+ },
+ {
+  "video": "1",
+  "front": "What are the four delays of a packet?",
+  "back": "Propagation, transmission, processing and queueing.",
+  "exam": true
+ },
+ {
+  "video": "1",
+  "front": "Jerusalem to New York: light time and real minimum?",
+  "back": "Light: 30.55 ms. A packet takes at least 70 ms one way and at least 140 ms round trip, which is 420M cycles at 3 GHz.",
+  "exam": false
+ },
+ {
+  "video": "1",
+  "front": "What is DASH video streaming?",
+  "back": "The video is cut into chunks; the client picks a bitrate r for each chunk.",
+  "exam": false
+ },
+ {
+  "video": "1",
+  "front": "What is QoE?",
+  "back": "Quality of Experience: the performance the user needs.",
+  "exam": false
+ },
+ {
+  "video": "1",
+  "front": "Elephants vs mice?",
+  "back": "Elephants are huge transfers; mice are small messages.",
+  "exam": false
+ },
+ {
+  "video": "1",
+  "front": "What is jitter?",
+  "back": "Variation in delay.",
+  "exam": false
+ },
+ {
+  "video": "2",
+  "front": "Three phases of circuit switching?",
+  "back": "Establish (reserve resources, else busy signal), transfer (continual stream, no address), teardown (release resources).",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "Why does circuit switching have setup time?",
+  "back": "Reservation needs a full round trip before any data can be sent.",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "TDM vs FDM?",
+  "back": "TDM = time slots in repeating frames; FDM = frequency bands. Unused slots are lost.",
+  "exam": false
+ },
+ {
+  "video": "2",
+  "front": "In circuit-switching TDM, what is a 'frame'?",
+  "back": "A TDM cycle, NOT a link-layer frame.",
+  "exam": false
+ },
+ {
+  "video": "2",
+  "front": "Utilization of a circuit?",
+  "back": "A / P: average rate divided by peak rate.",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "Utilization for voice vs data?",
+  "back": "Voice P:A about 3:1 (33 %); data 100:1 or more (1 % or less).",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "Four weaknesses of circuit switching?",
+  "back": "Not resilient to failure, wasted bandwidth, design tied to voice, setup time.",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "What is a packet?",
+  "back": "A header (instructions, full destination address) plus a payload (data). Each packet is routed independently and nothing is reserved.",
+  "exam": false
+ },
+ {
+  "video": "2",
+  "front": "Pipelining example?",
+  "back": "3 packets over 3 links, tx 1 ms, prop 2 ms: arrivals at 9, 10, 11 ms. Links work in parallel.",
+  "exam": false
+ },
+ {
+  "video": "2",
+  "front": "Why do buffers exist and what do they cost?",
+  "back": "Bursts can make the transient arrival rate exceed the link rate; buffers hold the excess but add waiting delay.",
+  "exam": false
+ },
+ {
+  "video": "2",
+  "front": "Statistical multiplexing: the bet?",
+  "back": "Flows do not burst together, so sharing works like insurance.",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "Law of Large Numbers in multiplexing?",
+  "back": "The sum of N samples is close to N x A (the average rate).",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "Advantages of circuit switching?",
+  "back": "Guaranteed bandwidth, simple abstraction, simple forwarding, low per-packet overhead.",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "Advantages of packet switching?",
+  "back": "Reliability, efficiency, deployability. Cost: must handle congestion.",
+  "exam": true
+ },
+ {
+  "video": "2",
+  "front": "Which does the Internet use?",
+  "back": "Packet switching.",
+  "exam": true
+ },
+ {
+  "video": "3",
+  "front": "What is layering (strict modularity)?",
+  "back": "A layer talks only to the layers directly above and below it, and to its peer.",
+  "exam": false
+ },
+ {
+  "video": "3",
+  "front": "The five layers, bottom to top?",
+  "back": "1 Physical, 2 Link, 3 Network, 4 Transport, 5 Application.",
+  "exam": true
+ },
+ {
+  "video": "3",
+  "front": "Which layers do hosts and routers run?",
+  "back": "Hosts run all five. Routers run only network, link and physical.",
+  "exam": true
+ },
+ {
+  "video": "3",
+  "front": "Logical vs physical communication?",
+  "back": "Logical = peer to peer. Physical = down the stack, across the link, up.",
+  "exam": false
+ },
+ {
+  "video": "3",
+  "front": "What is a protocol?",
+  "back": "Syntax (format, order) plus semantics (meaning, how to respond).",
+  "exam": false
+ },
+ {
+  "video": "3",
+  "front": "Who defines Internet standards?",
+  "back": "The IETF, in documents called RFCs.",
+  "exam": false
+ },
+ {
+  "video": "3",
+  "front": "Service vs interface vs protocol?",
+  "back": "Service = what; interface = how to ask for it; protocol = how peers talk.",
+  "exam": false
+ },
+ {
+  "video": "3",
+  "front": "Layer of ALOHA, CSMA, Ethernet?",
+  "back": "Link layer (Media Access Control).",
+  "exam": true
+ },
+ {
+  "video": "3",
+  "front": "Layer of IP, TCP/UDP, HTTP/FTP/SMTP?",
+  "back": "IP and routing protocols: network. TCP, UDP: transport. HTTP, FTP, SMTP: application.",
+  "exam": true
+ },
+ {
+  "video": "3",
+  "front": "What is encapsulation?",
+  "back": "Each layer prepends a header going down: HTTP message, TCP segment, IP packet, link frame.",
+  "exam": true
+ },
+ {
+  "video": "3",
+  "front": "Which addresses change per hop and which stay end to end?",
+  "back": "MAC addresses change at each hop; IP addresses are end to end.",
+  "exam": true
+ },
+ {
+  "video": "3",
+  "front": "IP header size and key fields?",
+  "back": "20 bytes (5 rows of 32 bits). Key fields: total length, protocol, source IP, destination IP, TTL.",
+  "exam": false
+ },
+ {
+  "video": "3",
+  "front": "Common overhead of TCP + IP + Ethernet?",
+  "back": "20 + 20 + 14 = 54 bytes.",
+  "exam": false
+ },
+ {
+  "video": "3",
+  "front": "What is the narrow waist?",
+  "back": "Many applications, many link technologies, ONE IP in the middle.",
+  "exam": false
+ },
+ {
+  "video": "3",
+  "front": "Course focus per layer?",
+  "back": "Link and network are the focus; transport is revisited; physical and application are not the focus.",
+  "exam": true
+ },
+ {
+  "video": "3",
+  "front": "SSL and GBN/SR in the layer-matching question?",
+  "back": "They are not in lecture 2: say your reason for the layer you choose.",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "Complement and union rules?",
+  "back": "P(not A) = 1 - P(A). Disjoint: P(A or B) = P(A) + P(B); in general P(A or B) <= P(A) + P(B).",
+  "exam": false
+ },
+ {
+  "video": "4",
+  "front": "Conditional probability and independence?",
+  "back": "P(A|B) = P(A and B) / P(B). Independent: P(A and B) = P(A) P(B).",
+  "exam": false
+ },
+ {
+  "video": "4",
+  "front": "Law of total probability?",
+  "back": "P(A) = sum of P(A | Bi) P(Bi).",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "Bayes rule?",
+  "back": "P(Bi | A) = P(A | Bi) P(Bi) / P(A).",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "How to compute P(case | failure)?",
+  "back": "P(failure | case) P(case) / P(failure), with P(failure) from total probability.",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "Expectation and linearity?",
+  "back": "E(X) = sum of x P(X = x). E(aX + bY) = a E(X) + b E(Y), always.",
+  "exam": false
+ },
+ {
+  "video": "4",
+  "front": "Variance formula?",
+  "back": "Var = E[X^2] - E[X]^2.",
+  "exam": false
+ },
+ {
+  "video": "4",
+  "front": "Bernoulli(p) and Binomial(n,p)?",
+  "back": "Bernoulli: E = p. Binomial: E = np, P(k) = C(n,k) p^k (1-p)^(n-k).",
+  "exam": false
+ },
+ {
+  "video": "4",
+  "front": "Geometric(p): pmf and expected tries?",
+  "back": "P(k) = (1-p)^(k-1) p. Expected tries = 1/p.",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "Expected number of failures?",
+  "back": "1/p - 1.",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "Expected time with failure and success costs?",
+  "back": "(1/p - 1) x (time of a failure) + (time of the success).",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "P(exactly one of n senders transmits), each with prob p?",
+  "back": "n p (1-p)^(n-1).",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "That probability at p = 1/n for large n?",
+  "back": "About 1/e = 0.368.",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "Path of n links, each failing with prob p: success and expected sends?",
+  "back": "Success (1-p)^n; expected end-to-end sends 1/(1-p)^n; hop-by-hop: n/(1-p) in total.",
+  "exam": true
+ },
+ {
+  "video": "4",
+  "front": "Poisson(lambda)?",
+  "back": "P(k) = lambda^k e^-lambda / k!, E = Var = lambda. Exactly one in period T: gT e^(-gT).",
+  "exam": false
+ },
+ {
+  "video": "4",
+  "front": "Exponential(lambda)?",
+  "back": "E = 1/lambda, P(X > t) = e^(-lambda t). Geometric and exponential are memoryless.",
+  "exam": false
+ },
+ {
+  "video": "5a",
+  "front": "Transmission time T and slot length?",
+  "back": "T = L / B = slot length.",
+  "exam": false
+ },
+ {
+  "video": "5a",
+  "front": "Goodput vs throughput (MAC)?",
+  "back": "Goodput = fraction of slots with a successful frame. Throughput = fraction of slots with any transmission.",
+  "exam": false
+ },
+ {
+  "video": "5a",
+  "front": "What is an ideal MAC with rate R?",
+  "back": "One node gets R; M nodes get R/M each; decentralized; no sync; simple.",
+  "exam": false
+ },
+ {
+  "video": "5a",
+  "front": "TDMA/FDMA weakness?",
+  "back": "No collisions, but idle slots are wasted and a lone node gets R/N.",
+  "exam": false
+ },
+ {
+  "video": "5a",
+  "front": "Slotted ALOHA: P(a given node succeeds)?",
+  "back": "p (1-p)^(N-1).",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "Slotted ALOHA: goodput and best p?",
+  "back": "N p (1-p)^(N-1); best p = 1/N.",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "Slotted ALOHA limit for many nodes?",
+  "back": "1/e = 0.37 (37% success, 37% empty, 26% collisions).",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "Slots per delivered frame at best p?",
+  "back": "e = 2.72 on average.",
+  "exam": false
+ },
+ {
+  "video": "5a",
+  "front": "Pure ALOHA vulnerable window?",
+  "back": "Two frame times: a given node succeeds with p (1-p)^(2(N-1)).",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "Pure ALOHA best p and limit?",
+  "back": "Best p = 1/(2N-1); limit 1/(2e) = 0.18.",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "Poisson model: slotted vs pure?",
+  "back": "Slotted: G e^(-G), max 1/e at G = 1. Pure: G e^(-2G), max 1/(2e) at G = 1/2.",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "Expected attempts for success probability P?",
+  "back": "1/P (geometric); failures = 1/P - 1.",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "'At least one of two succeeds'?",
+  "back": "1 - (1-P1)(1-P2), i.e. 1 - P(none).",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "Mixed slotted/pure networks: what to count?",
+  "back": "How many slots of the other network overlap your frame (e.g. the 3n in the 2T-slot example); use total probability over choices.",
+  "exam": true
+ },
+ {
+  "video": "5a",
+  "front": "Synchronised mix of T and 2T slots?",
+  "back": "eta = A + B/2 + C/2 + D.",
+  "exam": false
+ },
+ {
+  "video": "5b",
+  "front": "Why do collisions remain in CSMA?",
+  "back": "Propagation delay: danger window = first Tprop after a start. Tprop = d / v of the FARTHEST pair.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "1-persistent vs non-persistent vs p-persistent?",
+  "back": "1-persistent: send at once when idle. Non-persistent: back off randomly. p-persistent: send with probability p (N nodes: N p (1-p)^(N-1)).",
+  "exam": false
+ },
+ {
+  "video": "5b",
+  "front": "CSMA/CD steps?",
+  "back": "Sense, send, listen while sending, abort on collision, 48-bit jam, exponential backoff.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "How long can collision detection take?",
+  "back": "Up to 2 Tprop.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "Minimum CSMA/CD frame size?",
+  "back": "Ttrans > 2 Tprop, so Lmin = 2 x Tprop x B bits (/8 for bytes), using the farthest pair.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "Lmin: 6 km, 100 Mbps, 2e8 m/s?",
+  "back": "750 bytes.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "Lmin: 1.8 km, 1 Gbps, 2.4e8 m/s?",
+  "back": "1875 bytes.",
+  "exam": false
+ },
+ {
+  "video": "5b",
+  "front": "CSMA/CD goodput chain?",
+  "back": "S = N p (1-p)^(N-1); wasted slots = 1/S - 1, each costs 2 Tprop; goodput = Ttrans / (Ttrans + 2 Tprop (1/S - 1)).",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "CSMA/CD approximate goodput formulas?",
+  "back": "Slide 88: 1/(1+3a); simulation 1/(1+5a); N large: 1/(1+2(e-1)a). a = Tprop / Ttrans.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "CSMA/CD with Tprop = 0?",
+  "back": "Success iff at least one unit sends: 1 - (1-q)^n.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "Ethernet exponential backoff rule?",
+  "back": "After the m-th collision K in {0..2^m - 1}, wait K x 512 bit times. P(two pick the same) = 1/2^m.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "Backoff time at 10 Mbps?",
+  "back": "512 bit times = 51.2 us; K = 1023 gives 52 ms.",
+  "exam": false
+ },
+ {
+  "video": "5b",
+  "front": "Why does exponential backoff adapt to load?",
+  "back": "More collisions widen the range for K, spreading out the contenders.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "Expected X for two units: fixed {0,1} vs BEB?",
+  "back": "Fixed {0,1}: 2; BEB: 1.64.",
+  "exam": false
+ },
+ {
+  "video": "5b",
+  "front": "MAC address properties?",
+  "back": "48 bits, hex pairs, unique, flat (portable), in the NIC, works on one link only. IP is hierarchical, end to end.",
+  "exam": false
+ },
+ {
+  "video": "5b",
+  "front": "Why no collision detection in WiFi?",
+  "back": "Own signal drowns out others, and hidden terminals.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "CSMA/CA steps?",
+  "back": "Idle for DIFS then send, else random backoff counting down only when idle; ACK after SIFS; no ACK: bigger backoff.",
+  "exam": true
+ },
+ {
+  "video": "5b",
+  "front": "What does RTS/CTS do?",
+  "back": "AP broadcasts CTS so everyone else defers (solves hidden terminals).",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "Why add redundant bits, and overhead formula?",
+  "back": "To detect (and sometimes correct) flipped bits. Overhead = (actual - original)/original = redundant/original.",
+  "exam": false
+ },
+ {
+  "video": "5c",
+  "front": "3-repetition code?",
+  "back": "Send each bit 3 times. Overhead 2. Corrects 1 (majority) or detects 2; 3 flips fool it.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "Even 1D parity?",
+  "back": "One extra bit makes the number of 1s even. Overhead 1/N. Detects 1 (any odd number), corrects 0; misses even numbers of flips.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "10101 received with even parity: what to say?",
+  "back": "Error detected (odd number of 1s) but not fixable: parity cannot locate it.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "3-repetition: 101 received, what was sent?",
+  "back": "111 by majority.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "2D parity size and overhead?",
+  "back": "i x j data + i + j + 1 bits. Overhead (i+j+1)/(i*j).",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "How does 2D parity locate a single error?",
+  "back": "The odd row and odd column cross at the bad bit.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "What does 2D parity guarantee?",
+  "back": "Detects all 1, 2 and 3-bit errors; corrects 1 bit.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "Undetected 2D parity error example?",
+  "back": "4 flips at the corners of a rectangle.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "Why can 2D parity not correct 2 errors?",
+  "back": "Detected, but 4 crossings (or no odd row) make the location ambiguous.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "Overhead of 10x10 2D parity?",
+  "back": "121 bits total; overhead 0.21.",
+  "exam": true
+ },
+ {
+  "video": "5c",
+  "front": "CRC procedure?",
+  "back": "Append r zeros, XOR-divide by G (degree r), append remainder R. Receiver divides: 0 = no error detected.",
+  "exam": false
+ },
+ {
+  "video": "5c",
+  "front": "CRC-3 example G=1011, D=1101?",
+  "back": "1101000 / 1011 = remainder 001; send 1101001.",
+  "exam": false
+ },
+ {
+  "video": "5c",
+  "front": "CRC miss chance?",
+  "back": "About 2^-r. Ethernet: CRC-32.",
+  "exam": false
+ },
+ {
+  "video": "5c",
+  "front": "Luhn check (Israeli ID)?",
+  "back": "8 digits, weights 1,2,1,2..., digits of products summed, check = (10 - total mod 10) mod 10. 12345678 -> 2.",
+  "exam": false
+ },
+ {
+  "video": "6",
+  "front": "Switch vs hub?",
+  "back": "Hub = layer 1 repeater, one collision domain. Switch = layer 2, plug-and-play, transparent, store-and-forward.",
+  "exam": false
+ },
+ {
+  "video": "6",
+  "front": "Collision domains with switches?",
+  "back": "Each switch link is its own collision domain (full duplex, buffered). Broadcasts are still flooded; only a router stops them.",
+  "exam": false
+ },
+ {
+  "video": "6",
+  "front": "Switch table entry?",
+  "back": "(MAC address, interface, time stamp/TTL).",
+  "exam": false
+ },
+ {
+  "video": "6",
+  "front": "Switch rule: what to learn on arrival?",
+  "back": "Learn the SOURCE: source MAC -> incoming interface.",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "Switch rule: how to forward?",
+  "back": "By the DESTINATION: known elsewhere = send only there; known on the arrival interface = DROP; unknown = FLOOD (all interfaces except arrival).",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "Learn from the source, forward by the destination?",
+  "back": "Short rule for the Q1 trace; the source tells where a host is, the destination decides where to send.",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "Q1 message table: dst MAC of a packet going off-subnet?",
+  "back": "R0's MAC.",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "Q1 trace: dst MAC when target is on the same side of R0?",
+  "back": "The host's (target's) MAC.",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "What does R0 do when a frame crosses it?",
+  "back": "Sends a NEW frame on its other side.",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "Do blocked ports forward?",
+  "back": "No. Blocked ports and switches with no active port never forward.",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "Most common lost point in Q1?",
+  "back": "Forgetting that a switch already learned (or never heard) an address.",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "How to trace the six UDP messages?",
+  "back": "In the given order, with a notebook of switch tables, using only tree ports.",
+  "exam": true
+ },
+ {
+  "video": "6",
+  "front": "Why are loops harmful?",
+  "back": "Duplicated frames, frames circulating forever (no hop limit), unstable/wrong switch tables.",
+  "exam": false
+ },
+ {
+  "video": "6",
+  "front": "Does self-learning work on a tree?",
+  "back": "Yes, exactly as on one switch: no configuration.",
+  "exam": false
+ },
+ {
+  "video": "7",
+  "front": "Goal of STP?",
+  "back": "Keep all cables (redundancy) but make the ACTIVE topology a tree by blocking ports. IEEE 802.1D, messages are BPDUs.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "STP step 1: root?",
+  "back": "The switch with the LOWEST ID.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "STP step 2: distances?",
+  "back": "dist(root) = 0; dist(v) = min over neighbours u of (dist(u) + port cost); the minimising neighbour is the parent (distributed Bellman-Ford).",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "Default port cost?",
+  "back": "1 (can be set to steer paths).",
+  "exam": false
+ },
+ {
+  "video": "7",
+  "front": "Root port?",
+  "back": "One per non-root switch, towards the root.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "Designated switch per LAN: rule?",
+  "back": "One per LAN: lowest distance, tie lowest switch ID, then lowest port ID.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "Which ports forward data?",
+  "back": "Only root ports and designated ports.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "A switch designated on no LAN?",
+  "back": "It forwards nothing and is left out of the drawn tree.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "What is in a BPDU?",
+  "back": "(my root ID, my cost to root, my ID), sent on every port, also by blocked ports.",
+  "exam": false
+ },
+ {
+  "video": "7",
+  "front": "Q1 item 1: how many trees?",
+  "back": "R0 is a router and does NOT run STP: one tree per side of R0, each with its root (lowest ID).",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "How to draw trees in the exam?",
+  "back": "With LANs AND switches as nodes; mark each root.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "A switch is replaced by S12 (highest ID)?",
+  "back": "S12 loses all ties. Redo the steps on that side only; if the root was replaced, the next-lowest ID is the new root.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "A switch fails?",
+  "back": "Remove it and rerun; a failed root gives a new root; check whether LANs get disconnected.",
+  "exam": true
+ },
+ {
+  "video": "7",
+  "front": "Weighted edges?",
+  "back": "Sum port costs instead of counting hops.",
+  "exam": false
+ },
+ {
+  "video": "8",
+  "front": "IP address facts?",
+  "back": "32 bits, belongs to an INTERFACE. a.b.c.d/x: first x bits = subnet part, rest = host part.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "Addresses in a /x prefix?",
+  "back": "2^(32 - x). A /8 = 2^24, a /16 = 2^16.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "Subnet recipe?",
+  "back": "Detach every router interface; each island is a subnet (router-to-router links count).",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "Route aggregation and longest-prefix match?",
+  "back": "One short prefix for many; longest-prefix match wins.",
+  "exam": false
+ },
+ {
+  "video": "8",
+  "front": "Who gives out address blocks?",
+  "back": "ICANN gives blocks to ISPs; ISPs slice them for organizations.",
+  "exam": false
+ },
+ {
+  "video": "8",
+  "front": "IPv4 upper-layer field values?",
+  "back": "6 = TCP, 17 = UDP, 1 = ICMP.",
+  "exam": false
+ },
+ {
+  "video": "8",
+  "front": "DHCP four messages?",
+  "back": "Discover, offer, request, ACK.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "DHCP addresses and ports?",
+  "back": "0.0.0.0 to 255.255.255.255; client port 68, server port 67.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "What else does DHCP give?",
+  "back": "yiaddr, lease (3600 s), gateway, DNS, mask.",
+  "exam": false
+ },
+ {
+  "video": "8",
+  "front": "DHCP relay?",
+  "back": "R0 forwards broadcasts as unicast and adds GIADDR; the server picks from the client's subnet pool.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "ARP?",
+  "back": "Broadcast 'who has IP x?', unicast reply with MAC. Table <IP; MAC; TTL about 20 min>. Does not cross routers.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "Crossing a router: what changes?",
+  "back": "IPs unchanged end to end; MACs rewritten per hop; TTL minus 1; one ARP table per LAN.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "Q1 table: dst MAC of final UDP/TCP off-subnet?",
+  "back": "R0's MAC.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "Q1 table: when ARP rows exist?",
+  "back": "ARP only for same-LAN targets; ARP for R0 once; ARP rows leave IP fields empty.",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "Q1 table: DHCP rows?",
+  "back": "DHCP x4 (discover, offer, request, ACK).",
+  "exam": true
+ },
+ {
+  "video": "8",
+  "front": "Why do DNS/DHCP positions matter in Q1?",
+  "back": "Whether they sit on the host's LAN decides which ARP rows exist.",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "Names vs addresses?",
+  "back": "Names: human, variable, no location. Addresses: for routers, fixed, hierarchical. Separation allows aliases, load balancing, CDNs.",
+  "exam": false
+ },
+ {
+  "video": "9",
+  "front": "What is DNS?",
+  "back": "A distributed hierarchical database: root, TLD (com, edu, uk ...), authoritative servers.",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "How are DNS names read?",
+  "back": "From leaf to root (my.east.bar.edu).",
+  "exam": false
+ },
+ {
+  "video": "9",
+  "front": "Typical lookup?",
+  "back": "Host asks local resolver (recursive); resolver asks root, TLD, authoritative in turn (iterative referrals), then answers the host.",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "Caching and TTL?",
+  "back": "Every answer has a TTL; the resolver keeps it until then. Stale answers are possible until the TTL expires.",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "Root servers?",
+  "back": "13 addresses (A-M), hundreds of machines through anycast.",
+  "exam": false
+ },
+ {
+  "video": "9",
+  "front": "DNS record format?",
+  "back": "(name, value, type, ttl).",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "A, NS, CNAME, MX, PTR?",
+  "back": "A: name to IP. NS: domain to authoritative server name. CNAME: alias to canonical name. MX: mail server + preference. PTR: reverse (in-addr.arpa).",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "What is glue?",
+  "back": "The parent returns the NS server's address too, to avoid a circular lookup.",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "Registering foobar.com?",
+  "back": "Registrar adds (foobar.com, dns1.foobar.com, NS) and (dns1.foobar.com, IP, A: glue) to the .com server; you add A and MX on your own server.",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "Slide 43 error?",
+  "back": "74.292.124.59 is not a valid IP (292 > 255).",
+  "exam": false
+ },
+ {
+  "video": "9",
+  "front": "Q1 table: DNS query fields?",
+  "back": "Src IP = host, dst IP = DNS server; dst MAC = DNS server if on the same LAN, else R0.",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "Q1 table: DNS response MAC?",
+  "back": "If the server is behind R0, src MAC = R0.",
+  "exam": true
+ },
+ {
+  "video": "9",
+  "front": "Recursive vs iterative?",
+  "back": "Host-to-resolver is recursive; the resolver's root, TLD, authoritative referrals are iterative.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "Plain DNS weaknesses?",
+  "back": "UDP, 16-bit transaction ID, first matching reply wins, no authentication.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "DoS vs spoofing vs man in the middle?",
+  "back": "DoS: flood a server. Spoofing: forged message. Man in the middle can edit both directions.",
+  "exam": false
+ },
+ {
+  "video": "10",
+  "front": "Which DoS floods hurt?",
+  "back": "Root floods barely noticed (cached everywhere); local resolver or authoritative server floods hurt more.",
+  "exam": false
+ },
+ {
+  "video": "10",
+  "front": "What is cache poisoning?",
+  "back": "A forged answer stored in the cache, served to everyone until the TTL expires.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "Blind forgery chance?",
+  "back": "1 in 65,536 per guess (16-bit ID); many queries and replies raise it (birthday paradox).",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "Pre-2008 problem for the attacker?",
+  "back": "A lost race caches the honest answer, so the attacker waits for the TTL.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "Kaminsky attack: key idea?",
+  "back": "Ask 1.google.com, 2.google.com ...: a new race each time, no TTL wait.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "Kaminsky forged reply contents?",
+  "back": "Adds 'google.com NS www.badguy.google.com' and 'www.badguy.google.com A 6.6.6.6': the whole domain is poisoned.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "Port randomization?",
+  "back": "Attacker must guess ID and port. Mitigates, does not solve.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "DNSSEC in two sentences?",
+  "back": "Root key trusted; each zone vouches for its child's key and signs its records. Forged answers fail verification.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "What DNSSEC does not do?",
+  "back": "It signs, does not encrypt, and does not stop DoS.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "DNSSEC adoption?",
+  "back": "Roots 2010; about 91-93% of TLDs, only about 1% of second-level domains (2016).",
+  "exam": false
+ },
+ {
+  "video": "10",
+  "front": "IPv6 vs IPv4?",
+  "back": "128-bit addresses, fixed 40-byte header.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "Why is IPv6 adoption slow?",
+  "back": "No flag days; IPv4 and IPv6 must coexist.",
+  "exam": true
+ },
+ {
+  "video": "10",
+  "front": "IPv6 transition methods?",
+  "back": "Dual stack, tunneling (upper layer 41), translation (standard, not on slides).",
+  "exam": false
+ },
+ {
+  "video": "11",
+  "front": "What does Q1 contain?",
+  "back": "Trees and roots, a replaced switch, which LANs hear 6 UDP messages, (sometimes theory), and a message table for a host booting and sending to a name. 24-26 points, every exam.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Why does R0 split the STP figure?",
+  "back": "R0 is not a switch: one tree per group; root = lowest ID.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "STP summary?",
+  "back": "Cost = links to root; root port = cheapest to root; one designated switch per LAN; ties to lower ID; everything else blocked.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Replaced switch?",
+  "back": "Same cables, new ID. Rerun the election and tie-breaks; compare with old trees.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Which LANs hear it: same side of R0?",
+  "back": "dst MAC = target.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Which LANs hear it: other side of R0?",
+  "back": "dst MAC = R0; R0 builds a NEW frame on the other side.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Learning switch recap?",
+  "back": "Learn source port; forward if destination known; flood if unknown or broadcast; drop if on arrival port. Blocked ports never receive or forward.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Why keep a table of what each switch learned?",
+  "back": "Earlier messages change later answers.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Message table order?",
+  "back": "DHCP discover, offer, request, ack; ARP for DNS (only if DNS on the LAN) or ARP for R0; DNS query and response; UDP message.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "DHCP rows in the official answer?",
+  "back": "src 0.0.0.0 / dst BC3 / dst MAC BC2 for client messages; the server's replies also go to BC3 and BC2.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "ARP request and response?",
+  "back": "Request: dst MAC BC2, IP fields empty in the official answer. Response: unicast.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Final UDP message?",
+  "back": "dst IP = target, dst MAC = R0 (if off-subnet).",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Do broadcasts cross R0?",
+  "back": "No.",
+  "exam": true
+ },
+ {
+  "video": "11",
+  "front": "Tips for the message table?",
+  "back": "Leave irrelevant fields empty; check where DNS, DHCP and R0 sit; keep answers short and exact.",
+  "exam": false
+ },
+ {
+  "video": "12",
+  "front": "Topology vs routing?",
+  "back": "Topology = which links exist. Routing = which of them data may use.",
+  "exam": false
+ },
+ {
+  "video": "12",
+  "front": "Diameter?",
+  "back": "Max over node pairs of the shortest path, in hops. Want LOW.",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Nodal degree?",
+  "back": "Links at a node. Want LOW (fewer ports, cheaper).",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Bisection bandwidth?",
+  "back": "Min, over all splits into two EQUAL halves, of the bandwidth crossing the split. Want HIGH.",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Edge expansion?",
+  "back": "Min over S (|S| at most n/2) of EdgesBetween(S, rest)/|S|. Expander = high; random d-regular about d/2.",
+  "exam": false
+ },
+ {
+  "video": "12",
+  "front": "Explicit vs non-explicit topology?",
+  "back": "Explicit: pattern + coordinates, routing from coordinates. Non-explicit: arbitrary, shortest-path routing.",
+  "exam": false
+ },
+ {
+  "video": "12",
+  "front": "Linear array of N nodes?",
+  "back": "Degree 2, diameter N-1, bisection 1.",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Ring of N nodes?",
+  "back": "Degree 2, diameter N/2, bisection 2.",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Hypercube structure?",
+  "back": "N = 2^n nodes with n-bit names; link if Hamming distance is 1.",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Hypercube degree, diameter, bisection?",
+  "back": "Degree n, diameter n, bisection N/2.",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Why is hypercube bisection at most 2^(k-1)?",
+  "back": "Cut on one bit: exactly 2^(k-1) links cross.",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Tree properties?",
+  "back": "Fixed degree, diameter about 2 log N, bisection 1 = O(1). Route up to common ancestor, then down.",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "Bisection of complete bipartite K(N,N)?",
+  "back": "N^2/2 for N even (derived, not from slides).",
+  "exam": true
+ },
+ {
+  "video": "12",
+  "front": "High or low for each property?",
+  "back": "Diameter low, degree low, bisection bandwidth high.",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "Routing vs forwarding?",
+  "back": "Routing = algorithm that builds the forwarding table. Forwarding = per-packet lookup in the table.",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "Intradomain vs interdomain?",
+  "back": "Intradomain = inside one organization. Interdomain (BGP) = between organizations, later.",
+  "exam": false
+ },
+ {
+  "video": "13",
+  "front": "Link state in one sentence?",
+  "back": "Flood link costs; every router has the full map and runs Dijkstra (global information).",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "Dijkstra steps?",
+  "back": "V'={u}; D(v)=c(u,v) or infinity; repeat: pick w not in V' with min D(w), add to V', D(v)=min(D(v), D(w)+c(w,v)).",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "Dijkstra complexity?",
+  "back": "O(n^2); O(n log n) with a heap.",
+  "exam": false
+ },
+ {
+  "video": "13",
+  "front": "Distance vector equation?",
+  "back": "d_x(y) = min over neighbours v of { c(x,v) + d_v(y) } (Bellman-Ford).",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "What does a DV router hold and send?",
+  "back": "Its own vector and neighbours' vectors; tells neighbours only when its vector changes.",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "DV example x-y 2, y-z 1, x-z 7?",
+  "back": "Converges to x [0,2,3], y [2,0,1], z [3,1,0].",
+  "exam": false
+ },
+ {
+  "video": "13",
+  "front": "Count to infinity?",
+  "back": "Good news travels fast, bad news slow: 4/1/50 triangle, x-y to 60: 44 iterations.",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "Poisoned reverse rule?",
+  "back": "If Z routes to X via Y, Z tells Y its distance to X is infinity.",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "Limit of poisoned reverse?",
+  "back": "Only fixes loops of 2 nodes.",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "LS vs DV: information, algorithm, messages?",
+  "back": "LS: global, Dijkstra, O(nE) messages. DV: neighbours only, Bellman-Ford.",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "LS vs DV: what goes wrong?",
+  "back": "LS: wrong LINK cost (O(n^2) plus oscillation). DV: wrong PATH cost spreads (loops, count to infinity, blackhole).",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "RIP vs OSPF?",
+  "back": "RIP: distance vector, hop count, max 15. OSPF: link state, Dijkstra, flooding, directly over IP.",
+  "exam": true
+ },
+ {
+  "video": "13",
+  "front": "ARPAnet 1969?",
+  "back": "Weight = queue length + constant: oscillation and longer paths look better. Fixes in 1979 and 1987.",
+  "exam": false
+ },
+ {
+  "video": "13",
+  "front": "Dijkstra example (source u)?",
+  "back": "x1, v2, y2, w3, z4; next hop for everything but v is x.",
+  "exam": false
+ },
+ {
+  "video": "14",
+  "front": "Traffic engineering vs congestion control?",
+  "back": "TE (L3): tune STATIC link weights, slowly. Congestion control (L4, TCP): fast.",
+  "exam": false
+ },
+ {
+  "video": "14",
+  "front": "TE loop?",
+  "back": "Measure (topology, traffic) - model ('what if') - control.",
+  "exam": false
+ },
+ {
+  "video": "14",
+  "front": "Flow rules?",
+  "back": "Capacity (flow <= c on every edge) and conservation (in = out at every node except s and t). Value = flow out of s.",
+  "exam": true
+ },
+ {
+  "video": "14",
+  "front": "Max-flow min-cut?",
+  "back": "Single commodity: max-flow = min-cut (exact). Cut (U, W): s in U, t in W; capacity = sum of crossing edge capacities.",
+  "exam": true
+ },
+ {
+  "video": "14",
+  "front": "Commodity and demand matrix?",
+  "back": "Commodity = (source, destination, demand). D = {d_ij}.",
+  "exam": false
+ },
+ {
+  "video": "14",
+  "front": "MAX-MCF and cut bound?",
+  "back": "Maximize total sent, each commodity at most its demand, capacities strict. Total <= capacity of the cut.",
+  "exam": true
+ },
+ {
+  "video": "14",
+  "front": "MinCong and cut bound?",
+  "back": "All demands sent exactly; minimize max over edges of load/capacity. Congestion >= crossing demand / cut capacity.",
+  "exam": true
+ },
+ {
+  "video": "14",
+  "front": "Max concurrent flow and cut bound?",
+  "back": "Maximize m, every commodity gets m x demand. m <= cut capacity / crossing demand.",
+  "exam": true
+ },
+ {
+  "video": "14",
+  "front": "Load on an undirected edge?",
+  "back": "Flow in BOTH directions added; opposite flows do not cancel.",
+  "exam": true
+ },
+ {
+  "video": "14",
+  "front": "How to prove optimality?",
+  "back": "A cut bound PLUS an explicit feasible flow (paths and amounts) reaching it; check every edge. Both halves earn points.",
+  "exam": true
+ },
+ {
+  "video": "14",
+  "front": "Demands: ceiling vs exact?",
+  "back": "Ceiling in MAX-MCF, exact in MinCong.",
+  "exam": true
+ },
+ {
+  "video": "14",
+  "front": "2023A K(3,3), (A,C,2),(D,F,2)?",
+  "back": "Cut {A,D} = 4, optimum 4.",
+  "exam": false
+ },
+ {
+  "video": "14",
+  "front": "2023A (A,C,2),(D,C,2)?",
+  "back": "Cut {C} = 3, m = 3/4.",
+  "exam": false
+ },
+ {
+  "video": "14",
+  "front": "2025A cut example?",
+  "back": "Cut {B}: 20/5 = 4.",
+  "exam": false
+ },
+ {
+  "video": "14",
+  "front": "Typical exam graphs?",
+  "back": "Small complete bipartite graphs, capacities 1 or 2, two commodities; cut is one or two vertices.",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "ECMP rules?",
+  "back": "Shortest paths only, EVEN split among equal-cost next hops, destination-based, one positive weight per link.",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "What is nxt(i,j)?",
+  "back": "All next hops of router i on shortest paths to j; traffic split evenly. No loops.",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "Even splits, uneven end-to-end?",
+  "back": "Even splits at each router can combine into uneven end-to-end splits (slide 68: 0.25/0.25/0.5), but never a 2:1 split at one router.",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "Two routes 10 and 5, demand 15?",
+  "back": "Optimum congestion 1, ECMP best 1.5.",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "Slide 72 result?",
+  "back": "OPT <= 1, ECMP >= n/2.",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "When can ECMP reach max-flow?",
+  "back": "Equal capacities and a single commodity.",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "'Can ECMP achieve the optimum?' if YES?",
+  "back": "Give weights; verify distances, next hops and loads (2023A part d: DC, AF, AE = 3).",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "Same question if NO?",
+  "back": "Case analysis: needs an uneven split or some edge overloaded (2023A part b; 2025A A2 via B-E on a shortest path).",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "Complete bipartite, weights 1, demands between L nodes?",
+  "back": "ECMP is optimal (bound F_u / |R|).",
+  "exam": false
+ },
+ {
+  "video": "15",
+  "front": "How hard are optimal weights?",
+  "back": "NP-hard, even to approximate within a constant; operators use heuristic local search on the what-if model.",
+  "exam": false
+ },
+ {
+  "video": "15",
+  "front": "Static vs dynamic weights?",
+  "back": "Static set by operator; dynamic weights oscillate (ARPAnet).",
+  "exam": false
+ },
+ {
+  "video": "15",
+  "front": "ECMP hashing?",
+  "back": "Per flow on the 5-tuple (protocol, src IP, src port, dst IP, dst port); bucket = hash mod number of links; keeps order (flow affinity).",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "Why not round-robin per packet?",
+  "back": "Reordering and different path performance.",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "Hash problems?",
+  "back": "Collisions (balances flows, not bytes), bad fields (all-same tuple sends everything to one path), polarization (beyond slides).",
+  "exam": true
+ },
+ {
+  "video": "15",
+  "front": "Paths 'one longer' than shortest?",
+  "back": "Can create forwarding loops between neighbors at the same distance.",
+  "exam": false
+ },
+ {
+  "video": "R7a",
+  "front": "Vulnerable window: slotted vs pure ALOHA?",
+  "back": "Slotted: T. Pure: 2T (a frame overlaps two local slots of every other station). Binomial: N p (1-p)^(N-1) slotted, N p (1-p)^(2(N-1)) pure.",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "Best p for N stations, slotted vs pure ALOHA?",
+  "back": "Slotted: p = 1/N (success about 0.387 for N = 10). Pure: p = 1/(2N-1) (about 0.199 for N = 10).",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "Poisson ALOHA throughput formulas?",
+  "back": "G = g T. Slotted: G e^(-G), max 1/e at G = 1. Pure: G e^(-2G), max 1/(2e) at G = 1/2. Do not forget the factor G in front.",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "Mixed N slotted (p) + M pure (q): success of a tagged slotted station?",
+  "back": "P_S = p (1-p)^(N-1) (1-q)^(2M): other slotted stations silent once, every pure station silent in two overlapping intervals. Goodput = N P_S + M P_P.",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "Mixed network: success of a tagged pure station?",
+  "back": "P_P = q (1-p)^(2N) (1-q)^(2(M-1)). Then eta = N P_S + M P_P.",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "Three bands of 1/3, N stations: best assignment and goodput?",
+  "back": "Put one station alone in each of two bands (p = 1, never collides) and the other N-2 in the third with p = 1/(N-2): eta = (1/3)[2 + (1 - 1/(N-2))^(N-3)]. For N = 10 this is 0.798.",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "Three bands, assigned stations: general goodput formula?",
+  "back": "eta = (1/3) sum over bands of N_i p_i (1-p_i)^(N_i - 1). Random band choice instead: eta = (N p/3)(1 - p/3)^(N-1).",
+  "exam": false
+ },
+ {
+  "video": "R7a",
+  "front": "Sensing rule Q3: probability a slot is empty?",
+  "back": "P_E = 1/(2 - e^(-G)), from P_E = (1 - P_E) + P_E e^(-G). Goodput eta = G e^(-G)/(2 - e^(-G)), which is below G e^(-G).",
+  "exam": false
+ },
+ {
+  "video": "R7a",
+  "front": "Alternating receiver: eta for each case?",
+  "back": "Band A 2/3, B 1/3, G = 1. eta1 = (G/4) e^(-G/2) = 0.152; 2T frames on B: eta2 = (G/6) e^(-G/2); both bands heard: eta3 = (G/3) e^(-G/2)(1 + e^(-G)).",
+  "exam": false
+ },
+ {
+  "video": "R7a",
+  "front": "CSMA/CD: minimum frame and maximum bandwidth?",
+  "back": "Lmin = B x 2 Tprop; Bmax = L/(2 Tprop). Example: 8 km, v = 4x10^7 m/s, 5 MB/s gives Tprop = 200 us, Lmin = 2000 bytes. Watch MB/s versus Mb/s (5 MB/s = 40 Mb/s).",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "CSMA/CD goodput formula?",
+  "back": "eta = 1/(1 + 2 a A), with A = 1/S - 1, a = Tprop/Ttrans; for large N, A = e - 1.",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "Two stations, uncapped binary exponential backoff: P(K=k)?",
+  "back": "P(match after k collisions) = 2^(-k), so P(K=k) = 2^(-k(k-1)/2)(1 - 2^(-k)). P(K=1) = 1/2, P(K=2) = 3/8, P(K=3) = 7/64.",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "Expected number of collisions E[K] with exponential backoff?",
+  "back": "E[K] = sum of 2^(-k(k-1)/2) = 1 + 1/2 + 1/8 + 1/64 + ... = 1.642, better than a fixed window {0,1} where E = 2.",
+  "exam": true
+ },
+ {
+  "video": "R7a",
+  "front": "2D parity: how do you locate the flipped bit?",
+  "back": "The failing row and failing column intersect at the flipped bit, which may be a check bit. 1D parity detects only odd numbers of flips.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "Switch forwarding rules?",
+  "back": "Learn the SOURCE port; destination known elsewhere: send there; known on the arrival port: drop; unknown or broadcast: flood. Keep a notebook per switch; frame order matters.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "How many frames for a message between two subnets?",
+  "back": "Two: host to R0's MAC, then R0's new frame to the target. Both sides hear them, and switches learn R0's MAC from R0's own frames.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "STP rules and tie-breaks?",
+  "back": "Root = lowest ID per component (R0 splits components). Root port = lowest cost, tie: lower sender ID. Designated switch per LAN = nearest, tie: lower ID; the rest are blocked.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "2025 Moed B Q1: the trees and the S1 to S12 change?",
+  "back": "Roots are S6 and S1. Replacing S1 by S12 makes S2 the root of the right-hand tree, and M hangs from S4.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "Old recap 10.14 network: S9's root port?",
+  "back": "Toward S5: S5 and S7 are both one link from root S2 (cost 2 each), so the lower sender ID wins (S5 < S7).",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "Old recap: the link S2-S7 fails. Which links are active on the left?",
+  "back": "S2-S5, S5-S7 and S5-S9. S2 stays root, S7 reaches it via S5, and S7-S9 stays blocked at S9.",
+  "exam": false
+ },
+ {
+  "video": "R7b",
+  "front": "DHCP when the server is behind R0?",
+  "back": "Configure R0 as DHCP relay: it forwards the Discover by unicast with giaddr, and the server needs a pool for the client's subnet. The relay is not a bridge.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "Message table order when H4 boots and sends UDP to a website?",
+  "back": "DHCP (4 messages; src IP 0.0.0.0 on discover and request), ARP for R0 and its reply, DNS query to R0's MAC, R0's own ARP on the far LAN, DNS answer, then the data to R0's MAC. The exam's LAN K shows only 9 rows.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "Router versus switch addressing?",
+  "back": "Router: IP and MAC per port; IP never changes, MACs are rewritten, TTL minus 1. Switch: MAC per port, no IP. ARP request is broadcast, reply unicast, and ARP stays in the subnet.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "Host in 10.14.1.0/24 sends to 10.14.2.53: whom does it ARP for?",
+  "back": "Its gateway (10.14.1.1) only; the router then ARPs for 10.14.2.53 on the far side. A switch with an empty table floods an unknown unicast.",
+  "exam": false
+ },
+ {
+  "video": "R7b",
+  "front": "Switch 11's entry for b after Problem 2's six messages?",
+  "back": "No entry: b never sent anything, and switches learn only sources.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "Claim: 'Switch 11 has at least 4 MAC addresses'?",
+  "back": "The versions disagree: the old 23 Nov recap says False, but the NEW 26 Nov recap (and Recitation 6) says True, since each port has its own MAC. Follow the 26 Nov recap, True, and confirm with the TA. A switch has no IP address.",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "DNS referral path?",
+  "back": "Client, resolver, root (NS .com), TLD (NS org), org server (maybe NS for the country), country server (A). TTL is set by the serving server.",
+  "exam": false
+ },
+ {
+  "video": "R7b",
+  "front": "DNS TTL choice for Drekflix?",
+  "back": "One minute for the final A record (it changes with load); a day for stable referrals (NS records).",
+  "exam": true
+ },
+ {
+  "video": "R7b",
+  "front": "Why does losing the only .mad TLD server hurt gradually?",
+  "back": "Cached NS and A answers keep working until their TTLs expire; as they expire, more resolvers must query the dead server. Only new lookups fail, not established connections.",
+  "exam": true
+ }
+]

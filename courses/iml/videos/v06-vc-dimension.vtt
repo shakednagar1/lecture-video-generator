@@ -1,0 +1,1469 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.879
+Welcome to Introduction to Machine Learning.
+
+00:00:02.879 --> 00:00:09.291
+This is lecture three, video six: decision stumps, No Free Lunch, shattering and the VC dimension.
+
+00:00:09.291 --> 00:00:15.376
+It is the most theoretical topic of the first half, and it appeared in both of the lecturer's exams.
+
+00:00:15.376 --> 00:00:21.264
+We go slowly, draw every argument, and finish with the exam questions solved step by step.
+
+00:00:22.264 --> 00:00:23.856
+Here is today's question.
+
+00:00:23.856 --> 00:00:31.051
+In week one, we chose among a finite pool of football prophets, and the pool size set how many matches we needed.
+
+00:00:31.051 --> 00:00:37.991
+But a temperature can be any real number, so the rule sick above some threshold has infinitely many versions.
+
+00:00:37.991 --> 00:00:39.201
+Can we still learn?
+
+00:00:39.201 --> 00:00:40.793
+Yes, but not by counting.
+
+00:00:40.793 --> 00:00:44.104
+The tool that replaces counting is the VC dimension.
+
+00:00:44.804 --> 00:00:47.095
+A refresher from weeks one and two.
+
+00:00:47.095 --> 00:00:54.165
+A hypothesis h is a predictor from an input x to a label, and the class script H is the pool we choose from.
+
+00:00:54.165 --> 00:00:58.223
+With binary labels and the zero-one loss, a mistake costs one.
+
+00:00:58.223 --> 00:01:09.220
+True risk is the average loss on fresh data, empirical risk is the average loss on our training examples, and ERM picks the hypothesis with the smallest empirical risk.
+
+00:01:09.220 --> 00:01:13.213
+Nearest neighbors was non-parametric: the data was the model.
+
+00:01:13.213 --> 00:01:17.468
+From now on models are parametric, and the pool becomes infinite.
+
+00:01:18.168 --> 00:01:29.680
+PAC means probably approximately correct: with probability at least one minus delta, the hypothesis we return has true risk at most epsilon worse than the best one in the class.
+
+00:01:29.680 --> 00:01:40.152
+For a finite class, week one proved that n at least two times the log of two times the size of H over delta, all divided by epsilon squared, examples are enough.
+
+00:01:40.852 --> 00:01:45.426
+Ten prophets, epsilon zero point one, delta zero point zero five.
+
+00:01:45.426 --> 00:01:49.929
+Two times ten, divided by zero point zero five, is four hundred.
+
+00:01:49.929 --> 00:01:54.292
+The natural log of four hundred is about five point nine nine.
+
+00:01:54.292 --> 00:02:01.540
+Two times that, over zero point zero one, gives about one thousand one hundred and ninety-nine matches.
+
+00:02:02.240 --> 00:02:06.906
+With a thousand prophets we need about two thousand one hundred and twenty.
+
+00:02:06.906 --> 00:02:13.936
+A hundred times more prophets cost less than twice the data, because only the logarithm of the pool size matters.
+
+00:02:13.936 --> 00:02:16.797
+So log of the size of H is a complexity price.
+
+00:02:16.797 --> 00:02:21.152
+Keep that idea: the VC dimension will replace it for infinite classes.
+
+00:02:21.852 --> 00:02:24.291
+A distinction from recitation four.
+
+00:02:24.291 --> 00:02:29.867
+Realizable: the true prophet is inside our class, so some hypothesis never errs.
+
+00:02:29.867 --> 00:02:37.325
+Non-realizable, or agnostic: the truth is outside, and we can only get close to the best hypothesis inside.
+
+00:02:37.325 --> 00:02:42.343
+Agnostic PAC asks for true risk at most the best risk in H plus epsilon.
+
+00:02:42.343 --> 00:02:49.452
+The realizable case needs fewer examples: about one over epsilon, instead of one over epsilon squared.
+
+00:02:50.152 --> 00:02:52.787
+The new word of this video is parametric.
+
+00:02:52.787 --> 00:02:59.084
+Nearest neighbors was non-parametric: to predict, you look at the data, and the data is the model.
+
+00:02:59.084 --> 00:03:03.196
+From now on, a model is a formula with knobs, called parameters.
+
+00:03:03.196 --> 00:03:07.116
+Think of a radio dial: every position is a different station.
+
+00:03:07.116 --> 00:03:14.056
+The model is the radio, the parameters are the dial positions, and learning means finding the best position.
+
+00:03:14.756 --> 00:03:20.122
+In math: a parameter value, called theta, defines one hypothesis h sub theta.
+
+00:03:20.122 --> 00:03:26.951
+The hypothesis class is the set of all of them, and learning means choosing theta, usually by ERM.
+
+00:03:26.951 --> 00:03:30.644
+We start with the simplest parametric model there is.
+
+00:03:31.344 --> 00:03:34.796
+Imagine a doctor with one thermometer and one rule.
+
+00:03:34.796 --> 00:03:37.775
+Above some temperature, the patient is sick.
+
+00:03:37.775 --> 00:03:38.993
+Below it, healthy.
+
+00:03:38.993 --> 00:03:42.784
+That is a decision stump: a tree with a single question.
+
+00:03:42.784 --> 00:03:43.799
+Let's build it.
+
+00:03:43.799 --> 00:03:47.928
+A patient is described by one number x, the body temperature.
+
+00:03:48.628 --> 00:03:52.705
+The rule needs a cut-off, called the threshold, written theta.
+
+00:03:52.705 --> 00:03:55.204
+Say theta equals thirty-eight degrees.
+
+00:03:55.904 --> 00:04:01.171
+The lecture's definition: if x is less than theta, predict class zero, healthy.
+
+00:04:01.171 --> 00:04:03.504
+Otherwise, predict class one, sick.
+
+00:04:03.504 --> 00:04:08.304
+So thirty-seven point five is healthy, and thirty-eight exactly is sick.
+
+00:04:08.304 --> 00:04:11.171
+Notice the equality goes to the right side.
+
+00:04:11.171 --> 00:04:17.904
+The recitation writes the same rule the other way around: x greater than or equal to theta means one.
+
+00:04:17.904 --> 00:04:19.304
+It is the same thing.
+
+00:04:20.004 --> 00:04:24.418
+Drawn as a tree, it is one question: is x less than thirty-eight?
+
+00:04:24.418 --> 00:04:25.301
+Yes, healthy.
+
+00:04:25.301 --> 00:04:25.912
+No, sick.
+
+00:04:25.912 --> 00:04:30.666
+That is why it is called a stump: a decision tree with only the trunk.
+
+00:04:30.666 --> 00:04:34.605
+Next video, we will stack many of them to make full trees.
+
+00:04:34.605 --> 00:04:41.124
+The recitation also calls it a weak learner: a rule only slightly better than guessing, usually.
+
+00:04:41.824 --> 00:04:43.236
+Here is the key point.
+
+00:04:43.236 --> 00:04:46.252
+Every value of theta is a different hypothesis.
+
+00:04:46.252 --> 00:04:51.002
+With theta equal to thirty-six, a patient at thirty-seven is already sick.
+
+00:04:51.002 --> 00:04:54.467
+With theta thirty-eight, that same patient is healthy.
+
+00:04:54.467 --> 00:04:58.960
+With theta forty, even a patient at thirty-nine point five is healthy.
+
+00:04:59.660 --> 00:05:04.709
+The class H is all of these: one hypothesis for every real number theta.
+
+00:05:04.709 --> 00:05:09.266
+That is infinitely many hypotheses, so the size of H is infinite.
+
+00:05:09.266 --> 00:05:13.403
+Remember this fact: infinite class, but only one parameter.
+
+00:05:13.403 --> 00:05:14.876
+It will matter a lot.
+
+00:05:15.576 --> 00:05:17.729
+How do we learn the best threshold?
+
+00:05:17.729 --> 00:05:21.050
+Forget theory for a moment and think like an engineer.
+
+00:05:21.050 --> 00:05:31.752
+Here are eight training patients, sorted by temperature: four healthy, from thirty-six to thirty-seven point five, and four sick, from thirty-eight to thirty-nine point five.
+
+00:05:31.752 --> 00:05:36.672
+The idea from the lecture: sort the values, and try the threshold at each value.
+
+00:05:37.372 --> 00:05:45.125
+Put the threshold at thirty-six, the first patient: everyone is predicted sick, and four of eight are right.
+
+00:05:45.125 --> 00:05:48.571
+Move it to thirty-six point five: five of eight.
+
+00:05:48.571 --> 00:05:52.591
+At thirty-seven, six; at thirty-seven point five, seven.
+
+00:05:52.591 --> 00:05:56.037
+At thirty-eight, all eight patients are correct.
+
+00:05:56.037 --> 00:06:01.780
+Then accuracy falls as we start calling sick patients healthy: seven, six, five.
+
+00:06:02.480 --> 00:06:07.354
+The ERM stump is therefore at thirty-eight, with perfect training accuracy.
+
+00:06:07.354 --> 00:06:13.138
+We tried only eight thresholds, plus one above the largest value, out of infinitely many.
+
+00:06:13.138 --> 00:06:14.372
+Why is that enough?
+
+00:06:14.372 --> 00:06:21.326
+Between two neighboring patients, moving the threshold changes no prediction, so the mistakes are constant.
+
+00:06:21.326 --> 00:06:26.980
+The n patients cut the line into n plus one pieces: n minus one gaps and two open ends.
+
+00:06:26.980 --> 00:06:29.384
+So only n plus one candidates matter.
+
+00:06:30.084 --> 00:06:31.798
+Back to the eight patients.
+
+00:06:31.798 --> 00:06:38.973
+Every theta above thirty-seven point five, up to thirty-eight, scores eight out of eight: all are ERM hypotheses.
+
+00:06:38.973 --> 00:06:39.989
+Which to output?
+
+00:06:39.989 --> 00:06:46.021
+The lecture's idea is the maximal margin: the middle of the gap, thirty-seven point seven five.
+
+00:06:46.021 --> 00:06:55.164
+Future patients are noisy, and a threshold hugging the healthy patient at thirty-seven point five would misclassify the next one just above him.
+
+00:06:55.864 --> 00:07:04.800
+Another example, from the lecture board: patients at thirty-four and thirty-six are healthy, at thirty-seven, thirty-eight and forty sick.
+
+00:07:04.800 --> 00:07:17.038
+Five patients cut the line into six pieces, and only the gap between thirty-six and thirty-seven has zero mistakes: thirty-five point five would wrongly call the patient at thirty-six sick.
+
+00:07:17.038 --> 00:07:21.376
+The midpoint, thirty-six point five, leaves a margin of point five.
+
+00:07:21.376 --> 00:07:27.592
+Thirty-six point nine is also perfect, but only point one from thirty-seven, so noise breaks it.
+
+00:07:28.292 --> 00:07:33.971
+The recitation uses a bank: approve a loan if the credit score is at least a threshold.
+
+00:07:33.971 --> 00:07:36.126
+Its first picture uses six fifty.
+
+00:07:36.126 --> 00:07:43.763
+Past applicants at four twenty and five fifty were rejected, at seven hundred, eight hundred and a thousand approved.
+
+00:07:43.763 --> 00:07:51.140
+So the threshold is above five fifty and at most seven hundred: infinitely many prophets, as the recitation says.
+
+00:07:51.140 --> 00:07:54.535
+The slide writes the endpoints the other way around.
+
+00:07:54.535 --> 00:07:57.668
+Max margin again: the midpoint, six twenty-five.
+
+00:07:58.368 --> 00:08:00.407
+What if no threshold is perfect?
+
+00:08:00.407 --> 00:08:05.251
+The recitation shows thirty noisy points, and we minimize the zero-one loss.
+
+00:08:05.251 --> 00:08:13.090
+For each cut k, the mistakes are the ones among the first k points plus the zeros among the rest; the bars show each count.
+
+00:08:13.090 --> 00:08:20.929
+The minimum is three mistakes out of thirty, ten percent, reached by two thresholds, so the ERM stump is not always unique.
+
+00:08:20.929 --> 00:08:26.856
+We can still learn here: by the theorem at the end of this video, we just need more examples.
+
+00:08:27.556 --> 00:08:28.649
+Pause and think.
+
+00:08:28.649 --> 00:08:34.593
+Four patients: thirty-five and thirty-six are healthy, thirty-eight and forty are sick.
+
+00:08:34.593 --> 00:08:37.053
+The rule is x at least t means sick.
+
+00:08:37.053 --> 00:08:43.680
+Which max-margin threshold do you output: thirty-six, thirty-seven, thirty-eight, or thirty-nine?
+
+00:08:43.680 --> 00:08:46.276
+Pause the video if you need more time.
+
+00:08:51.276 --> 00:08:53.185
+The answer is B, thirty-seven.
+
+00:08:53.185 --> 00:09:00.374
+The perfect thresholds are above thirty-six and at most thirty-eight, and the middle of that gap is thirty-seven.
+
+00:09:00.374 --> 00:09:07.308
+Thirty-six is not allowed, since that patient would be called sick, and thirty-eight sits right on a patient.
+
+00:09:08.008 --> 00:09:10.293
+Learning a stump is easy in practice.
+
+00:09:10.293 --> 00:09:11.652
+Does the theory agree?
+
+00:09:11.652 --> 00:09:15.976
+Week one said the number of examples depends on the size of the class.
+
+00:09:15.976 --> 00:09:23.512
+For the stump there is one hypothesis for every real theta: between one and two there are already infinitely many numbers.
+
+00:09:24.212 --> 00:09:31.350
+Plug the infinite size into the bound: the log of infinity is infinity, so we would need infinitely many examples.
+
+00:09:31.350 --> 00:09:35.106
+Absurd: we just learned a perfect stump from eight patients.
+
+00:09:35.106 --> 00:09:42.682
+The lecture calls this the elephant in the room: counting hypotheses is not good enough for continuous parametric models.
+
+00:09:42.682 --> 00:09:48.380
+Some infinite classes are easy and some impossible, so we need a finer measure of richness.
+
+00:09:49.080 --> 00:09:54.321
+The lecture slide says it in one line: not all hypothesis classes are equal.
+
+00:09:54.321 --> 00:09:56.046
+A threshold has one knob.
+
+00:09:56.046 --> 00:10:01.080
+Next, a class that is truly too rich, to see what going wrong looks like.
+
+00:10:01.780 --> 00:10:09.880
+The recitation's example: the class of any number of intervals on a line, where class one is inside the intervals.
+
+00:10:09.880 --> 00:10:14.428
+Take five training points with labels zero, one, zero, one, one.
+
+00:10:15.128 --> 00:10:20.076
+Draw a small interval around each run of ones: every training point is correct.
+
+00:10:20.076 --> 00:10:27.465
+This works for any data set whatsoever, so the training error is always zero, whether or not the labels mean anything.
+
+00:10:27.465 --> 00:10:33.415
+Now draw fresh points from the real world: many are labeled opposite to what our intervals say.
+
+00:10:33.415 --> 00:10:35.670
+Zero training error told us nothing.
+
+00:10:35.670 --> 00:10:40.304
+This is overfitting in its purest form, and the idea behind No Free Lunch.
+
+00:10:41.004 --> 00:10:43.502
+The lecture states the idea like this.
+
+00:10:43.502 --> 00:10:49.681
+Take a very rich class, any d minus one training examples, and one more target point, x sub d.
+
+00:10:49.681 --> 00:10:58.160
+Some hypotheses fit all the training examples and give every possible label to x sub d, so ERM did not help determine that label.
+
+00:10:58.160 --> 00:11:04.668
+A function that wiggles fast enough passes through any labels, as the sine wave on the slide shows.
+
+00:11:04.668 --> 00:11:08.217
+If this holds for every d, the class is not learnable.
+
+00:11:08.217 --> 00:11:10.452
+The next slide makes that precise.
+
+00:11:11.152 --> 00:11:14.263
+Let's see it with the lecture's worked example.
+
+00:11:14.263 --> 00:11:18.235
+There are only three possible inputs, x one, x two, x three.
+
+00:11:18.235 --> 00:11:20.684
+The class H is all functions on them.
+
+00:11:20.684 --> 00:11:27.569
+Each of the three points can be plus or minus, so there are two to the power of three, eight, functions.
+
+00:11:27.569 --> 00:11:29.224
+Here they are in a table.
+
+00:11:29.924 --> 00:11:34.644
+Our training set has two examples: x one is minus, and x two is plus.
+
+00:11:34.644 --> 00:11:36.834
+Which functions agree with both?
+
+00:11:36.834 --> 00:11:41.144
+Only those whose first entry is minus and whose second is plus.
+
+00:11:41.144 --> 00:11:43.196
+Exactly two rows, highlighted.
+
+00:11:43.896 --> 00:11:48.889
+These two functions differ only on x three: one says plus, one says minus.
+
+00:11:48.889 --> 00:11:52.667
+ERM sees zero training error for both and must pick one.
+
+00:11:52.667 --> 00:11:55.028
+The true labeling may be the other.
+
+00:11:55.028 --> 00:11:57.255
+We learned nothing about x three.
+
+00:11:57.255 --> 00:11:59.616
+That is No Free Lunch in miniature.
+
+00:12:00.316 --> 00:12:04.873
+Now restrict the class to thresholds, with plus to the right of theta.
+
+00:12:04.873 --> 00:12:09.822
+Same data: x one is minus, x two is plus, and x one is to the left of x two.
+
+00:12:09.822 --> 00:12:12.556
+What about x three, to the right of x two?
+
+00:12:13.256 --> 00:12:19.493
+Since x two is plus, theta lies between x one and x two, and everything right of theta is plus.
+
+00:12:19.493 --> 00:12:25.534
+So x three is forced to be plus: by restricting the class, two examples became a prediction.
+
+00:12:25.534 --> 00:12:32.165
+That restriction is called an inductive bias, the assumption you build into the class, from week one.
+
+00:12:32.165 --> 00:12:36.104
+It is not a flaw: without some bias, learning is impossible.
+
+00:12:36.804 --> 00:12:40.578
+The formal theorem, for binary labels and the zero-one loss.
+
+00:12:40.578 --> 00:12:55.928
+For every learning algorithm, and every n smaller than half the size of X, there is a distribution D with a perfect labeling f, such that with probability at least one seventh over the training set, the output has true risk at least one eighth.
+
+00:12:55.928 --> 00:13:01.023
+Intuition: seeing fewer than half the points, the algorithm cannot know the rest.
+
+00:13:01.023 --> 00:13:07.188
+Corollary: all functions on an infinite space is not PAC learnable, so we must restrict the class.
+
+00:13:07.888 --> 00:13:08.885
+Pause and think.
+
+00:13:08.885 --> 00:13:12.436
+Which statement best describes the No Free Lunch theorem?
+
+00:13:12.436 --> 00:13:22.777
+Learning is free with enough data; for every algorithm there is some task where it fails; ERM always succeeds on finite classes; or only linear models can be learned?
+
+00:13:22.777 --> 00:13:25.144
+Pause the video if you need more time.
+
+00:13:30.144 --> 00:13:31.122
+The answer is B.
+
+00:13:31.122 --> 00:13:41.020
+For every learning algorithm there is some distribution on which it fails, so a learner that is allowed to output any function learns nothing about unseen points.
+
+00:13:41.020 --> 00:13:44.808
+Restricting the class, with an inductive bias, is the way out.
+
+00:13:45.508 --> 00:13:46.606
+Now the main idea.
+
+00:13:46.606 --> 00:13:49.716
+Imagine a box of stencils and a few dots on a wall.
+
+00:13:49.716 --> 00:13:55.509
+Someone colors each dot red or blue, and you must pick one stencil that reproduces the pattern.
+
+00:13:55.509 --> 00:14:00.875
+If you can do it for every possible pattern, your box is flexible enough for those dots.
+
+00:14:00.875 --> 00:14:07.460
+The VC dimension is the largest number of dots for which this works, with the dots placed wherever you like.
+
+00:14:07.460 --> 00:14:11.668
+It measures flexibility, which counting hypotheses failed to measure.
+
+00:14:12.368 --> 00:14:15.450
+Now the precise definitions, from the lecture.
+
+00:14:15.450 --> 00:14:18.063
+Take a set C of d points, x one to x d.
+
+00:14:18.063 --> 00:14:30.056
+The restriction of H to C, written H sub C, is the set of labelings that H can produce on these points: for each hypothesis h, write down the vector of its labels on the d points.
+
+00:14:30.756 --> 00:14:37.140
+Each labeling is a vector of zeros and ones, so there are at most two to the power of d labelings.
+
+00:14:37.140 --> 00:14:44.436
+We say H shatters C if H sub C has exactly two to the d elements: every labeling is produced by some hypothesis.
+
+00:14:45.136 --> 00:14:49.951
+The VC dimension is the largest d for which some set of d points is shattered.
+
+00:14:49.951 --> 00:14:54.024
+If sets of every size are shattered, the VC dimension is infinity.
+
+00:14:54.024 --> 00:14:59.024
+This is the Vapnik-Chervonenkis dimension, from the names of the two researchers.
+
+00:14:59.024 --> 00:15:03.407
+One subtlety: the definition says there exists a set that is shattered.
+
+00:15:03.407 --> 00:15:05.320
+The set may be chosen cleverly.
+
+00:15:06.020 --> 00:15:12.784
+Let's practice with the simplest class, the one-sided stump, on two points x one smaller than x two.
+
+00:15:12.784 --> 00:15:14.881
+Zero zero: put t right of both.
+
+00:15:14.881 --> 00:15:16.573
+Zero one: t between them.
+
+00:15:16.573 --> 00:15:18.196
+One one: t left of both.
+
+00:15:18.196 --> 00:15:25.975
+One zero is impossible: the left point must be one, so t is at or left of it, and then the right point is also one.
+
+00:15:25.975 --> 00:15:33.010
+So the restriction has only three labelings, fewer than four, and this class does not shatter this pair.
+
+00:15:33.010 --> 00:15:37.610
+H is infinite, but its restriction to two points has three elements.
+
+00:15:37.610 --> 00:15:43.292
+That is the whole trick: an infinite class can look small on a finite set of points.
+
+00:15:43.992 --> 00:15:49.721
+Now the most important method of the video: how to prove that the VC dimension equals d.
+
+00:15:49.721 --> 00:15:50.958
+It needs two parts.
+
+00:15:50.958 --> 00:15:56.101
+Part one, the lower bound: exhibit one set of d points that the class shatters.
+
+00:15:56.101 --> 00:16:01.114
+You choose the set, then show that all two to the d labelings are achievable.
+
+00:16:01.114 --> 00:16:06.648
+In logic: there exists a set C of size d such that H sub C has two to the d elements.
+
+00:16:07.348 --> 00:16:12.446
+Part two, the upper bound: show that no set of d plus one points is shattered.
+
+00:16:12.446 --> 00:16:20.811
+You do not choose the set: the opponent picks any d plus one points, and you must find one labeling that no hypothesis produces.
+
+00:16:20.811 --> 00:16:27.935
+In logic: for every set C of size d plus one, the restriction has fewer than two to the d plus one labelings.
+
+00:16:27.935 --> 00:16:33.556
+Part one says exists, part two says for every, and that is where students lose points.
+
+00:16:34.256 --> 00:16:39.154
+Important for the exam: both of the lecturer's exams ask for exactly this reasoning.
+
+00:16:39.154 --> 00:16:40.363
+Remember the traps.
+
+00:16:40.363 --> 00:16:46.088
+Showing one failing set of size d plus one proves nothing, because another set might work.
+
+00:16:46.088 --> 00:16:52.577
+And exhibiting one shattered set of size d plus one would show that the VC dimension is bigger than d.
+
+00:16:52.577 --> 00:16:54.104
+Always check both parts.
+
+00:16:54.804 --> 00:16:55.859
+One more detail.
+
+00:16:55.859 --> 00:16:59.088
+Part two only asks about sets of size d plus one.
+
+00:16:59.088 --> 00:17:00.340
+Why is that enough?
+
+00:17:00.340 --> 00:17:06.009
+Suppose a bigger set C were shattered, and pick any d plus one of its points, C prime.
+
+00:17:06.009 --> 00:17:10.886
+Give C prime any labeling and extend it to the rest of C any way you like.
+
+00:17:10.886 --> 00:17:19.389
+Since C is shattered, some hypothesis produces the extended labeling, and cut down to C prime it produces your original labeling.
+
+00:17:19.389 --> 00:17:20.970
+So C prime is shattered.
+
+00:17:20.970 --> 00:17:25.716
+Hence if no set of d plus one points is shattered, no larger set can be.
+
+00:17:26.416 --> 00:17:33.326
+A fact from the lecture: if H is finite, its VC dimension is at most log base two of the size of H.
+
+00:17:33.326 --> 00:17:33.605
+Why?
+
+00:17:33.605 --> 00:17:38.212
+Every hypothesis produces exactly one labeling of the points in C.
+
+00:17:38.212 --> 00:17:43.936
+So the number of labelings H sub C cannot be larger than the number of hypotheses.
+
+00:17:44.636 --> 00:17:47.722
+Now suppose C has d points and is shattered.
+
+00:17:47.722 --> 00:17:50.808
+Then H sub C has all two to the d labelings.
+
+00:17:50.808 --> 00:17:53.684
+So two to the d is at most the size of H.
+
+00:17:54.384 --> 00:17:59.662
+Take log base two of both sides: d is at most log base two of the size of H.
+
+00:17:59.662 --> 00:18:07.997
+For example, a class with eight hypotheses can shatter at most three points, because four points need sixteen labelings.
+
+00:18:07.997 --> 00:18:11.608
+So finite classes always have a finite VC dimension.
+
+00:18:11.608 --> 00:18:15.984
+The VC dimension generalizes that quantity to infinite classes.
+
+00:18:16.684 --> 00:18:18.299
+Now the recipe in action.
+
+00:18:18.299 --> 00:18:23.661
+Each example shows a set that is shattered, then a reason why no larger set can be.
+
+00:18:23.661 --> 00:18:28.054
+A cyan filled dot means label one, and a pink ring means label zero.
+
+00:18:28.054 --> 00:18:33.998
+A green frame means some hypothesis produces that labeling, and a red frame means none does.
+
+00:18:33.998 --> 00:18:37.228
+The red frames are the proofs of the upper bounds.
+
+00:18:37.928 --> 00:18:41.755
+Example one, the one-sided stump: x at least theta means one.
+
+00:18:41.755 --> 00:18:43.386
+Start with a single point.
+
+00:18:43.386 --> 00:18:47.463
+If theta is to the right of the point, the point is labeled zero.
+
+00:18:47.463 --> 00:18:50.161
+If theta is to the left, it is labeled one.
+
+00:18:50.161 --> 00:18:56.120
+Both labelings are achievable, so one point is shattered, and the VC dimension is at least one.
+
+00:18:56.820 --> 00:19:00.426
+Now two points, with x a to the left of x b.
+
+00:19:00.426 --> 00:19:02.967
+Zero zero: theta right of both.
+
+00:19:02.967 --> 00:19:05.344
+Zero one: theta between them.
+
+00:19:05.344 --> 00:19:07.639
+One one: theta left of both.
+
+00:19:07.639 --> 00:19:08.868
+All three work.
+
+00:19:09.568 --> 00:19:11.491
+But one, zero is impossible.
+
+00:19:11.491 --> 00:19:19.182
+If the left point is one, then theta is at most x a, so the right point is also at least theta, and is also one.
+
+00:19:19.182 --> 00:19:27.011
+This works for any two points, so no pair is shattered and the VC dimension of the one-sided stump is exactly one.
+
+00:19:27.011 --> 00:19:30.376
+Infinitely many hypotheses, but VC dimension one.
+
+00:19:31.076 --> 00:19:36.341
+Example two, the two-sided stump: we also choose which side of theta is class one.
+
+00:19:36.341 --> 00:19:42.442
+Zero zero and one one work as before, and zero one is theta between them with one on the right.
+
+00:19:42.442 --> 00:19:47.065
+The new one is one zero: theta between them, with class one on the left.
+
+00:19:47.065 --> 00:19:52.844
+All four labelings work, so two points are shattered and the VC dimension is at least two.
+
+00:19:53.544 --> 00:19:54.779
+Now three points.
+
+00:19:54.779 --> 00:20:01.464
+Six labelings work, shown in green: along the sorted points, they change label at most once.
+
+00:20:02.164 --> 00:20:05.729
+The two red ones are one zero one, and zero one zero.
+
+00:20:05.729 --> 00:20:15.483
+Every two-sided stump gives label c before theta, and label one minus c from theta on, so along the sorted points the label changes at most once.
+
+00:20:15.483 --> 00:20:18.107
+One zero one changes twice: impossible.
+
+00:20:18.107 --> 00:20:25.708
+No three points are shattered, so the VC dimension of the two-sided stump is exactly two, the recitation's stump.
+
+00:20:26.408 --> 00:20:32.563
+Example three: a single interval, with class one inside and class zero outside.
+
+00:20:32.563 --> 00:20:36.848
+Two points: zero zero, put the interval away from them.
+
+00:20:36.848 --> 00:20:39.887
+Zero one and one zero: cover one point.
+
+00:20:39.887 --> 00:20:41.445
+One one: cover both.
+
+00:20:41.445 --> 00:20:42.536
+All four work.
+
+00:20:43.236 --> 00:20:49.811
+Three points: only one, zero, one fails, because the two ones need two separate intervals.
+
+00:20:49.811 --> 00:20:52.952
+So the VC dimension of one interval is two.
+
+00:20:52.952 --> 00:20:57.919
+A single interval has two parameters, a and b, and VC dimension two.
+
+00:20:57.919 --> 00:21:01.572
+And a union of k intervals has VC dimension two k.
+
+00:21:02.272 --> 00:21:03.950
+Now an important mix-up.
+
+00:21:03.950 --> 00:21:12.338
+If we also allow reverse polarity, class zero inside the interval and class one outside, the VC dimension becomes three.
+
+00:21:12.338 --> 00:21:14.995
+The lecturer showed this on the board.
+
+00:21:14.995 --> 00:21:20.517
+So the exact class matters: class one inside only, two; either polarity, three.
+
+00:21:20.517 --> 00:21:21.496
+Let's see why.
+
+00:21:22.196 --> 00:21:25.284
+With either polarity, three points are shattered.
+
+00:21:25.284 --> 00:21:34.168
+The labeling one zero one, which was the problem, now works: put an interval around only the middle point, and say that inside is class zero.
+
+00:21:34.168 --> 00:21:38.516
+All eight labelings are green, so the VC dimension is at least three.
+
+00:21:39.216 --> 00:21:41.408
+Four points: sixteen labelings.
+
+00:21:41.408 --> 00:21:47.843
+The first eight shown here are all green, and the full list has fourteen green and two red.
+
+00:21:47.843 --> 00:21:52.440
+The two failing ones are zero one zero one and one zero one zero.
+
+00:21:53.140 --> 00:21:55.329
+Why does zero one zero one fail?
+
+00:21:55.329 --> 00:22:03.399
+With class one inside, the ones at positions two and four force the interval to contain position three, which is zero.
+
+00:22:03.399 --> 00:22:11.469
+With class zero inside, the zeros at positions one and three force the interval to contain position two, which is one.
+
+00:22:11.469 --> 00:22:12.906
+Both polarities fail.
+
+00:22:12.906 --> 00:22:15.641
+By symmetry one zero one zero fails too.
+
+00:22:15.641 --> 00:22:18.172
+So the VC dimension is exactly three.
+
+00:22:18.872 --> 00:22:20.954
+Example five, lines in the plane.
+
+00:22:20.954 --> 00:22:28.714
+The hypothesis is a line, with class one on one side of it and class zero on the other, so a half-plane with any direction.
+
+00:22:28.714 --> 00:22:32.184
+Take three points that are not on one line, a triangle.
+
+00:22:32.184 --> 00:22:38.240
+All eight labelings: here are the first four, and the lecture shows a few of them in its figure.
+
+00:22:38.940 --> 00:22:39.901
+The other four.
+
+00:22:39.901 --> 00:22:48.362
+Every labeling of the three points can be separated by a line, so three points are shattered and the VC dimension is at least three.
+
+00:22:48.362 --> 00:22:55.861
+The lecturer stressed that the three points must not be collinear: plus, minus, plus on one line cannot be separated.
+
+00:22:55.861 --> 00:23:00.540
+That is fine, since the definition only needs one shattered set to exist.
+
+00:23:01.240 --> 00:23:05.247
+Now the upper bound: any four points fail, in three cases.
+
+00:23:05.247 --> 00:23:10.151
+Case one: the four points form a quadrilateral, so the diagonals cross.
+
+00:23:10.151 --> 00:23:14.711
+Label the ends of one diagonal one and the ends of the other zero.
+
+00:23:14.711 --> 00:23:23.760
+A half-plane is convex, so if it holds both ones it holds the crossing point, and its complement, holding both zeros, holds it too.
+
+00:23:23.760 --> 00:23:24.520
+Impossible.
+
+00:23:25.220 --> 00:23:29.434
+Case two: one point inside the triangle formed by the other three.
+
+00:23:29.434 --> 00:23:32.627
+Label the outer three one, and the inner one zero.
+
+00:23:32.627 --> 00:23:38.438
+A half-plane holding the three corners holds the whole triangle, including the inner point.
+
+00:23:38.438 --> 00:23:39.140
+Impossible.
+
+00:23:39.840 --> 00:23:42.510
+Case three: three points lie on one line.
+
+00:23:42.510 --> 00:23:45.637
+Label the middle one zero and the outer two one.
+
+00:23:45.637 --> 00:23:49.480
+A half-plane holding the outer points holds the middle one.
+
+00:23:49.480 --> 00:23:50.196
+Impossible.
+
+00:23:50.196 --> 00:23:56.253
+So the VC dimension of lines in the plane is exactly three; in d dimensions it is d plus one.
+
+00:23:56.253 --> 00:24:01.464
+The lecturer left more of the lines example to the homework, so try it yourself.
+
+00:24:02.164 --> 00:24:07.906
+Example six, axis-aligned rectangles: class one inside the rectangle, borders included.
+
+00:24:07.906 --> 00:24:11.800
+Take four points in a diamond: left, right, top and bottom.
+
+00:24:11.800 --> 00:24:16.222
+For each labeling, take the bounding box of the points labeled one.
+
+00:24:16.222 --> 00:24:18.532
+Here are the first eight labelings.
+
+00:24:19.232 --> 00:24:20.232
+And all sixteen.
+
+00:24:20.232 --> 00:24:23.419
+Why does the bounding box never catch a zero point?
+
+00:24:23.419 --> 00:24:34.418
+Each diamond point is the only extreme one in its direction: if the left point is not one, the box starts further right and excludes it, and the same for right, top and bottom.
+
+00:24:34.418 --> 00:24:37.230
+For all zeros, use a tiny rectangle far away.
+
+00:24:37.230 --> 00:24:41.480
+So four points are shattered, and the VC dimension is at least four.
+
+00:24:42.180 --> 00:24:43.554
+Now the upper bound.
+
+00:24:43.554 --> 00:24:44.996
+Take any five points.
+
+00:24:44.996 --> 00:24:50.628
+Here, a diamond with one point in the middle, but the argument works for any five.
+
+00:24:51.328 --> 00:24:55.497
+Pick the leftmost, the rightmost, the topmost and the bottommost.
+
+00:24:55.497 --> 00:25:00.179
+That is at most four distinct points, so at least one point is left over.
+
+00:25:00.179 --> 00:25:02.296
+Their bounding box is drawn here.
+
+00:25:02.996 --> 00:25:06.659
+Label the picked points one and the left-over point zero.
+
+00:25:06.659 --> 00:25:15.913
+Any rectangle containing the picked points contains their bounding box, which contains all five points, so the left-over point is forced to one.
+
+00:25:15.913 --> 00:25:23.239
+That labeling is impossible, so the VC dimension of rectangles is exactly four, equal to the number of parameters.
+
+00:25:23.239 --> 00:25:26.324
+But parameters do not always equal VC dimension.
+
+00:25:27.024 --> 00:25:31.821
+Last example, from the recitation: intervals, with no limit on how many.
+
+00:25:31.821 --> 00:25:35.952
+Take any number of points on a line, with any labels you like.
+
+00:25:36.652 --> 00:25:39.876
+Put a tiny interval around each point labeled one.
+
+00:25:39.876 --> 00:25:41.359
+Nothing else is inside.
+
+00:25:41.359 --> 00:25:44.260
+So every labeling of every set is achievable.
+
+00:25:44.960 --> 00:25:49.171
+Sets of every size are shattered, so the VC dimension is infinity.
+
+00:25:49.171 --> 00:25:52.999
+By the theorem in a minute, this class is not PAC learnable.
+
+00:25:52.999 --> 00:25:57.848
+That matches what we saw earlier: it can fit anything, so it learns nothing.
+
+00:25:58.548 --> 00:25:59.874
+Here is the table.
+
+00:25:59.874 --> 00:26:01.421
+One-sided stump: one.
+
+00:26:01.421 --> 00:26:02.968
+Two-sided stump: two.
+
+00:26:02.968 --> 00:26:05.620
+One interval, class one inside: two.
+
+00:26:05.620 --> 00:26:08.640
+One interval with either polarity: three.
+
+00:26:08.640 --> 00:26:10.850
+A union of k intervals: two k.
+
+00:26:10.850 --> 00:26:13.354
+Any number of intervals: infinity.
+
+00:26:13.354 --> 00:26:18.805
+With lines, three, and rectangles, four, that is the lecture's whole list.
+
+00:26:18.805 --> 00:26:26.172
+One-sided versus two-sided differ only by polarity, and that moved the VC dimension from one to two.
+
+00:26:26.172 --> 00:26:28.308
+Always check the exact class.
+
+00:26:29.008 --> 00:26:30.072
+Pause and think.
+
+00:26:30.072 --> 00:26:37.252
+Take the class where class zero is inside an interval a to b and class one outside, with the polarity fixed.
+
+00:26:37.252 --> 00:26:38.914
+What is its VC dimension?
+
+00:26:38.914 --> 00:26:41.440
+Pause the video if you need more time.
+
+00:26:46.440 --> 00:26:47.729
+The answer is B, two.
+
+00:26:47.729 --> 00:26:58.284
+With the polarity fixed, the class is the mirror image of the one-interval class: zero one zero is impossible for three points, while all four labelings of two points work.
+
+00:26:58.284 --> 00:27:02.150
+Only when both polarities are allowed together do we get three.
+
+00:27:02.150 --> 00:27:04.728
+Be careful which class the question means.
+
+00:27:05.428 --> 00:27:06.371
+Now the payoff.
+
+00:27:06.371 --> 00:27:08.570
+Why did we define the VC dimension?
+
+00:27:08.570 --> 00:27:13.159
+Because it replaces the log of the class size in the sample size formula.
+
+00:27:13.159 --> 00:27:17.621
+In week one, the number of examples grew with the log of the size of H.
+
+00:27:17.621 --> 00:27:25.540
+Now it grows with d, the effective number of knobs of the class, measured by how many dots it can label in every possible way.
+
+00:27:26.240 --> 00:27:29.282
+Here is the theorem, as stated on the slide.
+
+00:27:29.282 --> 00:27:34.330
+For binary labels and the zero-one loss, three statements are equivalent.
+
+00:27:34.330 --> 00:27:36.128
+First, H is PAC learnable.
+
+00:27:36.828 --> 00:27:40.166
+Second, ERM is a successful PAC learner for H.
+
+00:27:40.166 --> 00:27:46.116
+So the simple recipe, pick the hypothesis with smallest training error, is enough.
+
+00:27:46.816 --> 00:27:50.057
+Third, the VC dimension of H, call it d, is finite.
+
+00:27:50.057 --> 00:27:53.553
+Important for the exam: you should know this statement.
+
+00:27:53.553 --> 00:28:00.989
+The proof is in the Shalev-Shwartz book, and the lecturer said explicitly that it is not part of the course material.
+
+00:28:00.989 --> 00:28:02.896
+You are not asked to prove it.
+
+00:28:03.596 --> 00:28:09.596
+Here is how the sample size formula changes, starting from week one's formula for a finite class.
+
+00:28:10.296 --> 00:28:20.424
+Split the logarithm of a product into a sum: the log of the size of H, the price of the class, plus the log of two over delta, the price of confidence.
+
+00:28:21.124 --> 00:28:27.528
+The fundamental theorem says: for an infinite class, replace log of H by d, the VC dimension.
+
+00:28:27.528 --> 00:28:32.554
+The constants get absorbed into one constant c, the same for every class.
+
+00:28:32.554 --> 00:28:42.676
+So in the agnostic case, about c times d plus log one over delta, over epsilon squared, examples suffice, and that is also needed up to a constant.
+
+00:28:43.376 --> 00:28:58.112
+In the realizable case, when some hypothesis has zero true risk, we need fewer: c times d times the log of one over epsilon, plus the log of one over delta, all divided by epsilon, to the first power, not squared.
+
+00:28:58.812 --> 00:29:03.946
+Let's plug in numbers, pretending c equals one, just to feel the size.
+
+00:29:03.946 --> 00:29:10.326
+Lines in the plane: d equals three, epsilon zero point one, delta zero point zero five.
+
+00:29:10.326 --> 00:29:19.273
+The natural log of twenty is about three, so three plus three, over zero point zero one, gives about six hundred examples.
+
+00:29:19.273 --> 00:29:26.460
+A threshold, d equal one, needs about four hundred; rectangles, d equal four, about seven hundred.
+
+00:29:27.160 --> 00:29:36.310
+For the realizable case, three times the natural log of ten, about seven, plus the natural log of twenty, about three, gives about ten.
+
+00:29:36.310 --> 00:29:40.242
+Divided by zero point one, that is only about ninety-nine.
+
+00:29:40.242 --> 00:29:44.986
+The cost grows slowly with d, not with the infinite size of the class.
+
+00:29:44.986 --> 00:29:50.680
+The unknown constant c means: use these numbers for scaling, never as exact answers.
+
+00:29:51.380 --> 00:29:52.971
+What does this tell us?
+
+00:29:52.971 --> 00:29:57.953
+One: the sample size depends on d, not on how many hypotheses there are.
+
+00:29:57.953 --> 00:30:02.312
+Two: larger d means a more flexible class that needs more data.
+
+00:30:02.312 --> 00:30:10.131
+Three: infinite d means not PAC learnable, the No Free Lunch corollary, which covers any number of intervals too.
+
+00:30:10.131 --> 00:30:14.352
+Four: finite d means plain ERM works, even in the noisy case.
+
+00:30:14.352 --> 00:30:18.572
+So thresholds, intervals, lines and rectangles are learnable.
+
+00:30:18.572 --> 00:30:23.900
+Decision trees will turn out to be such a strong class, unless we limit them.
+
+00:30:24.600 --> 00:30:25.766
+Pause and think.
+
+00:30:25.766 --> 00:30:32.394
+A class has infinitely many hypotheses but VC dimension four, like axis-aligned rectangles.
+
+00:30:32.394 --> 00:30:33.851
+Is it PAC learnable?
+
+00:30:33.851 --> 00:30:42.520
+No, infinite classes never are; yes, finite VC dimension is enough; only if realizable; or only with nearest neighbors?
+
+00:30:42.520 --> 00:30:45.288
+Pause the video if you need more time.
+
+00:30:50.288 --> 00:30:51.385
+The answer is B.
+
+00:30:51.385 --> 00:30:56.732
+The fundamental theorem says that learnability is exactly finite VC dimension.
+
+00:30:56.732 --> 00:30:59.543
+The number of hypotheses does not matter.
+
+00:30:59.543 --> 00:31:04.136
+It works in the agnostic case too, not only in the realizable case.
+
+00:31:04.836 --> 00:31:06.755
+Time for the exam workshop.
+
+00:31:06.755 --> 00:31:11.657
+This is the lecturer's twenty twenty-six Moed A, question one, seven points.
+
+00:31:11.657 --> 00:31:16.276
+Important for the exam: it is exactly the recipe from this video.
+
+00:31:16.276 --> 00:31:21.392
+The input space is the plane, and the labels are minus one and plus one.
+
+00:31:21.392 --> 00:31:30.203
+Each hypothesis is a square from c one to c one plus one, times c two to c two plus one: plus one inside, minus one outside.
+
+00:31:30.203 --> 00:31:32.335
+What is the VC dimension of H?
+
+00:31:32.335 --> 00:31:33.756
+Briefly explain why.
+
+00:31:34.456 --> 00:31:38.761
+First, read the class: axis-parallel squares of side exactly one.
+
+00:31:38.761 --> 00:31:41.410
+You can slide them, but not resize them.
+
+00:31:41.410 --> 00:31:47.834
+Two parameters might tempt you to answer two, and free rectangles might tempt you to answer four.
+
+00:31:47.834 --> 00:31:49.755
+The official answer is three.
+
+00:31:49.755 --> 00:31:54.059
+Plan: part one, choose three points and show all eight labelings.
+
+00:31:54.059 --> 00:32:00.616
+Part two, take any four points and find a labeling that fails, in two cases, using the convex hull.
+
+00:32:01.316 --> 00:32:01.894
+Part one.
+
+00:32:01.894 --> 00:32:08.832
+The official answer takes the points zero comma point five, point five comma zero, and one comma point five.
+
+00:32:08.832 --> 00:32:12.815
+Here are four of the eight labelings, each with a unit square.
+
+00:32:12.815 --> 00:32:20.074
+For example, the two extreme points plus and the bottom one minus: c one equal to zero, c two equal to point one.
+
+00:32:20.074 --> 00:32:24.764
+That square holds the first two points and misses the one at height zero.
+
+00:32:25.464 --> 00:32:26.628
+The remaining four.
+
+00:32:26.628 --> 00:32:33.304
+All eight labelings have a square, in green; for all minus, the square is simply placed away from the points.
+
+00:32:33.304 --> 00:32:37.531
+So three points are shattered and the VC dimension is at least three.
+
+00:32:37.531 --> 00:32:45.432
+In an exam you write one example in detail and say similarly for the rest, as the official answer does, but make sure it is true!
+
+00:32:46.132 --> 00:32:48.872
+Part two: no four points can be shattered.
+
+00:32:48.872 --> 00:32:55.005
+Take any four points and look at their convex hull, the smallest convex shape containing them.
+
+00:32:55.005 --> 00:32:56.310
+There are two cases.
+
+00:32:56.310 --> 00:33:01.660
+Case one: one point lies inside the triangle of the other three, or on its border.
+
+00:33:02.360 --> 00:33:06.660
+Label the three outer points plus one, and the inner point minus one.
+
+00:33:06.660 --> 00:33:07.844
+A square is convex.
+
+00:33:07.844 --> 00:33:14.511
+A square that holds the three outer points holds their whole triangle, so it holds the inner point as well.
+
+00:33:14.511 --> 00:33:16.256
+That labeling is impossible.
+
+00:33:16.956 --> 00:33:20.376
+Case two: the four points form a convex quadrilateral.
+
+00:33:20.376 --> 00:33:23.670
+Call the extreme points left, right, top and bottom.
+
+00:33:23.670 --> 00:33:27.470
+To be shattered, the all plus one labeling must be possible.
+
+00:33:27.470 --> 00:33:34.500
+So all four points fit in one unit square, and the vertical distance from the bottom to the top is at most one.
+
+00:33:35.200 --> 00:33:40.912
+Now ask for a different labeling: left and right plus one, top and bottom minus one.
+
+00:33:41.612 --> 00:33:43.932
+The square has to hold left and right.
+
+00:33:43.932 --> 00:33:49.303
+So its horizontal range covers the x position of top and bottom, which lie between them.
+
+00:33:49.303 --> 00:33:57.117
+The only way to leave top and bottom out is vertically: the bottom point has to be below the square, and the top point above it.
+
+00:33:57.117 --> 00:33:58.460
+Let's write that down.
+
+00:33:59.160 --> 00:34:01.342
+Call the square's bottom edge c two.
+
+00:34:01.342 --> 00:34:08.736
+To exclude the bottom point, the square has to start above it: c two is greater than the y coordinate of the bottom point.
+
+00:34:09.436 --> 00:34:16.924
+To exclude the top point, the square has to end below it: c two plus one is less than the y coordinate of the top point.
+
+00:34:17.624 --> 00:34:25.928
+Add one to the first inequality, and chain it with the second: y bottom plus one is less than c two plus one, which is less than y top.
+
+00:34:26.628 --> 00:34:29.143
+So the top is more than one above the bottom.
+
+00:34:29.143 --> 00:34:32.440
+But the all-plus labeling forced the gap to be at most one.
+
+00:34:32.440 --> 00:34:33.222
+Contradiction.
+
+00:34:33.222 --> 00:34:34.787
+This labeling is impossible.
+
+00:34:34.787 --> 00:34:41.772
+Geometrically, you cannot slide a square of height one between two points that are less than one apart without touching them.
+
+00:34:42.472 --> 00:34:45.728
+How to write the answer: state the result, three.
+
+00:34:45.728 --> 00:34:50.977
+Lower bound: the three points, one labeling in detail, and a note for the rest.
+
+00:34:50.977 --> 00:34:56.691
+Upper bound: any four points, case one by convexity, case two by the inequality chain.
+
+00:34:56.691 --> 00:35:04.332
+Free rectangles reach four because the diamond needs a thin flat rectangle, which a square of fixed side cannot be.
+
+00:35:04.332 --> 00:35:08.584
+Both directions are needed: briefly means short, not incomplete.
+
+00:35:09.284 --> 00:35:17.198
+Important for the exam: The lecturer's other exam also asks about the VC dimension, Moed B question five, ten points.
+
+00:35:17.198 --> 00:35:27.198
+Part one, three points: for the class H of all functions from d-dimensional real space to minus one and plus one, what is the VC dimension?
+
+00:35:27.198 --> 00:35:30.219
+Part two, seven points: prove or disprove.
+
+00:35:30.219 --> 00:35:39.212
+If H one is contained in H two, and the VC dimension of H one is d, then necessarily the VC dimension of H two is at least d.
+
+00:35:39.912 --> 00:35:40.494
+Part one.
+
+00:35:40.494 --> 00:35:42.175
+H contains every function.
+
+00:35:42.175 --> 00:35:52.262
+Take any finite set of m points: any labeling of them is realized by some function in H, because a function may assign any label to any point independently.
+
+00:35:52.262 --> 00:35:56.595
+So every finite set is shattered, and the VC dimension is infinity.
+
+00:35:56.595 --> 00:35:59.763
+The dimension d of the input space is irrelevant.
+
+00:35:59.763 --> 00:36:11.208
+By the fundamental theorem this class is not PAC learnable, which is exactly the No Free Lunch corollary: this three point question is the theorem and the corollary in disguise.
+
+00:36:11.908 --> 00:36:12.549
+Part two.
+
+00:36:12.549 --> 00:36:13.832
+Prove or disprove.
+
+00:36:13.832 --> 00:36:19.178
+First the setup: H one is inside H two, and the VC dimension of H one is d.
+
+00:36:19.178 --> 00:36:23.883
+Is the claim that H two has VC dimension at least d true or false?
+
+00:36:23.883 --> 00:36:29.015
+Think of the bigger pool: more hypotheses should never hurt flexibility.
+
+00:36:29.015 --> 00:36:33.220
+The statement is true, so do not hunt for a counterexample.
+
+00:36:33.920 --> 00:36:40.808
+Step one: since the VC dimension of H one is d, there is a set C of d points that H one shatters.
+
+00:36:41.508 --> 00:36:47.676
+Step two: that means every label vector y on C is produced by some hypothesis h in H one.
+
+00:36:48.376 --> 00:36:54.040
+Step three: H one is contained in H two, so each such h is also in H two.
+
+00:36:54.740 --> 00:36:58.491
+Step four: so H two produces every label vector on C.
+
+00:36:58.491 --> 00:37:03.940
+It shatters C, a set of d points, so the VC dimension of H two is at least d.
+
+00:37:03.940 --> 00:37:05.213
+The claim is true.
+
+00:37:05.213 --> 00:37:13.847
+Marks come for these four steps: pick the shattered set, every labeling is realized in H one, use the inclusion, conclude.
+
+00:37:13.847 --> 00:37:17.385
+If H one has infinite VC dimension, so does H two.
+
+00:37:17.385 --> 00:37:25.028
+Only at least d is claimed: the one-sided stump has one, and sits inside the two-sided stump, which has two.
+
+00:37:25.728 --> 00:37:26.740
+Common mix-ups.
+
+00:37:26.740 --> 00:37:30.383
+One: the VC dimension is not the number of parameters.
+
+00:37:30.383 --> 00:37:36.252
+Unit squares have two parameters and VC dimension three; rectangles have four and four.
+
+00:37:36.252 --> 00:37:39.894
+Two: an infinite class can have a finite VC dimension.
+
+00:37:39.894 --> 00:37:48.192
+Three: the lower bound needs one shattered set that you choose; the upper bound needs every set of size d plus one to fail.
+
+00:37:48.192 --> 00:37:53.791
+Four: read the exact class, since the stump, interval and polarity variants differ.
+
+00:37:53.791 --> 00:38:02.089
+The recitation's stump, x at least theta means one, is the lecture's stump, and its credit slide has the endpoints swapped.
+
+00:38:02.089 --> 00:38:08.160
+Five: a finite VC dimension means learnable, not low error, and the constant c is unknown.
+
+00:38:08.860 --> 00:38:09.912
+Let's summarize.
+
+00:38:09.912 --> 00:38:16.226
+A parametric model gives one hypothesis per parameter value; the decision stump is the simplest.
+
+00:38:16.226 --> 00:38:25.105
+Counting hypotheses fails for infinite classes, and No Free Lunch shows that all functions learn nothing, so we need an inductive bias.
+
+00:38:25.105 --> 00:38:29.512
+The VC dimension is the largest set a class can label in every way.
+
+00:38:29.512 --> 00:38:36.352
+To prove it equals d, show one shattered set of size d, and that no set of size d plus one is shattered.
+
+00:38:36.352 --> 00:38:40.627
+A finite class has VC dimension at most log base two of its size.
+
+00:38:40.627 --> 00:38:46.612
+By the fundamental theorem, a class is learnable if and only if its VC dimension is finite.
+
+00:38:47.312 --> 00:38:49.886
+Before video seven, answer from memory.
+
+00:38:49.886 --> 00:38:56.222
+One: why does counting hypotheses fail for the stump, and what does it mean to shatter d points?
+
+00:38:56.222 --> 00:39:04.934
+Two: state the two-part recipe for a VC dimension, and say why the one-sided stump has VC dimension one and the two-sided stump two.
+
+00:39:04.934 --> 00:39:10.544
+Three: state the fundamental theorem in one sentence and connect it to No Free Lunch.
+
+00:39:10.544 --> 00:39:13.184
+Next: decision trees, built from stumps.
+

@@ -1,0 +1,2268 @@
+{
+ "glossary": [
+  {
+   "he": "הוכיחו",
+   "en": "prove",
+   "videos": [],
+   "note": "Give a full argument; a proof, not just an example."
+  },
+  {
+   "he": "הפריכו",
+   "en": "refute / disprove",
+   "videos": [],
+   "note": "Usually a counterexample is enough."
+  },
+  {
+   "he": "הוכיחו או הפריכו",
+   "en": "prove or refute",
+   "videos": [],
+   "note": "Decide whether the claim is true, then prove it or give a counterexample."
+  },
+  {
+   "he": "הראו כי",
+   "en": "show that",
+   "videos": [],
+   "note": "Same as prove, for a stated claim."
+  },
+  {
+   "he": "נמקו",
+   "en": "justify",
+   "videos": [],
+   "note": "Give the reason for your answer; a bare yes/no earns nothing."
+  },
+  {
+   "he": "הסבירו",
+   "en": "explain",
+   "videos": [],
+   "note": "Short explanation in words; extra info loses points."
+  },
+  {
+   "he": "תארו",
+   "en": "describe",
+   "videos": [],
+   "note": "Say how it works, step by step."
+  },
+  {
+   "he": "פרטו",
+   "en": "detail / list",
+   "videos": [],
+   "note": "Spell out the items or steps."
+  },
+  {
+   "he": "ציינו",
+   "en": "state / name",
+   "videos": [],
+   "note": "Just name it, no long explanation."
+  },
+  {
+   "he": "חשבו",
+   "en": "compute",
+   "videos": [],
+   "note": "Give a number or formula as the final answer."
+  },
+  {
+   "he": "מצאו",
+   "en": "find",
+   "videos": [],
+   "note": "Determine the value or object asked for."
+  },
+  {
+   "he": "צייר / ציירו",
+   "en": "draw",
+   "videos": [],
+   "note": "Draw the figure (trees, flows, tables)."
+  },
+  {
+   "he": "בהכרח",
+   "en": "necessarily / always",
+   "videos": [],
+   "note": "'Is it necessarily true' means true in every case; one counterexample kills it."
+  },
+  {
+   "he": "לכל היותר",
+   "en": "at most",
+   "videos": [
+    "5c"
+   ],
+   "note": "Upper bound, e.g. at most one error."
+  },
+  {
+   "he": "נניח כי",
+   "en": "assume that",
+   "videos": [],
+   "note": "Starts the assumptions you may use."
+  },
+  {
+   "he": "נתון",
+   "en": "given",
+   "videos": [],
+   "note": "Information supplied in the question."
+  },
+  {
+   "he": "הערה",
+   "en": "note / hint",
+   "videos": [],
+   "note": "Extra information that usually helps."
+  },
+  {
+   "he": "ענו בקצרה",
+   "en": "answer briefly",
+   "videos": [],
+   "note": "A good answer is short and exact; extra info loses points."
+  },
+  {
+   "he": "סעיף",
+   "en": "sub-question / part",
+   "videos": []
+  },
+  {
+   "he": "נקודות (נק')",
+   "en": "points",
+   "videos": []
+  },
+  {
+   "he": "מועד א' / מועד ב'",
+   "en": "exam sitting A / B",
+   "videos": [],
+   "note": "Moed B is the second sitting."
+  },
+  {
+   "he": "חומר עזר",
+   "en": "allowed aid material",
+   "videos": [],
+   "note": "Calculator and two double-sided A4 sheets."
+  },
+  {
+   "he": "זמן שידור",
+   "en": "transmission time",
+   "videos": [
+    "1"
+   ],
+   "note": "T_trans = L / B."
+  },
+  {
+   "he": "זמן התפשטות",
+   "en": "propagation delay",
+   "videos": [
+    "1"
+   ],
+   "note": "T_prop = distance / speed."
+  },
+  {
+   "he": "זמן עיבוד",
+   "en": "processing time",
+   "videos": [
+    "1"
+   ]
+  },
+  {
+   "he": "רוחב פס",
+   "en": "bandwidth / link rate",
+   "videos": [
+    "1",
+    "5b"
+   ],
+   "note": "Bits per second."
+  },
+  {
+   "he": "חבילה / פקטה / הודעה",
+   "en": "packet / message",
+   "videos": [
+    "1"
+   ]
+  },
+  {
+   "he": "מקור / יעד",
+   "en": "source / destination",
+   "videos": [
+    "1"
+   ]
+  },
+  {
+   "he": "נתב / ראוטר",
+   "en": "router",
+   "videos": [
+    "1",
+    "8"
+   ]
+  },
+  {
+   "he": "מחשב קצה / יחידת קצה",
+   "en": "end host / end unit",
+   "videos": [
+    "1"
+   ]
+  },
+  {
+   "he": "מיתוג מעגלים",
+   "en": "circuit switching",
+   "videos": [
+    "2"
+   ],
+   "note": "Reserved path, guaranteed rate."
+  },
+  {
+   "he": "מיתוג חבילות",
+   "en": "packet switching",
+   "videos": [
+    "2"
+   ],
+   "note": "Shared links, statistical multiplexing."
+  },
+  {
+   "he": "ריבוב סטטיסטי",
+   "en": "statistical multiplexing",
+   "videos": [
+    "2"
+   ]
+  },
+  {
+   "he": "שכבה",
+   "en": "layer",
+   "videos": [
+    "3"
+   ],
+   "note": "Physical, Datalink, Network, Transport, Application."
+  },
+  {
+   "he": "פרוטוקול",
+   "en": "protocol",
+   "videos": [
+    "3"
+   ]
+  },
+  {
+   "he": "כימוס",
+   "en": "encapsulation",
+   "videos": [
+    "3"
+   ]
+  },
+  {
+   "he": "הסתברות",
+   "en": "probability",
+   "videos": [
+    "4"
+   ]
+  },
+  {
+   "he": "תוחלת",
+   "en": "expectation (expected value)",
+   "videos": [
+    "4"
+   ]
+  },
+  {
+   "he": "בלתי תלוי / ללא תלות",
+   "en": "independent",
+   "videos": [
+    "4"
+   ],
+   "note": "Probabilities multiply."
+  },
+  {
+   "he": "התפלגות גאומטרית",
+   "en": "geometric distribution",
+   "videos": [
+    "4"
+   ],
+   "note": "Number of tries until first success; E = 1/p."
+  },
+  {
+   "he": "התפלגות בינומית",
+   "en": "binomial distribution",
+   "videos": [
+    "4"
+   ]
+  },
+  {
+   "he": "התפלגות פואסון",
+   "en": "Poisson distribution",
+   "videos": [
+    "4"
+   ]
+  },
+  {
+   "he": "נוסחת בייס",
+   "en": "Bayes' rule",
+   "videos": [
+    "4"
+   ]
+  },
+  {
+   "he": "ערוץ משותף",
+   "en": "shared channel",
+   "videos": [
+    "5a"
+   ]
+  },
+  {
+   "he": "חריץ זמן / סלוט",
+   "en": "time slot",
+   "videos": [
+    "5a"
+   ]
+  },
+  {
+   "he": "התנגשות",
+   "en": "collision",
+   "videos": [
+    "5a"
+   ]
+  },
+  {
+   "he": "תפוקה אפקטיבית (goodput)",
+   "en": "goodput",
+   "videos": [
+    "5a",
+    "5b",
+    "5d"
+   ],
+   "note": "Useful bits per unit time."
+  },
+  {
+   "he": "שידור חוזר",
+   "en": "retransmission",
+   "videos": [
+    "5a"
+   ]
+  },
+  {
+   "he": "מסונכרנות / לא מסונכרנות",
+   "en": "synchronized / unsynchronized",
+   "videos": [
+    "5a"
+   ],
+   "note": "Slotted vs pure ALOHA."
+  },
+  {
+   "he": "אלוהה",
+   "en": "ALOHA",
+   "videos": [
+    "5a"
+   ]
+  },
+  {
+   "he": "תדרים לא חופפים",
+   "en": "non-overlapping frequencies (FDMA)",
+   "videos": [
+    "5a"
+   ]
+  },
+  {
+   "he": "האזנה לערוץ",
+   "en": "carrier sensing",
+   "videos": [
+    "5b"
+   ]
+  },
+  {
+   "he": "זיהוי התנגשות",
+   "en": "collision detection",
+   "videos": [
+    "5b"
+   ]
+  },
+  {
+   "he": "גודל פקטה מינימלי",
+   "en": "minimum frame size",
+   "videos": [
+    "5b"
+   ],
+   "note": "L_min = 2 * T_prop * B."
+  },
+  {
+   "he": "backoff מעריכי",
+   "en": "exponential backoff",
+   "videos": [
+    "5b"
+   ]
+  },
+  {
+   "he": "איתות הפרעה",
+   "en": "jam signal",
+   "videos": [
+    "5b"
+   ]
+  },
+  {
+   "he": "זיהוי שגיאות",
+   "en": "error detection",
+   "videos": [
+    "5c"
+   ]
+  },
+  {
+   "he": "תיקון שגיאות",
+   "en": "error correction",
+   "videos": [
+    "5c"
+   ]
+  },
+  {
+   "he": "ביט זוגיות",
+   "en": "parity bit",
+   "videos": [
+    "5c"
+   ]
+  },
+  {
+   "he": "זוגיות דו-ממדית",
+   "en": "2D parity",
+   "videos": [
+    "5c"
+   ]
+  },
+  {
+   "he": "קוד חזרה",
+   "en": "repetition code",
+   "videos": [
+    "5c"
+   ]
+  },
+  {
+   "he": "מתג / סוויץ'",
+   "en": "switch",
+   "videos": [
+    "6"
+   ]
+  },
+  {
+   "he": "טבלת switch",
+   "en": "switch (learning) table",
+   "videos": [
+    "6"
+   ],
+   "note": "MAC to port."
+  },
+  {
+   "he": "רשת מקומית (LAN)",
+   "en": "local area network",
+   "videos": [
+    "6"
+   ],
+   "note": "Drawn as a horizontal bus."
+  },
+  {
+   "he": "שידור כולל (broadcast)",
+   "en": "broadcast",
+   "videos": [
+    "6",
+    "8"
+   ]
+  },
+  {
+   "he": "נפל",
+   "en": "failed / down",
+   "videos": [
+    "6",
+    "7"
+   ]
+  },
+  {
+   "he": "תחום שידור",
+   "en": "broadcast domain",
+   "videos": [
+    "6",
+    "8"
+   ]
+  },
+  {
+   "he": "timeout אינסופי",
+   "en": "infinite timeout",
+   "videos": [
+    "6"
+   ],
+   "note": "Table entries never expire."
+  },
+  {
+   "he": "עץ פורש",
+   "en": "spanning tree",
+   "videos": [
+    "7"
+   ]
+  },
+  {
+   "he": "שורש",
+   "en": "root",
+   "videos": [
+    "7"
+   ],
+   "note": "Lowest switch ID."
+  },
+  {
+   "he": "משקל הקשת",
+   "en": "edge weight",
+   "videos": [
+    "7"
+   ]
+  },
+  {
+   "he": "מנהל הרשת",
+   "en": "network manager",
+   "videos": [
+    "7"
+   ]
+  },
+  {
+   "he": "כתובת IP",
+   "en": "IP address",
+   "videos": [
+    "8"
+   ]
+  },
+  {
+   "he": "כתובת MAC",
+   "en": "MAC address",
+   "videos": [
+    "6",
+    "8"
+   ]
+  },
+  {
+   "he": "תת-רשת",
+   "en": "subnet",
+   "videos": [
+    "8"
+   ]
+  },
+  {
+   "he": "טבלת ARP",
+   "en": "ARP table",
+   "videos": [
+    "8"
+   ],
+   "note": "IP to MAC."
+  },
+  {
+   "he": "ריקות / מלאות",
+   "en": "empty / full (tables)",
+   "videos": [
+    "8"
+   ]
+  },
+  {
+   "he": "DHCP Relay",
+   "en": "DHCP relay agent",
+   "videos": [
+    "8"
+   ]
+  },
+  {
+   "he": "שם הפרוטוקול",
+   "en": "protocol name",
+   "videos": [
+    "8"
+   ]
+  },
+  {
+   "he": "סוג ההודעה",
+   "en": "message type",
+   "videos": [
+    "8"
+   ]
+  },
+  {
+   "he": "תיאור קצר של משמעות ההודעה",
+   "en": "short description of the message",
+   "videos": [
+    "8"
+   ]
+  },
+  {
+   "he": "הדלקה ראשונה",
+   "en": "first-time power-on",
+   "videos": [
+    "8",
+    "9"
+   ],
+   "note": "All tables empty."
+  },
+  {
+   "he": "שרת DNS",
+   "en": "DNS server",
+   "videos": [
+    "9"
+   ]
+  },
+  {
+   "he": "שרת Authoritative",
+   "en": "authoritative server",
+   "videos": [
+    "9"
+   ]
+  },
+  {
+   "he": "מטמון DNS",
+   "en": "DNS cache",
+   "videos": [
+    "9"
+   ]
+  },
+  {
+   "he": "זיוף DNS",
+   "en": "DNS spoofing",
+   "videos": [
+    "10"
+   ]
+  },
+  {
+   "he": "הרעלת מטמון",
+   "en": "cache poisoning",
+   "videos": [
+    "10"
+   ]
+  },
+  {
+   "he": "IPv6",
+   "en": "IPv6",
+   "videos": [
+    "10"
+   ]
+  },
+  {
+   "he": "טופולוגיה",
+   "en": "topology",
+   "videos": [
+    "12"
+   ]
+  },
+  {
+   "he": "דרגה",
+   "en": "degree",
+   "videos": [
+    "12"
+   ]
+  },
+  {
+   "he": "קוטר",
+   "en": "diameter",
+   "videos": [
+    "12"
+   ]
+  },
+  {
+   "he": "רוחב פס חציוני",
+   "en": "bisection bandwidth",
+   "videos": [
+    "12"
+   ]
+  },
+  {
+   "he": "חיתוך",
+   "en": "cut",
+   "videos": [
+    "12",
+    "14"
+   ]
+  },
+  {
+   "he": "קוביית היפר",
+   "en": "hypercube",
+   "videos": [
+    "12"
+   ]
+  },
+  {
+   "he": "מידע גלובלי",
+   "en": "global information (link state)",
+   "videos": [
+    "13"
+   ]
+  },
+  {
+   "he": "מידע מבוזר",
+   "en": "decentralized information (distance vector)",
+   "videos": [
+    "13"
+   ]
+  },
+  {
+   "he": "וקטור מרחקים",
+   "en": "distance vector",
+   "videos": [
+    "13"
+   ]
+  },
+  {
+   "he": "מצב קישור",
+   "en": "link state",
+   "videos": [
+    "13"
+   ]
+  },
+  {
+   "he": "Poisoned reverse",
+   "en": "poisoned reverse",
+   "videos": [
+    "13"
+   ]
+  },
+  {
+   "he": "קיבולת",
+   "en": "capacity",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "קשת / צלע",
+   "en": "edge / link",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "קודקוד",
+   "en": "vertex / node",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "זרימה",
+   "en": "flow",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "סחורה",
+   "en": "commodity",
+   "videos": [
+    "14"
+   ],
+   "note": "(source, destination, demand)."
+  },
+  {
+   "he": "ביקוש",
+   "en": "demand",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "עומס",
+   "en": "load / congestion",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "MAX-MCF",
+   "en": "maximum multicommodity flow",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "Min Congestion",
+   "en": "minimize maximum load",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "Max Concurrent Flow",
+   "en": "maximum concurrent flow",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "גרף דו-צדדי מלא",
+   "en": "complete bipartite graph",
+   "videos": [
+    "14"
+   ]
+  },
+  {
+   "he": "OSPF / ECMP",
+   "en": "equal-cost multipath",
+   "videos": [
+    "15"
+   ]
+  },
+  {
+   "he": "משקלים חיוביים",
+   "en": "positive weights",
+   "videos": [
+    "15"
+   ]
+  },
+  {
+   "he": "פונקציית גיבוב",
+   "en": "hash function",
+   "videos": [
+    "15"
+   ]
+  },
+  {
+   "he": "חלוקת הזרימה",
+   "en": "flow split",
+   "videos": [
+    "15"
+   ]
+  },
+  {
+   "he": "חלון",
+   "en": "window",
+   "videos": []
+  },
+  {
+   "he": "אישור / אישור שלילי",
+   "en": "ACK / NACK",
+   "videos": []
+  },
+  {
+   "he": "ספק / לקוח / עמית",
+   "en": "provider / customer / peer",
+   "videos": []
+  },
+  {
+   "he": "מערכת אוטונומית (AS)",
+   "en": "autonomous system",
+   "videos": []
+  },
+  {
+   "he": "תחילית",
+   "en": "prefix",
+   "videos": []
+  },
+  {
+   "he": "מסלול",
+   "en": "path / route",
+   "videos": []
+  }
+ ],
+ "exams": [
+  {
+   "id": "2025B",
+   "title": "2025 Moed B",
+   "date": "3.3.2025",
+   "file": "exam/67594_2025_1_2_1.pdf",
+   "solution": "exam/exam - solved/moed-b-sol.pdf",
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 24,
+     "summary": "STP trees, new switch, which LANs hear six UDP messages, and the DHCP/ARP/DNS message table for a first-time host.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.1",
+     "points": 5,
+     "summary": "Average time to send with Stop-and-Wait with NACKs when always sending at half rate.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.2",
+     "points": 6,
+     "summary": "Average time when first trying at full rate and retrying at half rate after a failure.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.3",
+     "points": 4,
+     "summary": "Probability a message arrives error-free when the rate is chosen randomly.",
+     "videos": [
+      "4"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.4",
+     "points": 5,
+     "summary": "Bayes: given an erroneous arrival, probability the half rate was used.",
+     "videos": [
+      "4"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.5",
+     "points": 6,
+     "summary": "Expected time wasted before the successful transmission starts.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q3.1",
+     "points": 7,
+     "summary": "Can C and D split traffic over two exits to IP1/IP2; list required BGP configuration.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP, local preference, OSPF/ECMP inside an AS"
+    },
+    {
+     "q": "Q3.2",
+     "points": 6,
+     "summary": "Same type of traffic-split feasibility for D and E toward IP1.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP"
+    },
+    {
+     "q": "Q3.3",
+     "points": 6,
+     "summary": "Traffic split from C and E with an extra AS5 on one path; is it possible.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP (AS-path length, local pref)"
+    },
+    {
+     "q": "Q3.4",
+     "points": 7,
+     "summary": "AS4 wants inbound traffic for IP1/IP2 on chosen paths with automatic failover.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP prefix announcements"
+    },
+    {
+     "q": "Q4.1",
+     "points": 6,
+     "summary": "Why some students still reach the old IP after a server's DNS record was changed (TTL caching).",
+     "videos": [
+      "9"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.2",
+     "points": 6,
+     "summary": "Why a fixed backoff range is worse than Ethernet's exponential backoff.",
+     "videos": [
+      "5b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.3",
+     "points": 6,
+     "summary": "Disadvantages of TCP Reno on a link with random (non-congestion) loss.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP Reno congestion control"
+    },
+    {
+     "q": "Q4.4",
+     "points": 6,
+     "summary": "Goodput of Go-Back-N with a given timeout, window and loss pattern.",
+     "videos": [],
+     "status": "later",
+     "later": "Go-Back-N"
+    }
+   ]
+  },
+  {
+   "id": "2025A",
+   "title": "2025 Moed A",
+   "date": "5.2.2025",
+   "file": "exam/67594_2025_1_1_1.pdf",
+   "solution": "exam/exam - solved/moed-a-sol.pdf",
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 24,
+     "summary": "STP trees, new switch, which LANs hear six UDP messages, and the first-boot message table.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.1",
+     "points": 5,
+     "summary": "Find when splitting a file into k packets gives lower average Stop-and-Wait time than one packet.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.2",
+     "points": 5,
+     "summary": "Average time when resending as one packet m times, then switching to small packets.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.3",
+     "points": 6,
+     "summary": "Average time when each packet randomly uses one of two packet types (Bayes and geometric).",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.4",
+     "points": 5,
+     "summary": "Goodput of a Go-Back-N variant that sends each packet m times in a burst.",
+     "videos": [],
+     "status": "later",
+     "later": "Go-Back-N"
+    },
+    {
+     "q": "Q2.5",
+     "points": 5,
+     "summary": "Goodput of a Selective Repeat variant with m-fold bursts.",
+     "videos": [],
+     "status": "later",
+     "later": "Selective Repeat"
+    },
+    {
+     "q": "Q3.1",
+     "points": 5,
+     "summary": "Minimize congestion for two commodities on a graph with capacity-2 links; prove optimum.",
+     "videos": [
+      "14"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.2",
+     "points": 5,
+     "summary": "Can OSPF/ECMP weights reach that optimum.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.3",
+     "points": 5,
+     "summary": "MAX-MCF optimum for two commodities with a cut-based proof.",
+     "videos": [
+      "14"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.4",
+     "points": 5,
+     "summary": "Can ECMP weights reach the MAX-MCF optimum.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.5",
+     "points": 6,
+     "summary": "Complete bipartite graph with all-pairs demands: is ECMP always able to reach the optimum.",
+     "videos": [
+      "14",
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.1",
+     "points": 6,
+     "summary": "Two students get the same private IP from home WiFi DHCP; can both reach the university server.",
+     "videos": [
+      "8"
+     ],
+     "status": "later",
+     "later": "NAT"
+    },
+    {
+     "q": "Q4.2",
+     "points": 6,
+     "summary": "TCP receiver advertises window 0: what happens and how the sender recovers.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP flow control"
+    },
+    {
+     "q": "Q4.3",
+     "points": 6,
+     "summary": "Average rate of each of two synchronized TCP Reno flows on a shared link.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP Reno, fairness"
+    },
+    {
+     "q": "Q4.4",
+     "points": 6,
+     "summary": "Longest-prefix match and Gao-Rexford: which AS paths A and B use to reach a prefix, and after a link failure.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP, longest-prefix routing between ASes"
+    }
+   ]
+  },
+  {
+   "id": "2024B",
+   "title": "2024 Moed B",
+   "date": "16.9.2024",
+   "file": "exam/67594_2024_2_2_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 23,
+     "summary": "STP trees, new switch, six UDP messages, and the first-boot message table (ports numbered clockwise).",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.1",
+     "points": 6,
+     "summary": "Goodput of slotted ALOHA over two channels with periodic synchronization messages.",
+     "videos": [
+      "4",
+      "5a",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.2",
+     "points": 4,
+     "summary": "Find the p values where pure ALOHA beats the described protocol.",
+     "videos": [
+      "5a",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.3",
+     "points": 5,
+     "summary": "Expected number of attempts when one colliding sender 'captures' the channel.",
+     "videos": [
+      "4",
+      "5a"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.4",
+     "points": 3,
+     "summary": "Goodput under the capture rule.",
+     "videos": [
+      "5a",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.5",
+     "points": 5,
+     "summary": "Average time for a Stop-and-Wait exchange run over ALOHA (data on F2, ACKs on F1).",
+     "videos": [
+      "4",
+      "5a"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.6",
+     "points": 4,
+     "summary": "Modified average time when ACKs are sent in the next slot.",
+     "videos": [
+      "4",
+      "5a"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q3.1",
+     "points": 10,
+     "summary": "AS-internal traffic split between two exits with OSPF/ECMP; fully specify BGP configuration and relationship changes.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP, local preference, Gao-Rexford"
+    },
+    {
+     "q": "Q3.2",
+     "points": 5,
+     "summary": "Backup-path priority for an AS owning a /16 with two providers.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP"
+    },
+    {
+     "q": "Q3.3",
+     "points": 11,
+     "summary": "Violating the Gao-Rexford export rule and BGP-safety; modified local-pref rule.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP safety, Gao-Rexford"
+    },
+    {
+     "q": "Q4.1",
+     "points": 6,
+     "summary": "Two differences between circuit and packet switching, and which one the Internet uses.",
+     "videos": [
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.2",
+     "points": 6,
+     "summary": "Effect of changing TCP Reno's loss reaction on throughput and fairness.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP Reno"
+    },
+    {
+     "q": "Q4.3",
+     "points": 6,
+     "summary": "NAT between two private networks: needed configuration, headers and NAT table entries.",
+     "videos": [],
+     "status": "later",
+     "later": "NAT"
+    },
+    {
+     "q": "Q4.4",
+     "points": 6,
+     "summary": "Triangle network: show demands for which ECMP cannot reach minimal congestion.",
+     "videos": [
+      "14",
+      "15"
+     ],
+     "status": "now"
+    }
+   ]
+  },
+  {
+   "id": "2024A",
+   "title": "2024 Moed A",
+   "date": "23.8.2024",
+   "file": "exam/67594_2024_2_1_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 23,
+     "summary": "STP trees, new switch, six UDP messages, and the first-boot message table.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.A1",
+     "points": 4,
+     "summary": "Stop-and-Wait goodput with 2D parity as a function of error probability and sizes.",
+     "videos": [
+      "1",
+      "4",
+      "5c"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.A2",
+     "points": 4,
+     "summary": "Find the error probability above which 2D parity improves goodput.",
+     "videos": [
+      "1",
+      "4",
+      "5c"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.A3",
+     "points": 6,
+     "summary": "Goodput when parity is used with probability q.",
+     "videos": [
+      "1",
+      "4",
+      "5c"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.A4",
+     "points": 5,
+     "summary": "Goodput when only retransmissions use 2D parity.",
+     "videos": [
+      "1",
+      "4",
+      "5c"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.B",
+     "points": 8,
+     "summary": "Choose protocol (S&W, GBN, SR) and window to maximize and minimize retransmissions for 10 packets with 5 losses.",
+     "videos": [],
+     "status": "later",
+     "later": "Stop-and-Wait, Go-Back-N, Selective Repeat"
+    },
+    {
+     "q": "Q3.A1",
+     "points": 4,
+     "summary": "Minimize congestion for two commodities on a small bipartite graph; prove.",
+     "videos": [
+      "14"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.A2",
+     "points": 4,
+     "summary": "Can OSPF/ECMP weights reach that optimum.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.A3",
+     "points": 4,
+     "summary": "Loops that can appear when ECMP also uses paths slightly longer than shortest.",
+     "videos": [
+      "13",
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.A4",
+     "points": 4,
+     "summary": "MAX-MCF optimum after a node failure; prove.",
+     "videos": [
+      "14"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.A5",
+     "points": 4,
+     "summary": "Can ECMP weights reach it.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.B",
+     "points": 6,
+     "summary": "Bisection bandwidth of a complete bipartite topology with proof.",
+     "videos": [
+      "12"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.1",
+     "points": 8,
+     "summary": "DHCP hands out wrong subnet settings: which cases can still send DNS queries and get answers.",
+     "videos": [
+      "8"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.2",
+     "points": 4,
+     "summary": "Pure ALOHA with CSMA (no CD): how a station can cause the most collisions.",
+     "videos": [
+      "5a",
+      "5b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.3",
+     "points": 4,
+     "summary": "Why using the MAC address as the IP address would break routing.",
+     "videos": [
+      "8"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.4",
+     "points": 8,
+     "summary": "AS paths and adding relationships so every AS can reach every AS.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP, Gao-Rexford"
+    }
+   ]
+  },
+  {
+   "id": "2023B",
+   "title": "2023 Moed B",
+   "date": "9.3.2023",
+   "file": "exam/67594_2023_1_2_1.pdf",
+   "solution": "exam/exam - solved/Exam 2023B - solution (1).pdf",
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 26,
+     "summary": "STP trees, S7 replaced by S12, six UDP messages, link-state vs distance-vector, and the first-boot message table.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11",
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.a",
+     "points": 1,
+     "summary": "Minimum time until the ACK returns over a two-hop relay.",
+     "videos": [
+      "1"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.b",
+     "points": 3,
+     "summary": "Expected slots for a packet to reach the destination through a relay with empty buffer.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.c",
+     "points": 5,
+     "summary": "Expected number of successes through the relay with a never-empty buffer.",
+     "videos": [
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.d",
+     "points": 7,
+     "summary": "Why the destination notices loss when the relay ACKs early; do any parameters avoid it.",
+     "videos": [
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q2.e",
+     "points": 1,
+     "summary": "Minimum time when only the destination sends ACKs.",
+     "videos": [
+      "1"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.f",
+     "points": 8,
+     "summary": "Is end-to-end reliability now guaranteed; compute goodput.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q3.A",
+     "points": 8,
+     "summary": "TCP Reno: average window as a function of loss ratio and RTTs between losses.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP Reno AIMD"
+    },
+    {
+     "q": "Q3.B",
+     "points": 9,
+     "summary": "Gao-Rexford: possible paths, effect of cancelling a peering link and a minimal fix.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP, Gao-Rexford"
+    },
+    {
+     "q": "Q3.C",
+     "points": 8,
+     "summary": "Can an AS attract and read traffic by announcing a more specific prefix; with and without neighbour checks.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP prefix hijacking"
+    },
+    {
+     "q": "Q4.a",
+     "points": 6,
+     "summary": "Why a student sees a fake bank site: DNS spoofing and how the attacker achieved it.",
+     "videos": [
+      "9",
+      "10"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.b",
+     "points": 6,
+     "summary": "Two advantages of UDP over TCP and how TCP detects out-of-order packets.",
+     "videos": [
+      "3"
+     ],
+     "status": "later",
+     "later": "UDP vs TCP details"
+    },
+    {
+     "q": "Q4.c",
+     "points": 6,
+     "summary": "Mechanisms for the IPv4 address shortage (NAT, DHCP, CIDR, IPv6) and why each is incomplete.",
+     "videos": [
+      "8",
+      "10"
+     ],
+     "status": "partly",
+     "later": "NAT"
+    },
+    {
+     "q": "Q4.d",
+     "points": 6,
+     "summary": "Repetition code, parity and 2D parity: detect and correct a single error.",
+     "videos": [
+      "5c"
+     ],
+     "status": "now"
+    }
+   ]
+  },
+  {
+   "id": "2023A",
+   "title": "2023 Moed A",
+   "date": "16.2.2023",
+   "file": "exam/67594_2023_1_1_1.pdf",
+   "solution": "exam/exam - solved/Exam_2023A_-_solution.pdf",
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 26,
+     "summary": "STP trees, S1 replaced by S12, six UDP messages, distance-vector contents, and the first-boot message table.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11",
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.a",
+     "points": 6,
+     "summary": "Probability a unit succeeds in pure ALOHA with sending on two networks.",
+     "videos": [
+      "4",
+      "5a"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.b",
+     "points": 2,
+     "summary": "Expected number of attempts until success.",
+     "videos": [
+      "4",
+      "5a"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.c",
+     "points": 4,
+     "summary": "Probability two different messages both succeed.",
+     "videos": [
+      "4",
+      "5a"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.d-e",
+     "points": 6,
+     "summary": "Goodput after splitting into two frequency bands and choosing send probabilities.",
+     "videos": [
+      "5a",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.f",
+     "points": 3,
+     "summary": "Goodput with restricted start intervals and two message lengths.",
+     "videos": [
+      "5a",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.g",
+     "points": 4,
+     "summary": "Goodput of pure ALOHA with CSMA/CD and zero propagation.",
+     "videos": [
+      "5b",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.1a",
+     "points": 5,
+     "summary": "MAX-MCF optimum on a complete bipartite graph; prove with a cut.",
+     "videos": [
+      "14"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.1b",
+     "points": 6,
+     "summary": "Can OSPF/ECMP weights reach it.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.1c",
+     "points": 5,
+     "summary": "Max Concurrent Flow optimum and proof.",
+     "videos": [
+      "14"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.1d",
+     "points": 5,
+     "summary": "Can ECMP weights reach it.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.2",
+     "points": 4,
+     "summary": "Effect of a buggy ECMP hash that zeroes some header fields.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.1",
+     "points": 6,
+     "summary": "Explain CSMA/CD, ARP and UDP.",
+     "videos": [
+      "3",
+      "5b",
+      "8"
+     ],
+     "status": "partly",
+     "later": "UDP details"
+    },
+    {
+     "q": "Q4.2",
+     "points": 6,
+     "summary": "Will traffic always reach AS1 when another AS announces a more specific prefix; propose a fix.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP longest-prefix match"
+    },
+    {
+     "q": "Q4.3",
+     "points": 6,
+     "summary": "Go-Back-N variant: can its goodput equal or fall below plain GBN.",
+     "videos": [],
+     "status": "later",
+     "later": "Go-Back-N"
+    },
+    {
+     "q": "Q4.4",
+     "points": 6,
+     "summary": "Two similarities between TCP reliability and GBN / Selective Repeat.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP, GBN, SR"
+    }
+   ]
+  },
+  {
+   "id": "2020B",
+   "title": "2020 Moed B",
+   "date": "24.8.2020",
+   "file": "exam/67594_2020_1_2_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 27,
+     "summary": "STP trees, removing a slow link, six UDP messages, STP message contents, and the first-boot message table.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.1",
+     "points": 14,
+     "summary": "Mixed pure/slotted ALOHA: success probabilities and goodput.",
+     "videos": [
+      "4",
+      "5a",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.2",
+     "points": 13,
+     "summary": "Stop-and-Wait over a network with path choice: timeout, success probability, expected messages and time.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q3.1",
+     "points": 5,
+     "summary": "Hypercube degree, diameter and bisection bandwidth bound.",
+     "videos": [
+      "12"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.2",
+     "points": 21,
+     "summary": "Min congestion, ECMP feasibility, Max-MCF, ECMP hashing, and loops from extended ECMP.",
+     "videos": [
+      "14",
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.1",
+     "points": 5,
+     "summary": "Purpose and stages of the Kaminsky attack.",
+     "videos": [
+      "10"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.2",
+     "points": 5,
+     "summary": "Why CSMA/CD is unused in wireless and CSMA/CA unused in wired networks.",
+     "videos": [
+      "5b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.3",
+     "points": 5,
+     "summary": "Gao-Rexford conditions and BGP-safety example.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP safety"
+    },
+    {
+     "q": "Q4.4",
+     "points": 5,
+     "summary": "2D parity: how it works, errors detected and corrected.",
+     "videos": [
+      "5c"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.5",
+     "points": 5,
+     "summary": "Poisoned reverse and whether it always solves count-to-infinity.",
+     "videos": [
+      "13"
+     ],
+     "status": "now"
+    }
+   ]
+  },
+  {
+   "id": "2019B",
+   "title": "2019 Moed B",
+   "date": "6.3.2019",
+   "file": "exam/67594_2019_1_2_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 27,
+     "summary": "STP trees, switch failures, six UDP messages, and the first-boot message table with MAC columns.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 27,
+     "summary": "Slotted ALOHA on one bus and pure ALOHA on another: success probability, expected attempts, goodput variants.",
+     "videos": [
+      "4",
+      "5a",
+      "5b",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 27,
+     "summary": "Max-MCF as LP, single-flow max-flow and ECMP proofs, and two-flow ECMP.",
+     "videos": [
+      "14",
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.1",
+     "points": 4,
+     "summary": "Explain ARP, DNS, DHCP and link state briefly.",
+     "videos": [
+      "8",
+      "9",
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.2",
+     "points": 4,
+     "summary": "Three topology properties and desired values.",
+     "videos": [
+      "12"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.3",
+     "points": 4,
+     "summary": "Ways to block a prefix of websites (BGP and DNS options).",
+     "videos": [
+      "9",
+      "10"
+     ],
+     "status": "partly",
+     "later": "BGP prefix announcements"
+    },
+    {
+     "q": "Q4.4",
+     "points": 4,
+     "summary": "Why a TCP application slows down after a quiet period.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP congestion control"
+    },
+    {
+     "q": "Q4.5",
+     "points": 4,
+     "summary": "Two ways to cope with IPv4 shortage and their drawbacks.",
+     "videos": [
+      "8",
+      "10"
+     ],
+     "status": "partly",
+     "later": "NAT"
+    },
+    {
+     "q": "Q4.6",
+     "points": 4,
+     "summary": "Is BGP routing stable for a given preference graph.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP stability"
+    }
+   ]
+  },
+  {
+   "id": "2019A",
+   "title": "2019 Moed A",
+   "date": "14.2.2019",
+   "file": "exam/67594_2019_1_1_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 27,
+     "summary": "STP trees, weight changes, UDP messages, and the first-boot table with a DHCP relay and two routers.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11",
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 27,
+     "summary": "Network with lossy links: minimum delays, success probabilities, expected slots, and goodput.",
+     "videos": [
+      "1",
+      "4",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3",
+     "points": 27,
+     "summary": "TCP Reno throughput, recovery time, window runs and fairness proof.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP Reno, fairness"
+    },
+    {
+     "q": "Q4.1",
+     "points": 4,
+     "summary": "Match CSMA, RIP, BGP and UDP to layers.",
+     "videos": [
+      "3",
+      "5b",
+      "13"
+     ],
+     "status": "partly",
+     "later": "BGP, UDP"
+    },
+    {
+     "q": "Q4.2",
+     "points": 4,
+     "summary": "Interpret a congestion-window graph.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP congestion control"
+    },
+    {
+     "q": "Q4.3",
+     "points": 4,
+     "summary": "Security problems of BGP and fixes.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP"
+    },
+    {
+     "q": "Q4.4",
+     "points": 4,
+     "summary": "Difficulties deploying a new UDP-based transport protocol.",
+     "videos": [],
+     "status": "later",
+     "later": "UDP/TCP, NAT, middleboxes"
+    },
+    {
+     "q": "Q4.5",
+     "points": 4,
+     "summary": "TCP behaviour after an idle period.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP"
+    },
+    {
+     "q": "Q4.6",
+     "points": 4,
+     "summary": "Slotted vs pure ALOHA, and CSMA/CD.",
+     "videos": [
+      "5a",
+      "5b"
+     ],
+     "status": "now"
+    }
+   ]
+  },
+  {
+   "id": "2018A",
+   "title": "2018 Moed A",
+   "date": "22.2.2018",
+   "file": "exam/67594_2018_1_1_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 27,
+     "summary": "STP trees, switch failures, six UDP messages, and the first-boot message table.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2",
+     "points": 27,
+     "summary": "Off-path attacker guessing ports and sequence numbers against a TCP connection.",
+     "videos": [],
+     "status": "later",
+     "later": "TCP ports, sequence numbers, receive window"
+    },
+    {
+     "q": "Q3.1-3",
+     "points": 10,
+     "summary": "Bisection bandwidth of a binary tree and two layered topologies.",
+     "videos": [
+      "12"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.4-5",
+     "points": 8,
+     "summary": "MinCong-MCF optimum and whether ECMP weights reach it.",
+     "videos": [
+      "14",
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q3.6-7",
+     "points": 9,
+     "summary": "How ECMP hashing works, problems it causes, with an example.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.1",
+     "points": 5,
+     "summary": "Describe CSMA/CA in WiFi.",
+     "videos": [
+      "5b"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.2",
+     "points": 5,
+     "summary": "Go-Back-N run: which messages are sent when some are lost.",
+     "videos": [],
+     "status": "later",
+     "later": "Go-Back-N"
+    },
+    {
+     "q": "Q4.3",
+     "points": 5,
+     "summary": "IPv4 vs IPv6, reasons to prefer it, and why adoption is hard.",
+     "videos": [
+      "10"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.4",
+     "points": 5,
+     "summary": "IP vs MAC addresses and why a small LAN still needs IP.",
+     "videos": [
+      "8"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.5",
+     "points": 4,
+     "summary": "Linear programming for max-flow and routing problems.",
+     "videos": [
+      "14"
+     ],
+     "status": "now"
+    }
+   ]
+  },
+  {
+   "id": "2017B",
+   "title": "2017 Moed B",
+   "date": "5.4.2017",
+   "file": "exam/67594_2017_1_2_1.pdf",
+   "solution": null,
+   "questions": [
+    {
+     "q": "Q1",
+     "points": 27,
+     "summary": "STP trees, two switch failures, six UDP messages, and the first-boot message table.",
+     "videos": [
+      "6",
+      "7",
+      "8",
+      "9",
+      "11"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.A",
+     "points": 20,
+     "summary": "CSMA/CD on a bus: minimum frame size, success probability, expected wasted time, goodput.",
+     "videos": [
+      "4",
+      "5b",
+      "5d"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q2.B",
+     "points": 7,
+     "summary": "Stop-and-Wait timeout and success probability on a multi-path network.",
+     "videos": [
+      "1",
+      "4"
+     ],
+     "status": "partly",
+     "later": "Stop-and-Wait protocol"
+    },
+    {
+     "q": "Q3",
+     "points": 27,
+     "summary": "Max-MCF and MinCong optimum with proofs, ECMP weight feasibility.",
+     "videos": [
+      "14",
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.1",
+     "points": 2,
+     "summary": "Link state vs distance vector.",
+     "videos": [
+      "13"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.2",
+     "points": 2,
+     "summary": "Problems with ECMP hashing.",
+     "videos": [
+      "15"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.3",
+     "points": 6,
+     "summary": "Selective Repeat run with lost messages.",
+     "videos": [],
+     "status": "later",
+     "later": "Selective Repeat"
+    },
+    {
+     "q": "Q4.4",
+     "points": 4,
+     "summary": "Assign protocols (ALOHA, FTP, SR, IP, Ethernet, GBN, SSL) to layers.",
+     "videos": [
+      "3"
+     ],
+     "status": "partly",
+     "later": "SR, GBN, SSL"
+    },
+    {
+     "q": "Q4.5",
+     "points": 4,
+     "summary": "Circuit or packet switching for four scenarios.",
+     "videos": [
+      "2"
+     ],
+     "status": "now"
+    },
+    {
+     "q": "Q4.6",
+     "points": 6,
+     "summary": "BGP exit points with OSPF/ECMP inside an AS.",
+     "videos": [],
+     "status": "later",
+     "later": "BGP"
+    }
+   ]
+  }
+ ]
+}

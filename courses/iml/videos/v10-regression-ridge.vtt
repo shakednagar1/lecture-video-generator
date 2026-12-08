@@ -1,0 +1,1610 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.791
+Welcome to Introduction to Machine Learning.
+
+00:00:02.791 --> 00:00:14.080
+This is lectures four and five, video ten: regression, the squared loss, the closed form, and L2 regularization with ridge regression, which is where most of the exam points are.
+
+00:00:14.080 --> 00:00:26.131
+We learn to predict a number instead of a label, to find the best line by gradient descent and by a formula, to fit curves with a linear model, and to stop a flexible model from overfitting.
+
+00:00:26.131 --> 00:00:29.112
+You only need gradient descent from video nine.
+
+00:00:30.112 --> 00:00:31.922
+Here is the question for today.
+
+00:00:31.922 --> 00:00:35.251
+Until now, every prediction was a label: sick or healthy.
+
+00:00:35.251 --> 00:00:43.369
+But the football prophets could also have predicted the number of goals, and a doctor may want to predict a patient's temperature tomorrow.
+
+00:00:43.369 --> 00:00:46.814
+When the target is a number, the task is called regression.
+
+00:00:46.814 --> 00:00:49.618
+How do we choose the best line through the data?
+
+00:00:49.618 --> 00:00:53.881
+Can we get it with one formula instead of many steps of gradient descent?
+
+00:00:53.881 --> 00:00:56.976
+And how do we stop a flexible model from overfitting?
+
+00:00:56.976 --> 00:00:58.144
+We answer all three.
+
+00:00:58.844 --> 00:00:59.681
+Where are we?
+
+00:00:59.681 --> 00:01:02.385
+We are in the linear stage of the roadmap.
+
+00:01:02.385 --> 00:01:07.728
+In video nine we studied linear classifiers, convex functions and gradient descent.
+
+00:01:07.728 --> 00:01:16.676
+Today we use those tools for regression, and then add regularization, which comes back in logistic regression, in SVM and in deep networks.
+
+00:01:16.676 --> 00:01:22.148
+The running examples are still the sick or healthy patient and the football prophets.
+
+00:01:22.848 --> 00:01:27.501
+First, a linear model gives every feature a weight, and the prediction is the sum of feature times weight.
+
+00:01:27.501 --> 00:01:30.091
+We usually add a bias, w zero, which shifts the prediction.
+
+00:01:30.091 --> 00:01:35.227
+The bias trick puts a constant one in front of the input vector, so the whole model is a single dot product, w dot x.
+
+00:01:35.227 --> 00:01:41.328
+For example, with x equal to one and thirty-eight point five, and w equal to minus thirty-eight and one, the prediction is zero point five.
+
+00:01:42.028 --> 00:01:43.633
+Second, gradient descent.
+
+00:01:43.633 --> 00:01:51.271
+A loss function L of w measures how bad the weights are, and learning means finding the weights with the smallest loss.
+
+00:01:51.271 --> 00:01:56.084
+The gradient is the vector of slopes, one per weight, and it points uphill.
+
+00:01:56.084 --> 00:02:03.337
+So gradient descent repeats: new w equals old w minus alpha times the gradient, where alpha is the learning rate.
+
+00:02:03.337 --> 00:02:09.820
+For a convex loss, a bowl with one bottom, and a small enough alpha, this reaches the global minimum.
+
+00:02:10.520 --> 00:02:13.300
+Third, a warning from the end of video nine.
+
+00:02:13.300 --> 00:02:21.576
+The zero-one loss, which just counts mistakes, is flat almost everywhere, so its gradient is zero and gradient descent never moves.
+
+00:02:21.576 --> 00:02:23.471
+We study this in video eleven.
+
+00:02:23.471 --> 00:02:30.294
+Regression is different: the target is a number, so we can measure how far the prediction is from the truth.
+
+00:02:30.294 --> 00:02:34.400
+That distance gives a smooth loss with a useful slope everywhere.
+
+00:02:35.100 --> 00:02:36.556
+Imagine pricing houses.
+
+00:02:36.556 --> 00:02:44.466
+Each house has features: its size in square meters, the number of rooms, a garden or parking spot, and the year it was built.
+
+00:02:44.466 --> 00:02:50.288
+The price is a number, not a label, and predicting a continuous number is called regression.
+
+00:02:50.288 --> 00:02:57.756
+The lecture's example is the same idea: predict a country's life expectancy from its income and the number of doctors.
+
+00:02:58.456 --> 00:03:04.371
+The simplest guess is that the price is roughly a linear combination of the features.
+
+00:03:04.371 --> 00:03:10.495
+With one feature that is a straight line: price equals w zero plus w one times the size.
+
+00:03:10.495 --> 00:03:18.428
+The recitation defines it for d features: f of x equals w zero plus the sum over i from one to d of x i times w i.
+
+00:03:18.428 --> 00:03:24.760
+The w i are the weights, w zero is the bias, and together they are the parameters to learn.
+
+00:03:25.460 --> 00:03:27.132
+Which line is the best one?
+
+00:03:27.132 --> 00:03:28.494
+Look at the pink bars.
+
+00:03:28.494 --> 00:03:35.118
+Each bar is the gap between a house's real price and the line's prediction, and a good line has short bars.
+
+00:03:35.118 --> 00:03:40.318
+We need one number that measures all the bars together, so we can compare two lines.
+
+00:03:40.318 --> 00:03:41.804
+That number is the loss.
+
+00:03:42.504 --> 00:03:50.115
+For one example, the squared loss is one half times the squared error: the real value y minus the prediction, squared.
+
+00:03:50.115 --> 00:03:51.276
+Look at the graph.
+
+00:03:51.276 --> 00:03:52.114
+It is a bowl.
+
+00:03:52.114 --> 00:03:57.790
+It is zero only when the prediction is perfect, and it grows quickly as the error grows.
+
+00:03:57.790 --> 00:04:02.112
+It is also smooth everywhere, which is what gradient descent needs.
+
+00:04:02.812 --> 00:04:03.997
+Take two examples.
+
+00:04:03.997 --> 00:04:08.472
+One is off by two, so its loss is one half times four, which is two.
+
+00:04:08.472 --> 00:04:13.670
+The other is off by minus three: one half times nine, which is four point five.
+
+00:04:13.670 --> 00:04:17.356
+An error of three costs more than twice an error of two.
+
+00:04:17.356 --> 00:04:23.476
+Squared loss punishes big mistakes much harder than small ones, and the sign does not matter.
+
+00:04:24.176 --> 00:04:25.816
+A word about the one half.
+
+00:04:25.816 --> 00:04:29.852
+The lecture puts it there to cancel the two from the derivative.
+
+00:04:29.852 --> 00:04:34.266
+Recitation five defines the mean squared error, MSE, without the half.
+
+00:04:34.266 --> 00:04:41.960
+That is only a constant factor, so it never changes which weights are best, but the two sources differ by a factor of two.
+
+00:04:42.660 --> 00:04:44.199
+Let's write it down.
+
+00:04:44.199 --> 00:04:49.892
+For one example with input x and true value y, the model predicts w dot x.
+
+00:04:49.892 --> 00:04:53.892
+The loss is one half times y minus w dot x, squared.
+
+00:04:54.592 --> 00:04:59.944
+The empirical risk is the average of this loss over all N training examples.
+
+00:04:59.944 --> 00:05:03.254
+The sum over i from one to N, divided by two N.
+
+00:05:03.254 --> 00:05:09.592
+ERM, empirical risk minimization, says: choose the w that makes this as small as possible.
+
+00:05:10.292 --> 00:05:12.378
+Now the gradient of one example.
+
+00:05:12.378 --> 00:05:20.331
+By the chain rule, the derivative of something squared is two times that something, times the derivative of the something.
+
+00:05:20.331 --> 00:05:25.741
+Inside the square is w dot x minus y, whose derivative with respect to w is just x.
+
+00:05:25.741 --> 00:05:27.632
+The two cancels the one half.
+
+00:05:27.632 --> 00:05:30.956
+So the gradient is prediction minus truth, times x.
+
+00:05:31.656 --> 00:05:35.501
+The gradient of the whole risk is the average of these gradients.
+
+00:05:35.501 --> 00:05:41.180
+Each example pushes the weights in the direction of its own x, with strength equal to its error.
+
+00:05:41.180 --> 00:05:44.256
+This formula is on slide thirty-nine of the lecture.
+
+00:05:44.956 --> 00:05:45.902
+A tiny check.
+
+00:05:45.902 --> 00:05:51.575
+One example with x equal to one and two, y equal to five, and w equal to zero.
+
+00:05:51.575 --> 00:05:59.867
+The prediction is zero, the error is minus five, and the gradient is minus five times x: minus five and minus ten.
+
+00:05:59.867 --> 00:06:07.578
+The gradient is negative, so gradient descent increases the weights, and the prediction grows toward five.
+
+00:06:07.578 --> 00:06:08.596
+Exactly right.
+
+00:06:09.296 --> 00:06:10.440
+Pause and think.
+
+00:06:10.440 --> 00:06:14.873
+One example with x equal to one and three, and y equal to two.
+
+00:06:14.873 --> 00:06:16.946
+The weights are one and zero.
+
+00:06:16.946 --> 00:06:19.877
+What is the gradient of its squared loss?
+
+00:06:19.877 --> 00:06:26.955
+Options: minus one and minus three; one and three; minus two and minus six; or one and minus three.
+
+00:06:26.955 --> 00:06:29.672
+Pause the video if you need more time.
+
+00:06:34.672 --> 00:06:35.770
+The answer is A.
+
+00:06:35.770 --> 00:06:40.987
+The prediction w dot x is one times one plus zero times three, which is one.
+
+00:06:40.987 --> 00:06:45.928
+The error, prediction minus truth, is one minus two, which is minus one.
+
+00:06:45.928 --> 00:06:50.184
+The gradient is that error times x: minus one and minus three.
+
+00:06:50.184 --> 00:06:56.224
+The most common mistake is to forget to multiply by x, or to flip the sign of the error.
+
+00:06:56.924 --> 00:07:02.828
+The lecture's worked example, slide forty, repeated on slide five of week five.
+
+00:07:02.828 --> 00:07:06.714
+Three points: one, two; two, three; and three, five.
+
+00:07:06.714 --> 00:07:11.199
+The model is w zero plus w one times x, with the bias trick.
+
+00:07:11.199 --> 00:07:18.971
+We start from w equal to zero and zero, the flat line at height zero, with learning rate zero point one.
+
+00:07:18.971 --> 00:07:25.399
+The slide does not write the learning rate, but zero point one reproduces its numbers.
+
+00:07:25.399 --> 00:07:30.481
+The predictions are all zero, so the errors are two, three and five.
+
+00:07:30.481 --> 00:07:36.908
+The risk is four plus nine plus twenty-five, over six, which is six point three three.
+
+00:07:37.608 --> 00:07:38.238
+Step one.
+
+00:07:38.238 --> 00:07:41.391
+The gradient is the average of error times x.
+
+00:07:41.391 --> 00:07:49.938
+For the bias coordinate, x is one, so it is minus two, minus three, minus five, over three: minus three point three three.
+
+00:07:49.938 --> 00:08:01.006
+For the second coordinate, each error times x gives minus two, minus six, minus fifteen, which is minus twenty-three, over three: minus seven point six seven.
+
+00:08:01.006 --> 00:08:09.202
+The new weights, zero minus zero point one times the gradient, are zero point three three and zero point seven seven.
+
+00:08:09.202 --> 00:08:13.896
+The risk dropped from six point three three to one point two eight.
+
+00:08:14.596 --> 00:08:15.172
+Step two.
+
+00:08:15.172 --> 00:08:20.745
+The new gradient is smaller: minus one point four seven and minus three point four two.
+
+00:08:20.745 --> 00:08:27.470
+The weights become zero point four eight and one point one one, and the risk is now zero point two eight.
+
+00:08:27.470 --> 00:08:34.324
+The gradient shrinks near the bottom of the bowl, so the steps shrink too, even with a fixed learning rate.
+
+00:08:35.024 --> 00:08:44.483
+After many more steps, gradient descent arrives at w equal to one third and one and a half: the line y equals one third plus one and a half x.
+
+00:08:44.483 --> 00:08:49.679
+The risk there is zero point zero two eight, and the gradient is exactly zero.
+
+00:08:49.679 --> 00:08:54.609
+The three points are not exactly on a line, so the risk cannot reach zero.
+
+00:08:54.609 --> 00:09:03.268
+The remaining residuals, truth minus prediction, are plus one sixth, minus one third, and plus one sixth, and they add up to zero.
+
+00:09:03.268 --> 00:09:06.399
+Next we get this same answer without any steps.
+
+00:09:06.399 --> 00:09:12.128
+The lecturer recommended doing a gradient descent example like this by hand in the exercises.
+
+00:09:12.828 --> 00:09:14.032
+Pause and think.
+
+00:09:14.032 --> 00:09:18.471
+Take the same three points, one two, two three, three five.
+
+00:09:18.471 --> 00:09:24.113
+The weights are w equal to one and one, so the line is y equals one plus x.
+
+00:09:24.113 --> 00:09:28.552
+What is its empirical risk, with the one over six in front?
+
+00:09:28.552 --> 00:09:31.185
+Zero, one sixth, one third, or one?
+
+00:09:31.185 --> 00:09:34.044
+Pause the video if you need more time.
+
+00:09:39.044 --> 00:09:40.969
+The answer is B, one sixth.
+
+00:09:40.969 --> 00:09:43.677
+The line predicts two, three and four.
+
+00:09:43.677 --> 00:09:51.803
+The first two points are perfect, and for the third the truth is five and the prediction is four, an error of one.
+
+00:09:51.803 --> 00:10:00.428
+The sum of squares is one, so the risk is one over six, bigger than the optimum zero point zero two eight, as it must be.
+
+00:10:01.128 --> 00:10:03.283
+Gradient descent needed many steps.
+
+00:10:03.283 --> 00:10:07.592
+But the loss is a bowl, and at the bottom of a bowl the slope is zero.
+
+00:10:07.592 --> 00:10:12.271
+So instead of rolling a ball down, we ask directly: where is the slope zero?
+
+00:10:12.271 --> 00:10:14.610
+You did this in school for a parabola.
+
+00:10:14.610 --> 00:10:18.304
+Here we do it for all weights at once, and we get a formula.
+
+00:10:18.304 --> 00:10:23.352
+A formula for the best weights is called a closed form, or an analytical solution.
+
+00:10:24.052 --> 00:10:25.831
+Both approaches have a place.
+
+00:10:25.831 --> 00:10:37.240
+The closed form is exact and needs no learning rate, but it needs an invertible matrix, is expensive with very many features, and exists only for special losses such as the squared loss.
+
+00:10:37.240 --> 00:10:44.662
+Gradient descent works for any loss with a gradient, and we learn it because in neural networks there will be no formula.
+
+00:10:44.662 --> 00:10:47.116
+When a closed form exists, we prefer it.
+
+00:10:47.816 --> 00:10:50.279
+To get the formula we use matrices.
+
+00:10:50.279 --> 00:10:56.892
+Put the examples in the rows of a matrix X: each row is a one for the bias, then the features.
+
+00:10:56.892 --> 00:11:01.747
+For our three points, X has the rows one one, one two, and one three.
+
+00:11:01.747 --> 00:11:06.320
+In general X has n rows, one per example, and d plus one columns.
+
+00:11:07.020 --> 00:11:09.563
+Multiply X by the weight vector w.
+
+00:11:09.563 --> 00:11:14.500
+Each row of X dotted with w gives the prediction for that example.
+
+00:11:14.500 --> 00:11:24.972
+So the single product X w holds all the predictions at once: w zero plus w one for the first example, then w zero plus two w one, and so on.
+
+00:11:25.672 --> 00:11:27.924
+Put the true values in a vector y.
+
+00:11:27.924 --> 00:11:35.541
+Then y minus X w is the vector of all errors, and the average squared error is one over n times its squared length.
+
+00:11:35.541 --> 00:11:38.190
+This is Recitation five, slide nineteen.
+
+00:11:38.190 --> 00:11:46.006
+Be careful: the slide writes that y lives in R to the d plus one, but it should be R to the n, one number per example.
+
+00:11:46.006 --> 00:11:52.828
+Also a warning about constants: the lecture's risk has one over two N, the recitation's has one over n.
+
+00:11:52.828 --> 00:11:59.782
+With the lecture's version the gradient below is minus one over n, times X transposed, times y minus X w.
+
+00:11:59.782 --> 00:12:03.160
+The factor changes nothing after we set it to zero.
+
+00:12:03.860 --> 00:12:05.433
+Start from the risk.
+
+00:12:05.433 --> 00:12:10.387
+The squared length of any vector v equals v transposed times v.
+
+00:12:10.387 --> 00:12:16.364
+So the loss is one over n, times y minus X w, transposed, times y minus X w.
+
+00:12:17.064 --> 00:12:18.336
+Take the gradient.
+
+00:12:18.336 --> 00:12:25.966
+It is the same chain rule: two times the error vector, times the derivative of the inside, which is minus X.
+
+00:12:25.966 --> 00:12:31.548
+In matrix form that is minus two over n, times X transposed, times y minus X w.
+
+00:12:31.548 --> 00:12:37.200
+This is the earlier formula, average of error times x, for all examples at once.
+
+00:12:37.900 --> 00:12:41.047
+At the bottom of the bowl, the slope is zero.
+
+00:12:41.047 --> 00:12:43.214
+So we set the gradient to zero.
+
+00:12:43.214 --> 00:12:50.836
+The constant minus two over n does not matter, so what remains is X transposed times y minus X w equals zero.
+
+00:12:51.536 --> 00:12:55.304
+Multiply it out and move X transposed y to the right.
+
+00:12:55.304 --> 00:12:59.142
+We get X transposed X, times w, equals X transposed y.
+
+00:12:59.142 --> 00:13:01.843
+These are called the normal equations.
+
+00:13:01.843 --> 00:13:06.464
+They are just d plus one linear equations in d plus one unknowns.
+
+00:13:07.164 --> 00:13:13.073
+Finally, multiply both sides by the inverse of X transposed X, assuming it exists.
+
+00:13:13.073 --> 00:13:17.901
+The best weights are X transposed X, inverse, times X transposed y.
+
+00:13:17.901 --> 00:13:20.640
+This is Recitation five, slide twenty.
+
+00:13:20.640 --> 00:13:31.881
+Important for the exam: the same four moves, gradient, set to zero, collect w, invert, are what the lecturer asked for ridge regression in Moed B, Question eleven.
+
+00:13:31.881 --> 00:13:34.980
+We repeat them shortly with one extra term.
+
+00:13:35.680 --> 00:13:37.958
+Let's use the same three points.
+
+00:13:37.958 --> 00:13:51.271
+X transposed X is a two by two matrix of sums: three, because there are three ones; six, because one plus two plus three is six; and fourteen, because one plus four plus nine is fourteen.
+
+00:13:51.271 --> 00:14:01.024
+X transposed y has two entries: ten, the sum of the y values, and twenty-three, the sum of x times y, which is two plus six plus fifteen.
+
+00:14:01.724 --> 00:14:09.235
+To invert a two by two matrix, compute the determinant: three times fourteen minus six times six, which is six.
+
+00:14:09.235 --> 00:14:16.340
+The inverse swaps the diagonal entries, flips the signs of the other two, and divides by the determinant.
+
+00:14:16.340 --> 00:14:21.956
+So the inverse is one sixth times the matrix fourteen, minus six, minus six, three.
+
+00:14:22.656 --> 00:14:23.303
+Multiply.
+
+00:14:23.303 --> 00:14:32.583
+First entry: fourteen times ten, minus six times twenty-three, is one hundred forty minus one hundred thirty-eight, which is two.
+
+00:14:32.583 --> 00:14:40.496
+Second entry: minus six times ten plus three times twenty-three is minus sixty plus sixty-nine, which is nine.
+
+00:14:40.496 --> 00:14:43.734
+Divide by six: one third, and one and a half.
+
+00:14:43.734 --> 00:14:47.690
+It is exactly the line gradient descent was heading to.
+
+00:14:47.690 --> 00:14:50.208
+One formula replaces all the steps.
+
+00:14:50.908 --> 00:14:55.710
+Why is the point where the gradient vanishes really the lowest point?
+
+00:14:55.710 --> 00:14:57.589
+Because the loss is convex.
+
+00:14:57.589 --> 00:15:07.680
+The Hessian is two over n times X transposed X, and for any vector v, v transposed X transposed X v is the squared length of X v, never negative.
+
+00:15:07.680 --> 00:15:12.274
+So the loss is a bowl, never a saddle, with no other local minima.
+
+00:15:12.274 --> 00:15:16.867
+The only catch: the formula needs X transposed X to be invertible.
+
+00:15:16.867 --> 00:15:20.486
+If two features are copies of each other, it is not.
+
+00:15:20.486 --> 00:15:22.852
+Regularization, below, fixes that.
+
+00:15:23.552 --> 00:15:26.235
+What if the data is not along a line?
+
+00:15:26.235 --> 00:15:28.845
+Imagine bending a ruler into a hill.
+
+00:15:28.845 --> 00:15:36.242
+This curve, from Recitation five, is the cubic x cubed minus three x squared plus one half x plus two.
+
+00:15:36.242 --> 00:15:42.333
+At minus two it is minus nineteen; at zero, two; at two, minus one; at four, twenty.
+
+00:15:42.333 --> 00:15:44.871
+A straight line cannot follow this.
+
+00:15:44.871 --> 00:15:47.336
+Is linear regression useless here?
+
+00:15:48.036 --> 00:15:48.275
+No.
+
+00:15:48.275 --> 00:15:54.250
+Replace the single input x by four features: one, x, x squared and x cubed.
+
+00:15:54.250 --> 00:16:00.941
+Now the prediction is w zero plus w one x plus w two x squared plus w three x cubed.
+
+00:16:00.941 --> 00:16:07.155
+This is still linear in the weights w: we never multiply two weights together.
+
+00:16:07.155 --> 00:16:12.492
+Linear regression only needs the model to be linear in w, not in x.
+
+00:16:13.192 --> 00:16:18.764
+So we build the matrix X with these four columns and run the same normal equations.
+
+00:16:18.764 --> 00:16:26.753
+The weights come out as two, one half, minus three, and one: exactly the coefficients of the cubic, lowest power first.
+
+00:16:26.753 --> 00:16:31.184
+Warning: the next recitation slide lists them highest power first.
+
+00:16:31.184 --> 00:16:32.728
+Always check the order.
+
+00:16:33.428 --> 00:16:37.100
+In general, pick any feature maps psi one to psi k.
+
+00:16:37.100 --> 00:16:40.772
+The prediction is the sum of psi i of x, times w i.
+
+00:16:40.772 --> 00:16:43.652
+Write it as psi of x transposed times w.
+
+00:16:43.652 --> 00:16:48.188
+For a polynomial of degree k, the features are the powers of x.
+
+00:16:48.888 --> 00:16:57.168
+The feature map psi turns one number x into k plus one numbers: one, x, x squared, up to x to the power k.
+
+00:16:57.868 --> 00:17:03.532
+The matrix whose rows are psi of each example is called the design matrix.
+
+00:17:03.532 --> 00:17:10.115
+For polynomials it is a Vandermonde matrix: row i is one, x i, x i squared, and so on.
+
+00:17:10.115 --> 00:17:15.244
+Then w star is again X transposed X, inverse, times X transposed y.
+
+00:17:15.944 --> 00:17:18.748
+The recitation's experiment with a cubic.
+
+00:17:18.748 --> 00:17:29.004
+On the left, the points lie exactly on the cubic, and the fit recovers the coefficients three, minus seven, minus twelve and one, highest power first.
+
+00:17:29.004 --> 00:17:31.056
+On the right, noise was added.
+
+00:17:31.056 --> 00:17:44.048
+The detected coefficients are three point three seven, minus seven point eight seven, minus twelve point six six and minus one point five nine: close, but the constant term is quite far off.
+
+00:17:44.748 --> 00:17:46.159
+But there is a danger.
+
+00:17:46.159 --> 00:17:50.393
+Here are ten noisy points from a sine wave, drawn as a grey curve.
+
+00:17:50.393 --> 00:17:52.253
+A straight line is too stiff.
+
+00:17:52.253 --> 00:17:55.524
+Its training error is large because it cannot bend.
+
+00:17:56.224 --> 00:17:59.885
+A cubic follows the wave and ignores most of the noise.
+
+00:17:59.885 --> 00:18:01.216
+This is about right.
+
+00:18:01.916 --> 00:18:02.950
+Now degree nine.
+
+00:18:02.950 --> 00:18:09.538
+With ten points and ten coefficients, the curve goes exactly through every point: training error zero.
+
+00:18:09.538 --> 00:18:14.835
+But between the points it swings wildly, and a new point would be predicted badly.
+
+00:18:14.835 --> 00:18:17.161
+This is overfitting, from video one.
+
+00:18:17.161 --> 00:18:21.812
+The cure is to punish large weights: regularization, which we meet next.
+
+00:18:22.512 --> 00:18:23.899
+Pause and think.
+
+00:18:23.899 --> 00:18:29.361
+The model is y equals w zero plus w one x plus w two x squared.
+
+00:18:29.361 --> 00:18:31.615
+Is this linear regression?
+
+00:18:31.615 --> 00:18:34.996
+A: no, because x squared is not linear.
+
+00:18:34.996 --> 00:18:38.117
+B: yes, it is linear in the weights.
+
+00:18:38.117 --> 00:18:40.285
+C: only if w two is zero.
+
+00:18:40.285 --> 00:18:43.146
+D: no, it needs a neural network.
+
+00:18:43.146 --> 00:18:46.440
+Pause the video if you need more time.
+
+00:18:51.440 --> 00:18:52.595
+The answer is B.
+
+00:18:52.595 --> 00:18:55.338
+The word linear refers to the weights.
+
+00:18:55.338 --> 00:19:02.846
+The features one, x and x squared are computed first, and then each is multiplied by a weight and added.
+
+00:19:02.846 --> 00:19:05.662
+So the normal equations apply directly.
+
+00:19:05.662 --> 00:19:09.560
+Exams like to ask exactly this: linear in w, not in x.
+
+00:19:10.260 --> 00:19:11.503
+Here is the problem.
+
+00:19:11.503 --> 00:19:12.807
+Imagine two students.
+
+00:19:12.807 --> 00:19:16.846
+One memorized last year's exam, the other understood the subject.
+
+00:19:16.846 --> 00:19:24.301
+Both score a hundred on last year's exam, so the training set cannot tell them apart, but on a new exam the second wins.
+
+00:19:24.301 --> 00:19:29.645
+In regression it is the same: many weight vectors give almost the same training error.
+
+00:19:29.645 --> 00:19:31.011
+Which one do we trust?
+
+00:19:31.011 --> 00:19:35.423
+Occam's razor: among equally good explanations, prefer the simpler one.
+
+00:19:35.423 --> 00:19:39.958
+So we put a price tag on complexity, measured by the size of the weights.
+
+00:19:39.958 --> 00:19:45.612
+A large weight costs something, so the learner uses one only when the data really needs it.
+
+00:19:46.312 --> 00:19:49.869
+The recitation shows the same problem for classification.
+
+00:19:49.869 --> 00:19:55.485
+Three lines all separate the two classes perfectly, so all three have training error zero.
+
+00:19:55.485 --> 00:19:58.917
+A tiny change in the data could make one of them wrong.
+
+00:19:58.917 --> 00:20:01.350
+We need a rule for choosing among them.
+
+00:20:01.350 --> 00:20:04.096
+For regression, that rule is regularization.
+
+00:20:04.796 --> 00:20:08.139
+And here is what it buys us, from the recitation.
+
+00:20:08.139 --> 00:20:11.141
+About fifteen noisy points from a sine wave.
+
+00:20:11.141 --> 00:20:14.893
+Orange: a degree ten polynomial with no regularization.
+
+00:20:14.893 --> 00:20:18.986
+It passes close to every point and swings wildly in between.
+
+00:20:18.986 --> 00:20:25.536
+Green: the same degree ten polynomial with an L2 penalty of lambda equal to zero point zero one.
+
+00:20:25.536 --> 00:20:28.333
+It is smooth and close to the true curve.
+
+00:20:28.333 --> 00:20:32.972
+Same model class, same data, and the only difference is the penalty.
+
+00:20:33.672 --> 00:20:36.177
+The definition, from slide forty-two.
+
+00:20:36.177 --> 00:20:38.005
+The new loss has two parts.
+
+00:20:38.005 --> 00:20:42.812
+The first, in blue, is the usual average loss on the training examples.
+
+00:20:42.812 --> 00:20:51.613
+The second, in orange, is the penalty: lambda over two, times the squared L2 norm of w, the sum of the squares of all the weights.
+
+00:20:51.613 --> 00:20:57.097
+The vector three, four has squared norm twenty-five, while one, one has only two.
+
+00:20:57.097 --> 00:20:58.248
+Lambda is a knob.
+
+00:20:58.248 --> 00:21:00.685
+Lambda zero means no regularization.
+
+00:21:00.685 --> 00:21:06.981
+A huge lambda forces w to about zero, and the model ignores the data and predicts a constant.
+
+00:21:06.981 --> 00:21:09.960
+In between, we trade fit against simplicity.
+
+00:21:10.660 --> 00:21:12.287
+Why are small weights good?
+
+00:21:12.287 --> 00:21:21.388
+Recitation six answers: with a small weight, a small change in the input changes the prediction only a little, so the model is less sensitive to noise.
+
+00:21:21.388 --> 00:21:30.006
+In the lecturer's picture, one mistaken measurement, an outlier, can drag the line a lot; a penalty on big weights makes such a pull expensive.
+
+00:21:30.006 --> 00:21:37.660
+The lecturer stressed that this is an inductive bias, a preference over types of functions, and it does not come from the data.
+
+00:21:38.360 --> 00:21:42.316
+It is our belief that simpler functions generalize better.
+
+00:21:42.316 --> 00:21:46.272
+A student asked: why not just delete the useless features?
+
+00:21:46.272 --> 00:21:49.819
+Because often we do not know which ones are useless.
+
+00:21:49.819 --> 00:21:52.274
+Regularization lets the data decide.
+
+00:21:52.274 --> 00:21:56.776
+Finally, L2 shrinks weights but does not set them exactly to zero.
+
+00:21:56.776 --> 00:21:59.368
+L1 regularization, called Lasso, does.
+
+00:21:59.368 --> 00:22:00.800
+We only name it here.
+
+00:22:01.500 --> 00:22:05.425
+Inside gradient descent, we need the penalty's gradient.
+
+00:22:05.425 --> 00:22:09.070
+Take the derivative with respect to one weight, w j.
+
+00:22:09.070 --> 00:22:14.116
+Only the term w j squared depends on w j, and its derivative is two w j.
+
+00:22:14.116 --> 00:22:17.971
+The one half cancels the two, leaving lambda times w j.
+
+00:22:17.971 --> 00:22:22.597
+So the gradient of the penalty is lambda times the whole vector w.
+
+00:22:22.597 --> 00:22:25.260
+That is why the lecture writes a half.
+
+00:22:25.960 --> 00:22:28.226
+Now the gradient descent update.
+
+00:22:28.226 --> 00:22:32.758
+The new w equals the old w, minus alpha times the full gradient.
+
+00:22:32.758 --> 00:22:38.848
+The full gradient is g, the gradient of the data term, plus lambda w from the penalty.
+
+00:22:39.548 --> 00:22:40.764
+Regroup the terms.
+
+00:22:40.764 --> 00:22:46.033
+The new w equals one minus alpha lambda, times the old w, minus alpha times g.
+
+00:22:46.033 --> 00:22:47.451
+Read it as two moves.
+
+00:22:47.451 --> 00:22:51.774
+First, shrink every weight by the factor one minus alpha lambda.
+
+00:22:51.774 --> 00:22:54.408
+Then take the usual step from the data.
+
+00:22:54.408 --> 00:23:01.028
+Because every iteration multiplies the weights by a number below one, this is called weight decay.
+
+00:23:01.728 --> 00:23:06.345
+With alpha zero point one and lambda one, the shrink factor is zero point nine.
+
+00:23:06.345 --> 00:23:09.092
+Every step keeps ninety percent of each weight.
+
+00:23:09.092 --> 00:23:16.632
+Think of a rubber band pulling each weight toward zero, while the data gradient pulls back only on the weights it actually needs.
+
+00:23:17.332 --> 00:23:19.706
+Slide forty-four shows two features.
+
+00:23:19.706 --> 00:23:25.115
+First a needless feature, one the data does not use, so its data gradient is zero.
+
+00:23:25.115 --> 00:23:28.808
+Each step only multiplies the weight by zero point nine.
+
+00:23:28.808 --> 00:23:39.163
+Starting from one, after ten steps the weight is zero point nine to the ten, which is zero point three five, and after fifty steps zero point zero zero five.
+
+00:23:39.163 --> 00:23:43.252
+The penalty alone has almost switched the useless feature off.
+
+00:23:43.952 --> 00:23:45.439
+Now a useful feature.
+
+00:23:45.439 --> 00:23:50.752
+The data pulls the weight toward three: its data gradient is w minus three.
+
+00:23:50.752 --> 00:24:00.810
+With the decay, the update is w minus zero point one times w minus three plus w, which simplifies to zero point eight w plus zero point three.
+
+00:24:00.810 --> 00:24:05.555
+From one we get one point one, then one point one eight, and so on.
+
+00:24:05.555 --> 00:24:15.826
+It settles where the two pulls balance: w minus three plus lambda w equals zero, so w equals three over one plus lambda, which is one and a half.
+
+00:24:15.826 --> 00:24:20.288
+The data wanted three, the penalty shrank it to one and a half.
+
+00:24:20.288 --> 00:24:23.192
+L2 shrinks weights, it never zeroes them.
+
+00:24:23.892 --> 00:24:25.034
+Pause and think.
+
+00:24:25.034 --> 00:24:28.461
+Alpha is zero point zero five and lambda is two.
+
+00:24:28.461 --> 00:24:32.531
+A needless feature has weight one and zero data gradient.
+
+00:24:32.531 --> 00:24:34.958
+What is its weight after one step?
+
+00:24:34.958 --> 00:24:40.955
+Options: zero point nine, zero point nine five, zero point one, or zero point eight.
+
+00:24:40.955 --> 00:24:43.668
+Pause the video if you need more time.
+
+00:24:48.668 --> 00:24:50.974
+The answer is A, zero point nine.
+
+00:24:50.974 --> 00:24:59.427
+The shrink factor is one minus alpha times lambda, which is one minus zero point zero five times two, so zero point nine.
+
+00:24:59.427 --> 00:25:02.571
+The weight becomes zero point nine times one.
+
+00:25:02.571 --> 00:25:08.300
+The common mistake is to use only lambda, or only alpha, instead of their product.
+
+00:25:09.000 --> 00:25:12.828
+Ridge regression is linear regression with the L2 penalty.
+
+00:25:12.828 --> 00:25:21.342
+On slide forty-five the loss is one over two N times the sum of squared errors, plus lambda over two times the squared norm of w.
+
+00:25:21.342 --> 00:25:26.424
+Its gradient is the average of x times prediction minus truth, plus lambda w.
+
+00:25:26.424 --> 00:25:33.816
+A sum of convex functions is convex, so it is still a bowl, and as before we can find its bottom with a formula.
+
+00:25:34.516 --> 00:25:36.211
+A warning about constants.
+
+00:25:36.211 --> 00:25:41.361
+The lecture, the exam and the recitation write the loss with different factors.
+
+00:25:41.361 --> 00:25:44.751
+The lecture uses one over two N and lambda over two.
+
+00:25:44.751 --> 00:25:49.836
+The lecturer's exam uses the plain sum of squares plus lambda times the squared norm.
+
+00:25:49.836 --> 00:26:00.005
+Recitation six, slides six and seven, writes one over two n with plain lambda, so its closed form is strictly off by a constant: it would need two n lambda.
+
+00:26:00.005 --> 00:26:04.047
+All are the same family, and only the scale of lambda changes.
+
+00:26:04.047 --> 00:26:07.372
+We derive the exam form, with no averages to carry.
+
+00:26:08.072 --> 00:26:16.753
+Start from the objective, exactly as the lecturer wrote it: the squared length of X w minus y, plus lambda times the squared length of w.
+
+00:26:16.753 --> 00:26:20.960
+Here X has one row per example, and y is the vector of targets.
+
+00:26:21.660 --> 00:26:23.735
+Expand the first term.
+
+00:26:23.735 --> 00:26:35.714
+Xw minus y, transposed, times Xw minus y, gives w transposed X transposed X w, minus two y transposed X w, plus y transposed y.
+
+00:26:35.714 --> 00:26:39.204
+The penalty is lambda w transposed w.
+
+00:26:39.904 --> 00:26:42.350
+Take the gradient term by term.
+
+00:26:42.350 --> 00:26:45.269
+The first gives two X transposed X w.
+
+00:26:45.269 --> 00:26:48.582
+The second gives minus two X transposed y.
+
+00:26:48.582 --> 00:26:53.394
+The y transposed y term does not contain w, so it disappears.
+
+00:26:53.394 --> 00:26:55.840
+The penalty gives two lambda w.
+
+00:26:56.540 --> 00:26:59.459
+At the minimum, the gradient is zero.
+
+00:26:59.459 --> 00:27:08.612
+Divide everything by two and move X transposed y to the right: X transposed X w plus lambda w equals X transposed y.
+
+00:27:09.312 --> 00:27:10.651
+Now factor w out.
+
+00:27:10.651 --> 00:27:17.581
+But careful: lambda is a number, and X transposed X is a matrix, so you cannot add them.
+
+00:27:17.581 --> 00:27:22.464
+Write lambda w as lambda times the identity matrix I, times w.
+
+00:27:22.464 --> 00:27:27.661
+Then X transposed X plus lambda I, times w, equals X transposed y.
+
+00:27:27.661 --> 00:27:30.024
+Forgetting the I loses points.
+
+00:27:30.724 --> 00:27:34.222
+Finally, multiply both sides by the inverse.
+
+00:27:34.222 --> 00:27:40.740
+The ridge solution is X transposed X plus lambda I, inverse, times X transposed y.
+
+00:27:40.740 --> 00:27:47.417
+Important for the exam: this is exactly Moed B, question eleven, part a, six points.
+
+00:27:47.417 --> 00:27:51.868
+Gradient, set to zero, factor with the identity, invert.
+
+00:27:52.568 --> 00:27:56.267
+The lecture reaches the same result with averages.
+
+00:27:56.267 --> 00:27:59.375
+Slide forty-six sets the gradient to zero.
+
+00:27:59.375 --> 00:28:11.213
+It defines a matrix A as the average of x times x transposed, the slide's X transposed X with a one over N built in, and a vector b as the average of y times x.
+
+00:28:11.213 --> 00:28:18.834
+Then zero equals minus b plus A plus lambda I, times w, so w star is A plus lambda I, inverse, times b.
+
+00:28:18.834 --> 00:28:29.192
+With the ordinary unnormalized matrix this reads X transposed X plus N lambda I, so lambda in the exam equals N times lambda in the lecture.
+
+00:28:29.892 --> 00:28:37.711
+Let's compute with the one feature data from before, without bias: the points one two, two three, three five.
+
+00:28:37.711 --> 00:28:47.251
+X transposed X is one plus four plus nine, which is fourteen, and X transposed y is two plus six plus fifteen, which is twenty-three.
+
+00:28:47.251 --> 00:28:55.715
+With lambda zero, the weight is twenty-three over fourteen, which is one point six four three: ordinary least squares.
+
+00:28:55.715 --> 00:29:01.740
+This uses the exam form, X transposed X plus lambda, times w, equals X transposed y.
+
+00:29:02.440 --> 00:29:09.238
+With lambda equal to one, the weight is twenty-three over fifteen, which is one point five three three.
+
+00:29:09.238 --> 00:29:10.360
+A little smaller.
+
+00:29:11.060 --> 00:29:17.276
+With lambda fourteen, twenty-three over twenty-eight, which is zero point eight two one: half.
+
+00:29:17.276 --> 00:29:24.087
+With lambda one thousand, twenty-three over one thousand and fourteen, about zero point zero two three.
+
+00:29:24.087 --> 00:29:27.856
+As lambda grows, the weights shrink smoothly toward zero.
+
+00:29:27.856 --> 00:29:36.056
+For huge lambda the inverse behaves like one over lambda, so w star is about X transposed y over lambda, which goes to zero.
+
+00:29:36.056 --> 00:29:39.428
+For lambda zero we get ordinary least squares back.
+
+00:29:40.128 --> 00:29:42.428
+Why does the inverse always exist?
+
+00:29:42.428 --> 00:29:50.273
+X transposed X is positive semidefinite: v transposed X transposed X v is the squared length of X v, never negative.
+
+00:29:50.273 --> 00:29:56.564
+So its eigenvalues are zero or positive, and an eigenvalue of exactly zero makes it singular.
+
+00:29:56.564 --> 00:30:04.139
+Adding lambda times the identity adds lambda to every eigenvalue, so all are at least lambda, which is positive.
+
+00:30:04.139 --> 00:30:09.144
+The matrix is invertible, even when there are more features than examples.
+
+00:30:09.844 --> 00:30:12.517
+Slide forty-seven makes this concrete.
+
+00:30:12.517 --> 00:30:16.386
+Two features are identical copies: a equals b equals x.
+
+00:30:16.386 --> 00:30:20.114
+The targets are two x for x equal to one, two, three.
+
+00:30:20.114 --> 00:30:27.711
+Any weights with w one plus w two equal to two predict perfectly: a whole line of equally perfect solutions.
+
+00:30:27.711 --> 00:30:33.268
+Here X transposed X is singular, so the normal equations have no unique answer.
+
+00:30:33.968 --> 00:30:35.535
+Ridge picks exactly one.
+
+00:30:35.535 --> 00:30:44.023
+Among all perfect solutions, L2 prefers the smallest squared norm, which is the point of the line closest to the origin: one, one.
+
+00:30:44.023 --> 00:30:46.700
+The dashed circle touches the line there.
+
+00:30:46.700 --> 00:30:50.552
+Ridge shares the weight equally between identical features.
+
+00:30:51.252 --> 00:31:00.845
+With lambda positive, the solution is w one equals w two equals two s over two s plus lambda, where s is fourteen thirds, the average of x squared.
+
+00:31:00.845 --> 00:31:10.242
+For lambda zero point one it is zero point nine nine, for lambda one it is zero point nine zero, and for lambda ten it is zero point four eight.
+
+00:31:10.242 --> 00:31:16.964
+As lambda goes to zero we approach one, one, and as lambda grows both weights shrink toward the origin.
+
+00:31:16.964 --> 00:31:28.188
+In the exam form, without averages, the same weights are twenty-eight over twenty-eight plus lambda, because the exam's lambda is N, here three, times the lecture's lambda.
+
+00:31:28.888 --> 00:31:31.565
+One more point, which the lecturer also asked.
+
+00:31:31.565 --> 00:31:41.176
+The closed form needs X transposed X, costing about N times d squared, and a d by d inversion, costing about d cubed, with d squared memory.
+
+00:31:41.176 --> 00:31:48.177
+With a million features that matrix has a million million entries, around eight terabytes: impossible.
+
+00:31:48.177 --> 00:31:57.376
+Gradient methods only keep vectors of length d, so for very large d we use stochastic gradient descent, which we meet in video eleven.
+
+00:31:58.076 --> 00:31:59.718
+The two words we promised.
+
+00:31:59.718 --> 00:32:09.317
+Bias means the model is too simple or too rigid: even with endless data it would miss the true pattern, so it underfits, and training error is high too.
+
+00:32:09.317 --> 00:32:19.105
+Variance means the model is too flexible: it changes a lot when the training sample changes, so it overfits, with tiny training error and large test error.
+
+00:32:19.105 --> 00:32:25.484
+Think of a stubborn student with one rule of thumb, against a student who memorizes this year's exam.
+
+00:32:25.484 --> 00:32:31.230
+In the language of video two, bias is approximation error and variance is estimation error.
+
+00:32:31.230 --> 00:32:34.388
+A larger lambda means more bias and less variance.
+
+00:32:35.088 --> 00:32:41.849
+Here is the same degree nine polynomial on twelve noisy points from a sine wave, in three versions.
+
+00:32:41.849 --> 00:32:43.625
+First, lambda almost zero.
+
+00:32:43.625 --> 00:32:49.362
+The weights can be huge, the curve chases every noisy point and swings between them.
+
+00:32:49.362 --> 00:32:53.050
+Training error is tiny, but validation error is large.
+
+00:32:53.050 --> 00:32:54.552
+This is high variance.
+
+00:32:55.252 --> 00:32:57.316
+Second, lambda zero point one.
+
+00:32:57.316 --> 00:33:00.688
+The curve follows the wave and ignores the noise.
+
+00:33:00.688 --> 00:33:06.605
+Training error is a bit higher than before, but validation error is by far the lowest.
+
+00:33:06.605 --> 00:33:08.188
+This is the sweet spot.
+
+00:33:08.888 --> 00:33:10.689
+Third, lambda one hundred.
+
+00:33:10.689 --> 00:33:15.054
+The weights are forced near zero, and the curve is almost flat.
+
+00:33:15.054 --> 00:33:19.487
+It misses the wave: both training and validation error are high.
+
+00:33:19.487 --> 00:33:21.704
+This is high bias, underfitting.
+
+00:33:22.404 --> 00:33:26.219
+Let's plot the error against lambda, on a logarithmic axis.
+
+00:33:26.219 --> 00:33:33.396
+The training error, in blue, only goes up as lambda grows, because a stronger penalty restricts the model more.
+
+00:33:34.096 --> 00:33:37.086
+The validation error, in orange, is a U.
+
+00:33:37.086 --> 00:33:41.645
+On the left, the penalty is too weak, and the model overfits.
+
+00:33:41.645 --> 00:33:46.504
+On the right, the penalty is too strong, and the model underfits.
+
+00:33:47.204 --> 00:33:54.066
+We choose the lambda at the bottom of the validation curve, here about zero point two, to the right of the bump.
+
+00:33:54.066 --> 00:34:00.500
+Never the lambda that minimizes training error: that would always be the smallest lambda, which overfits.
+
+00:34:01.200 --> 00:34:05.923
+Now the procedure, which is part c of the lecturer's Moed A question three.
+
+00:34:05.923 --> 00:34:12.105
+Lambda is a hyperparameter: unlike w, we cannot learn it by minimizing the training loss.
+
+00:34:12.105 --> 00:34:17.106
+We split the data into three disjoint parts: train, validation and test.
+
+00:34:17.106 --> 00:34:22.176
+Step one: for each candidate lambda, train a model only on the train set.
+
+00:34:22.876 --> 00:34:29.165
+Step two: measure each model's error, for example the mean squared error, on the validation set.
+
+00:34:29.165 --> 00:34:33.292
+Step three: choose the lambda with the lowest validation error.
+
+00:34:33.992 --> 00:34:39.550
+Step four: retrain with that lambda, on the train set, or on train plus validation.
+
+00:34:39.550 --> 00:34:42.296
+Step five: evaluate once on the test set.
+
+00:34:42.296 --> 00:34:49.059
+The test set was never used for any choice, so it gives an honest estimate of real-world performance.
+
+00:34:49.059 --> 00:34:56.024
+If data is scarce, use K-fold cross validation: the validation fold rotates and the errors are averaged.
+
+00:34:56.724 --> 00:34:57.438
+Some rules.
+
+00:34:57.438 --> 00:35:07.169
+Tune lambda on the validation set: never on the training set, which always picks the smallest lambda, and never on the test set, which would spoil it.
+
+00:35:07.169 --> 00:35:12.683
+Typical values are small, like ten to the minus four, searched on a logarithmic grid.
+
+00:35:12.683 --> 00:35:23.972
+Ridge is not scale invariant: if you divide a feature by a thousand, its coefficient becomes a thousand times larger, and so does its penalty, so the fitted function changes.
+
+00:35:23.972 --> 00:35:26.048
+An older exam asks exactly this.
+
+00:35:26.048 --> 00:35:27.929
+So standardize your features.
+
+00:35:27.929 --> 00:35:31.692
+Ridge also works for classification, as we see next video.
+
+00:35:32.392 --> 00:35:36.832
+Exam workshop one: The lecturer's Moed A, question three, seven points.
+
+00:35:36.832 --> 00:35:43.284
+A researcher trains linear regression with high degree polynomial features and an L2 penalty.
+
+00:35:43.284 --> 00:35:53.829
+He tried lambda equal to zero point zero zero zero five and lambda equal to ten, plotted both fits with the training points, and forgot which was which.
+
+00:35:53.829 --> 00:35:59.101
+The top plot, A, is a smooth, nearly flat red curve that misses most points.
+
+00:35:59.101 --> 00:36:03.472
+The bottom plot, B, is a wavy green curve that hugs the points.
+
+00:36:04.172 --> 00:36:04.970
+Three parts.
+
+00:36:04.970 --> 00:36:08.828
+A: which lambda goes with which graph, with justification.
+
+00:36:08.828 --> 00:36:13.550
+B: which model has high bias and which high variance, with explanation.
+
+00:36:13.550 --> 00:36:20.468
+C: propose a structured procedure to choose the best lambda, and say which dataset is used at each step.
+
+00:36:20.468 --> 00:36:28.316
+Note: the English copy prints three points for part a and the Hebrew copy two; the total of seven only works with two.
+
+00:36:29.016 --> 00:36:29.477
+Part a.
+
+00:36:29.477 --> 00:36:32.640
+Graph A, the smooth one, is lambda equal to ten.
+
+00:36:32.640 --> 00:36:37.450
+Graph B, the wavy one, is lambda equal to zero point zero zero zero five.
+
+00:36:37.450 --> 00:36:44.764
+The justification earns most of the points: lambda sets the strength of the penalty on the size of the weights.
+
+00:36:44.764 --> 00:36:51.485
+A big lambda forces small weights, giving a simple, smooth curve that cannot pass through every point.
+
+00:36:51.485 --> 00:36:58.799
+A tiny lambda barely penalizes anything, so the polynomial can use large weights and wiggle through the points.
+
+00:36:58.799 --> 00:37:05.256
+A trap: the English copy of the exam prints the plots in the opposite order, so follow the labels.
+
+00:37:05.956 --> 00:37:06.415
+Part b.
+
+00:37:06.415 --> 00:37:07.856
+Model A has high bias.
+
+00:37:07.856 --> 00:37:14.275
+It is too simple and smooth to capture the trend, so it underfits, and its training error is high.
+
+00:37:14.275 --> 00:37:15.978
+Model B has high variance.
+
+00:37:15.978 --> 00:37:20.039
+It is too complex and fits the noise of these specific points.
+
+00:37:20.039 --> 00:37:27.244
+A small change in the training sample would change the function drastically, so its error on new data is high.
+
+00:37:27.944 --> 00:37:29.414
+Part c, three points.
+
+00:37:29.414 --> 00:37:34.033
+One: split the data into disjoint train, validation and test sets.
+
+00:37:34.033 --> 00:37:38.232
+Two: for each candidate lambda, train only on the train set.
+
+00:37:38.232 --> 00:37:41.661
+Three: evaluate each model on the validation set.
+
+00:37:41.661 --> 00:37:45.511
+Four: pick the lambda with the lowest validation error.
+
+00:37:45.511 --> 00:37:52.999
+Five: train the final model with that lambda and measure it once on the test set, for an unbiased estimate.
+
+00:37:52.999 --> 00:37:59.648
+Graders look for: tune on validation, never on train or test, and touch the test set only once.
+
+00:38:00.348 --> 00:38:07.366
+Exam workshop two: Moed B, question eleven, twelve points, the biggest question in this video.
+
+00:38:07.366 --> 00:38:09.531
+Linear regression with ridge.
+
+00:38:09.531 --> 00:38:21.551
+The matrix X has N rows and d columns, y is the target vector, and the objective is the squared length of X w minus y, plus lambda times the squared length of w.
+
+00:38:21.551 --> 00:38:29.315
+Part a, six points: show the closed form is X transposed X plus lambda I, inverse, times X transposed y.
+
+00:38:29.315 --> 00:38:36.333
+Part b, three points: what is the computational problem when d is huge, and why is SGD better?
+
+00:38:36.333 --> 00:38:40.812
+Part c, three points: write the SGD update with one example.
+
+00:38:41.512 --> 00:38:46.230
+Part a is the derivation we did, so here is what to write.
+
+00:38:46.230 --> 00:38:52.737
+L of w equals X w minus y, transposed, times itself, plus lambda w transposed w.
+
+00:38:52.737 --> 00:38:59.488
+The gradient is two X transposed times X w minus y, plus two lambda w, set to zero.
+
+00:38:59.488 --> 00:39:13.072
+That gives X transposed X w minus X transposed y plus lambda w equals zero, then X transposed X plus lambda I, times w, equals X transposed y, and finally the inverse.
+
+00:39:13.072 --> 00:39:16.000
+Four lines, and do not forget the I.
+
+00:39:16.700 --> 00:39:17.192
+Part b.
+
+00:39:17.192 --> 00:39:23.374
+For a huge number of features, the closed form needs to form and invert a d by d matrix.
+
+00:39:23.374 --> 00:39:30.962
+Inversion takes order d cubed time and order d squared memory, which is infeasible for millions of features.
+
+00:39:30.962 --> 00:39:36.512
+SGD updates the weights using the gradient of a single example or a mini-batch.
+
+00:39:36.512 --> 00:39:41.852
+Each step costs about order d, and no big matrix is ever stored or inverted.
+
+00:39:42.552 --> 00:39:43.179
+Part c.
+
+00:39:43.179 --> 00:39:46.670
+Take one training example, x i and y i.
+
+00:39:46.670 --> 00:39:55.176
+Its loss is the squared error, x i transposed w minus y i, squared, plus lambda w transposed w.
+
+00:39:55.876 --> 00:39:59.222
+Show the gradient, because the question says so.
+
+00:39:59.222 --> 00:40:03.891
+By the chain rule, the square gives two times the error, times x i.
+
+00:40:03.891 --> 00:40:06.052
+The penalty gives two lambda w.
+
+00:40:06.752 --> 00:40:10.179
+The update subtracts eta times that gradient.
+
+00:40:10.179 --> 00:40:16.956
+The new w equals the old w, minus eta times two times error times x i, plus two lambda w.
+
+00:40:16.956 --> 00:40:20.840
+That is the exact rule the official answer expects.
+
+00:40:21.540 --> 00:40:22.677
+A numeric check.
+
+00:40:22.677 --> 00:40:32.415
+Take x i equal to one, two, y i equal to five, w equal to zero point five, zero point five, lambda zero point one and eta zero point one.
+
+00:40:32.415 --> 00:40:37.604
+The prediction is one point five, so the error is minus three point five.
+
+00:40:37.604 --> 00:40:47.057
+The gradient is minus seven, minus fourteen, plus zero point one, zero point one: minus six point nine and minus thirteen point nine.
+
+00:40:47.057 --> 00:40:58.572
+Subtracting zero point one times it, the new weights are one point one nine and one point eight nine: they grow toward the target, with a little pull toward zero.
+
+00:40:59.272 --> 00:41:00.161
+Grading hints.
+
+00:41:00.161 --> 00:41:04.926
+Part a is six points, and the usual loss is forgetting the identity matrix.
+
+00:41:04.926 --> 00:41:09.246
+Part c needs the single-example gradient shown, not just the update.
+
+00:41:09.246 --> 00:41:19.983
+A subtle point: if the full objective is the sum of per-example losses, the penalty would be counted N times, so strictly each example's loss should carry lambda over N.
+
+00:41:19.983 --> 00:41:27.352
+The official answer uses lambda in each loss, an accepted simplification, and you may state your convention clearly.
+
+00:41:28.052 --> 00:41:29.022
+An older exam.
+
+00:41:29.022 --> 00:41:40.103
+A four by four matrix X with a special structure, lambda equal to two, and the question: what can we say about c, the length of beta divided by the length of y?
+
+00:41:40.103 --> 00:41:41.696
+First check the matrix.
+
+00:41:41.696 --> 00:41:46.475
+Each row has length one, for example one quarter plus three quarters.
+
+00:41:46.475 --> 00:41:49.731
+And the first and third rows are perpendicular.
+
+00:41:49.731 --> 00:41:53.540
+So X is orthogonal: X transposed X equals the identity.
+
+00:41:54.240 --> 00:41:56.563
+Now plug into the ridge formula.
+
+00:41:56.563 --> 00:42:02.949
+X transposed X plus two I is I plus two I, which is three I, whose inverse is one third.
+
+00:42:02.949 --> 00:42:06.288
+So beta equals one third times X transposed y.
+
+00:42:06.988 --> 00:42:13.275
+An orthogonal matrix preserves lengths, so the length of X transposed y equals the length of y.
+
+00:42:13.275 --> 00:42:15.194
+Therefore c equals one third.
+
+00:42:15.194 --> 00:42:15.790
+Answer b.
+
+00:42:15.790 --> 00:42:22.540
+In general, ridge with an orthogonal design just divides the least squares weights by one plus lambda.
+
+00:42:23.240 --> 00:42:25.946
+The older exams that touch this video.
+
+00:42:25.946 --> 00:42:36.131
+2019 Moed A: the false statement is that the number of zero weights grows with lambda; ridge shrinks weights but never makes them exactly zero.
+
+00:42:36.131 --> 00:42:41.116
+With X equal to the identity, each weight is y i over one plus lambda.
+
+00:42:41.116 --> 00:42:48.025
+2018 Moed B: the path where coefficients hit exactly zero is the Lasso, the smooth path is ridge.
+
+00:42:48.025 --> 00:42:58.352
+2019 Moed B: a gap between train and validation loss means overfitting; regularization may raise approximation error but lowers estimation error.
+
+00:42:59.052 --> 00:43:08.027
+In 2022 Moed B, regularizing raises bias and lowers variance, and ridge with huge lambda is all bias, a tight cluster far from the target.
+
+00:43:08.027 --> 00:43:16.286
+And rescaling a feature changes ridge when lambda is positive, because the penalty treats the rescaled coefficient differently.
+
+00:43:16.286 --> 00:43:19.668
+With lambda zero, the predictions would be the same.
+
+00:43:20.368 --> 00:43:21.364
+Common mix-ups.
+
+00:43:21.364 --> 00:43:27.272
+One: regression predicts a number, classification a label, and they use different losses.
+
+00:43:27.272 --> 00:43:36.766
+Two: the half in the lecture's loss changes nothing about the best weights, and the constants differ between sources, so state your convention.
+
+00:43:36.766 --> 00:43:45.595
+Three: linear means linear in the weights, so polynomial fitting is still linear regression, and zero training error is not the goal.
+
+00:43:45.595 --> 00:43:54.358
+Four: the closed form breaks when X transposed X cannot be inverted, while the ridge matrix X transposed X plus lambda I always can.
+
+00:43:54.358 --> 00:44:06.972
+Five: a large lambda gives a simple, high bias model, a small lambda a flexible, high variance one, the decay factor is one minus alpha times lambda, and L2 never makes weights exactly zero.
+
+00:44:06.972 --> 00:44:12.880
+Six: tune lambda on the validation set, and remember ridge is sensitive to feature scale.
+
+00:44:13.580 --> 00:44:14.128
+Summary.
+
+00:44:14.128 --> 00:44:17.485
+Regression predicts a number with a linear model.
+
+00:44:17.485 --> 00:44:33.514
+The squared loss has gradient prediction minus truth, times x, and gradient descent by hand took the risk from six point three three to one point two eight to zero point two eight, heading for the optimum of zero point zero two eight.
+
+00:44:33.514 --> 00:44:41.666
+Setting the gradient to zero gives the normal equations, and w star equals X transposed X inverse times X transposed y.
+
+00:44:41.666 --> 00:44:47.420
+Polynomial fitting is linear regression on new features, and a high degree overfits.
+
+00:44:47.420 --> 00:44:52.010
+L2 regularization adds lambda over two times the squared norm of w.
+
+00:44:52.010 --> 00:45:04.340
+In gradient descent it is weight decay, with factor one minus alpha lambda, and the closed form is X transposed X plus lambda I, inverse, times X transposed y, which always exists.
+
+00:45:04.340 --> 00:45:05.847
+For huge d we use SGD.
+
+00:45:05.847 --> 00:45:10.916
+Lambda trades bias against variance, and we choose it on a validation set.
+
+00:45:11.616 --> 00:45:14.230
+Before video eleven, answer from memory.
+
+00:45:14.230 --> 00:45:20.309
+One: write the squared loss of one example and its gradient, and derive the normal equations.
+
+00:45:20.309 --> 00:45:25.080
+Two: derive the ridge closed form, and say why the inverse always exists.
+
+00:45:25.080 --> 00:45:30.766
+Three: write the gradient descent update with L2 and explain weight decay with numbers.
+
+00:45:30.766 --> 00:45:40.569
+Given two plots of the same polynomial model, one smooth and one wiggly, which lambda is larger, which has high bias, and how would you choose lambda?
+
+00:45:40.569 --> 00:45:43.968
+Next video: classification with logistic regression.
+

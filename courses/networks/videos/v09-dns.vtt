@@ -1,0 +1,998 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.898
+Welcome back.
+
+00:00:00.898 --> 00:00:06.215
+This is video nine, still in lecture four: DNS, turning names into addresses.
+
+00:00:06.215 --> 00:00:10.566
+You type www dot cnn dot com into your browser and press Enter.
+
+00:00:10.566 --> 00:00:16.021
+But routers, switches and the whole network layer only understand IP addresses.
+
+00:00:16.021 --> 00:00:23.203
+So who turns the name into a number, and how can that possibly be fast when there are billions of names?
+
+00:00:23.203 --> 00:00:25.344
+That is the Domain Name System.
+
+00:00:26.344 --> 00:00:27.747
+Here is where we are.
+
+00:00:27.747 --> 00:00:32.890
+DNS is an application layer protocol, with a simple client and server design.
+
+00:00:32.890 --> 00:00:40.572
+In the last video, DHCP gave your laptop its own address and the address of a DNS server, and ARP found the router.
+
+00:00:40.572 --> 00:00:44.714
+In our running story, your laptop is about to open a web page.
+
+00:00:44.714 --> 00:00:48.788
+It knows the name, but to send anything it needs the address.
+
+00:00:48.788 --> 00:00:51.928
+This video explains how that translation works.
+
+00:00:52.628 --> 00:00:54.731
+Quick recap of what you need.
+
+00:00:54.731 --> 00:01:01.693
+An IP address is a thirty-two bit hierarchical number that tells routers where to send a packet.
+
+00:01:01.693 --> 00:01:07.640
+DHCP already told us the address of our DNS server, so we can talk to it directly.
+
+00:01:07.640 --> 00:01:10.178
+A client asks and a server answers.
+
+00:01:10.178 --> 00:01:16.052
+DNS messages travel inside UDP, which is why the exam tables write UDP slash DNS.
+
+00:01:16.052 --> 00:01:21.709
+The standard DNS port is fifty-three, though that number is not on the slides.
+
+00:01:21.709 --> 00:01:29.396
+And hierarchy, like country, city, street, is the idea we saw in IP prefixes, and the one DNS is built on.
+
+00:01:30.096 --> 00:01:31.399
+Names and addresses.
+
+00:01:31.399 --> 00:01:34.266
+To call someone you need their phone number.
+
+00:01:34.266 --> 00:01:35.960
+You can't just dial Alice.
+
+00:01:35.960 --> 00:01:38.891
+To mail a letter you need the street address.
+
+00:01:38.891 --> 00:01:42.605
+On the Internet, to reach Google you need its IP address.
+
+00:01:42.605 --> 00:01:45.667
+The lecture asks: does anyone know Google's IP?
+
+00:01:45.667 --> 00:01:48.078
+Nobody does, and that is the problem.
+
+00:01:48.078 --> 00:01:55.440
+People can't remember numbers, so we need human-readable names that map to IP addresses, like a giant phone book.
+
+00:01:56.140 --> 00:01:58.168
+The lecture compares the two.
+
+00:01:58.168 --> 00:02:07.610
+Names are for humans: easy to remember, variable length, any characters, and they tell you little or nothing about where the server is.
+
+00:02:07.610 --> 00:02:11.457
+Examples are www dot cnn dot com and bbc dot co dot uk.
+
+00:02:11.457 --> 00:02:19.990
+IP addresses are for routers: numeric, fixed length, binary, and hierarchical, so they are related to the host's location.
+
+00:02:19.990 --> 00:02:29.572
+Examples are sixty-four dot two thirty-six dot sixteen dot twenty, and two twelve dot fifty-eight dot two twenty-four dot one thirty-one.
+
+00:02:30.272 --> 00:02:32.580
+Why separate names from addresses?
+
+00:02:32.580 --> 00:02:34.616
+Four reasons from the lecture.
+
+00:02:34.616 --> 00:02:36.584
+Names are easier to remember.
+
+00:02:36.584 --> 00:02:45.679
+Addresses can change underneath: you can move the site to a new address, or renumber when you change provider, and users never notice.
+
+00:02:45.679 --> 00:02:50.905
+A single name can map to many addresses, for example four replicas of a site.
+
+00:02:50.905 --> 00:02:58.235
+That lets you balance load, cut latency by picking a nearby server, and tailor content to the person asking.
+
+00:02:58.235 --> 00:03:04.208
+And many names can map to one address, like aliases www dot cnn dot com and cnn dot com.
+
+00:03:04.908 --> 00:03:06.897
+Here is the aliasing picture.
+
+00:03:06.897 --> 00:03:09.229
+One machine can have many aliases.
+
+00:03:09.229 --> 00:03:14.579
+The names reddit, foursquare and huffington post all point to the same server.
+
+00:03:14.579 --> 00:03:17.460
+This is aliasing: many names, one machine.
+
+00:03:18.160 --> 00:03:22.372
+And the other direction: one domain can map to multiple machines.
+
+00:03:22.372 --> 00:03:26.001
+www dot google dot com points to four different servers.
+
+00:03:26.001 --> 00:03:30.018
+Different users get different answers, which spreads the load.
+
+00:03:30.018 --> 00:03:35.656
+Remember these two directions: they correspond to two different DNS record types later.
+
+00:03:36.356 --> 00:03:38.065
+Now the most important use.
+
+00:03:38.065 --> 00:03:44.903
+A content delivery network, or CDN, is a set of servers spread around the world that hold copies of content.
+
+00:03:44.903 --> 00:03:50.348
+Take two users asking for the same name: one on the west coast, one on the east coast.
+
+00:03:51.048 --> 00:03:55.460
+DNS can give each of them a different address, the one of a nearby server.
+
+00:03:55.460 --> 00:04:00.408
+The west coast user gets the west server, the east coast user gets the east server.
+
+00:04:01.108 --> 00:04:05.843
+The lecture's note: responses may vary based on geography, the ISP, and more.
+
+00:04:05.843 --> 00:04:09.286
+So the same name does not always return the same answer.
+
+00:04:09.286 --> 00:04:15.988
+This is something you should remember when we reach caching: the answer for you may not be the answer for me.
+
+00:04:16.688 --> 00:04:17.942
+Pause and think.
+
+00:04:17.942 --> 00:04:29.231
+www dot google dot com maps to four different IP addresses, while www dot reddit dot com and www dot foursquare dot com both map to the same IP.
+
+00:04:29.231 --> 00:04:32.837
+Which is aliasing and which is load balancing?
+
+00:04:32.837 --> 00:04:35.816
+Pause the video if you need more time.
+
+00:04:40.816 --> 00:04:41.869
+The answer is B.
+
+00:04:41.869 --> 00:04:46.411
+One name pointing to many machines is load balancing, or replication.
+
+00:04:46.411 --> 00:04:49.504
+Many names pointing to one machine is aliasing.
+
+00:04:50.204 --> 00:04:52.424
+Now the Domain Name System itself.
+
+00:04:52.424 --> 00:04:56.407
+It was proposed in nineteen eighty-three by Paul Mockapetris.
+
+00:04:56.407 --> 00:05:03.851
+At a high level, it is a distributed database: there is no single central server, but a hierarchy of name servers.
+
+00:05:03.851 --> 00:05:09.205
+It has a simple client and server design, and it is an application layer protocol.
+
+00:05:09.205 --> 00:05:17.563
+And the namespace is hierarchical, replacing the original flat list: dot com, then google dot com, then mail dot google dot com.
+
+00:05:17.563 --> 00:05:20.828
+Virtually every application you use depends on it.
+
+00:05:21.528 --> 00:05:23.954
+The analogy is an organization chart.
+
+00:05:23.954 --> 00:05:28.084
+A big company isn't run by one person who knows every employee.
+
+00:05:28.084 --> 00:05:32.739
+The CEO knows the department heads, and each head knows their own team.
+
+00:05:32.739 --> 00:05:34.247
+DNS works the same way.
+
+00:05:34.247 --> 00:05:36.673
+The root knows the top-level domains.
+
+00:05:36.673 --> 00:05:39.886
+Each top-level domain knows the domains below it.
+
+00:05:39.886 --> 00:05:42.246
+And each domain knows its own hosts.
+
+00:05:42.246 --> 00:05:47.688
+Data is organized as a tree, and each zone is authoritative for its own local data.
+
+00:05:48.388 --> 00:05:50.739
+Here is the tree from the lecture.
+
+00:05:50.739 --> 00:05:53.642
+At the top is the root, which has no name.
+
+00:05:53.642 --> 00:05:56.684
+Below it are the top-level domains, or TLDs.
+
+00:05:56.684 --> 00:06:01.247
+Generic ones like com, edu, mil and org, and country ones like uk.
+
+00:06:01.247 --> 00:06:04.012
+There is also a special one called arpa.
+
+00:06:04.712 --> 00:06:09.439
+Below each TLD are domains: google under com, darpa under mil.
+
+00:06:09.439 --> 00:06:17.672
+The slide's example: www dot darpa dot mil maps to one twenty-eight dot nine dot one seventy-six dot twenty.
+
+00:06:18.372 --> 00:06:22.375
+Edu has a child bar, which has two children, west and east.
+
+00:06:22.375 --> 00:06:24.817
+Under west is foo, under east is my.
+
+00:06:24.817 --> 00:06:30.176
+The full name my dot east dot bar dot edu is read from the leaf up to the root.
+
+00:06:30.176 --> 00:06:33.636
+The least significant label, the host, comes first.
+
+00:06:34.336 --> 00:06:37.366
+Another example: usr dot cam dot ac dot uk.
+
+00:06:37.366 --> 00:06:42.721
+Same rule: the most specific label is on the left, and the TLD on the right.
+
+00:06:42.721 --> 00:06:47.653
+Compare with IP addresses, where the most general part is on the left.
+
+00:06:47.653 --> 00:06:49.696
+Names go the other way round.
+
+00:06:50.396 --> 00:06:52.642
+And arpa has a child called in-addr.
+
+00:06:52.642 --> 00:06:57.320
+It is used for reverse lookups, which go from an IP address back to a name.
+
+00:06:57.320 --> 00:06:59.815
+We'll meet it again with the PTR record.
+
+00:06:59.815 --> 00:07:05.180
+Each node of this tree is served by a name server, so no machine holds the whole tree.
+
+00:07:05.880 --> 00:07:07.712
+Now, how does a lookup work?
+
+00:07:07.712 --> 00:07:10.132
+The analogy is asking for directions.
+
+00:07:10.132 --> 00:07:12.422
+You ask a stranger where a shop is.
+
+00:07:12.422 --> 00:07:16.151
+They don't know, but they say: ask at the tourist office.
+
+00:07:16.151 --> 00:07:19.946
+At the tourist office they say: it's next door, ask there.
+
+00:07:19.946 --> 00:07:21.777
+You do the walking yourself.
+
+00:07:21.777 --> 00:07:29.170
+This is an iterative query: each server either gives the answer, or says I don't know, but ask this other server.
+
+00:07:29.170 --> 00:07:31.656
+Let's see it in the lecture's example.
+
+00:07:32.356 --> 00:07:38.793
+The host cs dot huji dot ac dot il wants the IP address of gaia dot cs dot umass dot edu.
+
+00:07:38.793 --> 00:07:41.614
+It doesn't talk to the whole hierarchy.
+
+00:07:41.614 --> 00:07:48.847
+It asks its local DNS server, here with address one thirty-two dot sixty-five dot sixteen dot seven.
+
+00:07:48.847 --> 00:07:50.149
+This is arrow one.
+
+00:07:50.149 --> 00:07:53.404
+The local server is also called the resolver.
+
+00:07:54.104 --> 00:07:58.081
+The local server has nothing cached, so it starts at the top.
+
+00:07:58.081 --> 00:08:00.167
+Arrow two goes to a root server.
+
+00:08:00.167 --> 00:08:03.752
+Every resolver knows the addresses of the root servers.
+
+00:08:04.452 --> 00:08:11.557
+Arrow three: the root says I don't know this name, but ask the edu server, and tells the resolver where it is.
+
+00:08:11.557 --> 00:08:13.236
+This is called a referral.
+
+00:08:13.936 --> 00:08:17.608
+Arrow four: the resolver asks the edu server.
+
+00:08:18.308 --> 00:08:30.479
+Arrow five: the edu server doesn't know the host either, but it knows who is responsible for umass dot edu: the authoritative server, dns dot cs dot umass dot edu.
+
+00:08:30.479 --> 00:08:31.748
+Another referral.
+
+00:08:32.448 --> 00:08:36.504
+Arrow six: the resolver asks the authoritative server.
+
+00:08:37.204 --> 00:08:43.078
+Arrow seven: this server holds the real record for the host, so it answers with the IP address.
+
+00:08:43.078 --> 00:08:47.716
+An authoritative server is the one that holds the official data for a zone.
+
+00:08:48.416 --> 00:08:52.160
+Arrow eight: the local server returns the answer to the host.
+
+00:08:52.160 --> 00:08:57.560
+Count them: eight messages, all before a single byte of the web page has been requested.
+
+00:08:57.560 --> 00:09:02.777
+The lecture says this can add more than a second of latency before a download starts.
+
+00:09:02.777 --> 00:09:05.600
+This is why caching matters, in a few minutes.
+
+00:09:06.300 --> 00:09:07.796
+Two words you must know.
+
+00:09:07.796 --> 00:09:13.719
+In a recursive query, you ask a server to do the whole job for you and return the final answer.
+
+00:09:13.719 --> 00:09:14.280
+You wait.
+
+00:09:14.280 --> 00:09:16.836
+The host does this with its local server.
+
+00:09:17.536 --> 00:09:26.022
+In an iterative query, the server answers only with what it knows, usually a referral to the next server, and the asker continues by itself.
+
+00:09:26.022 --> 00:09:30.872
+The local server does this with the root, the TLD and the authoritative servers.
+
+00:09:30.872 --> 00:09:38.752
+Recitation six describes it as recursive queries from top to bottom, with authoritative servers responsible for a specific domain.
+
+00:09:39.452 --> 00:09:44.920
+So in the lecture's picture, host to local server is recursive, arrows one and eight.
+
+00:09:44.920 --> 00:09:48.844
+Local server to the others is iterative, arrows two to seven.
+
+00:09:48.844 --> 00:09:55.148
+The local server is working on behalf of the host, and it is the one that also caches the results.
+
+00:09:55.848 --> 00:10:01.684
+Here is the same walk-through with the actual records, for www dot google dot com.
+
+00:10:01.684 --> 00:10:04.602
+Assume nothing is cached at the resolver.
+
+00:10:04.602 --> 00:10:06.523
+Step one: ask the resolver.
+
+00:10:06.523 --> 00:10:17.341
+Step two: it queries a root server and gets a delegation: com has name server a dot gtld dash servers dot net, together with that name server's address.
+
+00:10:17.341 --> 00:10:26.024
+Step three: it asks the com servers, which say google dot com has name server ns one dot google dot com, with its address.
+
+00:10:26.024 --> 00:10:32.856
+Step four: it asks the google dot com servers, and gets www dot google dot com with its address.
+
+00:10:33.556 --> 00:10:45.471
+Look closely at the root's answer on this slide: the address printed for a dot gtld dash servers dot net is seventy-four dot two hundred and ninety-two dot one twenty-four dot fifty-nine.
+
+00:10:45.471 --> 00:10:47.447
+That is not a valid IP address.
+
+00:10:47.447 --> 00:10:54.328
+Each of the four numbers must be between zero and two fifty-five, and two hundred and ninety-two is too big.
+
+00:10:54.328 --> 00:10:57.705
+The slide is illustrative only, so don't memorize it.
+
+00:10:57.705 --> 00:11:09.748
+The pattern is what matters: each server answers with an NS record pointing down to the next server, plus the A record with its address, and only the last server returns the final A record.
+
+00:11:10.448 --> 00:11:11.600
+Pause and think.
+
+00:11:11.600 --> 00:11:16.208
+A resolver with an empty cache looks up www dot example dot com.
+
+00:11:16.208 --> 00:11:19.088
+Which servers does it contact, in order?
+
+00:11:19.088 --> 00:11:21.824
+Pause the video if you need more time.
+
+00:11:26.824 --> 00:11:27.834
+The answer is B.
+
+00:11:27.834 --> 00:11:37.869
+It starts at a root server, which refers it to the dot com servers, which refer it to the authoritative server for example dot com, which returns the A record.
+
+00:11:37.869 --> 00:11:43.360
+Each answer is a referral to the next level down, until the last one gives the address.
+
+00:11:44.060 --> 00:11:48.803
+Eight messages for every lookup would be too slow, so DNS uses caching.
+
+00:11:48.803 --> 00:11:56.619
+The analogy is your contact list: you look up a number once, write it down, and don't call directory enquiries again.
+
+00:11:56.619 --> 00:11:59.625
+DNS servers cache the responses they receive.
+
+00:11:59.625 --> 00:12:05.637
+Each response includes a time to live, or TTL, which says how long the answer may be kept.
+
+00:12:05.637 --> 00:12:09.044
+When the TTL expires, the server deletes the entry.
+
+00:12:09.744 --> 00:12:11.372
+The lecture's reasoning.
+
+00:12:11.372 --> 00:12:16.323
+Top-level servers very rarely change, so caching their addresses is safe.
+
+00:12:16.323 --> 00:12:23.920
+Popular sites like www dot cnn dot com are visited constantly, so the local server often already has the answer.
+
+00:12:23.920 --> 00:12:26.972
+So most lookups skip most of the eight steps.
+
+00:12:26.972 --> 00:12:36.671
+The price is that cached data can be stale: if a site changes its address, some resolvers will keep serving the old one until the TTL runs out.
+
+00:12:36.671 --> 00:12:39.384
+Remember this, because the exam asks it.
+
+00:12:40.084 --> 00:12:42.013
+A tiny example with numbers.
+
+00:12:42.013 --> 00:12:51.178
+A resolver caches www dot example dot com with address one dot two dot three dot four and a TTL of one hundred seconds, at time zero.
+
+00:12:51.178 --> 00:12:57.793
+At sixty seconds a client asks: the resolver answers from the cache, without contacting anybody.
+
+00:12:57.793 --> 00:13:04.340
+At a hundred and fifty seconds, the TTL has expired, so it asks the authoritative server again.
+
+00:13:04.340 --> 00:13:11.919
+And if the site changed its address at thirty seconds, the client at sixty seconds still received the old one.
+
+00:13:11.919 --> 00:13:15.916
+A short TTL spreads changes faster but costs more queries.
+
+00:13:16.616 --> 00:13:18.699
+Now the top of the tree, the root.
+
+00:13:18.699 --> 00:13:20.843
+Every uncached lookup starts there.
+
+00:13:20.843 --> 00:13:26.418
+The lecture shows the first root server, in Virginia in the United States, run by Verisign.
+
+00:13:26.418 --> 00:13:29.910
+The question on the slide: how do we make the root scale?
+
+00:13:29.910 --> 00:13:34.688
+If every resolver in the world went to one machine in one city, it would melt.
+
+00:13:35.388 --> 00:13:49.865
+The first answer is thirteen root server names, A to M, run by different organizations: Verisign, the University of Maryland, NASA, ICANN, and others, in the US, London, Stockholm and Tokyo.
+
+00:13:49.865 --> 00:13:53.598
+But a root server is a name, with one IP address.
+
+00:13:53.598 --> 00:13:54.818
+Does this scale?
+
+00:13:54.818 --> 00:13:57.789
+Thirteen machines for the whole planet?
+
+00:13:57.789 --> 00:13:58.932
+Not even close.
+
+00:13:59.632 --> 00:14:01.423
+The real answer is anycast.
+
+00:14:01.423 --> 00:14:08.121
+The same IP address is announced from many places at once, and the network sends you to a nearby one.
+
+00:14:08.121 --> 00:14:12.431
+So each of the thirteen letters is really many physical machines.
+
+00:14:12.431 --> 00:14:22.910
+Slide forty-one shows letter J at twenty-one locations, F with thirty-seven more, K with sixteen more, I with twenty-nine more, and C and M with several more.
+
+00:14:22.910 --> 00:14:27.088
+So thirteen root addresses, but hundreds of machines worldwide.
+
+00:14:27.088 --> 00:14:34.648
+Two terms to be careful with: replication means many copies, and anycast is how a client reaches the nearest copy.
+
+00:14:35.348 --> 00:14:37.259
+To remember about root servers.
+
+00:14:37.259 --> 00:14:42.498
+Thirteen root addresses, letters A to M, but hundreds of machines, thanks to anycast.
+
+00:14:42.498 --> 00:14:46.258
+Every resolver knows them, so it can always start at the top.
+
+00:14:46.258 --> 00:14:49.279
+The root only gives referrals to the TLD servers.
+
+00:14:49.279 --> 00:15:01.052
+And in the next video you will see that large attacks on the root in two thousand two and two thousand fifteen went almost unnoticed, because the root information is cached almost everywhere.
+
+00:15:01.752 --> 00:15:04.191
+Now what exactly does DNS store?
+
+00:15:04.191 --> 00:15:07.239
+Think of labels on boxes in a warehouse.
+
+00:15:07.239 --> 00:15:09.982
+DNS stores resource records, or RRs.
+
+00:15:09.982 --> 00:15:14.097
+Each is a four-part entry: name, value, type, and TTL.
+
+00:15:14.097 --> 00:15:16.841
+The type says how to read the value.
+
+00:15:16.841 --> 00:15:19.584
+Let's go through the types you need.
+
+00:15:20.284 --> 00:15:25.081
+Type A: the name is a host name, the value is its IP address.
+
+00:15:25.081 --> 00:15:27.518
+This is the most common record.
+
+00:15:27.518 --> 00:15:35.932
+It is the answer you finally want: www dot kernel dot org maps to a single IP address, from Recitation six.
+
+00:15:36.632 --> 00:15:44.973
+Type NS: the name is a domain, such as foo dot com, and the value is the host name of the authoritative name server for that domain.
+
+00:15:44.973 --> 00:15:49.712
+This is what gets returned in referrals: it points to the next server down.
+
+00:15:50.412 --> 00:15:56.957
+Type CNAME: the name is an alias, and the value is the canonical name, the real one.
+
+00:15:56.957 --> 00:16:02.723
+For example, www dot cs dot mit dot edu is really eecsweb dot mit dot edu.
+
+00:16:02.723 --> 00:16:07.788
+This is how aliasing, from the beginning of the video, is stored.
+
+00:16:08.488 --> 00:16:17.811
+Type MX: the value is the name of the mail server for the domain, and it also includes a weight, or preference, so there can be a backup mail server.
+
+00:16:17.811 --> 00:16:21.064
+This is where email for foobar dot com is delivered.
+
+00:16:21.764 --> 00:16:25.440
+Type PTR: for reverse lookups, from an address to a name.
+
+00:16:25.440 --> 00:16:30.342
+The name is the IP address written in reverse, followed by in-addr dot arpa.
+
+00:16:30.342 --> 00:16:40.983
+So seventy-eight dot fifty-six dot thirty-four dot twelve in-addr arpa is the pointer for the machine with IP twelve dot thirty-four dot fifty-six dot seventy-eight.
+
+00:16:40.983 --> 00:16:41.821
+Why reversed?
+
+00:16:41.821 --> 00:16:47.948
+Because names are most general on the right, and the first number of an IP is the most general.
+
+00:16:48.648 --> 00:16:52.979
+To fix it in memory, here are the questions each one answers.
+
+00:16:52.979 --> 00:16:55.109
+Which IP belongs to this name?
+
+00:16:55.109 --> 00:16:55.748
+That's A.
+
+00:16:55.748 --> 00:16:58.233
+Who is responsible for this domain?
+
+00:16:58.233 --> 00:16:58.446
+NS.
+
+00:16:58.446 --> 00:17:01.357
+Is this just another name for a real one?
+
+00:17:01.357 --> 00:17:01.782
+CNAME.
+
+00:17:01.782 --> 00:17:03.344
+Where do I send email?
+
+00:17:03.344 --> 00:17:03.557
+MX.
+
+00:17:03.557 --> 00:17:05.971
+And which name belongs to this IP?
+
+00:17:05.971 --> 00:17:06.255
+PTR.
+
+00:17:06.255 --> 00:17:14.136
+Recitation six treats A and NS as the two main types, and those are the two used in the referrals you just saw.
+
+00:17:14.836 --> 00:17:17.906
+Now a story: how does a new name get into DNS?
+
+00:17:17.906 --> 00:17:20.643
+You just created a startup called FooBar.
+
+00:17:20.643 --> 00:17:23.913
+First, get a block of IP addresses from your ISP.
+
+00:17:23.913 --> 00:17:30.588
+The lecture's example is two twelve dot forty-four dot nine dot one twenty-eight, slash twenty-four.
+
+00:17:30.588 --> 00:17:38.931
+A technical note: a slash twenty-four block would normally start at dot zero, so the printed address is just an illustration.
+
+00:17:38.931 --> 00:17:42.268
+Next you register foobar dot com with a registrar.
+
+00:17:42.968 --> 00:17:50.792
+You give the registrar the name and the IP address of your authoritative name server, called dns one dot foobar dot com.
+
+00:17:51.492 --> 00:17:56.110
+The registrar inserts two records into the dot com TLD server.
+
+00:17:56.110 --> 00:18:03.633
+First, foobar dot com, dns one dot foobar dot com, type NS: the domain and who is responsible for it.
+
+00:18:03.633 --> 00:18:13.092
+Second, dns one dot foobar dot com, two twelve dot forty-four dot nine dot one twenty-nine, type A: the address of that server.
+
+00:18:13.792 --> 00:18:24.983
+Then, on your own authoritative server, you put the real records: an A record for www dot foobar dot com, and an MX record for foobar dot com.
+
+00:18:24.983 --> 00:18:31.840
+From now on, a lookup for www dot foobar dot com goes root, then com, then your server.
+
+00:18:32.540 --> 00:18:36.167
+Why does the TLD need two records, not just the NS record?
+
+00:18:36.167 --> 00:18:39.982
+Because of a circular problem that Recitation six calls glue.
+
+00:18:39.982 --> 00:18:44.296
+Name servers are identified by name, like dns one dot foobar dot com.
+
+00:18:44.296 --> 00:18:51.300
+But to look up that name, you need to ask the foobar dot com server, which is the server you are trying to find.
+
+00:18:51.300 --> 00:18:51.863
+A circle.
+
+00:18:51.863 --> 00:18:57.741
+So the parent adds a glue record: the address of the name server, right next to the NS record.
+
+00:18:57.741 --> 00:19:01.556
+In the lecture, that is the second record we just registered.
+
+00:19:02.256 --> 00:19:03.362
+Pause and think.
+
+00:19:03.362 --> 00:19:09.378
+The dot com server returns the NS record: foobar dot com NS dns one dot foobar dot com.
+
+00:19:09.378 --> 00:19:14.149
+Why must it also include the A record for dns one dot foobar dot com?
+
+00:19:14.149 --> 00:19:16.776
+Pause the video if you need more time.
+
+00:19:21.776 --> 00:19:22.830
+The answer is B.
+
+00:19:22.830 --> 00:19:34.287
+Without the address, the resolver would have to look up dns one dot foobar dot com, which requires asking foobar dot com's server, which is exactly the one it is looking for.
+
+00:19:34.287 --> 00:19:37.448
+The extra A record, the glue, breaks the circle.
+
+00:19:38.148 --> 00:19:39.059
+Now the exam.
+
+00:19:39.059 --> 00:19:44.805
+DNS appears in every exam, inside the Question 1 message table you met last video.
+
+00:19:44.805 --> 00:19:49.429
+DNS adds two rows: the query and the response, both UDP slash DNS.
+
+00:19:49.429 --> 00:19:56.436
+The query goes from the host's IP to the DNS server's IP, and the response comes back the other way.
+
+00:19:56.436 --> 00:20:04.494
+The MAC columns depend on where the DNS server is: on the host's LAN, the destination MAC is the DNS server itself.
+
+00:20:04.494 --> 00:20:06.316
+Behind R0, it is R0's MAC.
+
+00:20:06.316 --> 00:20:10.941
+Important for the exam: this is the single most repeated DNS item.
+
+00:20:10.941 --> 00:20:19.980
+And the resolver's own lookups to the root and the TLD happen far away from the host's LAN, so follow the LAN the question names.
+
+00:20:20.680 --> 00:20:26.291
+Case one: the DNS server is behind R0, as in 2023 Moed A and 2025 Moed B.
+
+00:20:26.291 --> 00:20:31.056
+After the four DHCP rows, the host runs ARP for R0's MAC only.
+
+00:20:31.056 --> 00:20:40.357
+Then the DNS query goes out with source MAC the host and destination MAC R0, and the response arrives with source MAC R0.
+
+00:20:40.357 --> 00:20:45.814
+Finally the real message to the website, again with destination MAC R0.
+
+00:20:45.814 --> 00:20:50.272
+Never send an ARP request for the DNS server in this case.
+
+00:20:50.972 --> 00:20:57.633
+Case two: the DNS server is on the host's own side of R0, as in 2023 Moed B and 2025 Moed A.
+
+00:20:57.633 --> 00:21:08.639
+In 2025 Moed A it is on the very same LAN; in 2023 Moed B it is on another LAN joined to the host's by switches, so there is still no router in between.
+
+00:21:08.639 --> 00:21:12.477
+Now the host must first ARP for the DNS server's MAC.
+
+00:21:12.477 --> 00:21:17.617
+The query and response go directly between the host and the DNS server.
+
+00:21:17.617 --> 00:21:21.889
+Only afterwards, for the website, does the host ARP for R0.
+
+00:21:21.889 --> 00:21:25.582
+The same two DNS rows, but different MAC addresses.
+
+00:21:25.582 --> 00:21:29.492
+Always check the figure for where the DNS server sits.
+
+00:21:30.192 --> 00:21:32.885
+The exams also ask short explanations.
+
+00:21:32.885 --> 00:21:39.899
+In 2019 Moed B, Question four, part one, you must explain briefly how DNS works and what it is for.
+
+00:21:39.899 --> 00:21:54.992
+A good answer is two or three sentences: DNS maps names to IP addresses; the resolver queries the root, then the TLD, then the authoritative server, following referrals, and caches the answers with a time to live.
+
+00:21:54.992 --> 00:22:01.440
+Exam instructions say a good answer is short and exact, and extra information loses points.
+
+00:22:02.140 --> 00:22:05.753
+Now the caching timeline, from the Week Seven recap.
+
+00:22:05.753 --> 00:22:14.368
+Important for the exam: the Week Seven recap uses exactly this style, and the related caching idea was asked in 2025 Moed B.
+
+00:22:14.368 --> 00:22:19.787
+A recursive resolver caches three records at time zero, each with its own TTL.
+
+00:22:19.787 --> 00:22:24.442
+The website's A record has a TTL of one hundred and twenty seconds.
+
+00:22:24.442 --> 00:22:27.916
+The NS record for example dot edu has six hundred.
+
+00:22:27.916 --> 00:22:31.876
+The NS record for dot edu has three thousand six hundred.
+
+00:22:31.876 --> 00:22:35.836
+At seventy-five seconds, the website changes its address.
+
+00:22:36.536 --> 00:22:40.621
+Question one: what answer does a client get at ninety seconds?
+
+00:22:40.621 --> 00:22:44.903
+The A record's TTL has not expired, so the resolver still has it.
+
+00:22:44.903 --> 00:22:49.844
+It returns the old address, two oh three dot zero dot one thirteen dot ten.
+
+00:22:49.844 --> 00:22:54.851
+The client may be sent to the wrong place, even though the site has changed.
+
+00:22:54.851 --> 00:22:56.696
+That's the price of caching.
+
+00:22:57.396 --> 00:23:02.805
+Question two: at a hundred and fifty seconds, which server must the resolver ask?
+
+00:23:02.805 --> 00:23:05.142
+The A record expired at one twenty.
+
+00:23:05.142 --> 00:23:16.228
+But the NS record for example dot edu is valid until six hundred, so the resolver already knows the authoritative server and asks ns one dot example dot edu directly.
+
+00:23:16.228 --> 00:23:21.036
+It skips the root and the TLD, because those referrals are still cached.
+
+00:23:21.736 --> 00:23:27.205
+Question three: at six hundred and fifty seconds, which earlier referral has expired?
+
+00:23:27.205 --> 00:23:31.065
+The authoritative NS referral, which expired at six hundred.
+
+00:23:31.065 --> 00:23:38.786
+The resolver may need to ask the dot edu server again, whose own record is still valid until three thousand six hundred.
+
+00:23:38.786 --> 00:23:44.319
+The simplifying assumption: new queries only refresh the entries they actually obtain.
+
+00:23:44.319 --> 00:23:50.560
+Rule: each record expires on its own clock, and a lookup starts from the deepest cached referral.
+
+00:23:51.260 --> 00:23:57.445
+Here is the same idea in a short exam question, 2025 Moed B, Question four, part one.
+
+00:23:57.445 --> 00:24:04.720
+The university moves its moodle server to a new IP address and updates the authoritative DNS server.
+
+00:24:04.720 --> 00:24:09.377
+After the change, some students can't connect, while others can.
+
+00:24:09.377 --> 00:24:09.668
+Why?
+
+00:24:10.368 --> 00:24:14.974
+Students at home use their ISP's resolver, which cached the old record.
+
+00:24:14.974 --> 00:24:21.008
+Until its TTL expires, it keeps handing out the old address, so those students can't connect.
+
+00:24:21.008 --> 00:24:26.328
+Students on campus use a resolver that has refreshed, so they get the new address.
+
+00:24:27.028 --> 00:24:32.459
+The answer is caching: some resolvers hold the old record until its TTL runs out.
+
+00:24:32.459 --> 00:24:34.135
+That is the whole answer.
+
+00:24:34.135 --> 00:24:39.700
+A good model answer is two sentences, and a good tip is to name the TTL explicitly.
+
+00:24:40.400 --> 00:24:41.529
+Pause and think.
+
+00:24:41.529 --> 00:24:50.981
+A resolver cached www dot site dot com with address five dot five dot five dot five at time zero, with a TTL of three hundred seconds.
+
+00:24:50.981 --> 00:24:55.707
+The site moves to six dot six dot six dot six at a hundred seconds.
+
+00:24:55.707 --> 00:24:59.728
+What does a client asking at two hundred seconds receive?
+
+00:24:59.728 --> 00:25:02.408
+Pause the video if you need more time.
+
+00:25:07.408 --> 00:25:08.516
+The answer is B.
+
+00:25:08.516 --> 00:25:14.958
+The TTL runs until three hundred seconds, so the resolver still answers with the old address.
+
+00:25:14.958 --> 00:25:18.352
+The client gets stale data until the TTL expires.
+
+00:25:19.052 --> 00:25:20.078
+Common mix-ups.
+
+00:25:20.078 --> 00:25:24.937
+DNS maps names to IP addresses; ARP maps IP addresses to MAC addresses.
+
+00:25:24.937 --> 00:25:30.959
+Aliasing, many names for one machine, is not load balancing, one name for many machines.
+
+00:25:30.959 --> 00:25:37.871
+In an iterative query, the server returns a referral; in a recursive one it returns the final answer.
+
+00:25:37.871 --> 00:25:43.961
+Thirteen root servers means thirteen addresses, but hundreds of machines through anycast.
+
+00:25:43.961 --> 00:25:48.067
+The TTL says how long an answer may be cached, nothing more.
+
+00:25:48.067 --> 00:25:54.500
+And an NS record gives a server's name, not its address, which is why glue records are needed.
+
+00:25:55.200 --> 00:25:56.323
+Let's summarize.
+
+00:25:56.323 --> 00:26:04.184
+Names are for humans and addresses are for routers, and separating them allows aliases, load balancing and CDNs.
+
+00:26:04.184 --> 00:26:12.256
+DNS is a distributed hierarchical database: root, TLD and authoritative servers, with names read from leaf to root.
+
+00:26:12.256 --> 00:26:18.854
+A lookup goes from the host to the local resolver, which follows referrals down the hierarchy.
+
+00:26:18.854 --> 00:26:23.416
+Caching with TTL makes it fast, and anycast makes the root scale.
+
+00:26:23.416 --> 00:26:29.874
+The record types are A, NS, CNAME, MX and PTR, and glue records break circular dependencies.
+
+00:26:29.874 --> 00:26:35.208
+For the exam: the DNS rows in the Question one table, and caching timelines.
+
+00:26:35.908 --> 00:26:38.751
+Before video ten, answer these from memory.
+
+00:26:38.751 --> 00:26:47.543
+One: a resolver with an empty cache looks up www dot example dot com: which servers does it ask, in order, and what does each return?
+
+00:26:47.543 --> 00:26:53.559
+Two: which records does the registrar insert when you register foobar dot com, and why two?
+
+00:26:53.559 --> 00:27:01.624
+Three: a cached record has a TTL of a hundred and twenty seconds and the site changes its address at seventy-five seconds.
+
+00:27:01.624 --> 00:27:04.335
+Who gets the old address, and until when?
+
+00:27:04.335 --> 00:27:07.310
+Then try the questions on the course website.
+
+00:27:07.310 --> 00:27:16.036
+In the next video, we'll see how attackers abuse everything we just learned: DNS spoofing, cache poisoning, and the Kaminsky attack.
+

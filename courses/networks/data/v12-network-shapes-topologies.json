@@ -1,0 +1,1477 @@
+{
+ "id": "v12-network-shapes-topologies",
+ "number": 12,
+ "lecture": 5,
+ "lecture_title": "Topologies + intradomain routing",
+ "title": "Network shapes (topologies)",
+ "subtitle": "How machines can be wired together, and three numbers that tell you how good a shape is",
+ "source": "Lecture 5, slides 3-16",
+ "recitation": null,
+ "duration": 1117.1,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 46.51
+  },
+  {
+   "title": "Topology vs routing",
+   "start": 118.28
+  },
+  {
+   "title": "Measuring a topology",
+   "start": 165.21
+  },
+  {
+   "title": "Why bisection alone fails",
+   "start": 459.87
+  },
+  {
+   "title": "Classic shapes",
+   "start": 556.41
+  },
+  {
+   "title": "Exam practice",
+   "start": 968.61
+  },
+  {
+   "title": "Summary",
+   "start": 1038.14
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.87,
+   "Welcome back."
+  ],
+  [
+   0.87,
+   4.31,
+   "This is lecture five, video twelve: network shapes."
+  ],
+  [
+   4.31,
+   7.94,
+   "Imagine you have to wire a thousand machines together."
+  ],
+  [
+   7.94,
+   12.58,
+   "You can connect them in a line, in a circle, in a tree, or at random."
+  ],
+  [
+   12.58,
+   14.06,
+   "Does the shape matter?"
+  ],
+  [
+   14.06,
+   19.18,
+   "It matters a lot, and this video gives you three numbers to judge any shape."
+  ],
+  [
+   20.18,
+   22.22,
+   "Where are we in our running story?"
+  ],
+  [
+   22.22,
+   29.72,
+   "Your laptop's data has left your home and is now travelling through the network layer, the layer of IP addresses and routers."
+  ],
+  [
+   29.72,
+   34.82,
+   "In the earlier videos you learned how a host gets an IP address and what a subnet is."
+  ],
+  [
+   34.82,
+   41.67,
+   "Now we zoom out to look at a whole network of routers: what shape is it, and how does data find its way across it?"
+  ],
+  [
+   41.67,
+   43.47,
+   "This video is about the shape."
+  ],
+  [
+   43.47,
+   45.81,
+   "The next video is about choosing paths."
+  ],
+  [
+   46.51,
+   47.96,
+   "Two ideas from earlier."
+  ],
+  [
+   47.96,
+   57.43,
+   "First, a subnet is a group of IP addresses that share a prefix and can talk directly, like all the addresses that begin two two three dot one dot one."
+  ],
+  [
+   57.43,
+   63.3,
+   "A router is a machine with a foot in several subnets, and it passes data from one to another."
+  ],
+  [
+   63.3,
+   66.08,
+   "Second, look at this figure from the slides."
+  ],
+  [
+   66.08,
+   70.56,
+   "Three routers sit in a triangle, and each has a local network of hosts."
+  ],
+  [
+   70.56,
+   75.36,
+   "The links between the routers are subnets too: one for each pair of routers."
+  ],
+  [
+   76.06,
+   77.82,
+   "Here is the original slide."
+  ],
+  [
+   77.82,
+   84.29,
+   "Notice the blue highlights: the three local networks, and also the three links between the routers."
+  ],
+  [
+   84.29,
+   87.75,
+   "Each of those is its own subnet, with its own prefix."
+  ],
+  [
+   87.75,
+   94.34,
+   "Two two three dot one dot nine, two two three dot one dot seven, and two two three dot one dot eight."
+  ],
+  [
+   95.04,
+   99.16,
+   "For the rest of this lecture we forget the addresses and the hosts."
+  ],
+  [
+   99.16,
+   104.13,
+   "We keep only the routers and the links between them, and we draw them as a graph."
+  ],
+  [
+   104.13,
+   109.17,
+   "A graph is just dots, called nodes, and lines between them, called edges or links."
+  ],
+  [
+   109.17,
+   110.52,
+   "Routers are the nodes."
+  ],
+  [
+   110.52,
+   111.75,
+   "Links are the edges."
+  ],
+  [
+   111.75,
+   117.58,
+   "A network of routers is a graph, and everything in this video is about the shape of that graph."
+  ],
+  [
+   118.28,
+   122.11,
+   "The slides say that a network has two key characteristics."
+  ],
+  [
+   122.11,
+   123.82,
+   "The first is its topology."
+  ],
+  [
+   123.82,
+   129.62,
+   "Topology means the physical interconnection structure: how the components are connected."
+  ],
+  [
+   129.62,
+   131.6,
+   "Think of a road map of a city."
+  ],
+  [
+   131.6,
+   133.71,
+   "The map shows which roads exist."
+  ],
+  [
+   133.71,
+   134.84,
+   "That is topology."
+  ],
+  [
+   134.84,
+   137.41,
+   "It is fixed by whoever built the roads."
+  ],
+  [
+   138.11,
+   141.46,
+   "The second characteristic is the routing algorithm."
+  ],
+  [
+   141.46,
+   145.13,
+   "Routing restricts the set of paths that data can follow."
+  ],
+  [
+   145.13,
+   153.67,
+   "Back to the city: the roads exist, but a rule says which of them a given truck must use, like a navigation app choosing one route."
+  ],
+  [
+   153.67,
+   156.76,
+   "Same roads, different rules, different traffic."
+  ],
+  [
+   156.76,
+   158.4,
+   "Topology is about wiring."
+  ],
+  [
+   158.4,
+   160.9,
+   "Routing is about which wires get used."
+  ],
+  [
+   160.9,
+   162.67,
+   "This video covers topology."
+  ],
+  [
+   162.67,
+   164.51,
+   "The next one covers routing."
+  ],
+  [
+   165.21,
+   168.79,
+   "Slide five lists the important properties of a topology."
+  ],
+  [
+   168.79,
+   169.81,
+   "There are three."
+  ],
+  [
+   169.81,
+   172.88,
+   "Diameter, nodal degree, and bisection bandwidth."
+  ],
+  [
+   172.88,
+   177.04,
+   "In a moment we will take them one at a time with a small example."
+  ],
+  [
+   177.04,
+   182.22,
+   "And the slide asks three questions: should a good topology have a small diameter?"
+  ],
+  [
+   182.22,
+   183.56,
+   "A small nodal degree?"
+  ],
+  [
+   183.56,
+   185.35,
+   "A large bisection bandwidth?"
+  ],
+  [
+   185.35,
+   188.1,
+   "The slide does not answer them, so we will."
+  ],
+  [
+   188.8,
+   191.24,
+   "Take this small network of six nodes."
+  ],
+  [
+   191.24,
+   194.79,
+   "Nodal degree is the number of links that touch a node."
+  ],
+  [
+   194.79,
+   197.48,
+   "It is like the number of doors in a room."
+  ],
+  [
+   197.48,
+   200.31,
+   "Node A has two links, so its degree is two."
+  ],
+  [
+   200.31,
+   201.3,
+   "Node E has one."
+  ],
+  [
+   201.3,
+   204.06,
+   "Nodes C and D are the busiest, with three."
+  ],
+  [
+   204.06,
+   205.05,
+   "Why do we care?"
+  ],
+  [
+   205.05,
+   208.86,
+   "Every link needs a port, a physical socket, on the router."
+  ],
+  [
+   208.86,
+   211.36,
+   "A router with many ports is expensive."
+  ],
+  [
+   211.36,
+   214.45,
+   "So a small degree means cheap and simple nodes."
+  ],
+  [
+   214.45,
+   221.95,
+   "When people quote one number for the degree of a whole topology, they usually mean the largest degree of any node."
+  ],
+  [
+   222.65,
+   226.62,
+   "Diameter is the longest distance you can be forced to travel."
+  ],
+  [
+   226.62,
+   230.98,
+   "For every pair of nodes, find the shortest path and count its hops."
+  ],
+  [
+   230.98,
+   233.91,
+   "The diameter is the biggest of those numbers."
+  ],
+  [
+   233.91,
+   236.51,
+   "Here E to A goes E to D, D to C, C to A."
+  ],
+  [
+   236.51,
+   237.75,
+   "That is three hops."
+  ],
+  [
+   237.75,
+   243.94,
+   "It is like asking: in the worst case, how many flights do I need to connect between two cities?"
+  ],
+  [
+   243.94,
+   248.69,
+   "Every hop adds delay, so a small diameter means fast worst-case delivery."
+  ],
+  [
+   249.39,
+   251.56,
+   "The third property is the trickiest."
+  ],
+  [
+   251.56,
+   256.04,
+   "Imagine cutting the network into two halves with the same number of nodes."
+  ],
+  [
+   256.04,
+   259.3,
+   "Now ask: how much traffic can flow between the halves?"
+  ],
+  [
+   259.3,
+   263.23,
+   "If the halves are poorly connected, the network has a bottleneck."
+  ],
+  [
+   263.23,
+   266.5,
+   "Think of a city split by a river with only one bridge."
+  ],
+  [
+   266.5,
+   271.64,
+   "No matter how good the roads on each side are, everything crosses on that one bridge."
+  ],
+  [
+   272.34,
+   276.29,
+   "Formally: split the n nodes into two halves of n over two nodes each."
+  ],
+  [
+   276.29,
+   283.06,
+   "The links running between the halves are the crossing links, and their total bandwidth is the bandwidth of that split."
+  ],
+  [
+   283.76,
+   289.6,
+   "But there are very many ways to split into halves, and some cut many links while others cut few."
+  ],
+  [
+   289.6,
+   293.86,
+   "The bisection bandwidth is the lowest value, over all balanced splits."
+  ],
+  [
+   293.86,
+   297.44,
+   "We take the worst case: the weakest way to cut the network."
+  ],
+  [
+   297.44,
+   302.31,
+   "Important for the exam: you will be asked to compute it, so remember the recipe."
+  ],
+  [
+   302.31,
+   306.56,
+   "Try every equal split, count the crossing links, and take the minimum."
+  ],
+  [
+   306.56,
+   310.45,
+   "If all links have the same capacity, you can simply count links."
+  ],
+  [
+   311.15,
+   316.77,
+   "The slides show a graph with n nodes drawn as two columns, and ask how good the network is."
+  ],
+  [
+   316.77,
+   319.98,
+   "The next two slides answer with bisection bandwidth."
+  ],
+  [
+   320.68,
+   326.34,
+   "Here the left column is one half, in blue, and the right column is the other half, in green."
+  ],
+  [
+   326.34,
+   328.25,
+   "Each half has n over two nodes."
+  ],
+  [
+   328.25,
+   330.83,
+   "The orange links cross between the halves."
+  ],
+  [
+   330.83,
+   333.79,
+   "Counting them gives the bandwidth of this split."
+  ],
+  [
+   334.49,
+   338.22,
+   "Here is a different split: the top nodes against the bottom nodes."
+  ],
+  [
+   338.22,
+   341.45,
+   "Different links are cut, and probably a different number."
+  ],
+  [
+   341.45,
+   344.95,
+   "That is why the definition takes the minimum over all of them."
+  ],
+  [
+   345.65,
+   347.86,
+   "Back to our six-node example."
+  ],
+  [
+   347.86,
+   350.75,
+   "Split it into A, B, C against D, E, F."
+  ],
+  [
+   350.75,
+   353.11,
+   "Only one link, C to D, crosses."
+  ],
+  [
+   353.11,
+   359.65,
+   "Every other equal split cuts at least as many, so the bisection bandwidth is one link."
+  ],
+  [
+   359.65,
+   364.06,
+   "This network is a barbell: two groups and one thin handle."
+  ],
+  [
+   364.06,
+   368.48,
+   "It has a bottleneck, and the bisection bandwidth spots it."
+  ],
+  [
+   369.18,
+   370.03,
+   "Quick check."
+  ],
+  [
+   370.03,
+   377.41,
+   "In our six node example, which single link failure would split the network into two disconnected pieces?"
+  ],
+  [
+   377.41,
+   379.82,
+   "A to B, C to D, D to E, or A to C?"
+  ],
+  [
+   379.82,
+   382.52,
+   "Pause the video if you need more time."
+  ],
+  [
+   387.52,
+   390.28,
+   "The answer is B, the link from C to D."
+  ],
+  [
+   390.28,
+   395.0,
+   "It is the only link crossing the cut between A, B, C and D, E, F."
+  ],
+  [
+   395.0,
+   402.54,
+   "That is exactly what a bisection bandwidth of one is telling us: one link holds the two halves together."
+  ],
+  [
+   403.24,
+   404.85,
+   "So what values do we want?"
+  ],
+  [
+   404.85,
+   411.3,
+   "The slide leaves these as questions; here are the standard answers, flagged as not written on the slide."
+  ],
+  [
+   411.3,
+   415.14,
+   "Small diameter, because short worst-case paths mean low delay."
+  ],
+  [
+   415.14,
+   419.78,
+   "Small nodal degree, because each node then needs few ports and stays cheap."
+  ],
+  [
+   419.78,
+   425.67,
+   "And large bisection bandwidth, because there is then no thin bottleneck between any two halves."
+  ],
+  [
+   425.67,
+   433.97,
+   "Important for the exam: a past exam asks you to name three topology properties, say whether we want them high or low, and explain why."
+  ],
+  [
+   433.97,
+   435.33,
+   "These are the answers."
+  ],
+  [
+   436.03,
+   438.39,
+   "Notice they pull against each other."
+  ],
+  [
+   438.39,
+   445.67,
+   "Connect every node to every node, a full mesh, and the diameter is one hop and the bisection bandwidth is huge."
+  ],
+  [
+   445.67,
+   450.78,
+   "But the degree is N minus one, which is impossible to build for a big network."
+  ],
+  [
+   450.78,
+   456.48,
+   "Good topologies compromise: small degree and diameter, with decent bisection bandwidth."
+  ],
+  [
+   456.48,
+   459.17,
+   "We will see how the classic shapes score."
+  ],
+  [
+   459.87,
+   463.88,
+   "Slide nine asks: is bisection bandwidth a good enough measure?"
+  ],
+  [
+   463.88,
+   465.24,
+   "Look at this network."
+  ],
+  [
+   465.24,
+   470.74,
+   "Two thirds of the nodes form a clique, which means everyone is connected to everyone."
+  ],
+  [
+   470.74,
+   475.73,
+   "The other third, a hub and its leaves, hangs off the clique by a single link."
+  ],
+  [
+   475.73,
+   478.71,
+   "Obviously there is a weak spot: that one link."
+  ],
+  [
+   479.41,
+   481.4,
+   "Now compute bisection bandwidth."
+  ],
+  [
+   481.4,
+   485.08,
+   "The halves must be equal, so we must cut the clique in two."
+  ],
+  [
+   485.08,
+   492.43,
+   "In our small version, with 12 nodes, a split of six against six has to cut through the clique, and that cuts 12 links."
+  ],
+  [
+   492.43,
+   496.24,
+   "This is my own small count; the slide shows only the picture."
+  ],
+  [
+   496.24,
+   498.48,
+   "Twelve crossing links looks healthy."
+  ],
+  [
+   498.48,
+   504.78,
+   "The bisection bandwidth completely hides the weak link, because it forces us to compare equal halves."
+  ],
+  [
+   505.48,
+   509.9,
+   "The slide's answer is to look at all groups, not only equal halves."
+  ],
+  [
+   509.9,
+   511.75,
+   "Take just the small group S."
+  ],
+  [
+   511.75,
+   514.46,
+   "One link leaves it, and S has four nodes."
+  ],
+  [
+   514.46,
+   517.77,
+   "One link per four nodes is a ratio of one quarter."
+  ],
+  [
+   517.77,
+   521.8,
+   "That is tiny, so the ratio exposes the weak spot immediately."
+  ],
+  [
+   522.5,
+   526.86,
+   "That ratio is the idea behind edge expansion, slides ten and eleven."
+  ],
+  [
+   526.86,
+   530.64,
+   "Look at every possible group S with at most half the nodes."
+  ],
+  [
+   530.64,
+   535.9,
+   "For each one, count the edges between S and the rest, and divide by the size of S."
+  ],
+  [
+   535.9,
+   538.59,
+   "The smallest result is the edge expansion."
+  ],
+  [
+   538.59,
+   542.25,
+   "A graph with a high edge expansion is called an expander."
+  ],
+  [
+   542.25,
+   552.25,
+   "The slide says a random graph where every node has exactly d links has edge expansion about d over two with high probability, and that is the best possible."
+  ],
+  [
+   552.25,
+   555.71,
+   "So random wiring is, surprisingly, an excellent shape."
+  ],
+  [
+   556.41,
+   559.34,
+   "Now slide twelve: two ways to build a topology."
+  ],
+  [
+   559.34,
+   562.7,
+   "Explicit constructions connect the nodes in a pattern."
+  ],
+  [
+   562.7,
+   571.04,
+   "The graph has a structure, nodes are identified by coordinates, and routing can usually be worked out in advance from the coordinates."
+  ],
+  [
+   571.04,
+   577.7,
+   "Think of a city built on a grid, like Manhattan: to get from 2nd street to 7th you simply walk five blocks."
+  ],
+  [
+   577.7,
+   583.8,
+   "Non-explicit constructions connect nodes arbitrarily, like an old town that grew street by street."
+  ],
+  [
+   583.8,
+   590.27,
+   "They are more extensible, since you can add a link anywhere, and they usually use shortest-path routing."
+  ],
+  [
+   590.27,
+   592.08,
+   "The Internet is non-explicit."
+  ],
+  [
+   592.78,
+   594.75,
+   "Now the classic explicit shapes."
+  ],
+  [
+   594.75,
+   601.58,
+   "First the linear array: nodes in a row, numbered zero to N minus one, where node i connects to node i plus one."
+  ],
+  [
+   601.58,
+   605.77,
+   "Picture people standing in a queue, each passing a note to the next."
+  ],
+  [
+   605.77,
+   610.39,
+   "Add one more link from the last node back to the first, and you get a ring."
+  ],
+  [
+   610.39,
+   616.73,
+   "Node i connects to i plus one, with the numbering wrapping around, which mathematicians write as mod N."
+  ],
+  [
+   616.73,
+   619.87,
+   "Slide fourteen gives exactly these two definitions."
+  ],
+  [
+   620.57,
+   626.25,
+   "Slide thirteen asks for the diameter, degree and bisection bandwidth, without answers."
+  ],
+  [
+   626.25,
+   629.62,
+   "Here are the standard answers, not from the slides."
+  ],
+  [
+   629.62,
+   636.09,
+   "In an array with N nodes, the two ends are N minus one hops apart, so the diameter is N minus one."
+  ],
+  [
+   636.09,
+   638.2,
+   "With eight nodes, that is seven."
+  ],
+  [
+   638.2,
+   644.21,
+   "In a ring, you can go either way around, so the farthest node is halfway: about N over two."
+  ],
+  [
+   644.21,
+   646.25,
+   "With eight nodes, that is four."
+  ],
+  [
+   646.95,
+   651.97,
+   "Degree: every node in the array has at most two links, and the ends have one."
+  ],
+  [
+   651.97,
+   654.51,
+   "Every node in the ring has exactly two."
+  ],
+  [
+   654.51,
+   660.7,
+   "Bisection: cut the array in the middle and one link crosses, so the bisection bandwidth is one."
+  ],
+  [
+   660.7,
+   666.96,
+   "For a ring, cutting it into two halves cuts it in two places, so the bisection bandwidth is two."
+  ],
+  [
+   666.96,
+   671.0,
+   "Cheap, but both are poor: long distances and thin bottlenecks."
+  ],
+  [
+   671.7,
+   676.46,
+   "Here is the table so far, with N equal to sixteen as an example."
+  ],
+  [
+   676.46,
+   680.26,
+   "Array: degree two, diameter fifteen, bisection one."
+  ],
+  [
+   680.26,
+   683.83,
+   "Ring: degree two, diameter eight, bisection two."
+  ],
+  [
+   683.83,
+   688.6,
+   "Small degree, but a large diameter and tiny bisection bandwidth."
+  ],
+  [
+   688.6,
+   692.17,
+   "Can we do better without making the degree huge?"
+  ],
+  [
+   692.17,
+   693.73,
+   "Yes, with hypercubes."
+  ],
+  [
+   694.43,
+   696.18,
+   "Hypercubes, slide fifteen."
+  ],
+  [
+   696.18,
+   699.2,
+   "Start with one node, a zero-dimensional cube."
+  ],
+  [
+   699.2,
+   703.36,
+   "Take two copies and join them: a line, a one-dimensional cube."
+  ],
+  [
+   703.36,
+   707.33,
+   "Two copies of that, joined corner to corner, give a square."
+  ],
+  [
+   707.33,
+   708.94,
+   "Two squares give a cube."
+  ],
+  [
+   708.94,
+   712.63,
+   "Two cubes give a four-dimensional hypercube, and so on."
+  ],
+  [
+   712.63,
+   718.34,
+   "An n-dimensional cube, called a binary n-cube, has N equals two to the power n nodes."
+  ],
+  [
+   718.34,
+   722.1,
+   "So a five-dimensional cube already has thirty-two nodes."
+  ],
+  [
+   722.8,
+   727.53,
+   "Each node is described by its binary representation, a name made of n bits."
+  ],
+  [
+   727.53,
+   732.64,
+   "And there is a link between two nodes exactly when their names differ in one bit."
+  ],
+  [
+   732.64,
+   734.91,
+   "That is called Hamming distance one."
+  ],
+  [
+   734.91,
+   739.57,
+   "Hamming distance simply counts the positions where two bit strings differ."
+  ],
+  [
+   739.57,
+   741.09,
+   "Take the three-bit cube."
+  ],
+  [
+   741.09,
+   746.13,
+   "Node zero zero zero connects to one zero zero, zero one zero, and zero zero one."
+  ],
+  [
+   746.13,
+   749.16,
+   "Each of the eight nodes has exactly three links."
+  ],
+  [
+   749.86,
+   754.98,
+   "Slide fifteen asks for the degree, the diameter and the bisection bandwidth."
+  ],
+  [
+   754.98,
+   757.34,
+   "Standard answers, not on the slide."
+  ],
+  [
+   757.34,
+   760.85,
+   "The degree is n, one link for each bit you can flip."
+  ],
+  [
+   760.85,
+   762.4,
+   "The diameter is also n."
+  ],
+  [
+   762.4,
+   771.78,
+   "To travel from zero zero zero to one one one you must flip all three bits, one per hop, and no pair of names differs in more than n places."
+  ],
+  [
+   771.78,
+   775.9,
+   "So the diameter is n, which is log base two of N: very small."
+  ],
+  [
+   776.6,
+   784.95,
+   "Bisection bandwidth: cut on the first bit, with all names starting with zero on one side and those starting with one on the other."
+  ],
+  [
+   784.95,
+   791.57,
+   "Each node on one side has exactly one link that flips the first bit, so exactly N over two links cross."
+  ],
+  [
+   791.57,
+   793.57,
+   "With eight nodes, that is four."
+  ],
+  [
+   793.57,
+   801.54,
+   "That this is the minimum is a known result; the exam only asks you to show it is at most N over two, and this cut does that."
+  ],
+  [
+   801.54,
+   807.2,
+   "Important for the exam: hypercube degree, diameter and bisection came up in 2020 Moed B."
+  ],
+  [
+   807.9,
+   817.78,
+   "So a hypercube with a million nodes, which is two to the power twenty, has degree twenty, diameter twenty, and a bisection bandwidth of half a million links."
+  ],
+  [
+   817.78,
+   823.58,
+   "Compare that with the ring, where a million nodes meant a diameter of five hundred thousand."
+  ],
+  [
+   823.58,
+   826.73,
+   "The price is a degree that grows slowly, as log N."
+  ],
+  [
+   826.73,
+   830.7,
+   "Excellent diameter and bisection bandwidth for a modest degree."
+  ],
+  [
+   831.4,
+   832.47,
+   "Check yourself."
+  ],
+  [
+   832.47,
+   834.82,
+   "A hypercube has sixty-four nodes."
+  ],
+  [
+   834.82,
+   838.67,
+   "What are its degree, diameter and bisection bandwidth?"
+  ],
+  [
+   838.67,
+   841.38,
+   "Pause the video if you need more time."
+  ],
+  [
+   846.38,
+   847.57,
+   "The answer is A."
+  ],
+  [
+   847.57,
+   851.13,
+   "Sixty-four is two to the power six, so n is six."
+  ],
+  [
+   851.13,
+   858.76,
+   "The degree is six, the diameter is six, and the bisection bandwidth is N over two, which is thirty-two."
+  ],
+  [
+   859.46,
+   861.68,
+   "Last shape, slide sixteen: trees."
+  ],
+  [
+   861.68,
+   873.66,
+   "Picture a company org chart, or a pyramid of switches: machines at the bottom as leaves, and switches above them that merge traffic upward, until one switch at the top, the root."
+  ],
+  [
+   873.66,
+   881.54,
+   "The slide gives three facts: a fixed nodal degree, a diameter of order log N, and a bisection bandwidth of order one."
+  ],
+  [
+   881.54,
+   886.58,
+   "And the routing rule is simple: go up to the common ancestor, then go down."
+  ],
+  [
+   887.28,
+   889.73,
+   "Take a binary tree with sixteen leaves."
+  ],
+  [
+   889.73,
+   892.79,
+   "That is four levels of switches above the leaves."
+  ],
+  [
+   892.79,
+   900.93,
+   "To go from leaf five to leaf fourteen you climb to their common ancestor, here the root, in four hops, and then descend four hops."
+  ],
+  [
+   900.93,
+   904.94,
+   "Eight hops in total, which is two times log base two of sixteen."
+  ],
+  [
+   904.94,
+   908.39,
+   "Two leaves that share a parent are only two hops apart."
+  ],
+  [
+   908.39,
+   913.71,
+   "So the diameter grows only logarithmically, while every switch keeps the same degree."
+  ],
+  [
+   914.41,
+   916.82,
+   "The weakness is the bisection bandwidth."
+  ],
+  [
+   916.82,
+   922.92,
+   "Split the tree into its left half and right half, and the halves are connected only through the root."
+  ],
+  [
+   922.92,
+   926.61,
+   "Cutting one link, from the root to one child, separates them."
+  ],
+  [
+   926.61,
+   935.54,
+   "Counting the halves by their leaves, the machines, and with links of the same capacity, that means a bisection bandwidth of one, which is order one."
+  ],
+  [
+   935.54,
+   940.19,
+   "Everything from the left half to the right half must squeeze through the top."
+  ],
+  [
+   940.19,
+   946.35,
+   "Important for the exam: this is exactly the 2018 question on the bisection bandwidth of a binary tree."
+  ],
+  [
+   947.05,
+   948.95,
+   "Here is the complete comparison."
+  ],
+  [
+   948.95,
+   952.52,
+   "The tree is cheap, with a fixed degree and a small diameter."
+  ],
+  [
+   952.52,
+   956.74,
+   "But its bisection bandwidth does not grow with the size of the network."
+  ],
+  [
+   956.74,
+   961.73,
+   "Hypercubes and later shapes pay a bigger degree to get a bigger bisection bandwidth."
+  ],
+  [
+   961.73,
+   967.91,
+   "Remember again that the formulas in this table are the standard answers, flagged as not from the slides."
+  ],
+  [
+   968.61,
+   971.37,
+   "Let's practise on an exam style question."
+  ],
+  [
+   971.37,
+   981.81,
+   "In 2024 Moed A, the graph has N nodes on the left and N nodes on the right, and every left node is linked to every right node, each link with capacity one."
+  ],
+  [
+   981.81,
+   983.96,
+   "What is its bisection bandwidth?"
+  ],
+  [
+   983.96,
+   986.52,
+   "The exam also says: prove your answer."
+  ],
+  [
+   986.52,
+   989.42,
+   "Let us do exactly that, assuming N is even."
+  ],
+  [
+   990.12,
+   991.72,
+   "Here is the derivation."
+  ],
+  [
+   991.72,
+   995.55,
+   "It is my own working, since the slides do not cover it."
+  ],
+  [
+   995.55,
+   999.39,
+   "Put a left nodes and N minus a right nodes on one side."
+  ],
+  [
+   999.39,
+   1005.03,
+   "Left nodes on side one connect to the a right nodes on side two: a times a links."
+  ],
+  [
+   1005.03,
+   1011.44,
+   "Left nodes on side two connect to the N minus a right nodes on side one: N minus a, squared."
+  ],
+  [
+   1011.44,
+   1019.32,
+   "The total is a squared plus N minus a squared, which is smallest when a is N over two, giving N squared over two."
+  ],
+  [
+   1019.32,
+   1023.09,
+   "Splitting left against right cuts all N squared links."
+  ],
+  [
+   1023.09,
+   1026.01,
+   "That is a valid split but not the minimum."
+  ],
+  [
+   1026.01,
+   1028.24,
+   "Always minimise over all splits."
+  ],
+  [
+   1028.24,
+   1037.44,
+   "The 2018 exam asked a close cousin: k nodes in total, k over two on each side, which by the same formula gives k squared over eight."
+  ],
+  [
+   1038.14,
+   1040.24,
+   "Let's collect the common mix-ups."
+  ],
+  [
+   1040.24,
+   1041.76,
+   "Topology is not routing."
+  ],
+  [
+   1041.76,
+   1044.1,
+   "Diameter counts hops, not kilometres."
+  ],
+  [
+   1044.1,
+   1051.01,
+   "In a bisection, the halves must be equal and you take the minimum, not the maximum and not some random split."
+  ],
+  [
+   1051.01,
+   1055.32,
+   "Bisection can hide a bottleneck, which is why edge expansion exists."
+  ],
+  [
+   1055.32,
+   1060.02,
+   "A ring's diameter is about N over two, since you can go around either way."
+  ],
+  [
+   1060.02,
+   1066.8,
+   "And for the hypercube, only half of the nodes have a link crossing the cut, so the bisection is N over two."
+  ],
+  [
+   1067.5,
+   1068.36,
+   "To summarise."
+  ],
+  [
+   1068.36,
+   1072.94,
+   "Topology is which links exist, and routing is which of them are used."
+  ],
+  [
+   1072.94,
+   1080.03,
+   "We judge a topology with three numbers: a low diameter, a low nodal degree, and a high bisection bandwidth."
+  ],
+  [
+   1080.03,
+   1084.08,
+   "Edge expansion catches the bottlenecks that bisection misses."
+  ],
+  [
+   1084.08,
+   1092.1,
+   "Explicit topologies follow a pattern with coordinates; non-explicit ones are arbitrary and rely on shortest-path routing."
+  ],
+  [
+   1092.1,
+   1097.74,
+   "And the classic shapes: array, ring, hypercube and tree, each with its own trade-off."
+  ],
+  [
+   1098.44,
+   1103.18,
+   "Before video thirteen, close your notes and answer these three questions out loud."
+  ],
+  [
+   1103.18,
+   1107.58,
+   "Then try the understanding questions under this video on the course website."
+  ],
+  [
+   1107.58,
+   1115.56,
+   "In the next video, we use these graphs to find the best path from one router to another, with the algorithms of Dijkstra and Bellman-Ford."
+  ],
+  [
+   1115.56,
+   1116.37,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v12-network-shapes-topologies.mp4",
+ "captions": "videos/v12-network-shapes-topologies.vtt",
+ "questions": [
+  {
+   "q": "What is the diameter of a network?",
+   "options": [
+    "The largest nodal degree",
+    "The maximum distance (in hops) between any two nodes",
+    "The number of nodes",
+    "The bandwidth of the slowest link"
+   ],
+   "answer": 1,
+   "explain": "Diameter = the longest shortest path between any two nodes, counted in hops (links)."
+  },
+  {
+   "q": "Which values do we WANT for diameter, nodal degree and bisection bandwidth?",
+   "options": [
+    "Low, low, high",
+    "High, low, high",
+    "Low, high, low",
+    "High, high, high"
+   ],
+   "answer": 0,
+   "explain": "Low diameter (low delay), low degree (few ports, cheap) and high bisection bandwidth (no bottleneck). (Like 2019 Moed B, Q4.2; the slides leave this as a question, the answer is the standard one.)",
+   "exam": true
+  },
+  {
+   "q": "A ring has N = 20 nodes. What is its diameter and bisection bandwidth?",
+   "options": [
+    "19 and 1",
+    "10 and 2",
+    "10 and 1",
+    "20 and 2"
+   ],
+   "answer": 1,
+   "explain": "In a ring the farthest node is halfway around: 10 hops. Any split into halves cuts the ring in two places: bisection 2."
+  },
+  {
+   "q": "A hypercube has N = 2^n nodes. What is the bisection bandwidth?",
+   "options": [
+    "n",
+    "N",
+    "N / 2",
+    "1"
+   ],
+   "answer": 2,
+   "explain": "Cut on one bit: each of the N/2 nodes on one side has exactly one link crossing. At most N/2 = 2^(n-1). (Like 2020 Moed B, Q3.1.)",
+   "exam": true
+  },
+  {
+   "q": "In a hypercube, two nodes are linked when...",
+   "options": [
+    "They have the same number of 1 bits",
+    "Their names differ in exactly one bit (Hamming distance 1)",
+    "Their names differ in all bits",
+    "Their names are consecutive numbers"
+   ],
+   "answer": 1,
+   "explain": "Hamming distance one means the binary names differ in exactly one position."
+  },
+  {
+   "q": "What is the bisection bandwidth of a complete binary tree with unit-capacity links?",
+   "options": [
+    "1",
+    "log N",
+    "N / 2",
+    "N"
+   ],
+   "answer": 0,
+   "explain": "Cut one link next to the root and the tree splits into two halves: bisection bandwidth 1, which is O(1). (Like 2018 Q3.1.)",
+   "exam": true
+  },
+  {
+   "q": "Why is bisection bandwidth not a good enough measure on its own?",
+   "options": [
+    "It is impossible to compute",
+    "Because it forces equal halves, it can hide a small group that hangs on a single link",
+    "Because it counts nodes rather than links",
+    "Because it ignores diameter"
+   ],
+   "answer": 1,
+   "explain": "In the clique-plus-hub example, any equal split cuts many clique links, yet one link is a clear bottleneck. Edge expansion (min over all groups S) catches it."
+  },
+  {
+   "q": "Which statement about explicit topologies is TRUE?",
+   "options": [
+    "Nodes are connected arbitrarily",
+    "Nodes have coordinates, and routing can often be pre-determined from them",
+    "They can never be used in practice",
+    "They always use shortest-path routing only"
+   ],
+   "answer": 1,
+   "explain": "Explicit constructions have a pattern; nodes are identified by coordinates, so routing can be computed from the coordinates. Non-explicit ones are arbitrary and use shortest-path variants."
+  },
+  {
+   "q": "Topology and routing are different. Give one sentence for each, with an everyday analogy.",
+   "open": true,
+   "explain": "Topology = the physical interconnection structure, which links exist (the roads of a city). Routing = the algorithm that restricts which paths data may follow on that structure (the route a navigation app picks)."
+  },
+  {
+   "q": "Complete bipartite graph: N nodes on the left, N on the right, every left node linked to every right node, capacity 1. Derive its bisection bandwidth.",
+   "open": true,
+   "explain": "A split with a left and N-a right nodes on one side crosses a*a + (N-a)*(N-a) links. This is minimised at a = N/2, giving N^2 / 2. (Splitting left against right crosses N^2, which is not the minimum.) (Like 2024 Moed A, Q3 part B item 1: 2N nodes, left N joined to right N, capacity 1. Derived by us; no official solution is in the folder.)",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Topology = which links exist. Routing = which of them data may use.",
+  "Diameter = max over node pairs of the shortest path, in hops. Want LOW.",
+  "Nodal degree = links at a node. Want LOW (fewer ports, cheaper).",
+  "Bisection bandwidth = min, over all splits into two EQUAL halves, of the bandwidth crossing the split. Want HIGH.",
+  "Edge expansion = min over S (|S| at most n/2) of EdgesBetween(S, rest) / |S|. Expander = high. Random d-regular: about d/2.",
+  "Explicit: pattern + coordinates, routing from coordinates. Non-explicit: arbitrary, shortest-path routing.",
+  "Linear array (N nodes): degree 2, diameter N-1, bisection 1. Ring: degree 2, diameter N/2, bisection 2.",
+  "Hypercube (N = 2^n): nodes = n-bit names, link if Hamming distance 1. Degree n, diameter n, bisection N/2.",
+  "Tree: fixed degree, diameter about 2 log N, bisection 1 = O(1). Route: up to common ancestor, then down.",
+  "Complete bipartite K(N,N), unit capacity, N even: bisection N^2 / 2 (derived, not from slides).",
+  "Array/ring/hypercube/tree values are the standard answers; the slides leave them as questions."
+ ],
+ "exam_focus": [
+  "Compute bisection bandwidth: smallest number of links crossing a split into two EQUAL halves (trees: 1, counting equal halves of the leaves with equal-capacity links; hypercube: N/2; complete bipartite on 2N nodes: N^2/2, N even).",
+  "Hypercube with N = 2^k nodes: degree k, diameter k, bisection bandwidth at most 2^(k-1), shown by cutting on one bit.",
+  "Name three properties of a topology, say whether you want them high or low, and why (diameter low, degree low, bisection high)."
+ ],
+ "exam_practice": [
+  "2018 Moed A, Question 3 items 1-3 (exam/67594_2018_1_1_1.pdf): 3.1: bisection bandwidth of a binary tree; 3.2: of the complete bipartite graph with k nodes, k/2 on each side (answer k^2/8 by our derivation); 3.3: of the shown two-level topology (A,B on top; C-F; G-J). No official solution is in the folder.",
+  "2019 Moed B, Question 4 item 2 (exam/67594_2019_1_2_1.pdf): name 3 topology properties and say what values you want for each.",
+  "2020 Moed B, Question 3 item 1 (exam/67594_2020_1_2_1.pdf): hypercube with N = 2^k nodes: degree, diameter, and show bisection bandwidth is at most 2^(k-1).",
+  "2024 Moed A, Question 3 part B item 1 (exam/67594_2024_2_1_1.pdf): bisection bandwidth of the complete bipartite graph on 2N nodes, with proof (we derive N^2/2; no official solution in the folder)."
+ ]
+}

@@ -1,0 +1,1811 @@
+{
+ "id": "v03-layers-and-protocols",
+ "number": 3,
+ "lecture": 2,
+ "lecture_title": "Layers + broadcast",
+ "title": "Layers and protocols",
+ "subtitle": "How the Internet is split into five layers, what a protocol is, and how data gets wrapped in headers on its way down the stack",
+ "source": "Lecture 2, slides 2-33",
+ "recitation": null,
+ "duration": 1522.6,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "Modularity",
+   "start": 82.59
+  },
+  {
+   "title": "Layering",
+   "start": 189.96
+  },
+  {
+   "title": "Who does what",
+   "start": 399.24
+  },
+  {
+   "title": "Protocols",
+   "start": 505.66
+  },
+  {
+   "title": "Encapsulation",
+   "start": 737.46
+  },
+  {
+   "title": "The layers one by one",
+   "start": 993.97
+  },
+  {
+   "title": "Roadmap",
+   "start": 1343.22
+  },
+  {
+   "title": "Summary",
+   "start": 1415.59
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.84,
+   "Welcome back."
+  ],
+  [
+   0.84,
+   5.48,
+   "This is video three, and the start of lecture two: layers and protocols."
+  ],
+  [
+   5.48,
+   12.96,
+   "Here we learn how the Internet is organized, and the vocabulary of layers and protocols that every later video uses."
+  ],
+  [
+   13.96,
+   14.97,
+   "Here's the hook."
+  ],
+  [
+   14.97,
+   26.54,
+   "When your laptop opens a web page, dozens of different jobs have to be done: turning bits into signals, finding a path across the world, fixing lost data, and finally showing the page."
+  ],
+  [
+   26.54,
+   30.25,
+   "How do we organize all of this so that it stays manageable?"
+  ],
+  [
+   30.25,
+   33.33,
+   "And why does a router know less than your laptop?"
+  ],
+  [
+   33.33,
+   34.84,
+   "This video answers both."
+  ],
+  [
+   35.54,
+   36.34,
+   "Where are we?"
+  ],
+  [
+   36.34,
+   39.95,
+   "In video one we saw what a network is, and the four delays."
+  ],
+  [
+   39.95,
+   47.54,
+   "In video two we saw that the Internet uses packet switching: data is chopped into packets, each with a header and a payload."
+  ],
+  [
+   47.54,
+   52.32,
+   "Now we look at how all the work around those packets is organized into layers."
+  ],
+  [
+   52.32,
+   56.85,
+   "After this video, we start climbing the layers, beginning near the bottom."
+  ],
+  [
+   57.55,
+   59.52,
+   "A quick recap of what you need."
+  ],
+  [
+   59.52,
+   65.18,
+   "A packet is a header, with instructions for the network, followed by a payload, the data."
+  ],
+  [
+   65.18,
+   70.26,
+   "A host is an end device, and a node, like a router or switch, passes data along."
+  ],
+  [
+   70.26,
+   75.22,
+   "Packets are routed independently, using the destination address in the header."
+  ],
+  [
+   75.22,
+   81.89,
+   "Today is about structure rather than numbers, though we will see one real calculation of header overhead."
+  ],
+  [
+   82.59,
+   85.91,
+   "Let's start with an analogy: building with LEGO bricks."
+  ],
+  [
+   85.91,
+   88.09,
+   "Each brick has a standard connector."
+  ],
+  [
+   88.09,
+   96.79,
+   "You can swap one brick without rebuilding the whole model, you can add new kinds of bricks, and nobody needs to know how a brick is made inside."
+  ],
+  [
+   96.79,
+   98.67,
+   "That is the idea of modularity."
+  ],
+  [
+   99.37,
+   105.35,
+   "In computer systems, modularity means partitioning the system into modules and abstractions."
+  ],
+  [
+   105.35,
+   112.38,
+   "Here a program uses a library, which sits on a compiler and operating system, which sit on the CPU hardware."
+  ],
+  [
+   112.38,
+   114.99,
+   "Between each pair there is an interface."
+  ],
+  [
+   114.99,
+   124.16,
+   "A library, for example, encapsulates a set of functionality, and a programming language with its compiler hides how the particular CPU works."
+  ],
+  [
+   124.86,
+   129.55,
+   "Well-defined interfaces give flexibility, because they hide the implementation."
+  ],
+  [
+   129.55,
+   137.56,
+   "You can change an implementation freely, and the change stays limited in scope, because everything above only depends on the interface."
+  ],
+  [
+   138.26,
+   141.9,
+   "You can also extend the functionality by adding new modules."
+  ],
+  [
+   141.9,
+   146.7,
+   "This allows continuing evolution and innovation, without rebuilding everything."
+  ],
+  [
+   147.4,
+   148.63,
+   "But there is a catch."
+  ],
+  [
+   148.63,
+   151.09,
+   "Hiding information can impair performance."
+  ],
+  [
+   151.09,
+   155.48,
+   "A module that doesn't know what is going on below it can't optimize for it."
+  ],
+  [
+   155.48,
+   159.57,
+   "So there's a trade-off between ease of implementation and performance."
+  ],
+  [
+   160.27,
+   169.3,
+   "A network is modular in the same way, with one big difference: the implementation is distributed across many machines, both hosts and routers."
+  ],
+  [
+   169.3,
+   171.27,
+   "So we must decide three things."
+  ],
+  [
+   171.27,
+   174.07,
+   "First, how to break the system into modules."
+  ],
+  [
+   174.07,
+   177.12,
+   "The answer is layering, and it is today's topic."
+  ],
+  [
+   177.12,
+   182.02,
+   "Second, where each module is implemented: in the hosts or inside the network."
+  ],
+  [
+   182.02,
+   186.02,
+   "Third, where the state is stored, which is called fate-sharing."
+  ],
+  [
+   186.02,
+   189.26,
+   "We will come back to the last two when they matter."
+  ],
+  [
+   189.96,
+   193.59,
+   "Let's list what a network has to do, from the bottom up."
+  ],
+  [
+   193.59,
+   195.21,
+   "Electrons move on a wire."
+  ],
+  [
+   195.21,
+   196.76,
+   "Bits are sent on a wire."
+  ],
+  [
+   196.76,
+   198.51,
+   "Packets are sent on a wire."
+  ],
+  [
+   198.51,
+   204.2,
+   "Next, we need to deliver packets across the local network, a LAN, using local addresses."
+  ],
+  [
+   204.2,
+   208.47,
+   "Then deliver packets across multiple LANs, using global addresses."
+  ],
+  [
+   208.47,
+   213.39,
+   "Then make sure the packets actually get there, for example by handling loss."
+  ],
+  [
+   213.39,
+   216.44,
+   "And finally, do something useful with the data."
+  ],
+  [
+   217.14,
+   218.38,
+   "That is seven tasks."
+  ],
+  [
+   218.38,
+   220.12,
+   "How should we organize them?"
+  ],
+  [
+   220.12,
+   222.48,
+   "The answer is to put them into layers."
+  ],
+  [
+   222.48,
+   232.66,
+   "Layering is a particularly strict form of modularity: a layer interacts only with the interface of the layer above it and the layer below it, and with nothing else."
+  ],
+  [
+   233.36,
+   238.27,
+   "Before the layers of the Internet, here is a real-world analogy from the lecture."
+  ],
+  [
+   238.27,
+   242.75,
+   "A CEO of one company wants to send a letter to the CEO of another company."
+  ],
+  [
+   242.75,
+   246.68,
+   "The CEO writes the letter and hands it to an administrative aide."
+  ],
+  [
+   247.38,
+   253.0,
+   "The aide puts the letter in an envelope with the other CEO's name on it, and takes it to FedEx."
+  ],
+  [
+   253.7,
+   263.56,
+   "The FedEx office puts that envelope inside a larger FedEx envelope, writes the name and street address of the other company, and puts the package on a delivery truck."
+  ],
+  [
+   264.26,
+   267.95,
+   "At the other company, the process is undone in reverse."
+  ],
+  [
+   267.95,
+   275.18,
+   "The receiving FedEx removes its envelope, the aide removes the CEO's envelope, and the CEO reads the letter."
+  ],
+  [
+   275.88,
+   277.28,
+   "Notice the key points."
+  ],
+  [
+   277.28,
+   287.21,
+   "On each side, the peers understand the same things: the CEOs understand the letter's content, the aides understand names, FedEx understands street addresses."
+  ],
+  [
+   287.21,
+   289.04,
+   "Nobody else understands them."
+  ],
+  [
+   289.04,
+   293.91,
+   "The CEO never touches the truck, and the truck driver never reads the letter."
+  ],
+  [
+   293.91,
+   296.7,
+   "And the lowest level has the most packaging."
+  ],
+  [
+   296.7,
+   301.76,
+   "Keep this picture: it is encapsulation, which we meet again later in this video."
+  ],
+  [
+   302.46,
+   304.19,
+   "Now map the tasks to layers."
+  ],
+  [
+   304.19,
+   306.47,
+   "Bits on a wire is the physical layer."
+  ],
+  [
+   306.47,
+   311.73,
+   "Delivering packets across the local network, with local addresses, is the link layer."
+  ],
+  [
+   311.73,
+   316.36,
+   "Delivering across multiple LANs with global addresses is the network layer."
+  ],
+  [
+   316.36,
+   319.89,
+   "Making sure the packets get there is the transport layer."
+  ],
+  [
+   319.89,
+   323.53,
+   "And doing something with the data is the application layer."
+  ],
+  [
+   323.53,
+   328.66,
+   "Electrons on a wire, and packets on a wire, are covered by the neighbouring layers."
+  ],
+  [
+   329.36,
+   333.56,
+   "Here are the five layers together, with examples."
+  ],
+  [
+   333.56,
+   338.7,
+   "Layer five, application: for example HTTP, the web protocol."
+  ],
+  [
+   338.7,
+   341.7,
+   "Layer four, transport: TCP and UDP."
+  ],
+  [
+   341.7,
+   343.84,
+   "Layer three, network: IP."
+  ],
+  [
+   343.84,
+   346.84,
+   "Layer two, link: Ethernet and WiFi."
+  ],
+  [
+   346.84,
+   350.7,
+   "Layer one, physical: copper, fiber and radio."
+  ],
+  [
+   350.7,
+   359.44,
+   "Notice the numbering: physical is layer one, at the bottom, and application is layer five, at the top."
+  ],
+  [
+   360.14,
+   360.87,
+   "Quick check."
+  ],
+  [
+   360.87,
+   367.19,
+   "In the letter analogy, which item is closest to the global, location-based address of the network layer?"
+  ],
+  [
+   367.19,
+   375.27,
+   "The CEO writing the letter, FedEx writing the street address on the outer envelope, the truck's engine, or the aide's filing cabinet?"
+  ],
+  [
+   375.27,
+   377.58,
+   "Pause the video if you need more time."
+  ],
+  [
+   382.58,
+   383.59,
+   "The answer is B."
+  ],
+  [
+   383.59,
+   389.75,
+   "FedEx puts the street address, a location that works anywhere in the world, on the outer envelope."
+  ],
+  [
+   389.75,
+   396.41,
+   "The lecture calls this level location, while the letter is the content and the inner envelope is identity."
+  ],
+  [
+   396.41,
+   398.54,
+   "The analogy is only a rough guide."
+  ],
+  [
+   399.24,
+   402.24,
+   "Now let's see which machines run which layers."
+  ],
+  [
+   402.24,
+   405.96,
+   "Here are two hosts, A and B, with a router in the middle."
+  ],
+  [
+   405.96,
+   408.95,
+   "Both hosts have the full stack of five layers."
+  ],
+  [
+   408.95,
+   413.19,
+   "The router only has the bottom three: network, link and physical."
+  ],
+  [
+   413.19,
+   418.21,
+   "The top two layers, application and transport, are implemented only at hosts."
+  ],
+  [
+   418.21,
+   421.66,
+   "The router has no idea what web page you are loading."
+  ],
+  [
+   422.36,
+   429.8,
+   "Logically, each layer talks to its peer, the same layer on the other machine, as if there was a direct line between them."
+  ],
+  [
+   429.8,
+   436.87,
+   "The application at A talks to the application at B, and the transport at A talks to the transport at B, end to end."
+  ],
+  [
+   436.87,
+   441.54,
+   "The lower three layers talk hop by hop: host to router, then router to host."
+  ],
+  [
+   441.54,
+   443.82,
+   "These dotted lines are the protocols."
+  ],
+  [
+   443.82,
+   450.7,
+   "The word logical is important: it is what each layer believes is happening, not what really happens to the bits."
+  ],
+  [
+   451.4,
+   453.06,
+   "Here is what really happens."
+  ],
+  [
+   453.06,
+   457.18,
+   "Data goes down the stack at host A, all the way to the physical layer."
+  ],
+  [
+   457.18,
+   470.4,
+   "It travels over the physical link to the router, goes up to the router's network layer, so the router can decide where to send it, then down again, across the next link to host B, and up through B's stack to its application."
+  ],
+  [
+   470.4,
+   472.99,
+   "Only the bottom layer ever touches the wire."
+  ],
+  [
+   472.99,
+   476.53,
+   "Everything else is logical communication built on top of it."
+  ],
+  [
+   477.23,
+   478.23,
+   "Pause and think."
+  ],
+  [
+   478.23,
+   482.6,
+   "A router forwards a web page request from your laptop to a web server."
+  ],
+  [
+   482.6,
+   484.65,
+   "Which layers does the router run?"
+  ],
+  [
+   484.65,
+   487.02,
+   "Pause the video if you need more time."
+  ],
+  [
+   492.02,
+   495.15,
+   "The answer is C: network, link and physical."
+  ],
+  [
+   495.15,
+   502.54,
+   "The router reads the IP header to decide where to forward, but it has no transport or application layer."
+  ],
+  [
+   502.54,
+   504.96,
+   "Those exist only at the end hosts."
+  ],
+  [
+   505.66,
+   506.7,
+   "Next: protocols."
+  ],
+  [
+   506.7,
+   508.9,
+   "The everyday analogy is etiquette."
+  ],
+  [
+   508.9,
+   514.6,
+   "When you answer a phone, you say hello first, and then the caller identifies themselves."
+  ],
+  [
+   514.6,
+   517.84,
+   "Everyone knows these rules, so conversations work."
+  ],
+  [
+   517.84,
+   523.28,
+   "If somebody broke them, by saying nothing for example, the conversation would break."
+  ],
+  [
+   523.98,
+   531.23,
+   "A protocol is an agreement on how to communicate: to exchange data, and to coordinate the sharing of resources."
+  ],
+  [
+   531.23,
+   533.33,
+   "A protocol specifies two things."
+  ],
+  [
+   533.33,
+   540.72,
+   "Syntax: how the protocol is structured, meaning the format and the order in which messages are sent and received."
+  ],
+  [
+   540.72,
+   546.54,
+   "And semantics: what the bits mean, and how to respond to the various messages and events."
+  ],
+  [
+   546.54,
+   554.38,
+   "The phone call example: the syntax is saying hello first, and the semantics is that hello means I'm ready, you can talk."
+  ],
+  [
+   555.08,
+   557.08,
+   "Protocols are everywhere in life."
+  ],
+  [
+   557.08,
+   561.5,
+   "Asking a question in class: you raise your hand and wait to be called on."
+  ],
+  [
+   561.5,
+   566.29,
+   "Turn-taking in a conversation: a pause signals that the next person may answer."
+  ],
+  [
+   566.29,
+   571.01,
+   "Boarding and exiting an airplane: and not all countries use the same protocol."
+  ],
+  [
+   571.01,
+   576.04,
+   "Answering the phone: starting with hello is the signal for the other party to talk."
+  ],
+  [
+   576.74,
+   580.06,
+   "Now a real example: HTTP, the protocol of the web."
+  ],
+  [
+   580.06,
+   582.72,
+   "On the left, the client sends a request."
+  ],
+  [
+   582.72,
+   587.64,
+   "The first line says GET, then the page it wants, and the protocol version."
+  ],
+  [
+   587.64,
+   593.15,
+   "Then come lines with extra information, like the host name and the client software."
+  ],
+  [
+   593.15,
+   595.48,
+   "The request ends with a blank line."
+  ],
+  [
+   595.48,
+   607.58,
+   "On the right, the server replies: HTTP slash one point one, two hundred OK, then some header lines such as the date and the length, then a blank line, and finally the content itself."
+  ],
+  [
+   608.28,
+   610.47,
+   "Look at it through our two words."
+  ],
+  [
+   610.47,
+   616.86,
+   "The syntax is the fixed structure: lines of text, in a specific order, ending with a blank line."
+  ],
+  [
+   616.86,
+   624.25,
+   "The semantics is the meaning: GET means please send me this page, and two hundred OK means success, here it is."
+  ],
+  [
+   624.25,
+   626.25,
+   "Both sides must agree on both."
+  ],
+  [
+   626.95,
+   630.41,
+   "Here is a more compact protocol, the IP packet header."
+  ],
+  [
+   630.41,
+   632.52,
+   "Each row is thirty-two bits wide."
+  ],
+  [
+   632.52,
+   641.1,
+   "The first row has a four-bit version, a four-bit header length, an eight-bit type of service, and a sixteen-bit total length in bytes."
+  ],
+  [
+   641.1,
+   643.54,
+   "The second row is about fragmentation."
+  ],
+  [
+   643.54,
+   648.34,
+   "The third has the time to live, the protocol number, and a header checksum."
+  ],
+  [
+   648.34,
+   653.65,
+   "Then the thirty-two bit source address, and the thirty-two bit destination address."
+  ],
+  [
+   653.65,
+   659.93,
+   "That's five rows of four bytes: a twenty-byte header, followed by optional extras and the payload."
+  ],
+  [
+   660.63,
+   662.39,
+   "Four fields are highlighted."
+  ],
+  [
+   662.39,
+   664.9,
+   "Total length says how big the packet is."
+  ],
+  [
+   664.9,
+   668.98,
+   "Protocol says what is inside the payload, for example TCP or UDP."
+  ],
+  [
+   668.98,
+   674.06,
+   "And the source and destination IP addresses say who sent it and where it must go."
+  ],
+  [
+   674.06,
+   680.52,
+   "You don't need to memorize the whole header, but you should know what these highlighted fields are for."
+  ],
+  [
+   681.22,
+   682.77,
+   "The same two ideas apply."
+  ],
+  [
+   682.77,
+   690.07,
+   "The syntax of the IP header is its fixed layout: every field has a known size and position, so any router can read it."
+  ],
+  [
+   690.07,
+   693.97,
+   "The semantics are what each field means and what to do with it."
+  ],
+  [
+   693.97,
+   703.38,
+   "For example, the destination address tells the router where the packet must go, and the time to live limits how long a packet may wander in the network."
+  ],
+  [
+   704.08,
+   706.63,
+   "Why do protocols need to be written down?"
+  ],
+  [
+   706.63,
+   709.57,
+   "Because everyone must follow the same protocol."
+  ],
+  [
+   709.57,
+   714.74,
+   "Even very small modifications can make a big difference, or stop it working at all."
+  ],
+  [
+   714.74,
+   716.61,
+   "That is why we have standards."
+  ],
+  [
+   716.61,
+   721.04,
+   "There can still be many different implementations of the same protocol."
+  ],
+  [
+   721.04,
+   726.28,
+   "The standards body of the Internet is the Internet Engineering Task Force, the IETF."
+  ],
+  [
+   726.28,
+   730.4,
+   "It is built from working groups, each focused on a specific issue."
+  ],
+  [
+   730.4,
+   736.76,
+   "It produces documents called Requests For Comments, or RFCs, which are archived at rfc-editor dot org."
+  ],
+  [
+   737.46,
+   740.43,
+   "Now let's put the layers on a real path."
+  ],
+  [
+   740.43,
+   741.99,
+   "This is the IP suite."
+  ],
+  [
+   741.99,
+   750.58,
+   "At the far left and right are two end hosts, each with a stack: HTTP, then TCP, then IP, then an Ethernet interface."
+  ],
+  [
+   750.58,
+   752.59,
+   "In between are two routers."
+  ],
+  [
+   752.59,
+   756.74,
+   "A router has only IP, plus the interfaces for its links."
+  ],
+  [
+   757.44,
+   759.69,
+   "The black lines are the physical links."
+  ],
+  [
+   759.69,
+   769.8,
+   "Notice that different links can use different technologies: Ethernet on the first link, a different technology called SONET between the routers, and Ethernet again at the end."
+  ],
+  [
+   769.8,
+   772.63,
+   "IP hides these differences from the layers above."
+  ],
+  [
+   773.33,
+   777.3,
+   "At the top, HTTP and TCP exist only at the end hosts."
+  ],
+  [
+   777.3,
+   783.53,
+   "The HTTP message and the TCP segment travel end to end, from one host to the other."
+  ],
+  [
+   783.53,
+   787.73,
+   "A segment is the name of a transport-layer unit of data."
+  ],
+  [
+   788.43,
+   790.37,
+   "But IP appears at every hop."
+  ],
+  [
+   790.37,
+   797.65,
+   "An IP packet is passed from the host to the first router, then router to router, then router to the host."
+  ],
+  [
+   797.65,
+   807.5,
+   "At each router, the packet comes up to the IP layer so the router can decide where to forward it, and then goes down again over the next link."
+  ],
+  [
+   807.5,
+   812.91,
+   "Each layer's data unit has its own name: HTTP message, TCP segment, IP packet."
+  ],
+  [
+   813.61,
+   817.09,
+   "Now, how does each layer's data fit into the others?"
+  ],
+  [
+   817.09,
+   818.96,
+   "The answer is encapsulation."
+  ],
+  [
+   818.96,
+   826.66,
+   "Start with the application: user A wants a web page, so the application creates a message like: get index dot html."
+  ],
+  [
+   826.66,
+   828.46,
+   "This is the innermost part."
+  ],
+  [
+   829.16,
+   835.28,
+   "The transport layer prepends its own header, with, among other things, a connection identifier."
+  ],
+  [
+   835.28,
+   839.53,
+   "The application message is now the payload of a transport segment."
+  ],
+  [
+   840.23,
+   846.24,
+   "The network layer prepends the IP header, with the source and destination IP addresses."
+  ],
+  [
+   846.24,
+   850.17,
+   "The transport segment is now the payload of an IP packet."
+  ],
+  [
+   850.87,
+   858.1,
+   "Finally the link layer prepends its header, with the source and destination link addresses, which we call MAC addresses."
+  ],
+  [
+   858.1,
+   861.06,
+   "This is the frame that actually goes on the wire."
+  ],
+  [
+   861.06,
+   867.27,
+   "Important for the exam: the headers are what make the message table in Question one of every exam work."
+  ],
+  [
+   867.27,
+   877.7,
+   "For each message, you must know which source and destination IP addresses appear in it and, in exams from twenty nineteen on, which source and destination MAC addresses too."
+  ],
+  [
+   877.7,
+   882.94,
+   "The MAC addresses change at every hop, while the IP addresses stay the same end to end."
+  ],
+  [
+   882.94,
+   885.24,
+   "We will practice this in later videos."
+  ],
+  [
+   885.94,
+   887.23,
+   "Wrapping has a cost."
+  ],
+  [
+   887.23,
+   895.07,
+   "In the common case, a TCP header is twenty bytes, an IP header is twenty bytes, and an Ethernet header is fourteen bytes."
+  ],
+  [
+   895.07,
+   899.09,
+   "Together that is fifty-four bytes of overhead on every packet."
+  ],
+  [
+   899.09,
+   908.68,
+   "A tiny example: if the data is a hundred bytes, we send one hundred and fifty-four bytes, and about thirty-five percent of what we send is overhead."
+  ],
+  [
+   908.68,
+   914.45,
+   "If the data is a thousand bytes, we send one thousand and fifty-four, about five percent."
+  ],
+  [
+   914.45,
+   917.5,
+   "Big packets are more efficient than small ones."
+  ],
+  [
+   918.2,
+   920.6,
+   "Let's trace the whole journey once more."
+  ],
+  [
+   920.6,
+   924.02,
+   "On the left is the sender, and on the right the receiver."
+  ],
+  [
+   924.02,
+   928.52,
+   "The sender's application creates the message, drawn here as the data block."
+  ],
+  [
+   929.22,
+   934.78,
+   "As the message goes down to the transport layer, a transport header is added in front."
+  ],
+  [
+   935.48,
+   938.72,
+   "Then the network layer adds its header in front of that."
+  ],
+  [
+   939.42,
+   941.63,
+   "And the link layer adds its header."
+  ],
+  [
+   941.63,
+   944.59,
+   "The result is sent across the physical network."
+  ],
+  [
+   944.59,
+   953.48,
+   "At the receiver, each layer removes the header meant for it, and passes the rest upward, until the application receives the original message."
+  ],
+  [
+   953.48,
+   955.56,
+   "So going down, headers are added."
+  ],
+  [
+   955.56,
+   957.45,
+   "Going up, headers are removed."
+  ],
+  [
+   958.15,
+   959.22,
+   "Let's calculate."
+  ],
+  [
+   959.22,
+   966.42,
+   "A host sends two hundred bytes of application data over TCP, IP and Ethernet, with the common header sizes."
+  ],
+  [
+   966.42,
+   968.44,
+   "How many bytes go on the wire?"
+  ],
+  [
+   968.44,
+   974.96,
+   "Two hundred and twenty, two hundred and fifty-four, two hundred, or two hundred and seventy-four?"
+  ],
+  [
+   974.96,
+   977.52,
+   "Pause the video if you need more time."
+  ],
+  [
+   982.52,
+   985.75,
+   "The answer is B, two hundred and fifty-four bytes."
+  ],
+  [
+   985.75,
+   993.27,
+   "Two hundred of data, plus twenty for the TCP header, twenty for the IP header, and fourteen for the Ethernet header."
+  ],
+  [
+   993.97,
+   996.55,
+   "Now let's study each layer more carefully."
+  ],
+  [
+   996.55,
+   999.02,
+   "To describe a layer, we use three words."
+  ],
+  [
+   999.02,
+   1003.33,
+   "The service is what the layer does, what it offers to the layer above."
+  ],
+  [
+   1003.33,
+   1006.59,
+   "The service interface is how to ask for that service."
+  ],
+  [
+   1006.59,
+   1012.38,
+   "And the protocol is how the peers communicate: the rules and formats between network elements."
+  ],
+  [
+   1012.38,
+   1019.1,
+   "A protocol does not say how a single machine implements the layer, only how the layer works between machines."
+  ],
+  [
+   1019.1,
+   1023.66,
+   "A layer can have many implementations, and that is what allows innovation."
+  ],
+  [
+   1024.36,
+   1026.39,
+   "Layer one is the physical layer."
+  ],
+  [
+   1026.39,
+   1031.73,
+   "Its service is to move bits between two systems connected by a single physical link."
+  ],
+  [
+   1031.73,
+   1034.65,
+   "The interface is how to send and receive bits."
+  ],
+  [
+   1034.65,
+   1040.82,
+   "The protocols here define the coding scheme, such as voltage levels and the duration of each bit."
+  ],
+  [
+   1040.82,
+   1043.17,
+   "Examples: optical and wireless links."
+  ],
+  [
+   1043.17,
+   1048.06,
+   "The lecture marks this layer, with these words: not the focus of this course."
+  ],
+  [
+   1048.06,
+   1050.92,
+   "We just treat it as a pipe that carries bits."
+  ],
+  [
+   1051.62,
+   1055.81,
+   "Layer two is the link layer, also called the data link layer."
+  ],
+  [
+   1055.81,
+   1065.57,
+   "Its service is to let hosts exchange messages, called frames, using abstract but local addresses, instead of only direct physical connections."
+  ],
+  [
+   1065.57,
+   1073.6,
+   "The interface is to send frames to other local hosts on the same LAN, and to receive messages addressed to this host."
+  ],
+  [
+   1073.6,
+   1077.93,
+   "Its protocols are responsible for Media Access Control, or MAC."
+  ],
+  [
+   1077.93,
+   1082.46,
+   "Examples are Ethernet, 802.11, which is WiFi, Frame Relay and ATM."
+  ],
+  [
+   1082.46,
+   1086.38,
+   "The lecture says: we'll next start discussing the basics."
+  ],
+  [
+   1086.38,
+   1087.96,
+   "This is where we start."
+  ],
+  [
+   1088.66,
+   1093.6,
+   "Layer three is the network layer, sometimes called the inter-network layer."
+  ],
+  [
+   1093.6,
+   1099.66,
+   "Its service is to deliver packets to specified destinations using abstract global addresses."
+  ],
+  [
+   1099.66,
+   1107.24,
+   "Inter-network means across multiple layer-two networks, for example from Ethernet, to WiFi, to Frame Relay, to ATM."
+  ],
+  [
+   1107.24,
+   1114.02,
+   "The interface is to send packets to specified destinations anywhere, and receive packets for this host."
+  ],
+  [
+   1114.02,
+   1116.79,
+   "The protocols are responsible for routing."
+  ],
+  [
+   1116.79,
+   1117.98,
+   "The example is IP."
+  ],
+  [
+   1117.98,
+   1119.62,
+   "And why only one example?"
+  ],
+  [
+   1119.62,
+   1122.26,
+   "That's the narrow waist, coming up soon."
+  ],
+  [
+   1122.96,
+   1125.23,
+   "Layer four is the transport layer."
+  ],
+  [
+   1125.23,
+   1136.71,
+   "Its service is communication between processes: it multiplexes the communication of different programs on a host, and perhaps offers reliable transport and rate adaptation."
+  ],
+  [
+   1136.71,
+   1145.79,
+   "The interface is to send a message to a specific process at a given destination, and the local process receives the messages sent to it."
+  ],
+  [
+   1145.79,
+   1151.39,
+   "The protocols handle reliability, flow control, and packetization of large messages."
+  ],
+  [
+   1151.39,
+   1152.86,
+   "Examples: TCP and UDP."
+  ],
+  [
+   1152.86,
+   1159.2,
+   "In the lecture's roadmap this layer is marked to be revisited: it comes back in later lectures."
+  ],
+  [
+   1159.9,
+   1162.39,
+   "Layer five is the application layer."
+  ],
+  [
+   1162.39,
+   1165.99,
+   "Its service is any service provided to the end user."
+  ],
+  [
+   1165.99,
+   1169.93,
+   "The interface and the protocol depend on the application."
+  ],
+  [
+   1169.93,
+   1175.53,
+   "Examples: Skype, SMTP for email, HTTP for the web, the game Halo, and BitTorrent."
+  ],
+  [
+   1175.53,
+   1181.48,
+   "Like the physical layer, the lecture marks this layer as not the focus of this course."
+  ],
+  [
+   1182.18,
+   1186.62,
+   "Let's practice with examples, because this is an exam question."
+  ],
+  [
+   1186.62,
+   1193.45,
+   "Important for the exam: you may get a list of protocols and be asked which layer each belongs to."
+  ],
+  [
+   1193.45,
+   1207.05,
+   "ALOHA, p-persistent CSMA, CSMA and Ethernet are link layer protocols, because they decide who may use the shared medium: the lecture says the link layer is responsible for Media Access Control."
+  ],
+  [
+   1207.05,
+   1217.41,
+   "IP is network layer, and the lecture says the network layer is responsible for routing, so routing protocols like RIP and BGP are placed there too."
+  ],
+  [
+   1217.41,
+   1219.25,
+   "TCP and UDP are transport."
+  ],
+  [
+   1219.25,
+   1222.14,
+   "FTP, HTTP and SMTP are application layer."
+  ],
+  [
+   1222.84,
+   1224.11,
+   "Two cases need care."
+  ],
+  [
+   1224.11,
+   1229.38,
+   "SSL is not in this lecture; it is usually treated as an application layer protocol."
+  ],
+  [
+   1229.38,
+   1235.72,
+   "And Go-Back-N and Selective Repeat, the reliable transfer protocols, are not in this lecture either."
+  ],
+  [
+   1235.72,
+   1244.99,
+   "Slide twenty-eight lists reliability under the transport layer, so that is the natural answer, although the link layer can also offer reliability."
+  ],
+  [
+   1244.99,
+   1247.53,
+   "Whatever you answer, add a short reason."
+  ],
+  [
+   1248.23,
+   1249.44,
+   "Pause and think."
+  ],
+  [
+   1249.44,
+   1254.11,
+   "Which layers do Ethernet, IP and UDP belong to, in that order?"
+  ],
+  [
+   1254.11,
+   1256.97,
+   "Pause the video if you need more time."
+  ],
+  [
+   1261.97,
+   1263.2,
+   "The answer is A."
+  ],
+  [
+   1263.2,
+   1269.7,
+   "Ethernet is the link layer, IP is the network layer, and UDP is the transport layer."
+  ],
+  [
+   1270.4,
+   1272.2,
+   "Now a famous picture."
+  ],
+  [
+   1272.2,
+   1278.71,
+   "On the left, at the top, are application protocols: SMTP, HTTP, DNS and NTP."
+  ],
+  [
+   1278.71,
+   1284.45,
+   "Below them, TCP serves SMTP and HTTP, while UDP serves DNS and NTP."
+  ],
+  [
+   1284.45,
+   1287.36,
+   "Both feed into one single box: IP."
+  ],
+  [
+   1287.36,
+   1293.27,
+   "Below IP are different link technologies: Ethernet, SONET and 802.11."
+  ],
+  [
+   1293.27,
+   1296.7,
+   "And below them, copper, fiber and radio."
+  ],
+  [
+   1296.7,
+   1298.15,
+   "Notice the shape."
+  ],
+  [
+   1298.15,
+   1299.78,
+   "It is an hourglass."
+  ],
+  [
+   1299.78,
+   1309.29,
+   "There are many protocols above, many technologies below, but just one network-layer protocol in the middle: IP."
+  ],
+  [
+   1309.29,
+   1313.4,
+   "This is called the narrow waist of the Internet."
+  ],
+  [
+   1314.1,
+   1315.18,
+   "Why is this good?"
+  ],
+  [
+   1315.18,
+   1318.09,
+   "The narrow waist facilitates interoperability."
+  ],
+  [
+   1318.09,
+   1323.09,
+   "Every application can run over every link technology, as long as both speak IP."
+  ],
+  [
+   1323.09,
+   1329.1,
+   "New applications and new link technologies can appear independently, without asking each other."
+  ],
+  [
+   1329.1,
+   1335.43,
+   "The cost is that the waist is very hard to change, which is the stagnant middle we saw in video one."
+  ],
+  [
+   1335.43,
+   1340.3,
+   "That also answers the earlier question: why no other examples at layer three?"
+  ],
+  [
+   1340.3,
+   1342.52,
+   "Because there is basically only IP."
+  ],
+  [
+   1343.22,
+   1346.69,
+   "Now the roadmap, and this answers a question you may have."
+  ],
+  [
+   1346.69,
+   1348.6,
+   "This is the lecture's own slide."
+  ],
+  [
+   1348.6,
+   1354.46,
+   "Two layers are marked not the focus of this course: the application layer, and the physical layer."
+  ],
+  [
+   1354.46,
+   1358.71,
+   "The transport layer is marked to be revisited: we will come back to it."
+  ],
+  [
+   1358.71,
+   1363.43,
+   "And the network and data link layers are marked as needed to interconnect LANs."
+  ],
+  [
+   1363.43,
+   1364.63,
+   "These are the focus."
+  ],
+  [
+   1365.33,
+   1366.3,
+   "In plain words."
+  ],
+  [
+   1366.3,
+   1371.91,
+   "The physical layer: just a pipe for bits, we won't study how bits are encoded on wires."
+  ],
+  [
+   1371.91,
+   1382.74,
+   "The application layer: we won't teach how to build applications, though a few application protocols appear along the way as examples of what runs on top of the network."
+  ],
+  [
+   1382.74,
+   1388.29,
+   "The transport layer: we will return to it later, for reliable delivery and congestion."
+  ],
+  [
+   1388.29,
+   1395.83,
+   "And the link and network layers are the heart of the course: sharing a LAN, addresses, switches, then IP and routing."
+  ],
+  [
+   1396.53,
+   1401.12,
+   "For now, the lecture's next slide says our focus is the data link layer."
+  ],
+  [
+   1401.12,
+   1409.15,
+   "The following videos explain how machines share a wire or a radio channel, then how LAN addresses, Ethernet and switches work."
+  ],
+  [
+   1409.15,
+   1412.92,
+   "The layers above and below are used as black boxes for now."
+  ],
+  [
+   1412.92,
+   1414.89,
+   "That is the beauty of layering."
+  ],
+  [
+   1415.59,
+   1416.92,
+   "A few common mix-ups."
+  ],
+  [
+   1416.92,
+   1422.74,
+   "Layer one is the physical layer at the bottom, and layer five is the application at the top."
+  ],
+  [
+   1422.74,
+   1428.63,
+   "Logical communication is not what physically happens: bits only travel at the physical layer."
+  ],
+  [
+   1428.63,
+   1432.36,
+   "Routers have just three layers: network, link and physical."
+  ],
+  [
+   1432.36,
+   1440.02,
+   "MAC addresses are link layer, and change at every hop, while IP addresses are network layer and stay the same end to end."
+  ],
+  [
+   1440.02,
+   1444.89,
+   "A frame in this lecture is a link-layer unit, not the TDM frame of video two."
+  ],
+  [
+   1444.89,
+   1452.86,
+   "And a protocol is between peers, the same layer on two machines, while an interface is between adjacent layers on one machine."
+  ],
+  [
+   1453.56,
+   1454.68,
+   "Let's summarize."
+  ],
+  [
+   1454.68,
+   1460.81,
+   "Modularity hides implementations behind interfaces, and layering is a strict form of it."
+  ],
+  [
+   1460.81,
+   1467.37,
+   "There are five layers: physical, link, network, transport and application, from bottom to top."
+  ],
+  [
+   1467.37,
+   1473.15,
+   "Communication is logical between peers, but physically it goes down, across and up."
+  ],
+  [
+   1473.15,
+   1478.59,
+   "A protocol is syntax plus semantics, and standards come from the IETF as RFCs."
+  ],
+  [
+   1478.59,
+   1484.66,
+   "Encapsulation adds a header per layer, in the common case fifty-four bytes of overhead."
+  ],
+  [
+   1484.66,
+   1487.45,
+   "The Internet has a narrow waist: one IP."
+  ],
+  [
+   1487.45,
+   1493.86,
+   "And the focus of this course is the link and network layers, with transport revisited later."
+  ],
+  [
+   1494.56,
+   1498.56,
+   "Before video four, close your notes and answer these from memory."
+  ],
+  [
+   1498.56,
+   1503.73,
+   "One: name the five layers from bottom to top, and say which two exist only at hosts."
+  ],
+  [
+   1503.73,
+   1508.59,
+   "Two: what is the difference between the syntax and the semantics of a protocol?"
+  ],
+  [
+   1508.59,
+   1509.58,
+   "Give an example."
+  ],
+  [
+   1509.58,
+   1516.41,
+   "Three: what is added at each layer as a message goes down the stack, and how many bytes are the common headers?"
+  ],
+  [
+   1516.41,
+   1521.08,
+   "In the next video we start the link layer: how many machines share one wire."
+  ],
+  [
+   1521.08,
+   1521.94,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v03-layers-and-protocols.mp4",
+ "captions": "videos/v03-layers-and-protocols.vtt",
+ "questions": [
+  {
+   "q": "Which of these is the correct order of the five layers, from bottom to top?",
+   "options": [
+    "Physical, Link, Network, Transport, Application",
+    "Physical, Network, Link, Transport, Application",
+    "Link, Physical, Network, Application, Transport",
+    "Application, Transport, Network, Link, Physical"
+   ],
+   "answer": 0,
+   "explain": "Bottom to top: Physical (1), Link (2), Network (3), Transport (4), Application (5)."
+  },
+  {
+   "q": "Which layers does a router implement?",
+   "options": [
+    "All five",
+    "Network, link and physical",
+    "Transport and application only",
+    "Only the physical layer"
+   ],
+   "answer": 1,
+   "explain": "Routers only have the bottom three layers. Transport and application exist only at end hosts."
+  },
+  {
+   "q": "What does 'logical communication' mean in layering?",
+   "options": [
+    "Bits really travel directly between same-layer peers",
+    "Each layer behaves as if it talks directly to its peer on the other machine",
+    "Communication that follows logic gates",
+    "Communication without headers"
+   ],
+   "answer": 1,
+   "explain": "A layer's protocol is spoken between peers as if over a direct line, but physically the data goes down the stack, across the link, and up."
+  },
+  {
+   "q": "A protocol specifies syntax and semantics. In the HTTP example, '200 OK' is an example of:",
+   "options": [
+    "Syntax only",
+    "Semantics: it means the request succeeded",
+    "A transport layer header",
+    "A physical layer signal"
+   ],
+   "answer": 1,
+   "explain": "Semantics is what the message means and how to respond. The structure of the line itself is syntax."
+  },
+  {
+   "q": "What are the common header sizes for TCP, IP and Ethernet, and the total overhead?",
+   "options": [
+    "10 + 10 + 10 = 30 bytes",
+    "20 + 20 + 14 = 54 bytes",
+    "20 + 20 + 20 = 60 bytes",
+    "40 + 20 + 14 = 74 bytes"
+   ],
+   "answer": 1,
+   "explain": "TCP 20 bytes + IP 20 bytes + Ethernet 14 bytes = 54 bytes."
+  },
+  {
+   "q": "Match the protocols to layers: which of these is a LINK layer protocol?",
+   "options": [
+    "IP",
+    "TCP",
+    "Ethernet",
+    "HTTP"
+   ],
+   "answer": 2,
+   "explain": "Ethernet (and ALOHA, CSMA) are link layer protocols. IP is network, TCP transport, HTTP application. (Like 2017 Moed B Q4.4 and 2019 Moed A Q4.1.)",
+   "exam": true
+  },
+  {
+   "q": "Which layers does the lecture mark as 'not the focus of this course'?",
+   "options": [
+    "Link and network",
+    "Application and physical",
+    "Transport only",
+    "None of them"
+   ],
+   "answer": 1,
+   "explain": "Lecture 2, slide 32: application and physical are not the focus; transport is to be revisited; network and data link are needed to interconnect LANs, and are the focus."
+  },
+  {
+   "q": "Why is IP called the 'narrow waist' of the Internet?",
+   "options": [
+    "Because IP packets are very small",
+    "Because there is just one network-layer protocol, with many protocols above and many technologies below",
+    "Because IP uses little bandwidth",
+    "Because routers have a thin shape"
+   ],
+   "answer": 1,
+   "explain": "The hourglass has many application/transport protocols on top, many link technologies below, and a single protocol, IP, in the middle. This enables interoperability."
+  },
+  {
+   "q": "When a message goes DOWN the stack at the sender, what happens at each layer?",
+   "options": [
+    "The layer deletes the data",
+    "The layer adds its own header in front of the data it receives from above",
+    "The layer encrypts the data",
+    "The layer sends the data back"
+   ],
+   "answer": 1,
+   "explain": "Encapsulation: each layer prepends its header; the receiver's matching layer removes it on the way up. (Underlies the message tables in Question 1 of every exam.)",
+   "exam": true
+  },
+  {
+   "q": "Hosts A and B each send 100 bytes of application data through TCP, IP and Ethernet. How many bytes of the frame are overhead, and what fraction (about) is overhead?",
+   "options": [
+    "54 bytes, about 35 %",
+    "54 bytes, about 54 %",
+    "34 bytes, about 25 %",
+    "100 bytes, about 50 %"
+   ],
+   "answer": 0,
+   "explain": "Overhead = 20 + 20 + 14 = 54 bytes. Total = 154 bytes. 54 / 154 = about 35 %."
+  },
+  {
+   "q": "Explain the difference between a service, an interface and a protocol of a layer. Give an example with the network layer.",
+   "open": true,
+   "explain": "Service: what the layer does for the layer above (network layer: deliver packets to destinations using global addresses). Interface: how the layer above asks for the service (send a packet to a given internetwork destination, receive packets for this host). Protocol: the rules and formats between PEERS on different machines (IP, with routing protocols). A layer can have many implementations as long as it follows the protocol and offers the interface."
+  },
+  {
+   "q": "Explain logical vs physical communication using a web request from host A to host B through one router.",
+   "open": true,
+   "explain": "Logically, the application at A talks to the application at B and transport talks to transport, end to end, while network, link and physical talk hop by hop. Physically, the data goes down A's stack to the physical layer, over the link to the router, up to the router's network layer (to decide the next hop), down again, across to B's physical layer, and up B's stack to its application. The router runs only network, link and physical."
+  }
+ ],
+ "cheatsheet": [
+  "Layering = strict modularity: a layer talks only to the layers directly above and below, and to its peer.",
+  "Five layers, bottom to top: 1 Physical, 2 Link, 3 Network, 4 Transport, 5 Application.",
+  "Hosts run all five layers. Routers run only network, link, physical.",
+  "Logical communication = peer to peer. Physical = down the stack, across the link, up.",
+  "Protocol = syntax (format, order) + semantics (meaning, how to respond). Standards: IETF, documents called RFCs.",
+  "IP header: 20 bytes (5 rows of 32 bits); key fields: total length, protocol, source IP, destination IP, TTL.",
+  "Encapsulation: each layer prepends a header. HTTP message, TCP segment, IP packet, link frame.",
+  "Common overhead: TCP 20 + IP 20 + Ethernet 14 = 54 bytes.",
+  "Service = what, interface = how to ask, protocol = how peers talk.",
+  "Narrow waist: many apps, many link technologies, ONE IP in the middle.",
+  "Course focus: link and network layers; transport revisited; physical and application not the focus (slide 32)."
+ ],
+ "exam_focus": [
+  "Protocol-to-layer matching: link = ALOHA, CSMA, Ethernet (Media Access Control); network = IP and routing protocols; transport = TCP, UDP (and reliability); application = HTTP, FTP, SMTP. SSL and GBN/SR are not in lecture 2: say your reason.",
+  "Encapsulation: each layer adds a header going down; MAC addresses change per hop, IP addresses are end to end. This is the backbone of the Question 1 message table.",
+  "Which layers hosts and routers have (routers: network, link, physical only).",
+  "The roadmap: physical and application are not the focus; transport is revisited; link and network are the focus."
+ ],
+ "exam_practice": [
+  "2017 Moed B, Question 4, part 4 (exam/67594_2017_1_2_1.pdf): recall the five layers, then name the layer of ALOHA, FTP, SR, IP, p-persistent, Ethernet, GBN and SSL. No official solution for this exam is in the folder; use the reasoning in this video.",
+  "2019 Moed A, Question 4, part 1 (exam/67594_2019_1_1_1.pdf): match CSMA, RIP, BGP and UDP to the layer where each is used, with a brief explanation. No official solution for this exam is in the folder.",
+  "Question 1 message tables (src/dst MAC and IP columns), for example 2025 Moed A, Question 1 part 4 (exam/67594_2025_1_1_1.pdf, dated 5.2.2025); official solution: exam/exam - solved/moed-a-sol.pdf. Fully solvable only after the DHCP/ARP/DNS videos."
+ ]
+}

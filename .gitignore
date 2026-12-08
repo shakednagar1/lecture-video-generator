@@ -1,0 +1,21 @@
+# Generated media (rebuild with generator/build_all.py)
+*.mp4
+*.wav
+*.mp3
+*.zip
+*.pdf
+*.pkl
+
+# Caches and local-only course material
+cache/
+**/cache/
+sources/
+notes/
+__pycache__/
+*.pyc
+
+# Environments
+venv/
+.venv/
+env/
+.env

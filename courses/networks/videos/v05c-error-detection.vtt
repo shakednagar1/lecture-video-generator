@@ -1,0 +1,1109 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.672
+This is video five C, the last part of recitation four.
+
+00:00:03.672 --> 00:00:07.544
+In the first half you learned how machines share one wire.
+
+00:00:07.544 --> 00:00:11.683
+This half is about what happens when the data arrives damaged.
+
+00:00:11.683 --> 00:00:19.560
+It is all about error detection: parity, two dimensional parity, C R C, and the check digit of the Israeli I D number.
+
+00:00:20.560 --> 00:00:24.466
+Remember our running story: your laptop opens a web page.
+
+00:00:24.466 --> 00:00:27.275
+The data crosses WiFi, a cable, a switch.
+
+00:00:27.275 --> 00:00:31.112
+Radio is noisy, so now and then a one turns into a zero.
+
+00:00:31.112 --> 00:00:32.414
+Does anyone notice?
+
+00:00:32.414 --> 00:00:34.127
+That is today's question.
+
+00:00:34.127 --> 00:00:36.251
+We are still at the link layer.
+
+00:00:36.251 --> 00:00:39.540
+In video five B we saw how nodes share a medium.
+
+00:00:39.540 --> 00:00:44.405
+Here we see how the receiver checks that what arrived is what was sent.
+
+00:00:44.405 --> 00:00:47.488
+Video five D will then practise calculations.
+
+00:00:48.188 --> 00:00:50.009
+First, three simple ideas.
+
+00:00:50.009 --> 00:00:56.452
+A bit is a zero or a one, and every packet, photo or web page is just a long string of bits.
+
+00:00:56.452 --> 00:01:03.176
+The sender transmits them over a channel, which could be a copper cable, a fibre or radio waves.
+
+00:01:03.176 --> 00:01:07.028
+And we assume the receiver gets bits out the other end.
+
+00:01:07.728 --> 00:01:09.493
+But channels are imperfect.
+
+00:01:09.493 --> 00:01:14.266
+Noise, interference from other devices, weak signals: all can flip a bit.
+
+00:01:14.266 --> 00:01:17.404
+A one arrives as a zero, or the other way round.
+
+00:01:17.404 --> 00:01:20.019
+We call that a bit error, or a bit flip.
+
+00:01:20.019 --> 00:01:25.903
+In this video we assume a simple model: bits can be flipped, but nothing is added or lost.
+
+00:01:25.903 --> 00:01:32.376
+The receiver sees a packet that is just a string of bits, with no mark saying which ones are wrong.
+
+00:01:33.076 --> 00:01:36.505
+The lecture sets two tasks for any packet we receive.
+
+00:01:36.505 --> 00:01:39.287
+The first: detect that corruption occurred.
+
+00:01:39.287 --> 00:01:44.657
+The second: recover from it, which is called error correction, if that is possible.
+
+00:01:44.657 --> 00:01:46.468
+Let us see how these differ.
+
+00:01:47.168 --> 00:01:50.442
+Detection only tells you that the packet is damaged.
+
+00:01:50.442 --> 00:01:58.123
+Then the usual reaction is to throw it away and ask for it again; that is retransmission, which a later lecture builds on.
+
+00:01:58.123 --> 00:02:04.419
+Correction goes further: it works out which bits are wrong and repairs them, with no retransmission.
+
+00:02:04.419 --> 00:02:11.471
+The trick behind both is redundancy: we add extra bits that carry no new information, but let us notice changes.
+
+00:02:11.471 --> 00:02:16.256
+Plain data cannot do this, because any string of bits is a possible message.
+
+00:02:16.956 --> 00:02:21.087
+Redundancy costs space, so the slide asks: what would be the cost?
+
+00:02:21.087 --> 00:02:23.090
+We measure it with the overhead.
+
+00:02:23.090 --> 00:02:28.599
+Overhead is the actual length minus the original length, divided by the original length.
+
+00:02:28.599 --> 00:02:33.606
+That equals the number of redundant bits divided by the number of original bits.
+
+00:02:33.606 --> 00:02:38.802
+For example, a hundred data bits plus twenty extra bits is overhead zero point two.
+
+00:02:38.802 --> 00:02:39.928
+Keep this formula.
+
+00:02:39.928 --> 00:02:44.748
+Every code we meet has its own overhead, and we will compare them at the end.
+
+00:02:45.448 --> 00:02:53.289
+Before the packet codes, the recitation shows a code you meet in daily life: the Israeli identity number, the Teudat Zehut.
+
+00:02:53.289 --> 00:02:54.501
+It has nine digits.
+
+00:02:54.501 --> 00:02:57.051
+The first eight are chosen by the state.
+
+00:02:57.051 --> 00:02:59.473
+The ninth, the last, is a check digit.
+
+00:02:59.473 --> 00:03:07.888
+It is computed from the other eight, so it is redundant, and that is exactly what lets a website or a clerk notice a typing mistake.
+
+00:03:08.588 --> 00:03:11.824
+This slide shows the algorithm as Python code.
+
+00:03:11.824 --> 00:03:14.215
+This is called the Luhn algorithm.
+
+00:03:14.215 --> 00:03:15.763
+Read it in five steps.
+
+00:03:15.763 --> 00:03:21.320
+One: write the number with eight digits, adding leading zeros if it is shorter.
+
+00:03:21.320 --> 00:03:26.526
+Two: multiply the digits alternately by one and by two, starting with one.
+
+00:03:26.526 --> 00:03:30.746
+Three: if a product has two digits, add its digits together.
+
+00:03:30.746 --> 00:03:32.434
+Four: add up everything.
+
+00:03:32.434 --> 00:03:39.258
+Five: the check digit is ten minus the last digit of the total, and if that gives ten, take zero.
+
+00:03:39.258 --> 00:03:42.704
+In symbols: ten minus total mod ten, all mod ten.
+
+00:03:42.704 --> 00:03:44.252
+Let us run it by hand.
+
+00:03:44.952 --> 00:03:49.793
+Take the first eight digits one two three four five six seven eight.
+
+00:03:49.793 --> 00:03:51.288
+These are our digits.
+
+00:03:51.988 --> 00:03:55.068
+The weights alternate one, two, one, two.
+
+00:03:55.068 --> 00:04:00.100
+The first digit is multiplied by one, the second by two, and so on.
+
+00:04:00.800 --> 00:04:07.698
+The products are: one, four, three, eight, five, twelve, seven, sixteen.
+
+00:04:07.698 --> 00:04:12.392
+Two of them, twelve and sixteen, have two digits.
+
+00:04:13.092 --> 00:04:21.130
+Replace each two digit product by the sum of its digits: twelve becomes one plus two, which is three.
+
+00:04:21.130 --> 00:04:24.711
+Sixteen becomes one plus six, which is seven.
+
+00:04:24.711 --> 00:04:29.964
+The row is now one, four, three, eight, five, three, seven, seven.
+
+00:04:30.664 --> 00:04:38.475
+Add them up: one plus four plus three plus eight plus five plus three plus seven plus seven equals thirty eight.
+
+00:04:38.475 --> 00:04:41.056
+The last digit of the total is eight.
+
+00:04:41.756 --> 00:04:45.220
+The check digit is ten minus eight, which is two.
+
+00:04:45.220 --> 00:04:49.674
+So the full I D is one two three four five six seven eight two.
+
+00:04:49.674 --> 00:04:57.380
+The extra mod ten matters when the total ends in zero: ten minus zero is ten, and mod ten turns it into zero.
+
+00:04:58.080 --> 00:04:59.560
+Now the receiver side.
+
+00:04:59.560 --> 00:05:05.344
+It repeats the calculation over all nine digits, with the check digit weighted by one.
+
+00:05:05.344 --> 00:05:08.640
+The total is forty, and a multiple of ten passes.
+
+00:05:09.340 --> 00:05:15.756
+If someone mistypes one digit, the total changes, and it no longer ends in zero, so the ID is rejected.
+
+00:05:15.756 --> 00:05:24.789
+Because the multiplication by one or two followed by the digit sum maps different digits to different values, every single wrong digit is caught.
+
+00:05:24.789 --> 00:05:32.452
+This goes beyond the slide: most swaps of two neighbouring digits are also caught, with the one exception of zero and nine.
+
+00:05:32.452 --> 00:05:34.881
+Credit card numbers use the same trick.
+
+00:05:34.881 --> 00:05:38.993
+Notice what Luhn can do: detect, but not say which digit is wrong.
+
+00:05:38.993 --> 00:05:43.852
+And it has only ten possible check values, so some bigger errors slip through.
+
+00:05:44.552 --> 00:05:45.292
+Your turn.
+
+00:05:45.292 --> 00:05:50.693
+Compute the check digit for the number two four six eight one three five.
+
+00:05:50.693 --> 00:05:56.907
+It has seven digits, so pad a zero in front: zero two four six eight one three five.
+
+00:05:56.907 --> 00:05:59.645
+Weights one, two, one, two and so on.
+
+00:05:59.645 --> 00:06:02.456
+Pause the video if you need more time.
+
+00:06:07.456 --> 00:06:08.928
+The answer is five.
+
+00:06:08.928 --> 00:06:14.272
+The products are zero, four, four, twelve, eight, two, three and ten.
+
+00:06:14.272 --> 00:06:17.448
+Twelve becomes three and ten becomes one.
+
+00:06:17.448 --> 00:06:25.504
+The total is twenty five, whose last digit is five, so the check digit is ten minus five, which is five.
+
+00:06:26.204 --> 00:06:27.310
+Now to packets.
+
+00:06:27.310 --> 00:06:31.588
+Before smart ideas, the simplest one: the repetition code.
+
+00:06:31.588 --> 00:06:33.579
+Send every bit three times.
+
+00:06:33.579 --> 00:06:37.488
+Zero becomes zero zero zero, one becomes one one one.
+
+00:06:37.488 --> 00:06:43.019
+The only valid words, called codewords, are zero zero zero and one one one.
+
+00:06:43.019 --> 00:06:46.412
+The other six three bit words are not allowed.
+
+00:06:47.112 --> 00:06:52.258
+Suppose the channel flips one bit, and zero zero zero arrives as zero one zero.
+
+00:06:52.258 --> 00:06:56.102
+This is not a valid codeword, so we know there is an error.
+
+00:06:56.102 --> 00:07:03.398
+And it is only one step from zero zero zero but two steps from one one one, so the most likely original is zero.
+
+00:07:03.398 --> 00:07:06.525
+Take a majority vote: two zeros against one one.
+
+00:07:06.525 --> 00:07:08.088
+That corrects the error.
+
+00:07:08.788 --> 00:07:10.270
+What if two bits flip?
+
+00:07:10.270 --> 00:07:12.898
+Zero zero zero arrives as zero one one.
+
+00:07:12.898 --> 00:07:15.930
+Again it is not valid, so we detect an error.
+
+00:07:15.930 --> 00:07:19.366
+But the majority vote now says one, which is wrong.
+
+00:07:19.366 --> 00:07:24.622
+So the code can correct one error, or detect two errors, but not both at once.
+
+00:07:24.622 --> 00:07:28.058
+If you decide to correct, a double error fools you.
+
+00:07:28.058 --> 00:07:30.484
+If you only detect, you notice both.
+
+00:07:31.184 --> 00:07:34.610
+With three flips, zero zero zero becomes one one one.
+
+00:07:34.610 --> 00:07:39.587
+That is a valid codeword, so the receiver is fooled: it sees no error at all.
+
+00:07:39.587 --> 00:07:45.728
+That is the summary on the slide: the three repetition code corrects one error and detects two.
+
+00:07:46.428 --> 00:07:47.301
+And the cost?
+
+00:07:47.301 --> 00:07:51.533
+Tripling a packet changes its size from N bits to three N bits.
+
+00:07:51.533 --> 00:07:55.295
+The overhead is three N over N, minus one, which is two.
+
+00:07:55.295 --> 00:07:58.653
+So two thirds of everything we send is repetition.
+
+00:07:58.653 --> 00:07:59.728
+Quite expensive!
+
+00:07:59.728 --> 00:08:07.050
+The slide asks: can we reduce those two N extra bits, if we are guaranteed that at most one bit is corrupted?
+
+00:08:07.050 --> 00:08:09.804
+The answer: bit arithmetic to the rescue.
+
+00:08:10.504 --> 00:08:14.283
+Here is the idea of one dimensional parity, or bit parity.
+
+00:08:14.283 --> 00:08:18.910
+Add one single bit that says whether the number of ones is odd or even.
+
+00:08:18.910 --> 00:08:24.579
+On the slide, one zero zero one has two ones, which is even, so the parity bit is zero.
+
+00:08:24.579 --> 00:08:30.052
+Zero zero zero one has one one, so the parity bit is one and the total becomes even.
+
+00:08:30.052 --> 00:08:31.942
+The receiver counts the ones.
+
+00:08:31.942 --> 00:08:35.200
+If the count is no longer even, something changed.
+
+00:08:35.900 --> 00:08:40.611
+In our own picture we put the parity bit at the end, as the exam does.
+
+00:08:40.611 --> 00:08:47.072
+The rule, called even parity, is: choose the extra bit so that the total number of ones is even.
+
+00:08:47.072 --> 00:08:52.187
+For one zero zero one, the number of ones is two, so the parity bit is zero.
+
+00:08:52.187 --> 00:08:54.812
+The codeword is one zero zero one zero.
+
+00:08:55.512 --> 00:08:57.289
+Now a bit flips on the way.
+
+00:08:57.289 --> 00:09:00.645
+The word one zero one one zero has three ones: odd.
+
+00:09:00.645 --> 00:09:03.211
+The receiver knows the packet is wrong.
+
+00:09:03.211 --> 00:09:04.132
+But which bit?
+
+00:09:04.132 --> 00:09:08.541
+Any of the five could be the culprit, so there is no way to fix it.
+
+00:09:08.541 --> 00:09:11.568
+Parity detects one error and corrects nothing.
+
+00:09:12.268 --> 00:09:18.574
+And the weakness: if two bits flip, the number of ones is again even, and the receiver is happy.
+
+00:09:18.574 --> 00:09:21.267
+Parity misses every even number of flips.
+
+00:09:21.267 --> 00:09:27.704
+The slide puts it this way: the assumption that only one bit can change does not hold in practice.
+
+00:09:27.704 --> 00:09:29.937
+What happens when two bits change?
+
+00:09:29.937 --> 00:09:30.988
+Detection fails.
+
+00:09:31.688 --> 00:09:37.176
+The cost is a single bit per packet, so the overhead is one over N, very cheap.
+
+00:09:37.176 --> 00:09:43.499
+It detects one error, and really any odd number, corrects zero, and misses any even number.
+
+00:09:43.499 --> 00:09:47.528
+To overcome this, the lecture uses two dimensional parity.
+
+00:09:48.228 --> 00:09:49.111
+Quick check.
+
+00:09:49.111 --> 00:09:53.747
+Even parity is used and the receiver gets one one one one zero.
+
+00:09:53.747 --> 00:09:56.028
+The last bit is the parity bit.
+
+00:09:56.028 --> 00:09:57.574
+What can it conclude?
+
+00:09:57.574 --> 00:09:59.119
+A, no error happened.
+
+00:09:59.119 --> 00:10:01.548
+B, an odd number of bits flipped.
+
+00:10:01.548 --> 00:10:04.933
+C, either no error or an even number of flips.
+
+00:10:04.933 --> 00:10:07.656
+D, exactly one error in the last bit.
+
+00:10:07.656 --> 00:10:10.452
+Pause the video if you need more time.
+
+00:10:15.452 --> 00:10:16.564
+The answer is C.
+
+00:10:16.564 --> 00:10:20.457
+There are four ones, which is even, so the check passes.
+
+00:10:20.457 --> 00:10:25.044
+That is consistent with no error, but also with two or four flips.
+
+00:10:25.044 --> 00:10:28.172
+Parity can never prove that the data is fine.
+
+00:10:28.872 --> 00:10:34.009
+Two dimensional parity arranges the data in a rectangle with i rows and j columns.
+
+00:10:34.009 --> 00:10:37.830
+Then it adds a parity bit for every row and for every column.
+
+00:10:37.830 --> 00:10:44.847
+In the drawing the purple bits are the parity bits: three data rows and three data columns, plus one corner bit.
+
+00:10:44.847 --> 00:10:48.480
+Every row and every column now has an even number of ones.
+
+00:10:49.180 --> 00:10:51.128
+This is the slide's version.
+
+00:10:51.128 --> 00:10:56.833
+The data d one one up to d i j, is extended by one extra column and one extra row.
+
+00:10:56.833 --> 00:11:00.729
+So the packet has i times j plus i plus j plus one bits.
+
+00:11:00.729 --> 00:11:07.060
+For our three by three data, that is nine plus three plus three plus one, which is sixteen.
+
+00:11:07.760 --> 00:11:13.531
+The receiver arranges what it got into the same rectangle and checks all rows and all columns.
+
+00:11:13.531 --> 00:11:16.232
+If everything is even, no error is reported.
+
+00:11:16.932 --> 00:11:18.972
+Now one bit flips, shown in red.
+
+00:11:18.972 --> 00:11:22.669
+Row two now has an odd number of ones, and column two too.
+
+00:11:22.669 --> 00:11:25.602
+The only bit that lies in both is the red one.
+
+00:11:25.602 --> 00:11:29.172
+So we do not just detect the error, we know where it is.
+
+00:11:29.872 --> 00:11:31.726
+To correct, flip that bit back.
+
+00:11:31.726 --> 00:11:34.955
+That is the key advantage over one dimensional parity.
+
+00:11:34.955 --> 00:11:43.984
+This works even when the flipped bit is one of the parity bits, the corner included: it too sits where an odd row meets an odd column of the full grid.
+
+00:11:44.684 --> 00:11:47.920
+This slide shows the encoder and a received block.
+
+00:11:47.920 --> 00:11:51.285
+In the top example one bit flips, here a parity bit.
+
+00:11:51.285 --> 00:11:55.879
+Its row and its column both turn odd, and the receiver can pinpoint it.
+
+00:11:55.879 --> 00:11:58.403
+In the bottom example, three bits flip.
+
+00:11:58.403 --> 00:12:05.780
+The receiver still sees odd rows and columns, so the damage is detected, but they no longer point at a single bit.
+
+00:12:06.480 --> 00:12:09.294
+The slide asks: can we recover lost data?
+
+00:12:09.294 --> 00:12:09.568
+Yes.
+
+00:12:09.568 --> 00:12:10.186
+How much?
+
+00:12:10.186 --> 00:12:11.078
+A single bit.
+
+00:12:11.078 --> 00:12:16.431
+The red dashed lines show the odd row and odd column meeting at the wrong bit.
+
+00:12:16.431 --> 00:12:22.539
+The slide says we can recover dimension divided by two bits, and in our case that is one.
+
+00:12:22.539 --> 00:12:27.961
+In plain words: with two dimensions, rows and columns, you can correct one bit.
+
+00:12:27.961 --> 00:12:30.912
+Remember: one flipped bit can be corrected.
+
+00:12:31.612 --> 00:12:33.736
+How many errors can be detected?
+
+00:12:33.736 --> 00:12:36.523
+All one bit, two bit and three bit errors.
+
+00:12:36.523 --> 00:12:42.628
+Some four bit errors go undetected, like the one on this slide, a rectangle of flipped bits.
+
+00:12:43.328 --> 00:12:43.611
+Why?
+
+00:12:43.611 --> 00:12:46.438
+One error breaks its row and its column.
+
+00:12:46.438 --> 00:12:54.282
+Two errors in the same row break two columns; in the same column, two rows; otherwise two rows and two columns.
+
+00:12:54.282 --> 00:13:06.085
+Three errors cannot be spread over rows so that every row gets an even number: three splits as three, two plus one, or one plus one plus one, and each has an odd part.
+
+00:13:06.085 --> 00:13:07.428
+So some row breaks.
+
+00:13:07.428 --> 00:13:10.184
+Four errors can cancel, as we see next.
+
+00:13:10.884 --> 00:13:14.145
+Here are four flips at the corners of a rectangle.
+
+00:13:14.145 --> 00:13:18.970
+Each of the two rows has two flips, each of the two columns has two flips.
+
+00:13:18.970 --> 00:13:23.470
+Two flips keep parity even, so every row and column still looks fine.
+
+00:13:23.470 --> 00:13:24.187
+Undetected!
+
+00:13:24.187 --> 00:13:27.252
+This is exactly what the exam asks you to show.
+
+00:13:27.952 --> 00:13:29.911
+Two errors cannot be corrected.
+
+00:13:29.911 --> 00:13:33.512
+Suppose they are in different rows and different columns.
+
+00:13:33.512 --> 00:13:37.366
+Two rows and two columns are odd, which gives four crossings.
+
+00:13:37.366 --> 00:13:41.663
+We cannot tell if the errors are the main diagonal or the other one.
+
+00:13:41.663 --> 00:13:43.432
+So: detected, not corrected.
+
+00:13:44.132 --> 00:13:48.692
+If both errors are in one row, two columns are odd but no row is odd.
+
+00:13:48.692 --> 00:13:52.128
+We know two columns are wrong, but not in which row.
+
+00:13:52.128 --> 00:13:54.507
+Again, detected but not correctable.
+
+00:13:54.507 --> 00:14:03.164
+A warning: with three or more errors the receiver might wrongly 'correct' a good bit, because correction assumes at most one error.
+
+00:14:03.864 --> 00:14:09.374
+Now the slide's question: what is the overhead for a hundred bit packet, ten by ten?
+
+00:14:09.374 --> 00:14:15.934
+The packet becomes ten times ten plus ten plus ten plus one, which is a hundred and twenty one bits.
+
+00:14:15.934 --> 00:14:21.773
+Overhead is a hundred and twenty one minus a hundred, over a hundred: zero point two one.
+
+00:14:21.773 --> 00:14:27.480
+In general it is i plus j plus one over i times j, which gets small for big rectangles.
+
+00:14:28.180 --> 00:14:29.211
+Another check.
+
+00:14:29.211 --> 00:14:39.595
+In a three by three data block with row, column and corner parity, row three and column two are odd, and all other rows and columns are even.
+
+00:14:39.595 --> 00:14:40.847
+What is going on?
+
+00:14:40.847 --> 00:14:45.708
+A, the bit at row three, column two flipped, and can be corrected.
+
+00:14:45.708 --> 00:14:47.181
+B, two bits flipped.
+
+00:14:47.181 --> 00:14:49.170
+C, the corner bit is wrong.
+
+00:14:49.170 --> 00:14:50.053
+D, no error.
+
+00:14:50.053 --> 00:14:52.852
+Pause the video if you need more time.
+
+00:14:57.852 --> 00:14:58.911
+The answer is A.
+
+00:14:58.911 --> 00:15:05.201
+One odd row and one odd column cross in exactly one place, and the single flipped bit is there.
+
+00:15:05.201 --> 00:15:07.452
+Flip it back to repair the packet.
+
+00:15:08.152 --> 00:15:10.454
+Here is the slide's summary table.
+
+00:15:10.454 --> 00:15:14.585
+The repetition code: overhead two, corrects one, detects two.
+
+00:15:14.585 --> 00:15:19.461
+One dimensional parity: overhead one over N, corrects none, detects one.
+
+00:15:19.461 --> 00:15:25.352
+Two dimensional parity: overhead i plus j plus one over N, corrects one, detects three.
+
+00:15:25.352 --> 00:15:29.686
+The trade-off is clear: more extra bits buy stronger protection.
+
+00:15:29.686 --> 00:15:39.640
+Important for the exam: you must be able to say, for each of these codes, how many errors it detects and corrects, and show examples that break it.
+
+00:15:40.340 --> 00:15:42.044
+This is the original slide.
+
+00:15:42.044 --> 00:15:50.756
+Be careful with the words: detects and corrects are worst case guarantees, for the largest number of flipped bits the code always handles.
+
+00:15:51.456 --> 00:15:53.911
+The codes so far are simple but weak.
+
+00:15:53.911 --> 00:15:57.428
+Real networks use the cyclic redundancy check, C R C.
+
+00:15:57.428 --> 00:16:03.201
+Ethernet uses C R C thirty two: a thirty two bit check value at the end of every frame.
+
+00:16:03.201 --> 00:16:12.027
+A C R C with r check bits adds r bits of overhead, and fails to notice an error with probability only about two to the power minus r.
+
+00:16:12.027 --> 00:16:18.995
+The idea: treat the packet bits as one huge binary number and divide it by a fixed number, the generator.
+
+00:16:18.995 --> 00:16:20.786
+The remainder is the C R C.
+
+00:16:20.786 --> 00:16:25.896
+The sender appends it; the receiver divides again and expects remainder zero.
+
+00:16:26.596 --> 00:16:35.371
+The slide writes the generator as a polynomial: G of x equals x cubed plus x plus one, which is the bit string one zero one one.
+
+00:16:35.371 --> 00:16:41.884
+The arithmetic is called G F two, which is simply binary with no carries: one plus one is zero.
+
+00:16:41.884 --> 00:16:44.831
+So addition and subtraction are both X O R.
+
+00:16:44.831 --> 00:16:49.424
+The degree of G is three, so we will add r equals three check bits.
+
+00:16:49.424 --> 00:16:53.332
+Multiplying the data by x cubed just appends three zeros.
+
+00:16:54.032 --> 00:16:56.072
+Here is the slide's example.
+
+00:16:56.072 --> 00:16:57.675
+G is one zero one one.
+
+00:16:57.675 --> 00:16:59.787
+The data is one one zero one.
+
+00:16:59.787 --> 00:17:03.575
+Append three zeros: one one zero one zero zero zero.
+
+00:17:03.575 --> 00:17:06.781
+Divide by G; the remainder is zero zero one.
+
+00:17:06.781 --> 00:17:10.569
+The sender transmits one one zero one zero zero one.
+
+00:17:10.569 --> 00:17:14.430
+The receiver divides it by G and gets zero zero zero.
+
+00:17:14.430 --> 00:17:18.291
+And a flipped last bit gives remainder zero zero one.
+
+00:17:18.291 --> 00:17:20.768
+Let us do each division in detail.
+
+00:17:21.468 --> 00:17:25.454
+Binary long division uses X O R instead of subtraction.
+
+00:17:25.454 --> 00:17:29.222
+Write the dividend: one one zero one zero zero zero.
+
+00:17:29.222 --> 00:17:31.396
+Line G up under its first bit.
+
+00:17:31.396 --> 00:17:38.426
+Both start with one, so we X O R: one one zero one with one zero one one gives zero one one zero.
+
+00:17:38.426 --> 00:17:43.716
+The rest of the bits stay as they were: zero one one zero zero zero zero.
+
+00:17:44.416 --> 00:17:50.738
+The leading bit is now zero, so we slide along to the first one, which is in position two.
+
+00:17:50.738 --> 00:17:56.217
+Line G up there: one one zero zero X O R one zero one one is zero one one one.
+
+00:17:56.217 --> 00:17:59.800
+The string becomes zero zero one one one zero zero.
+
+00:18:00.500 --> 00:18:04.217
+Again slide to the first one, now in position three.
+
+00:18:04.217 --> 00:18:07.148
+The four bits there are one one one zero.
+
+00:18:07.148 --> 00:18:10.508
+X O R one zero one one gives zero one zero one.
+
+00:18:10.508 --> 00:18:13.868
+The string is zero zero zero one zero one zero.
+
+00:18:14.568 --> 00:18:16.839
+The first one is now in position four.
+
+00:18:16.839 --> 00:18:22.218
+The last four bits are one zero one zero, X O R one zero one one gives zero zero zero one.
+
+00:18:22.218 --> 00:18:25.087
+The string is zero zero zero zero zero zero one.
+
+00:18:25.087 --> 00:18:26.940
+No more room for G, so we stop.
+
+00:18:26.940 --> 00:18:30.048
+The remainder is the last three bits: zero zero one.
+
+00:18:30.748 --> 00:18:33.329
+The remainder is R equals zero zero one.
+
+00:18:33.329 --> 00:18:39.395
+The sender replaces the three zeros by R: the coded message is one one zero one zero zero one.
+
+00:18:39.395 --> 00:18:47.332
+Subtracting the remainder makes the number exactly divisible by G, and that is why the receiver should find remainder zero.
+
+00:18:48.032 --> 00:18:49.056
+Receiver side.
+
+00:18:49.056 --> 00:18:52.932
+The received bits are one one zero one zero zero one.
+
+00:18:52.932 --> 00:19:00.464
+First X O R with G on the leading four bits: zero one one zero, string zero one one zero zero zero one.
+
+00:19:01.164 --> 00:19:07.526
+Slide to position two: one one zero zero X O R one zero one one is zero one one one.
+
+00:19:07.526 --> 00:19:10.404
+String zero zero one one one zero one.
+
+00:19:11.104 --> 00:19:17.222
+Position three: one one one zero X O R one zero one one is zero one zero one.
+
+00:19:17.222 --> 00:19:20.320
+String zero zero zero one zero one one.
+
+00:19:21.020 --> 00:19:27.363
+Position four: one zero one one X O R one zero one one is zero zero zero zero.
+
+00:19:27.363 --> 00:19:29.802
+The final string is all zeros.
+
+00:19:29.802 --> 00:19:33.380
+Remainder zero zero zero: no error detected.
+
+00:19:34.080 --> 00:19:35.649
+Now corrupt the message.
+
+00:19:35.649 --> 00:19:43.623
+If the last bit flips, we get one one zero one zero zero zero, whose remainder is zero zero one: not zero, error detected.
+
+00:19:43.623 --> 00:19:44.668
+Try other flips.
+
+00:19:44.668 --> 00:19:51.531
+Every single bit flip gives a nonzero remainder here, and so does a burst of three flipped bits in a row.
+
+00:19:51.531 --> 00:19:58.198
+The last row shows the only thing a C R C cannot see: an error pattern that is itself a multiple of G.
+
+00:19:58.198 --> 00:20:02.904
+Adding one zero one one shifted to the data keeps the remainder at zero.
+
+00:20:02.904 --> 00:20:07.152
+Such patterns are rare, hence the probability two to the minus r.
+
+00:20:07.852 --> 00:20:11.353
+With three check bits we miss about one error in eight.
+
+00:20:11.353 --> 00:20:13.963
+With sixteen, one in sixty five thousand.
+
+00:20:13.963 --> 00:20:18.483
+With thirty two, as in Ethernet, about one in four point three billion.
+
+00:20:18.483 --> 00:20:22.812
+That is why a frame check of just four bytes protects a whole frame.
+
+00:20:22.812 --> 00:20:29.815
+Remember from video five B that a minimum Ethernet frame is sixty four bytes, and four of them are this C R C.
+
+00:20:29.815 --> 00:20:35.608
+Compared with parity: the overhead is small and fixed, while the protection is far greater.
+
+00:20:35.608 --> 00:20:39.364
+It only detects, though; Ethernet simply drops a bad frame.
+
+00:20:40.064 --> 00:20:41.170
+A check on CRC.
+
+00:20:41.170 --> 00:20:48.840
+In our example with G equal to one zero one one, the receiver divides and gets remainder zero zero zero.
+
+00:20:48.840 --> 00:20:50.020
+What can we say?
+
+00:20:50.020 --> 00:20:52.453
+A, the data is certainly correct.
+
+00:20:52.453 --> 00:20:57.984
+B, no error was detected, though a very rare pattern could still be hiding.
+
+00:20:57.984 --> 00:21:00.049
+C, the C R C bits are wrong.
+
+00:21:00.049 --> 00:21:01.598
+D, G must be changed.
+
+00:21:01.598 --> 00:21:04.400
+Pause the video if you need more time.
+
+00:21:09.400 --> 00:21:10.469
+The answer is B.
+
+00:21:10.469 --> 00:21:13.810
+A zero remainder only means no error was detected.
+
+00:21:13.810 --> 00:21:18.754
+A rare error pattern that happens to be an exact multiple of G would pass.
+
+00:21:18.754 --> 00:21:23.632
+With r check bits that happens with probability about two to the minus r.
+
+00:21:24.332 --> 00:21:26.324
+Let us do real exam questions.
+
+00:21:26.324 --> 00:21:33.296
+This one is from 2023 Moed B, Question four, the last part, six points in three parts of two points each.
+
+00:21:33.296 --> 00:21:36.284
+You are told that there is at most one error.
+
+00:21:36.284 --> 00:21:42.725
+For each code, say whether the received word contains an error, and if so whether you can fix it.
+
+00:21:42.725 --> 00:21:52.220
+The three words are: the three repetition code one zero one, the parity bit code one zero one zero one, and a three by three two D parity grid.
+
+00:21:52.920 --> 00:21:53.512
+Part one.
+
+00:21:53.512 --> 00:21:57.000
+One zero one is not a codeword, so there is an error.
+
+00:21:57.000 --> 00:22:03.582
+With at most one error it is one flip away from one one one, and two flips away from zero zero zero.
+
+00:22:03.582 --> 00:22:07.859
+So the middle bit flipped, and the corrected word is one one one.
+
+00:22:07.859 --> 00:22:09.768
+Majority vote gives the same.
+
+00:22:10.468 --> 00:22:11.094
+Part two.
+
+00:22:11.094 --> 00:22:14.641
+The code is one zero one zero, with parity bit one.
+
+00:22:14.641 --> 00:22:20.691
+The total number of ones is three, which is odd, so with even parity there is an error.
+
+00:22:20.691 --> 00:22:26.116
+Parity can only detect, so we cannot fix it: it could be any of the five bits.
+
+00:22:26.816 --> 00:22:27.663
+Part three.
+
+00:22:27.663 --> 00:22:31.285
+The grey bits are the last row and last column.
+
+00:22:31.285 --> 00:22:34.829
+Check the rows: row one is zero zero one, odd.
+
+00:22:34.829 --> 00:22:38.989
+Check the columns: column one is zero, zero, one, odd.
+
+00:22:38.989 --> 00:22:42.764
+The error is at their crossing, the top left bit.
+
+00:22:42.764 --> 00:22:44.690
+Flip it from zero to one.
+
+00:22:44.690 --> 00:22:49.544
+The corrected grid is one zero one, zero one one, one one zero.
+
+00:22:50.244 --> 00:22:53.400
+This is the official solution, page fourteen.
+
+00:22:53.400 --> 00:22:57.608
+For one: error in the middle bit, the repair is one one one.
+
+00:22:57.608 --> 00:23:00.904
+For two: there is an error, it cannot be fixed.
+
+00:23:00.904 --> 00:23:07.146
+For three: the error is in the top left bit, and the fixed grid is exactly what we found.
+
+00:23:07.146 --> 00:23:08.268
+All three match.
+
+00:23:08.968 --> 00:23:13.483
+A second question, from 2020 Moed B, Question four, item four.
+
+00:23:13.483 --> 00:23:17.707
+It is a short question about two D parity, in three parts.
+
+00:23:17.707 --> 00:23:19.600
+Try to answer before I do.
+
+00:23:20.300 --> 00:23:22.846
+Part a, one point: explain how it works.
+
+00:23:22.846 --> 00:23:30.548
+Arrange the bits in a rectangle, add an even parity bit to each row and each column, and the receiver checks all of them.
+
+00:23:31.248 --> 00:23:36.900
+Part b, two points: the maximum number of errors it is guaranteed to detect is three.
+
+00:23:36.900 --> 00:23:44.280
+More than three cannot be guaranteed: four flips at the corners of a rectangle leave every row and column even.
+
+00:23:44.980 --> 00:23:49.883
+Part c, two points: the maximum number it is guaranteed to correct is one.
+
+00:23:49.883 --> 00:23:57.172
+With two errors, the odd rows and columns give four candidate crossings, so we cannot tell which bits to flip.
+
+00:23:57.872 --> 00:24:02.674
+Finally, an example of how the error codes hide inside another question.
+
+00:24:02.674 --> 00:24:07.609
+In 2024 Moed A, Question two, a Stop and Wait sender may add two D parity.
+
+00:24:07.609 --> 00:24:15.746
+The damage model: probability one minus p of no damage, two p over three of one bad bit, and p over three of two bad bits.
+
+00:24:15.746 --> 00:24:19.614
+The extra parity bytes themselves always arrive undamaged.
+
+00:24:19.614 --> 00:24:25.883
+Also, the receiver never sends a negative acknowledgement: a damaged packet is simply dropped.
+
+00:24:25.883 --> 00:24:31.218
+With two D parity, one bit errors are corrected and two bit errors are detected.
+
+00:24:31.218 --> 00:24:38.221
+So a packet succeeds with probability one minus p plus two p over three, which is one minus p over three.
+
+00:24:38.221 --> 00:24:40.755
+Without parity it is only one minus p.
+
+00:24:40.755 --> 00:24:45.824
+Everything else in that question is Stop and Wait timing, from later videos.
+
+00:24:46.524 --> 00:24:48.421
+Here are the common mix-ups.
+
+00:24:48.421 --> 00:24:50.318
+Detecting is not correcting.
+
+00:24:50.318 --> 00:24:53.027
+Parity can miss an even number of flips.
+
+00:24:53.027 --> 00:24:57.837
+The repetition code corrects one or detects two, but not both together.
+
+00:24:57.837 --> 00:25:01.631
+Two D parity detects three errors but corrects only one.
+
+00:25:01.631 --> 00:25:05.425
+Overhead is divided by the original bits, not the total.
+
+00:25:05.425 --> 00:25:09.828
+And a zero remainder in a C R C only means no error was detected.
+
+00:25:10.528 --> 00:25:11.686
+Let us summarize.
+
+00:25:11.686 --> 00:25:18.497
+Noise flips bits, so we add redundancy to detect or correct errors, and overhead measures the price.
+
+00:25:18.497 --> 00:25:21.631
+The Luhn check digit protects the Israeli I D.
+
+00:25:21.631 --> 00:25:26.399
+The three repetition code has overhead two, corrects one, detects two.
+
+00:25:26.399 --> 00:25:30.145
+One D parity costs one bit, detects one, corrects none.
+
+00:25:30.145 --> 00:25:33.142
+Two D parity corrects one and detects three.
+
+00:25:33.142 --> 00:25:41.248
+And a C R C divides by a generator and appends the remainder, missing errors with probability about two to the minus r.
+
+00:25:41.948 --> 00:25:46.309
+Before video five D, close your notes and answer these from memory.
+
+00:25:46.309 --> 00:25:53.404
+One: what does an odd row and an odd column tell you in two D parity, and what changes if two bits are wrong?
+
+00:25:53.404 --> 00:25:59.913
+Two: for each of the three codes, state the overhead and how many errors are corrected and detected.
+
+00:25:59.913 --> 00:26:02.451
+Three: redo the C R C division by hand.
+
+00:26:02.451 --> 00:26:04.925
+Then try the questions on the website.
+
+00:26:04.925 --> 00:26:10.197
+In video five D, we practise calculations on everything from the last few videos.
+
+00:26:10.197 --> 00:26:11.108
+See you there.
+

@@ -1,0 +1,1358 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.871
+Welcome back.
+
+00:00:00.871 --> 00:00:03.551
+This is lecture eight, video nineteen a.
+
+00:00:03.551 --> 00:00:16.415
+We turn words into numbers, see why a plain convolution is not enough for language, and meet the recurrent network: how it is drawn, how it is trained, and why its gradients vanish or explode.
+
+00:00:16.415 --> 00:00:20.502
+At the end we solve a full question from the lecturer's Moed B exam.
+
+00:00:20.502 --> 00:00:24.120
+Video nineteen b covers attention and the Transformer.
+
+00:00:25.120 --> 00:00:26.247
+Today's question.
+
+00:00:26.247 --> 00:00:29.362
+A customer writes: I am happy with my computer.
+
+00:00:29.362 --> 00:00:30.753
+Positive or negative?
+
+00:00:30.753 --> 00:00:36.254
+A network only multiplies and adds numbers, so problem one is how to feed it words.
+
+00:00:36.254 --> 00:00:43.479
+Problem two is memory: in Jack has a ball, he gave it to Bob, the word it refers to ball, several words back.
+
+00:00:43.479 --> 00:00:46.527
+How can a network look back that far, cheaply?
+
+00:00:46.527 --> 00:00:49.576
+With a small piece of memory called the state.
+
+00:00:50.276 --> 00:00:59.237
+We are in the deep learning stage, week eight, after very deep networks, residual blocks and convolution in week seven, up to video sixteen b.
+
+00:00:59.237 --> 00:01:03.781
+Videos seventeen and eighteen were exam practice for weeks one to seven.
+
+00:01:03.781 --> 00:01:07.820
+Our running example now: the review I am happy with my computer.
+
+00:01:08.520 --> 00:01:10.836
+Two ideas from week seven come back.
+
+00:01:10.836 --> 00:01:13.602
+First, the gradient in a very deep network.
+
+00:01:13.602 --> 00:01:23.958
+If every layer uses the same weight w, the gradient reaching the first weight contains w multiplied by itself L minus one times, where L is the number of layers.
+
+00:01:23.958 --> 00:01:29.040
+Remember this power: it is the recurrent network's trouble later in this video.
+
+00:01:29.740 --> 00:01:30.289
+Numbers.
+
+00:01:30.289 --> 00:01:42.291
+With w equal to zero point nine, the factor is zero point eight one after three layers, zero point three nine after ten, and zero point zero zero six after fifty: almost gone.
+
+00:01:42.291 --> 00:01:50.659
+With w equal to one point one: one point two one, two point three six, and about one hundred and seven after fifty layers.
+
+00:01:50.659 --> 00:01:52.785
+That is the exploding gradient.
+
+00:01:52.785 --> 00:02:00.124
+Important for the exam: The lecturer's Moed B question asks why this repeated power appears in recurrent networks.
+
+00:02:00.824 --> 00:02:02.724
+Week seven gave two fixes.
+
+00:02:02.724 --> 00:02:07.475
+Exploding gradients: clip the gradient, capping every coordinate.
+
+00:02:07.475 --> 00:02:13.615
+Vanishing gradients: use a residual block, which adds the input back, x plus f of x.
+
+00:02:13.615 --> 00:02:15.296
+That was video fifteen.
+
+00:02:15.996 --> 00:02:18.321
+The second idea: convolution.
+
+00:02:18.321 --> 00:02:25.376
+Cut the input into tokens: six tokens, one number each: one, two, zero, three, one, two.
+
+00:02:25.376 --> 00:02:31.068
+A convolution looks at a small window of neighbouring tokens at a time.
+
+00:02:31.768 --> 00:02:35.965
+Take a window of three tokens, the first is one, two, zero.
+
+00:02:35.965 --> 00:02:42.295
+Multiply place by place with a small list of weights, here one, zero, minus one, and add.
+
+00:02:42.295 --> 00:02:47.416
+The same weights are used at every window position: we slide them along.
+
+00:02:48.116 --> 00:02:54.619
+First window: one times one, plus two times zero, plus zero times minus one, equals one.
+
+00:02:54.619 --> 00:02:58.388
+Six tokens and a window of three give four outputs.
+
+00:02:59.088 --> 00:03:02.893
+The other windows give minus one, minus one, one.
+
+00:03:02.893 --> 00:03:06.233
+The output: one, minus one, minus one, one.
+
+00:03:06.233 --> 00:03:10.815
+The big win: only three weights, whatever the input length.
+
+00:03:10.815 --> 00:03:12.912
+We now apply this to words.
+
+00:03:13.612 --> 00:03:17.696
+Here is the task that runs through the whole lecture.
+
+00:03:17.696 --> 00:03:23.476
+The review is a sentence, six words long: I, am, happy, with, my, computer.
+
+00:03:24.176 --> 00:03:31.363
+We want a classifier that reads it and outputs a label y: one for a positive review, zero for a negative one.
+
+00:03:31.363 --> 00:03:36.704
+Like the sick or healthy patient, but the input is a sentence, not a temperature.
+
+00:03:37.404 --> 00:03:39.377
+And that is the difficulty.
+
+00:03:39.377 --> 00:03:42.665
+A temperature is a number, but a word is not.
+
+00:03:42.665 --> 00:03:45.953
+A neural network multiplies and adds numbers.
+
+00:03:45.953 --> 00:03:52.164
+So we turn each word into a vector, in three steps: ids, one-hot vectors, embeddings.
+
+00:03:52.864 --> 00:03:54.277
+Think of a library.
+
+00:03:54.277 --> 00:03:57.327
+Every book has a unique catalogue number.
+
+00:03:57.327 --> 00:04:03.426
+We do the same for words: a dictionary with one unique id for every possible word.
+
+00:04:03.426 --> 00:04:09.376
+One for a, two for apple, three for bob, four for cat, and so on, up to d words.
+
+00:04:10.076 --> 00:04:13.896
+Next, we cut the sentence into pieces called tokens.
+
+00:04:13.896 --> 00:04:19.846
+For text, the simplest tokenizer just splits the sentence on the space character.
+
+00:04:19.846 --> 00:04:24.548
+Our review becomes six tokens: I, am, happy, with, my, computer.
+
+00:04:25.248 --> 00:04:29.082
+Now we replace every token by its dictionary id.
+
+00:04:29.082 --> 00:04:40.104
+On the slide, the sentence becomes thirty-four, five, fifty-six, seventy-eight, twelve, ninety-one: six words, six ids, in the same order.
+
+00:04:40.804 --> 00:04:41.671
+Two warnings.
+
+00:04:41.671 --> 00:04:47.006
+This tokenizer is case sensitive: a capital I and a small i are different words.
+
+00:04:47.006 --> 00:04:54.676
+And these ids come from an imaginary big dictionary; the next slides use a tiny one, so the numbers will not match.
+
+00:04:55.376 --> 00:05:03.429
+An id is just a label: word fifty-six is not bigger than word five, so we cannot feed it into a network.
+
+00:05:03.429 --> 00:05:07.688
+Think of a hotel with d rooms and exactly one light on.
+
+00:05:07.688 --> 00:05:14.889
+The one-hot vector of the word with id i has d numbers: a one in position i, zeros elsewhere.
+
+00:05:14.889 --> 00:05:22.400
+With three words: happy is one, zero, zero; glad is zero, one, zero; computer is zero, zero, one.
+
+00:05:23.100 --> 00:05:31.274
+With a real dictionary of fifty thousand words, each word becomes a vector of fifty thousand numbers, and only one of them is a one.
+
+00:05:31.274 --> 00:05:33.132
+That is long and mostly empty.
+
+00:05:33.832 --> 00:05:44.844
+A deeper problem: any two different one-hot vectors differ in exactly two places, so the distance between any two words is the square root of two, about one point four one.
+
+00:05:44.844 --> 00:05:50.735
+Happy and glad, nearly the same in meaning, look exactly as different as happy and computer.
+
+00:05:50.735 --> 00:05:53.488
+A one-hot vector cannot express similarity.
+
+00:05:54.188 --> 00:05:58.087
+The fix is a linear layer applied to the one-hot vector.
+
+00:05:58.087 --> 00:06:02.403
+Its weight matrix E is a table with one column for every word.
+
+00:06:02.403 --> 00:06:09.643
+Each column is the embedding of that word: short, here only two numbers, and dense, with no empty slots.
+
+00:06:09.643 --> 00:06:13.820
+Here the dictionary is: one happy, two glad, three computer.
+
+00:06:14.520 --> 00:06:21.144
+The layer computes e equals E times x, where x is the one-hot vector and e is the embedding.
+
+00:06:21.144 --> 00:06:27.048
+Take the word glad, whose one-hot vector is zero, one, zero, and multiply E by it.
+
+00:06:27.748 --> 00:06:35.874
+Row by row: point nine times zero, plus point eight times one, plus minus point seven times zero, is point eight.
+
+00:06:35.874 --> 00:06:42.562
+Point two times zero, plus point three times one, plus point nine times zero, is point three.
+
+00:06:42.562 --> 00:06:47.236
+The result, point eight, point three, is exactly column two of E.
+
+00:06:47.936 --> 00:06:49.814
+So we never need to multiply.
+
+00:06:49.814 --> 00:06:53.570
+Multiplying by a one-hot vector just picks out one column.
+
+00:06:53.570 --> 00:06:58.168
+The embedding layer is a table lookup: for word i, read column e sub i.
+
+00:06:58.168 --> 00:07:02.960
+The entries of E are weights, learned by backpropagation like all weights.
+
+00:07:03.660 --> 00:07:08.329
+This is the lecture's worked example: the same dictionary and matrix E.
+
+00:07:08.329 --> 00:07:11.288
+Draw each embedding as an arrow in the plane.
+
+00:07:11.288 --> 00:07:14.708
+Happy points to the right, at point nine, point two.
+
+00:07:14.708 --> 00:07:18.851
+Glad is almost the same direction, at point eight, point three.
+
+00:07:18.851 --> 00:07:23.388
+Computer points up and to the left, at minus point seven, point nine.
+
+00:07:24.088 --> 00:07:26.302
+Compare with the one-hot vectors.
+
+00:07:26.302 --> 00:07:32.943
+There, every pair of words is at distance the square root of two, which is one point four one four.
+
+00:07:32.943 --> 00:07:37.504
+Happy and glad, happy and computer, glad and computer: all the same.
+
+00:07:38.204 --> 00:07:39.468
+Now the embeddings.
+
+00:07:39.468 --> 00:07:45.723
+Happy and glad are only point one four apart: the difference is point one and minus point one.
+
+00:07:45.723 --> 00:07:51.778
+Happy and computer are one point seven five apart, and glad and computer one point six two.
+
+00:07:51.778 --> 00:07:56.036
+The two sentiment words sit close together, and computer is far.
+
+00:07:56.736 --> 00:08:06.432
+These numbers pretend that training has already happened: in real training E starts random, and backpropagation moves the columns until similar words are close.
+
+00:08:07.132 --> 00:08:08.135
+Pause and think.
+
+00:08:08.135 --> 00:08:13.590
+A dictionary of ten thousand words, and each word gets an embedding with fifty numbers.
+
+00:08:13.590 --> 00:08:15.910
+How many numbers are in the matrix E?
+
+00:08:15.910 --> 00:08:18.292
+Pause the video if you need more time.
+
+00:08:23.292 --> 00:08:25.892
+The answer is B, five hundred thousand.
+
+00:08:25.892 --> 00:08:31.425
+E has one column per word, ten thousand columns, and each column has fifty numbers.
+
+00:08:31.425 --> 00:08:35.292
+Fifty times ten thousand is five hundred thousand weights.
+
+00:08:35.992 --> 00:08:39.258
+Now every word has a vector, so we can build a network.
+
+00:08:39.258 --> 00:08:45.492
+Last week's convolution works on tokens, and a sentence is a row of tokens, each the embedding of a word.
+
+00:08:45.492 --> 00:08:48.046
+Here each embedding has just three numbers.
+
+00:08:48.046 --> 00:08:53.152
+Think of reading through a small window that shows a few neighbouring words at a time.
+
+00:08:53.852 --> 00:08:57.990
+Pick the token with, and a window of three tokens centred on it.
+
+00:08:57.990 --> 00:09:03.680
+The number g is the half window, so the window has two g plus one tokens: here g is one.
+
+00:09:03.680 --> 00:09:09.500
+The context of token i is the three embeddings stacked into one tall column, nine numbers.
+
+00:09:10.200 --> 00:09:15.242
+A weight matrix W maps this tall column to the output features of token i.
+
+00:09:15.242 --> 00:09:20.760
+As in week seven, the same W is used for every token i: the shared weight matrix.
+
+00:09:21.460 --> 00:09:22.279
+In symbols.
+
+00:09:22.279 --> 00:09:31.137
+The context of token i, c sub i, is x sub i minus g, up to x sub i, up to x sub i plus g, stacked into one tall column.
+
+00:09:31.137 --> 00:09:36.124
+Here x sub i is the embedding of token i, and g is the half window.
+
+00:09:36.824 --> 00:09:42.793
+And the output for token i is z sub i equals W times c sub i, the same W for all i.
+
+00:09:42.793 --> 00:09:50.129
+The price: if the embedding has m numbers and the output has n, then W is n by two g plus one times m.
+
+00:09:50.129 --> 00:09:51.927
+It grows with the window.
+
+00:09:51.927 --> 00:09:57.968
+For n and m equal to one hundred and g equal to two, that is fifty thousand weights.
+
+00:09:58.668 --> 00:10:06.374
+As in week seven, we add a non-linearity after a convolution: the ReLU, which turns negative numbers to zero.
+
+00:10:06.374 --> 00:10:11.676
+Here x is the input, first a convolution with weights W one, then the ReLU.
+
+00:10:12.376 --> 00:10:16.096
+Then a second convolution with its own weights, W two.
+
+00:10:16.796 --> 00:10:23.078
+And a skip connection: we carry the input x around the block unchanged, and add it to the result.
+
+00:10:23.078 --> 00:10:29.684
+Think of a motorway bypass beside a winding road: the input can always travel on the bypass untouched.
+
+00:10:30.384 --> 00:10:39.190
+The block is f of x equals conv W two of ReLU of conv W one of x, plus x: the residual block from video fifteen.
+
+00:10:39.190 --> 00:10:45.480
+One trap: on this slide t counts layers, but from the next chapter t means time.
+
+00:10:46.180 --> 00:10:50.939
+Big windows are expensive, because W grows with the window.
+
+00:10:50.939 --> 00:10:58.924
+A cheaper idea: take three neighbours with two numbers each: two, six; four, three; and nine, zero.
+
+00:10:59.624 --> 00:11:02.330
+Before using W, average the window.
+
+00:11:02.330 --> 00:11:04.572
+Think of mixing three paints.
+
+00:11:04.572 --> 00:11:09.597
+First number: two plus four plus nine, divided by three, is five.
+
+00:11:09.597 --> 00:11:14.313
+Second: six plus three plus zero, divided by three, is three.
+
+00:11:14.313 --> 00:11:19.880
+The context is the single vector five, three, as short as one embedding.
+
+00:11:20.580 --> 00:11:28.343
+In symbols: c sub i equals one over two g plus one, times the sum over j from minus g to g of x sub i plus j.
+
+00:11:28.343 --> 00:11:31.548
+That is exactly the average we just computed.
+
+00:11:32.248 --> 00:11:35.419
+And then the output is again W times c sub i.
+
+00:11:35.419 --> 00:11:41.128
+But now W only sees one averaged embedding, so it is n by m, whatever the window.
+
+00:11:41.828 --> 00:11:42.759
+Compare sizes.
+
+00:11:42.759 --> 00:11:52.334
+A plain convolution with n and m equal to one hundred and g equal to two needs one hundred times five times one hundred: fifty thousand weights.
+
+00:11:52.334 --> 00:11:58.318
+Averaging first needs one hundred times one hundred: ten thousand, even for a huge window.
+
+00:11:58.318 --> 00:12:01.909
+This is the lecture's way to scale to a large context.
+
+00:12:01.909 --> 00:12:10.220
+The slide calls it a separable convolution, not the usual meaning of that name: remember, average first, then a linear layer.
+
+00:12:10.920 --> 00:12:12.351
+But there is a price.
+
+00:12:12.351 --> 00:12:18.483
+Every token in the window counts exactly the same, so the order inside the window is lost.
+
+00:12:18.483 --> 00:12:22.776
+Reverse the three tokens, and the average is still five, three.
+
+00:12:23.476 --> 00:12:32.912
+A natural improvement: instead of one third each, learn one weight alpha for each position in the window, alpha minus g up to alpha g.
+
+00:12:32.912 --> 00:12:38.404
+Say alpha is point two, point five, point three: the middle token counts most.
+
+00:12:39.104 --> 00:12:44.216
+The context becomes the sum over j of alpha sub j times x sub i plus j.
+
+00:12:44.216 --> 00:12:55.664
+First number: point two times two, plus point five times four, plus point three times nine, is point four plus two plus two point seven, equals five point one.
+
+00:12:55.664 --> 00:13:01.640
+Second number: one point two plus one point five plus zero, equals two point seven.
+
+00:13:01.640 --> 00:13:04.592
+The output is again W times this context.
+
+00:13:05.292 --> 00:13:09.654
+Different positions now have different weights, so some order survives.
+
+00:13:09.654 --> 00:13:13.585
+But the weights are learned once, then fixed for every sentence.
+
+00:13:13.585 --> 00:13:18.684
+A slide typo: the last weight is written alpha sub d, but it should be alpha sub g.
+
+00:13:19.384 --> 00:13:21.722
+Here is why that is not good enough.
+
+00:13:21.722 --> 00:13:24.905
+Sentence one: Jack has a ball, he gave it to Bob.
+
+00:13:24.905 --> 00:13:28.672
+Reading it, the word it refers to ball, three places back.
+
+00:13:28.672 --> 00:13:33.544
+So the weight alpha at minus three should be large: it should land on ball.
+
+00:13:34.244 --> 00:13:38.244
+Sentence two: Jack has a ball, on a cloudy day, he gave it to Bob.
+
+00:13:38.244 --> 00:13:39.698
+It still refers to ball.
+
+00:13:39.698 --> 00:13:46.547
+But the learned weight is the same fixed alpha at minus three, and three places back from it is now the word day.
+
+00:13:46.547 --> 00:13:48.668
+The weight lands on the wrong word.
+
+00:13:49.368 --> 00:13:52.661
+To be right here we would need the weight at minus seven.
+
+00:13:52.661 --> 00:13:58.786
+But one fixed set of weights cannot be alpha minus three in one sentence and alpha minus seven in another.
+
+00:13:58.786 --> 00:14:03.408
+The conclusion of the lecture: the context should depend on the sentence itself.
+
+00:14:03.408 --> 00:14:08.088
+Two answers follow: the recurrent network now, and attention in video nineteen b.
+
+00:14:08.788 --> 00:14:14.998
+How can a network use the whole past of a sentence, without a fixed window and without paying for it?
+
+00:14:14.998 --> 00:14:21.823
+Think of your memory of a conversation: the last sentence is clear, and what was said ten minutes ago is faint.
+
+00:14:21.823 --> 00:14:23.729
+Memory fades smoothly with age.
+
+00:14:23.729 --> 00:14:24.713
+Let's copy that.
+
+00:14:24.713 --> 00:14:28.156
+Here are the tokens up to time t: x sub t is the newest.
+
+00:14:28.856 --> 00:14:40.187
+The context at time t is z sub t equals w prime times x sub t, plus the sum over i from one to t minus one of w to the power i, times x sub t minus i.
+
+00:14:40.187 --> 00:14:46.985
+The newest token has weight w prime, one step back w, two steps back w squared, and so on.
+
+00:14:46.985 --> 00:14:49.856
+This is an exponential moving average.
+
+00:14:50.556 --> 00:14:52.715
+Here are the weights as bars.
+
+00:14:52.715 --> 00:15:00.606
+The newest token gets w prime, the one before gets w, then w squared, w cubed, w to the fourth, and so on.
+
+00:15:00.606 --> 00:15:05.892
+If the absolute value of w is below one, the bars shrink as we go back.
+
+00:15:06.592 --> 00:15:07.871
+A number example.
+
+00:15:07.871 --> 00:15:12.459
+Take w equal to point five, and w prime equal to point seven.
+
+00:15:12.459 --> 00:15:21.712
+The weights from newest to oldest are point seven, point five, point two five, point one two five, point zero six two five.
+
+00:15:22.412 --> 00:15:24.493
+Two properties from the slide.
+
+00:15:24.493 --> 00:15:29.627
+One: the context is the entire sequence, with nearer tokens weighing more.
+
+00:15:29.627 --> 00:15:30.876
+Two: it is causal.
+
+00:15:30.876 --> 00:15:35.246
+Only the past and the present affect z sub t, never the future.
+
+00:15:35.246 --> 00:15:38.576
+It sounds expensive, since the sum grows with t.
+
+00:15:38.576 --> 00:15:40.172
+A trick makes it cheap.
+
+00:15:40.872 --> 00:15:44.030
+Define a new quantity called the state, s sub t.
+
+00:15:44.030 --> 00:15:50.346
+It is the same kind of sum, but starting from i equals zero, so the newest token has weight one.
+
+00:15:50.346 --> 00:15:52.056
+The state stores the past.
+
+00:15:52.756 --> 00:15:59.775
+Now take the old state, s sub t minus one, and multiply by w: every weight gets one more factor of w.
+
+00:15:59.775 --> 00:16:08.462
+Rename j equal to i plus one, and the sum becomes the sum over j from one to t minus one of w to the j times x sub t minus j.
+
+00:16:08.462 --> 00:16:12.076
+That is exactly the long sum in the context formula.
+
+00:16:12.776 --> 00:16:19.265
+So the context is z sub t equals w prime times x sub t, plus w times the old state.
+
+00:16:19.265 --> 00:16:20.437
+Just two terms.
+
+00:16:20.437 --> 00:16:23.408
+We never go back through the sequence.
+
+00:16:24.108 --> 00:16:30.711
+The state itself is updated the same way: s sub t equals x sub t plus w times s sub t minus one.
+
+00:16:30.711 --> 00:16:36.763
+The newest token enters with weight one, and everything older gets one more factor of w.
+
+00:16:36.763 --> 00:16:38.482
+This is the state update.
+
+00:16:38.482 --> 00:16:43.572
+Each step costs a constant number of operations, however long the past is.
+
+00:16:44.272 --> 00:16:50.002
+Check with numbers: tokens one, two, four, w prime point seven, w point five.
+
+00:16:50.002 --> 00:16:56.179
+The state after two tokens is two plus point five times one, equals two point five.
+
+00:16:56.179 --> 00:17:06.895
+Then z three is point seven times four plus point five times two point five: two point eight plus one point two five, equals four point oh five.
+
+00:17:06.895 --> 00:17:16.048
+The long way, point seven times four, plus point five times two, plus point two five times one, is also four point oh five.
+
+00:17:16.748 --> 00:17:19.870
+Now we can watch the state work on our review.
+
+00:17:19.870 --> 00:17:23.875
+The rule: new state equals new word plus w times old state.
+
+00:17:23.875 --> 00:17:28.218
+Before reading anything, the state is empty: s zero equals zero.
+
+00:17:28.218 --> 00:17:33.716
+Think of a rolling snowball: it picks up each new word, and the older snow melts.
+
+00:17:34.416 --> 00:17:36.169
+Read the first word, I.
+
+00:17:36.169 --> 00:17:40.209
+The old state is multiplied by w, and added to x one.
+
+00:17:40.209 --> 00:17:43.944
+Since the old state is zero, s one is just x one.
+
+00:17:44.644 --> 00:17:45.301
+Read am.
+
+00:17:45.301 --> 00:17:51.629
+Now s two equals x two plus w times s one, which is x two plus w times x one.
+
+00:17:51.629 --> 00:17:55.492
+The older word I has been multiplied by w once.
+
+00:17:56.192 --> 00:17:57.074
+Read happy.
+
+00:17:57.074 --> 00:18:05.574
+s three is x three plus w s two, which expands to x three, plus w times x two, plus w squared times x one.
+
+00:18:05.574 --> 00:18:09.584
+Older words fade: the word I was multiplied twice.
+
+00:18:10.284 --> 00:18:13.412
+A number check with w equal to point five.
+
+00:18:13.412 --> 00:18:26.964
+With one-number tokens one, two, four: s one is one, s two is two plus point five, equal to two point five, and s three is four plus one point two five, equal to five point two five.
+
+00:18:27.664 --> 00:18:29.854
+The lecture now generalizes.
+
+00:18:29.854 --> 00:18:33.374
+Instead of single numbers, use full matrices.
+
+00:18:33.374 --> 00:18:40.179
+The state update is s sub t equals W C times x sub t, plus W D times s sub t minus one.
+
+00:18:40.179 --> 00:18:43.621
+W C says how the new token enters the state.
+
+00:18:43.621 --> 00:18:46.984
+W D says how the old state is carried over.
+
+00:18:47.684 --> 00:18:56.053
+The output at time t is z sub t equals W A times x sub t, plus W B times s sub t minus one.
+
+00:18:56.053 --> 00:19:03.226
+The scalar case is W A equal w prime, W B equal w, W C equal one, W D equal w.
+
+00:19:03.226 --> 00:19:09.020
+Important: these four matrices are the same at every time step.
+
+00:19:09.720 --> 00:19:11.615
+A tiny example, my own.
+
+00:19:11.615 --> 00:19:13.675
+Two numbers in the state.
+
+00:19:13.675 --> 00:19:19.277
+W C is the identity, W D is point five, point one, zero, point five.
+
+00:19:19.277 --> 00:19:22.902
+After the first token the state is one, one.
+
+00:19:22.902 --> 00:19:28.010
+Carry the old state: W D times s one is point six, point five.
+
+00:19:28.010 --> 00:19:34.848
+Add the new token, say zero, two: the new state s two is point six, two point five.
+
+00:19:35.548 --> 00:19:42.891
+Notice the point one outside the diagonal: part of the second number of the old state leaked into the first number of the new one.
+
+00:19:42.891 --> 00:19:46.958
+That is what the slide means by letting dimensions depend on each other.
+
+00:19:46.958 --> 00:19:51.364
+With the scalar choices, this layer is exactly the exponential moving average.
+
+00:19:52.064 --> 00:20:00.305
+Important for the exam: this is the non-linear recurrent neural network, or RNN, word for word in the lecturer's Moed B exam.
+
+00:20:00.305 --> 00:20:05.473
+Wrap the linear update in a non-linearity sigma, such as a ReLU or a tanh.
+
+00:20:05.473 --> 00:20:08.546
+The state s sub t is the memory of the past.
+
+00:20:08.546 --> 00:20:16.089
+Because of sigma, the memory no longer fades by a fixed rule: how much the past matters depends on the data.
+
+00:20:16.089 --> 00:20:20.000
+The same W C, W D and sigma are used at every time step.
+
+00:20:20.700 --> 00:20:22.669
+A number example, my own.
+
+00:20:22.669 --> 00:20:32.512
+Scalars, tanh as the non-linearity, W C equal to one, W D equal to point five, empty start state, tokens one, minus one, two.
+
+00:20:32.512 --> 00:20:37.315
+The tanh squashes any number into the range minus one to one.
+
+00:20:37.315 --> 00:20:44.796
+First token: one plus point five times zero is one, and tanh of one is point seven six one six.
+
+00:20:45.496 --> 00:20:47.185
+Second token, minus one.
+
+00:20:47.185 --> 00:20:58.094
+We add point five times the old state point seven six one six, which is point three eight zero eight, so the input to tanh is minus point six one nine two.
+
+00:20:58.094 --> 00:21:01.120
+Its tanh is minus point five five zero six.
+
+00:21:01.820 --> 00:21:03.020
+Third token, two.
+
+00:21:03.020 --> 00:21:12.902
+Two plus point five times minus point five five zero six is one point seven two four seven, and tanh of that is point nine three eight four.
+
+00:21:12.902 --> 00:21:15.020
+The state is now close to one.
+
+00:21:15.720 --> 00:21:17.037
+Why is this adaptive?
+
+00:21:17.037 --> 00:21:19.546
+For large inputs, tanh is flat near one.
+
+00:21:19.546 --> 00:21:32.090
+A strong token, say x equal to five, gives about point nine nine nine eight whatever the old state was (the exact number differs a little, but it is always about one): the old memory is almost erased.
+
+00:21:32.090 --> 00:21:33.407
+Small inputs keep it.
+
+00:21:33.407 --> 00:21:36.480
+The slide gives this as intuition, not a theorem.
+
+00:21:37.180 --> 00:21:38.311
+Pause and think.
+
+00:21:38.311 --> 00:21:43.611
+The state update is: new state equals new token plus w times the old state.
+
+00:21:43.611 --> 00:21:48.629
+With w equal to point five, an empty start state, and tokens two, four.
+
+00:21:48.629 --> 00:21:51.102
+What is the state after two tokens?
+
+00:21:51.102 --> 00:21:53.788
+Pause the video if you need more time.
+
+00:21:58.788 --> 00:22:00.458
+The answer is B, five.
+
+00:22:00.458 --> 00:22:06.303
+After the first token, s one is two plus point five times zero, which is two.
+
+00:22:06.303 --> 00:22:12.300
+After the second token, s two is four plus point five times two, which is five.
+
+00:22:13.000 --> 00:22:17.078
+Let's draw the network one piece at a time, as the lecture does.
+
+00:22:17.078 --> 00:22:25.872
+Think of a factory with one machine and a conveyor belt of words: the machine reads a word and passes a note to itself for the next round.
+
+00:22:25.872 --> 00:22:29.440
+Start with the initial state, s zero, a vector of zeros.
+
+00:22:29.440 --> 00:22:31.288
+Below it we place the tokens.
+
+00:22:31.988 --> 00:22:32.591
+Step one.
+
+00:22:32.591 --> 00:22:37.012
+The old state s zero goes through the matrix W D into a plus node.
+
+00:22:37.012 --> 00:22:41.098
+The first token x one goes up through W C into the same node.
+
+00:22:41.098 --> 00:22:46.724
+The sum goes through the non-linearity sigma, and the result is the new state s one.
+
+00:22:47.424 --> 00:22:57.720
+Step two is the same machine again: s one goes through W D, token x two goes through W C, add, apply sigma, and out comes s two.
+
+00:22:58.420 --> 00:23:02.537
+And a third copy for token x three, giving s three.
+
+00:23:02.537 --> 00:23:11.740
+Every copy follows the same formula at the bottom: s sub t equals sigma of W C x sub t plus W D s sub t minus one.
+
+00:23:12.440 --> 00:23:16.046
+Continue for all N tokens, up to the final state s N.
+
+00:23:16.046 --> 00:23:19.108
+This picture is the network unrolled in time.
+
+00:23:19.108 --> 00:23:22.850
+The crucial point: the copies are not different layers.
+
+00:23:22.850 --> 00:23:28.293
+They are the same weights W C, W D and the same sigma, reused at every position.
+
+00:23:28.293 --> 00:23:33.056
+That is parameter sharing across time, and we will see its price soon.
+
+00:23:33.756 --> 00:23:35.207
+Now add the outputs.
+
+00:23:35.207 --> 00:23:45.004
+At step one, the output z one comes from a second plus node: the old state s zero goes up through W B, and the token x one through W A.
+
+00:23:45.004 --> 00:23:50.229
+So x one has two arrows leaving it: W C to the state, W A to the output.
+
+00:23:50.229 --> 00:23:55.164
+On the slides the output uses the previous state, s sub t minus one.
+
+00:23:55.864 --> 00:24:00.158
+The same repeats for z two, z three, up to z N.
+
+00:24:00.158 --> 00:24:13.315
+The two formulas now: s sub t equals sigma of W C x sub t plus W D s sub t minus one, and z sub t equals W A x sub t plus W B s sub t minus one.
+
+00:24:13.315 --> 00:24:16.696
+The same four matrices at every step.
+
+00:24:17.396 --> 00:24:19.101
+To train, we need a loss.
+
+00:24:19.101 --> 00:24:21.557
+Put a loss box L above every output.
+
+00:24:21.557 --> 00:24:28.651
+Each loss compares z sub t with the correct answer at time t, for example the right label for that word.
+
+00:24:28.651 --> 00:24:30.425
+The total loss is the sum.
+
+00:24:30.425 --> 00:24:36.428
+This picture, with an input, an output and a loss at every step, is called many to many.
+
+00:24:37.128 --> 00:24:42.743
+Many to one: we read the whole sequence, but keep only the last output, with one loss.
+
+00:24:42.743 --> 00:24:49.730
+This is our sentiment task: read I am happy with my computer word by word, and at the end output one label.
+
+00:24:49.730 --> 00:24:56.520
+The slide drops the labels W A and W B in this drawing, but the output is still computed from the state.
+
+00:24:57.220 --> 00:25:00.527
+One to many: only the first input x one is given.
+
+00:25:00.527 --> 00:25:10.313
+Later steps have no input; the state keeps evolving through W D and sigma, and every step produces an output from the previous state through W B.
+
+00:25:10.313 --> 00:25:14.227
+A use, my own example: generating a caption from an image.
+
+00:25:14.227 --> 00:25:16.252
+Every output has its own loss.
+
+00:25:16.952 --> 00:25:17.745
+Pause and think.
+
+00:25:17.745 --> 00:25:22.649
+An RNN reads a whole movie review, word by word, and outputs a single number, positive or negative.
+
+00:25:22.649 --> 00:25:23.590
+Which layout is it?
+
+00:25:23.590 --> 00:25:25.472
+Pause the video if you need more time.
+
+00:25:30.472 --> 00:25:32.416
+The answer is B, many to one.
+
+00:25:32.416 --> 00:25:37.311
+Every word is an input, but only the last output, with one loss, is used.
+
+00:25:37.311 --> 00:25:42.809
+Many to many would give an output for every word, for example a tag for each word.
+
+00:25:42.809 --> 00:25:47.368
+One to many would start from a single input and generate a sequence.
+
+00:25:48.068 --> 00:25:50.590
+How do we train the unrolled network?
+
+00:25:50.590 --> 00:25:56.723
+It is a deep network, so we use backpropagation, here called backpropagation through time.
+
+00:25:56.723 --> 00:25:59.245
+The figure is from Stanford's CS231n.
+
+00:25:59.245 --> 00:26:05.447
+Pink boxes are inputs, green boxes hidden states, blue boxes outputs, all feeding one loss.
+
+00:26:05.447 --> 00:26:10.763
+Forward: run through the entire sequence, left to right, and compute the loss.
+
+00:26:10.763 --> 00:26:16.556
+Backward: go through it right to left, along the red arrow, to compute the gradients.
+
+00:26:17.256 --> 00:26:21.118
+For a very long sequence, that is expensive in time and memory.
+
+00:26:21.118 --> 00:26:24.183
+The fix is truncated backpropagation through time.
+
+00:26:24.183 --> 00:26:31.416
+Cut the sequence into chunks, and run forward and backward through one chunk at a time, instead of the whole sequence.
+
+00:26:32.116 --> 00:26:39.288
+The important detail: when we move on to the second chunk, the hidden state is still carried forward from the first chunk.
+
+00:26:39.288 --> 00:26:40.816
+The memory is never reset.
+
+00:26:40.816 --> 00:26:44.990
+But the gradient only goes back through the steps of the current chunk.
+
+00:26:44.990 --> 00:26:50.692
+The gray arrow covers everything going forward, and the red backward arrow covers only the chunk.
+
+00:26:51.392 --> 00:26:53.257
+And it repeats for later chunks.
+
+00:26:53.257 --> 00:26:58.794
+The lecture only shows this in pictures: forward through everything, backward through a window.
+
+00:26:58.794 --> 00:27:08.120
+This limits the cost, and cuts the long chain of multiplications that we study next, but it does not remove the problem for dependencies longer than the window.
+
+00:27:08.820 --> 00:27:15.517
+The main question of this video: why does the gradient of a recurrent network contain a power of W D?
+
+00:27:15.517 --> 00:27:22.812
+An unrolled recurrent network is a deep network with L layers, one per token, all sharing the same matrix W D.
+
+00:27:22.812 --> 00:27:29.177
+In week seven, the same weight w in every layer gave w to the power L minus one in the gradient.
+
+00:27:29.177 --> 00:27:31.565
+Now the same happens, with a matrix.
+
+00:27:31.565 --> 00:27:33.156
+Let's see it in symbols.
+
+00:27:33.856 --> 00:27:35.175
+We take the linear recurrent layer, and three tokens.
+
+00:27:35.175 --> 00:27:37.216
+The state update at time three is s three equals W C x three plus W D times s two.
+
+00:27:37.916 --> 00:27:45.163
+Now replace s two by its own update, W C x two plus W D s one, and multiply out.
+
+00:27:45.163 --> 00:27:51.414
+We get W C x three, plus W D W C x two, plus W D squared times s one.
+
+00:27:51.414 --> 00:27:56.396
+The first state s one has been multiplied by W D twice.
+
+00:27:57.096 --> 00:28:04.680
+With L tokens, the same pattern gives s L equals some terms, plus W D to the power L minus one, times s one.
+
+00:28:04.680 --> 00:28:09.385
+The first state is multiplied L minus one times by the same matrix.
+
+00:28:09.385 --> 00:28:14.160
+The very first words of a review sit at the far end of this product.
+
+00:28:14.860 --> 00:28:16.225
+Now the gradient.
+
+00:28:16.225 --> 00:28:30.676
+The derivative of s sub t with respect to s sub t minus one: in the linear layer, s sub t is W C x sub t plus W D times s sub t minus one, so the derivative is just the matrix W D.
+
+00:28:31.376 --> 00:28:43.493
+By the chain rule from video three, the gradient of the loss with respect to s sub t minus one is the transposed Jacobian, W D transposed, times the gradient with respect to s sub t.
+
+00:28:43.493 --> 00:28:47.155
+The transpose appears because the gradient is a column.
+
+00:28:47.155 --> 00:28:51.416
+One step back in time multiplies the gradient by W D transposed.
+
+00:28:52.116 --> 00:28:55.863
+Apply this L minus one times, from time L back to time one.
+
+00:28:55.863 --> 00:29:02.976
+The gradient reaching the first state is W D transposed to the power L minus one, times the gradient at the end.
+
+00:29:02.976 --> 00:29:04.882
+That is the lecture's formula.
+
+00:29:04.882 --> 00:29:10.788
+It follows the path through the states; a loss attached to a middle step adds a shorter path.
+
+00:29:11.488 --> 00:29:14.847
+Last week's rule for powers of a matrix applies.
+
+00:29:14.847 --> 00:29:23.316
+Along each eigen-direction of W D, with eigenvalue lambda, the gradient is multiplied by lambda to the power L minus one.
+
+00:29:23.316 --> 00:29:26.886
+Largest absolute eigenvalue above one: it explodes.
+
+00:29:26.886 --> 00:29:28.775
+All below one: it vanishes.
+
+00:29:28.775 --> 00:29:36.544
+A precision: this is exact for a symmetric matrix; in general the singular values play the role of eigenvalues.
+
+00:29:37.244 --> 00:29:39.882
+Check with numbers, my own example.
+
+00:29:39.882 --> 00:29:45.233
+Scalars: W C equals one, W D equals point nine, tokens one, two, three.
+
+00:29:45.233 --> 00:29:51.338
+The states: s one is one, s two is two point nine, s three is five point six one.
+
+00:29:51.338 --> 00:30:04.000
+The formula agrees: three plus point nine times two, plus point nine squared times one, is three plus one point eight plus point eight one, which is five point six one.
+
+00:30:04.000 --> 00:30:07.316
+Now the powers, with the week seven numbers.
+
+00:30:08.016 --> 00:30:15.468
+A weight of point nine gives point eight one after three steps, point three nine after ten, point zero zero six after fifty.
+
+00:30:15.468 --> 00:30:21.117
+A weight of one point one gives one point two one, two point three six, one hundred and seven.
+
+00:30:21.117 --> 00:30:26.765
+Point five to the ninth is about two thousandths, and two to the ninth is five hundred twelve.
+
+00:30:26.765 --> 00:30:30.912
+A weight shared across time acts like the same weight in every layer.
+
+00:30:31.612 --> 00:30:40.558
+Small factors give vanishing gradients: the first words get almost no learning signal, so the network cannot learn long links like it and ball.
+
+00:30:40.558 --> 00:30:46.564
+Large factors give exploding gradients: huge updates, a loss that jumps or becomes not-a-number.
+
+00:30:47.264 --> 00:30:49.973
+And fifty tokens is a short paragraph.
+
+00:30:49.973 --> 00:30:54.464
+Real documents are longer, so the problem is worse in practice.
+
+00:30:55.164 --> 00:31:00.174
+My own addition, not on the slide, but the exam answer mentions it.
+
+00:31:00.174 --> 00:31:07.876
+In the real RNN the state is sigma of a sub t, where a sub t is W C x sub t plus W D s sub t minus one.
+
+00:31:07.876 --> 00:31:15.204
+By the chain rule, one step back multiplies by a diagonal matrix of sigma prime values, times W D.
+
+00:31:15.904 --> 00:31:25.938
+Over L minus one steps we get a product of L minus one such factors, so W D still appears L minus one times, with sigma prime factors between.
+
+00:31:25.938 --> 00:31:33.640
+For tanh, sigma prime is at most one, and for a ReLU zero or one, so the factors can only shrink the product.
+
+00:31:34.340 --> 00:31:35.889
+A number example, mine.
+
+00:31:35.889 --> 00:31:50.366
+A scalar W D of one point five looks explosive, but if sigma prime is about point five, each step multiplies by point seven five, and after forty-nine steps we get about seven point six times ten to the minus seven.
+
+00:31:50.366 --> 00:31:55.820
+The non-linearity can make the gradient vanish even when W D alone would explode.
+
+00:31:56.520 --> 00:31:59.480
+Slide thirty-eight sums up the challenges.
+
+00:31:59.480 --> 00:32:10.263
+One: backpropagation through one recurrent layer with L tokens is backpropagation through L layers that share weights: vanishing and exploding gradients.
+
+00:32:10.263 --> 00:32:16.254
+Two: better variants, GRU and LSTM, add gates (my own explanation, not on the slide).
+
+00:32:16.254 --> 00:32:19.848
+Three: training allows only sequential computation.
+
+00:32:19.848 --> 00:32:24.288
+Four: new state-space models, such as Mamba, aim to solve that.
+
+00:32:24.988 --> 00:32:34.780
+The sequential problem: the state at time t needs the state at time t minus one, so we compute s one, then s two, then s three, one after the other.
+
+00:32:35.480 --> 00:32:43.084
+A convolution is different: each output depends only on its own window, so all outputs are computed at once on a GPU.
+
+00:32:43.084 --> 00:32:48.543
+For the recurrent network, step four waits for step three, which waits for step two.
+
+00:32:48.543 --> 00:32:50.168
+No parallelism over time.
+
+00:32:50.868 --> 00:32:57.216
+That is why attention replaced recurrent networks in many tasks, the topic of video nineteen b.
+
+00:32:57.216 --> 00:33:04.500
+The same fact appears in the lecturer's Moed A, question nine: step t cannot start before step t minus one finishes.
+
+00:33:05.200 --> 00:33:07.231
+How do we fight these problems?
+
+00:33:07.231 --> 00:33:12.733
+Exploding gradients: gradient clipping from video fifteen, capping every coordinate.
+
+00:33:12.733 --> 00:33:19.808
+Vanishing gradients: skip connections, the residual idea of video fifteen, or the gates of an LSTM or a GRU.
+
+00:33:19.808 --> 00:33:27.734
+Truncated backpropagation through time shortens the backward chain, but does not fix dependencies longer than the window.
+
+00:33:27.734 --> 00:33:29.896
+Clipping does not cure vanishing.
+
+00:33:30.596 --> 00:33:31.707
+Pause and think.
+
+00:33:31.707 --> 00:33:36.084
+A scalar RNN has W D equal to point nine, and no non-linearity.
+
+00:33:36.084 --> 00:33:37.751
+It runs on fifty tokens.
+
+00:33:37.751 --> 00:33:43.100
+About what factor multiplies the gradient on its way back to the first token?
+
+00:33:43.100 --> 00:33:45.740
+Pause the video if you need more time.
+
+00:33:50.740 --> 00:33:53.662
+The answer is C, about point zero zero six.
+
+00:33:53.662 --> 00:34:01.139
+Fifty tokens means forty-nine multiplications, and point nine to the forty-ninth is about point zero zero six.
+
+00:34:01.139 --> 00:34:06.100
+With one point one, you would get about one hundred and seven: exploding.
+
+00:34:06.800 --> 00:34:11.644
+Now the exam question: The lecturer's Moed B, question two, six points.
+
+00:34:11.644 --> 00:34:14.747
+The non-linear RNN as presented in class.
+
+00:34:14.747 --> 00:34:26.023
+For input x sub t, the state update is s sub t equals sigma of W C x sub t plus W D s sub t minus one, where sigma is a non-linearity such as a ReLU.
+
+00:34:26.023 --> 00:34:29.126
+The output is z sub t equals W A s sub t.
+
+00:34:29.126 --> 00:34:35.030
+Part a, three points: what are the vanishing and exploding gradient phenomena?
+
+00:34:35.030 --> 00:34:39.116
+Briefly describe what happens to the gradient in each.
+
+00:34:39.116 --> 00:34:48.728
+Part b, three points: with reference to the state update equation, explain why exploding and vanishing gradients occur in RNNs.
+
+00:34:49.428 --> 00:34:49.918
+Part a.
+
+00:34:49.918 --> 00:34:57.750
+The output uses W A times s sub t, the new state; our slides used the old state, but this changes nothing below.
+
+00:34:57.750 --> 00:35:04.324
+Vanishing gradients: going backward in time, the gradients become very small, tending to zero.
+
+00:35:04.324 --> 00:35:11.388
+The network stops learning the early parts of the sequence: it struggles with long-term dependencies.
+
+00:35:12.088 --> 00:35:17.627
+Exploding gradients: the gradients become huge, tending to infinity or to not-a-number.
+
+00:35:17.627 --> 00:35:22.785
+The result: aggressive weight updates, instability, collapse of the optimization.
+
+00:35:22.785 --> 00:35:28.260
+Important for the exam: say what happens to the gradient and what it does to training.
+
+00:35:28.260 --> 00:35:30.616
+That is what the three points reward.
+
+00:35:31.316 --> 00:35:38.180
+A tip: use the words backward in time, and give both the value of the gradient and the consequence.
+
+00:35:38.180 --> 00:35:40.052
+Now part b, the harder one.
+
+00:35:40.752 --> 00:35:44.283
+Part b: with reference to the state update equation.
+
+00:35:44.283 --> 00:35:45.642
+So we start from it.
+
+00:35:45.642 --> 00:35:53.112
+The state s sub t depends on the previous state only through the matrix W D: the only link between time steps.
+
+00:35:53.812 --> 00:35:55.821
+To train, we differentiate.
+
+00:35:55.821 --> 00:36:04.972
+One step back in time multiplies by a diagonal matrix of the derivative of sigma, times W D: the same chain rule as before.
+
+00:36:05.672 --> 00:36:12.370
+Going L steps back in time, which is backpropagation through time, we multiply L such factors.
+
+00:36:12.370 --> 00:36:24.056
+Because of parameter sharing, the same W D is in every factor: the derivative contains W D multiplied by itself L times, a power of W D, with the sigma prime terms.
+
+00:36:24.756 --> 00:36:29.220
+Finally, the eigenvalues of W D decide the size of that power.
+
+00:36:29.220 --> 00:36:34.476
+Smaller than one in absolute value: it goes to zero, vanishing gradients.
+
+00:36:34.476 --> 00:36:38.652
+Larger than one: it goes to infinity, exploding gradients.
+
+00:36:38.652 --> 00:36:44.628
+That is the official reasoning; the output equation W A s sub t is irrelevant here.
+
+00:36:45.328 --> 00:36:51.160
+Now an answer that fits the exam's limit: clear and concise, justify each answer.
+
+00:36:51.160 --> 00:36:53.392
+Three ideas, one sentence each.
+
+00:36:53.392 --> 00:36:59.224
+First: the same matrix W D is used at every time step, that is parameter sharing.
+
+00:36:59.924 --> 00:37:13.868
+Second: in backpropagation through time over L steps, the derivative of s sub t with respect to s sub t minus L multiplies W D, with the derivative of sigma, L times: a power of W D.
+
+00:37:14.568 --> 00:37:20.823
+Third: eigenvalues of W D smaller than one: the power goes to zero, vanishing.
+
+00:37:20.823 --> 00:37:24.672
+Larger than one: it goes to infinity, exploding.
+
+00:37:25.372 --> 00:37:27.554
+This matches the official answer.
+
+00:37:27.554 --> 00:37:38.530
+If the question asked for a remedy, add: gradient clipping against exploding, skip connections or gated cells such as the LSTM against vanishing, as in video fifteen.
+
+00:37:38.530 --> 00:37:41.836
+Nothing much more: convoluted answers lose points.
+
+00:37:42.536 --> 00:37:45.309
+Here is the official solution page, to compare.
+
+00:37:45.309 --> 00:37:55.633
+Part a describes vanishing and exploding gradients; part b explains the power of W D through parameter sharing and backpropagation through time, with the eigenvalue condition.
+
+00:37:55.633 --> 00:38:00.824
+Check that you can write all of it in your own words, with the equation in front of you.
+
+00:38:01.524 --> 00:38:02.579
+Common mix-ups.
+
+00:38:02.579 --> 00:38:07.292
+A token id is a label, and E times a one-hot vector picks a column.
+
+00:38:07.292 --> 00:38:13.763
+The state is memory, not the answer, and the same W C, W D and sigma are used at every step.
+
+00:38:13.763 --> 00:38:22.064
+The unrolled network is one cell copied, not L layers, and truncated backpropagation cuts the gradient, not the state.
+
+00:38:22.064 --> 00:38:28.535
+The gradient has W D transposed to the power L minus one, and clipping fixes exploding only.
+
+00:38:28.535 --> 00:38:34.092
+And the output uses the old state on the slides, the new state in the lecturer's exam.
+
+00:38:34.792 --> 00:38:35.898
+Let's summarize.
+
+00:38:35.898 --> 00:38:42.742
+Words become numbers: ids, one-hot vectors, then an embedding, a column lookup in a learned matrix.
+
+00:38:42.742 --> 00:38:48.410
+Averaging a window loses order, and a fixed average cannot follow it back to ball.
+
+00:38:48.410 --> 00:38:54.009
+The recurrent state, s t equals x t plus w times s t minus one, fixes the memory.
+
+00:38:54.009 --> 00:39:02.996
+With matrices and a non-linearity it is the recurrent network, one cell copied per token, trained by backpropagation through time.
+
+00:39:02.996 --> 00:39:11.567
+The gradient to the first state is W D transposed to the power L minus one: eigenvalues below one vanish, above one explode.
+
+00:39:11.567 --> 00:39:14.056
+You have solved Moed B question two.
+
+00:39:14.756 --> 00:39:17.798
+Before video nineteen b, answer from memory.
+
+00:39:17.798 --> 00:39:31.626
+One: write the state update of the non-linear recurrent network, say which weights are shared, and run it for w equal to point five and tokens one, two, four: one, two point five, five point two five.
+
+00:39:31.626 --> 00:39:40.683
+Two: draw the unrolled network, derive why the gradient has a power of W D, and explain vanishing and exploding in three sentences.
+
+00:39:40.683 --> 00:39:44.624
+Three: the state squeezes the whole past into one vector.
+
+00:39:44.624 --> 00:39:48.012
+What would let the word it look directly at ball?
+
+00:39:48.012 --> 00:39:50.708
+That is self-attention, the next video.
+

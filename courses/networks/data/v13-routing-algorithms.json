@@ -1,0 +1,2528 @@
+{
+ "id": "v13-routing-algorithms",
+ "number": 13,
+ "lecture": 5,
+ "lecture_title": "Topologies + intradomain routing",
+ "title": "Routing algorithms: Dijkstra, Bellman-Ford, RIP and OSPF",
+ "subtitle": "How routers inside one network find the cheapest path, two ways to do it, and what goes wrong",
+ "source": "Lecture 5, slides 17-52",
+ "recitation": null,
+ "duration": 2034.3,
+ "chapters": [
+  {
+   "title": "Welcome",
+   "start": 0.0
+  },
+  {
+   "title": "What you need first",
+   "start": 47.66
+  },
+  {
+   "title": "Routing vs forwarding",
+   "start": 113.65
+  },
+  {
+   "title": "Link state and Dijkstra",
+   "start": 326.0
+  },
+  {
+   "title": "Distance vector",
+   "start": 837.27
+  },
+  {
+   "title": "Count to infinity",
+   "start": 1189.68
+  },
+  {
+   "title": "LS vs DV",
+   "start": 1610.42
+  },
+  {
+   "title": "Protocols and history",
+   "start": 1731.28
+  },
+  {
+   "title": "Summary",
+   "start": 1938.26
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   0.8,
+   "Welcome back."
+  ],
+  [
+   0.8,
+   4.31,
+   "This is lecture five, video thirteen: routing algorithms."
+  ],
+  [
+   4.31,
+   10.04,
+   "Your laptop's packet has just reached a router, and that router has several links leaving it."
+  ],
+  [
+   10.04,
+   14.72,
+   "How does it know which one leads toward the web server by the cheapest path?"
+  ],
+  [
+   14.72,
+   18.47,
+   "Nobody types in the answer: the routers work it out together."
+  ],
+  [
+   18.47,
+   20.69,
+   "In this video you learn exactly how."
+  ],
+  [
+   21.69,
+   23.82,
+   "Where are we in our running story?"
+  ],
+  [
+   23.82,
+   25.58,
+   "We are in the network layer."
+  ],
+  [
+   25.58,
+   29.09,
+   "In the last video you saw the shapes a network can take."
+  ],
+  [
+   29.09,
+   33.6,
+   "Now take one given network of routers, and find the best path across it."
+  ],
+  [
+   33.6,
+   39.62,
+   "We will meet two completely different ways of doing that, called link state and distance vector."
+  ],
+  [
+   39.62,
+   46.96,
+   "We will run each by hand, step by step, see how each can go wrong, and then look at the real protocols, RIP and OSPF."
+  ],
+  [
+   47.66,
+   49.27,
+   "Three small ideas first."
+  ],
+  [
+   49.27,
+   54.56,
+   "One: a network of routers is a graph, with routers as nodes and links as edges."
+  ],
+  [
+   54.56,
+   57.44,
+   "Each link has a weight, also called a cost."
+  ],
+  [
+   57.44,
+   61.05,
+   "The cost of a path is the sum of the weights along it."
+  ],
+  [
+   61.05,
+   63.33,
+   "Look at the two paths from S to T."
+  ],
+  [
+   63.33,
+   66.68,
+   "Going through A costs one plus five, which is six."
+  ],
+  [
+   66.68,
+   70.03,
+   "Going through B costs two plus two, which is four."
+  ],
+  [
+   70.73,
+   76.47,
+   "The shortest path is the one with the smallest total weight, and not the one with the fewest links."
+  ],
+  [
+   76.47,
+   79.43,
+   "Here both paths have two links, but one is cheaper."
+  ],
+  [
+   79.43,
+   82.27,
+   "Weights are often chosen by the network operator."
+  ],
+  [
+   82.27,
+   86.04,
+   "A fast link might get a low weight and a slow link a high weight."
+  ],
+  [
+   86.04,
+   88.25,
+   "We will come back to who chooses them."
+  ],
+  [
+   88.95,
+   92.1,
+   "Two: big-O notation, which we need for complexity."
+  ],
+  [
+   92.1,
+   95.63,
+   "It tells you how fast the work grows as the input grows."
+  ],
+  [
+   95.63,
+   102.43,
+   "If an algorithm takes order n squared steps, then doubling the number of routers makes it four times slower."
+  ],
+  [
+   102.43,
+   105.83,
+   "With a thousand routers, n squared is a million steps."
+  ],
+  [
+   105.83,
+   110.49,
+   "An algorithm that takes order n log n steps needs only about ten thousand."
+  ],
+  [
+   110.49,
+   112.95,
+   "Keep this picture in mind for Dijkstra."
+  ],
+  [
+   113.65,
+   114.98,
+   "Now slide seventeen."
+  ],
+  [
+   114.98,
+   120.85,
+   "The Internet is made of many separately owned networks: a university, an ISP, a company."
+  ],
+  [
+   120.85,
+   126.19,
+   "Inside one such organization the routers can all cooperate and trust each other."
+  ],
+  [
+   126.19,
+   130.66,
+   "Routing inside a single organization is called intradomain routing."
+  ],
+  [
+   130.66,
+   133.59,
+   "A domain is one such organization's network."
+  ],
+  [
+   133.59,
+   140.53,
+   "The routers form a graph, and the links between them represent IP subnets, as you saw in the last video."
+  ],
+  [
+   141.23,
+   150.39,
+   "Routing between organizations, called interdomain routing, is different, because the organizations compete and have private policies."
+  ],
+  [
+   150.39,
+   153.15,
+   "That comes in a later lecture, with BGP."
+  ],
+  [
+   153.15,
+   157.08,
+   "This video is only about routing inside one organization."
+  ],
+  [
+   157.08,
+   160.52,
+   "There, one rule is enough: find the cheapest path."
+  ],
+  [
+   161.22,
+   164.58,
+   "Slide eighteen separates two words that people mix up."
+  ],
+  [
+   164.58,
+   172.11,
+   "Routing is the slow, background job: running an algorithm to work out, for every destination, which outgoing link to use."
+  ],
+  [
+   172.11,
+   175.48,
+   "The result is stored in the router's forwarding table."
+  ],
+  [
+   175.48,
+   178.84,
+   "Analogy: planning your trip on a map before you leave."
+  ],
+  [
+   178.84,
+   184.62,
+   "The table lists header values, which are destination addresses, and the output link for each."
+  ],
+  [
+   185.32,
+   187.89,
+   "Forwarding is the fast, per-packet job."
+  ],
+  [
+   187.89,
+   191.78,
+   "A packet arrives with a header value, say zero one one one."
+  ],
+  [
+   191.78,
+   198.17,
+   "The router looks it up in the table, finds output link two, and sends the packet out of link two."
+  ],
+  [
+   198.17,
+   201.2,
+   "Analogy: at each junction, following the sign."
+  ],
+  [
+   201.2,
+   202.85,
+   "Routing builds the table."
+  ],
+  [
+   202.85,
+   204.56,
+   "Forwarding uses the table."
+  ],
+  [
+   204.56,
+   207.33,
+   "Everything in this video is about routing."
+  ],
+  [
+   208.03,
+   209.84,
+   "Slide nineteen shows the plan."
+  ],
+  [
+   209.84,
+   213.7,
+   "Compute shortest paths to the IP subnets, based on link weights."
+  ],
+  [
+   213.7,
+   219.25,
+   "The weights are configured by the network operator, and the slide says we will revisit them."
+  ],
+  [
+   219.25,
+   224.55,
+   "The result tells each router the next hop, the next router to send to, for every subnet."
+  ],
+  [
+   224.55,
+   228.89,
+   "Here is the slide's network of eight routers, with weights on each link."
+  ],
+  [
+   228.89,
+   232.87,
+   "Traffic enters at the left router and wants to leave at the right."
+  ],
+  [
+   233.57,
+   243.48,
+   "The cheapest path from the entry router goes down to the lower-left router, cost two, then to the middle router, cost one, then to the exit, cost five."
+  ],
+  [
+   243.48,
+   244.73,
+   "The total is eight."
+  ],
+  [
+   245.43,
+   246.83,
+   "Check the alternatives."
+  ],
+  [
+   246.83,
+   251.19,
+   "Through the bottom router costs two plus four plus three, which is nine."
+  ],
+  [
+   251.19,
+   256.23,
+   "Going up and through the top-left router costs three plus one plus five, also nine."
+  ],
+  [
+   256.23,
+   257.08,
+   "So eight wins."
+  ],
+  [
+   257.08,
+   261.99,
+   "Notice that every router needs to know this kind of answer for every destination."
+  ],
+  [
+   261.99,
+   264.96,
+   "How do all the routers find these paths together?"
+  ],
+  [
+   264.96,
+   267.75,
+   "That is the question of the next two chapters."
+  ],
+  [
+   268.45,
+   271.49,
+   "Slides twenty and twenty-one give the two answers."
+  ],
+  [
+   271.49,
+   279.28,
+   "In link-state routing, routers flood information to learn the whole topology, and then each router applies Dijkstra's algorithm."
+  ],
+  [
+   279.28,
+   284.21,
+   "This is global information: all routers have the complete map and all link costs."
+  ],
+  [
+   284.21,
+   289.75,
+   "In distance-vector routing, a router knows only its direct neighbours and the cost to them."
+  ],
+  [
+   289.75,
+   296.26,
+   "It runs an iterative process, exchanging information with its neighbours, using the Bellman-Ford algorithm."
+  ],
+  [
+   296.26,
+   298.33,
+   "This is decentralized information."
+  ],
+  [
+   299.03,
+   299.77,
+   "Quick check."
+  ],
+  [
+   299.77,
+   301.54,
+   "A packet arrives at a router."
+  ],
+  [
+   301.54,
+   306.92,
+   "The router looks up the packet's header value in its table and sends it out of link two."
+  ],
+  [
+   306.92,
+   308.76,
+   "Is that routing or forwarding?"
+  ],
+  [
+   308.76,
+   311.08,
+   "Pause the video if you need more time."
+  ],
+  [
+   316.08,
+   317.82,
+   "The answer is B, forwarding."
+  ],
+  [
+   317.82,
+   320.56,
+   "A lookup done for each packet is forwarding."
+  ],
+  [
+   320.56,
+   325.3,
+   "Routing is the background algorithm that built the table in the first place."
+  ],
+  [
+   326.0,
+   327.78,
+   "Let's start with link state."
+  ],
+  [
+   327.78,
+   328.86,
+   "Slide twenty-two."
+  ],
+  [
+   328.86,
+   334.21,
+   "The idea is that the network topology and all the link costs are known to all nodes."
+  ],
+  [
+   334.21,
+   334.46,
+   "How?"
+  ],
+  [
+   334.46,
+   336.43,
+   "Through a link state broadcast."
+  ],
+  [
+   336.43,
+   341.65,
+   "First, each router measures the costs of its own links, only the ones touching it."
+  ],
+  [
+   341.65,
+   345.03,
+   "Router v here knows its four links, and nothing more."
+  ],
+  [
+   345.73,
+   350.31,
+   "Second, router v floods a message saying: here are my links and their costs."
+  ],
+  [
+   350.31,
+   356.35,
+   "Flooding means that every router that receives the message passes it on to all its other neighbours."
+  ],
+  [
+   356.35,
+   357.62,
+   "Soon everyone has it."
+  ],
+  [
+   357.62,
+   362.38,
+   "Every router does this, and so after a while everyone has the same information."
+  ],
+  [
+   363.08,
+   368.61,
+   "Now every router holds the same complete map, like everybody receiving the same city map."
+  ],
+  [
+   368.61,
+   375.99,
+   "And each router computes its own best paths on this map, using Dijkstra's algorithm, on its own, without asking anyone."
+  ],
+  [
+   375.99,
+   382.13,
+   "Dijkstra computes the least-cost paths from one node, which we call the source, to all other nodes."
+  ],
+  [
+   382.13,
+   384.61,
+   "That gives that node's forwarding table."
+  ],
+  [
+   385.31,
+   388.46,
+   "Four pieces of notation, all on slide twenty-two."
+  ],
+  [
+   388.46,
+   394.75,
+   "c of x comma y is the cost of the link from x to y, or infinity if they are not direct neighbours."
+  ],
+  [
+   394.75,
+   399.64,
+   "D of v is the current estimate of the cost of the path from the source to v."
+  ],
+  [
+   399.64,
+   403.68,
+   "p of v is the predecessor, the node just before v on that path."
+  ],
+  [
+   403.68,
+   408.43,
+   "And V prime is the set of nodes whose least-cost path is definitely known."
+  ],
+  [
+   408.43,
+   414.47,
+   "The algorithm is iterative: after k iterations, we know the least-cost path to k destinations."
+  ],
+  [
+   415.17,
+   418.12,
+   "Here is the idea in plain words, with an analogy."
+  ],
+  [
+   418.12,
+   422.63,
+   "Imagine a ripple spreading from the source, like a stone dropped in a pond."
+  ],
+  [
+   422.63,
+   427.2,
+   "The ripple reaches the nearest node first, then the next nearest, and so on."
+  ],
+  [
+   427.2,
+   436.16,
+   "At each step, you finalize the nearest node you have not finalized yet, and then check whether going through it gives any other node a cheaper route."
+  ],
+  [
+   436.16,
+   438.38,
+   "Now let's read the actual pseudocode."
+  ],
+  [
+   439.08,
+   441.47,
+   "Slide twenty-three, the pseudocode."
+  ],
+  [
+   441.47,
+   443.73,
+   "Initialization, lines one to six."
+  ],
+  [
+   443.73,
+   447.83,
+   "We start by saying that V prime contains only u, the source."
+  ],
+  [
+   447.83,
+   455.01,
+   "Then, for each other node v: if v is a direct neighbour of u, set D of v to the link cost c of u comma v."
+  ],
+  [
+   455.01,
+   459.94,
+   "If it isn't, set D of v to infinity, because we don't know any path yet."
+  ],
+  [
+   460.64,
+   463.23,
+   "Now the loop, lines eight to fifteen."
+  ],
+  [
+   463.23,
+   468.15,
+   "First, find a node w, not yet in V prime, whose D of w is the minimum."
+  ],
+  [
+   468.15,
+   469.69,
+   "Then add w to V prime."
+  ],
+  [
+   469.69,
+   471.73,
+   "Why is it safe to finalize w?"
+  ],
+  [
+   471.73,
+   482.19,
+   "Because every other unfinished node is at least as far away, and all the weights are positive, so no detour through them could give w a shorter path."
+  ],
+  [
+   482.89,
+   483.74,
+   "Then update."
+  ],
+  [
+   483.74,
+   492.85,
+   "For every neighbour v of w that is not finished, the new D of v is the minimum of the old D of v, and D of w plus c of w comma v."
+  ],
+  [
+   492.85,
+   502.67,
+   "The comment on the slide says it: the new cost to v is either the old cost, or the known shortest path cost to w plus the cost from w to v."
+  ],
+  [
+   502.67,
+   505.78,
+   "Then repeat, until every node is in V prime."
+  ],
+  [
+   506.48,
+   509.71,
+   "Slide twenty-four is the worked example."
+  ],
+  [
+   509.71,
+   511.01,
+   "The source is u."
+  ],
+  [
+   511.01,
+   524.81,
+   "The graph has six nodes, and the weights are: u to v two, u to x one, u to w five, v to x two, v to w three, x to w three, x to y one, w to y one, w to z five, y to z two."
+  ],
+  [
+   524.81,
+   528.52,
+   "Let me run it, one row of the table at a time."
+  ],
+  [
+   528.52,
+   533.85,
+   "Each cell shows D comma p: the cost estimate, and the predecessor."
+  ],
+  [
+   533.85,
+   536.44,
+   "Step zero is the initialization."
+  ],
+  [
+   537.14,
+   537.83,
+   "Step zero."
+  ],
+  [
+   537.83,
+   539.08,
+   "V prime is just u."
+  ],
+  [
+   539.08,
+   546.23,
+   "The direct neighbours of u get their link costs: v gets two via u, w gets five via u, x gets one via u."
+  ],
+  [
+   546.23,
+   550.54,
+   "The nodes y and z are not adjacent to u, so they get infinity."
+  ],
+  [
+   550.54,
+   554.84,
+   "Now look for the smallest estimate among the unfinished nodes."
+  ],
+  [
+   554.84,
+   556.37,
+   "It's x, with cost one."
+  ],
+  [
+   556.37,
+   558.66,
+   "That is the next one to finalize."
+  ],
+  [
+   559.36,
+   560.07,
+   "Step one."
+  ],
+  [
+   560.07,
+   565.03,
+   "Add x to V prime, and the edge u to x joins the tree, in green."
+  ],
+  [
+   565.03,
+   569.13,
+   "Now relax the neighbours of x that are not finished."
+  ],
+  [
+   569.13,
+   571.41,
+   "For w: the old value is five."
+  ],
+  [
+   571.41,
+   575.5,
+   "Going through x costs one plus three, which is four."
+  ],
+  [
+   575.5,
+   578.73,
+   "Four is smaller, so w becomes four via x."
+  ],
+  [
+   578.73,
+   580.78,
+   "For y: old value infinity."
+  ],
+  [
+   580.78,
+   584.4,
+   "Through x it costs one plus one, which is two."
+  ],
+  [
+   584.4,
+   586.21,
+   "So y becomes two via x."
+  ],
+  [
+   586.21,
+   592.9,
+   "And v: through x costs one plus two, which is three, not better than two, so v stays."
+  ],
+  [
+   592.9,
+   597.63,
+   "Now the smallest unfinished values are v and y, both at two."
+  ],
+  [
+   597.63,
+   598.1,
+   "A tie!"
+  ],
+  [
+   598.1,
+   599.52,
+   "The slide picks y."
+  ],
+  [
+   600.22,
+   600.91,
+   "Step two."
+  ],
+  [
+   600.91,
+   601.38,
+   "Add y."
+  ],
+  [
+   601.38,
+   605.19,
+   "Its neighbours that are not finished are w and z."
+  ],
+  [
+   605.19,
+   611.32,
+   "For w: the old value is four, and through y costs two plus one, which is three."
+  ],
+  [
+   611.32,
+   614.58,
+   "Three is better, so w becomes three via y."
+  ],
+  [
+   614.58,
+   620.87,
+   "For z: the old value is infinity; through y it costs two plus two, which is four."
+  ],
+  [
+   620.87,
+   622.73,
+   "So z becomes four via y."
+  ],
+  [
+   622.73,
+   626.62,
+   "The smallest unfinished estimate is now v, at two."
+  ],
+  [
+   627.32,
+   628.12,
+   "Step three."
+  ],
+  [
+   628.12,
+   630.16,
+   "Add v, with its edge from u."
+  ],
+  [
+   630.16,
+   635.26,
+   "The unfinished neighbours of v are w and x, but x is already finished."
+  ],
+  [
+   635.26,
+   639.56,
+   "For w, going through v costs two plus three, which is five."
+  ],
+  [
+   639.56,
+   643.64,
+   "That's worse than the current three, so nothing changes."
+  ],
+  [
+   643.64,
+   647.43,
+   "The smallest unfinished estimate is now w, at three."
+  ],
+  [
+   648.13,
+   648.96,
+   "Step four."
+  ],
+  [
+   648.96,
+   651.03,
+   "Add w, reached through y."
+  ],
+  [
+   651.03,
+   654.34,
+   "The only unfinished neighbour of w is z."
+  ],
+  [
+   654.34,
+   658.57,
+   "Through w, z costs three plus five, which is eight."
+  ],
+  [
+   658.57,
+   662.63,
+   "That's worse than four, so z stays at four via y."
+  ],
+  [
+   662.63,
+   663.87,
+   "Only z is left."
+  ],
+  [
+   664.57,
+   665.27,
+   "Step five."
+  ],
+  [
+   665.27,
+   667.64,
+   "Add z, and everyone is in V prime."
+  ],
+  [
+   667.64,
+   668.96,
+   "The algorithm ends."
+  ],
+  [
+   668.96,
+   671.89,
+   "Three details to remember for an exam run."
+  ],
+  [
+   671.89,
+   677.11,
+   "First, every row keeps all estimates from earlier rows unless they improve."
+  ],
+  [
+   677.11,
+   681.15,
+   "Second, once a node is finalized, we never touch it again."
+  ],
+  [
+   681.15,
+   688.19,
+   "And third, when there is a tie, any choice gives the right final costs, but say which one you picked."
+  ],
+  [
+   688.89,
+   695.23,
+   "The result: the least costs from u are x one, v two, y two, w three and z four."
+  ],
+  [
+   695.23,
+   700.29,
+   "To get the forwarding table, follow the predecessors backwards."
+  ],
+  [
+   700.29,
+   704.79,
+   "The path to z is u, x, y, z, so the next hop for z is x."
+  ],
+  [
+   704.79,
+   710.65,
+   "The next hop for y is x, for w it is x, for x it is x, and for v it is v."
+  ],
+  [
+   710.65,
+   713.94,
+   "This table is what u uses for forwarding."
+  ],
+  [
+   714.64,
+   715.72,
+   "Check yourself."
+  ],
+  [
+   715.72,
+   720.72,
+   "In step one of the Dijkstra example, D of w dropped from five to four."
+  ],
+  [
+   720.72,
+   721.0,
+   "Why?"
+  ],
+  [
+   721.0,
+   723.72,
+   "Pause the video if you need more time."
+  ],
+  [
+   728.72,
+   729.88,
+   "The answer is B."
+  ],
+  [
+   729.88,
+   740.02,
+   "After finalizing x, whose cost is one, we compare going straight to w, cost five, with going through x, cost one plus three, which is four."
+  ],
+  [
+   740.02,
+   741.47,
+   "The minimum is four."
+  ],
+  [
+   741.47,
+   744.24,
+   "That's the update rule on line twelve."
+  ],
+  [
+   744.94,
+   746.85,
+   "Complexity, slide twenty-five."
+  ],
+  [
+   746.85,
+   759.16,
+   "With n nodes, the straightforward implementation does n times n plus one over two comparisons in total: in the first round it looks at about n nodes, in the next at about n minus one, and so on."
+  ],
+  [
+   759.16,
+   761.2,
+   "That adds up to order n squared."
+  ],
+  [
+   761.2,
+   766.08,
+   "More efficient implementations, using a priority queue, get to order n log n."
+  ],
+  [
+   766.08,
+   771.61,
+   "For a thousand routers, that's the difference between a million steps and ten thousand."
+  ],
+  [
+   772.31,
+   781.81,
+   "The same slide says that oscillations are possible if link weights are set dynamically, for example if the link cost is the amount of traffic the link carries."
+  ],
+  [
+   781.81,
+   785.22,
+   "Slide twenty-six illustrates it with four small networks."
+  ],
+  [
+   785.22,
+   793.82,
+   "Each time the routers recompute, the traffic switches to the other side, so the links that were cheap become expensive and the other way around."
+  ],
+  [
+   793.82,
+   795.97,
+   "The route flip-flops in every round."
+  ],
+  [
+   796.67,
+   799.66,
+   "Here is a simpler picture of the same effect."
+  ],
+  [
+   799.66,
+   803.59,
+   "Cost equals traffic, and traffic goes where cost is lowest."
+  ],
+  [
+   803.59,
+   809.7,
+   "In round one, the top route costs one and the bottom costs two, so every flow picks the top."
+  ],
+  [
+   810.4,
+   814.0,
+   "Now the top route is crowded, so its cost jumps to five."
+  ],
+  [
+   814.0,
+   818.11,
+   "At the next recomputation, every flow moves to the bottom route."
+  ],
+  [
+   818.81,
+   822.83,
+   "Then the bottom is crowded, its cost jumps, and everyone moves back."
+  ],
+  [
+   822.83,
+   828.52,
+   "The cost depends on the traffic, and the traffic follows the cost, so the routing never settles."
+  ],
+  [
+   828.52,
+   836.57,
+   "Keep this in mind: it is the reason real networks use static weights, and it is the heart of the ARPAnet story at the end of this video."
+  ],
+  [
+   837.27,
+   839.9,
+   "Now the second approach: distance vector."
+  ],
+  [
+   839.9,
+   841.82,
+   "Here nobody has the whole map."
+  ],
+  [
+   841.82,
+   845.28,
+   "A router knows only the cost to its direct neighbours."
+  ],
+  [
+   845.28,
+   849.64,
+   "Analogy: you are in a town and want to reach Z, but you have no map."
+  ],
+  [
+   849.64,
+   852.84,
+   "You ask each neighbouring town how far it is to Z."
+  ],
+  [
+   852.84,
+   855.72,
+   "One says five, one says three, one says nine."
+  ],
+  [
+   855.72,
+   860.47,
+   "Then you add the distance to that neighbour and choose the smallest total."
+  ],
+  [
+   860.47,
+   861.94,
+   "That is the whole idea."
+  ],
+  [
+   862.64,
+   865.13,
+   "Slide twenty-seven makes it precise."
+  ],
+  [
+   865.13,
+   869.76,
+   "Define d sub x of y as the cost of the least-cost path from x to y."
+  ],
+  [
+   869.76,
+   879.03,
+   "Then the Bellman-Ford equation says: d sub x of y equals the minimum, over all neighbours v of x, of c of x comma v plus d sub v of y."
+  ],
+  [
+   879.73,
+   885.03,
+   "In words: to go from x to y, you must first step to one of your neighbours v."
+  ],
+  [
+   885.03,
+   886.82,
+   "That costs c of x comma v."
+  ],
+  [
+   886.82,
+   891.84,
+   "Then you continue from v to y as cheaply as v can, which is d sub v of y."
+  ],
+  [
+   891.84,
+   895.69,
+   "Add the two, try every neighbour, and keep the smallest."
+  ],
+  [
+   896.39,
+   905.31,
+   "This is called dynamic programming: the big problem, the best path to y, is solved by combining answers to smaller problems, the neighbours' best paths."
+  ],
+  [
+   905.31,
+   911.94,
+   "The neighbour that gives the minimum is the next hop on the shortest path, and it goes into the forwarding table."
+  ],
+  [
+   912.64,
+   916.98,
+   "Slide twenty-eight applies it to the same network as the Dijkstra example."
+  ],
+  [
+   916.98,
+   918.62,
+   "We want u's least cost to z."
+  ],
+  [
+   918.62,
+   923.78,
+   "To use the equation, we need to know what u's neighbours say about their own costs to z."
+  ],
+  [
+   924.48,
+   931.77,
+   "Reading from the graph, the neighbour v has cost five to z, x has cost three, and w has cost three."
+  ],
+  [
+   931.77,
+   934.5,
+   "Now try each of u's three neighbours."
+  ],
+  [
+   934.5,
+   938.69,
+   "Through v: the link costs two, plus five, which is seven."
+  ],
+  [
+   938.69,
+   941.71,
+   "Through x: one plus three, which is four."
+  ],
+  [
+   941.71,
+   944.88,
+   "Through w: five plus three, which is eight."
+  ],
+  [
+   945.58,
+   948.25,
+   "The minimum is four, achieved through x."
+  ],
+  [
+   948.25,
+   951.93,
+   "So d sub u of z is four, the same answer Dijkstra gave."
+  ],
+  [
+   951.93,
+   954.07,
+   "And x is u's next hop towards z."
+  ],
+  [
+   954.07,
+   958.82,
+   "Notice what we used: only the neighbours' numbers, never the whole map."
+  ],
+  [
+   958.82,
+   962.43,
+   "That is the distinguishing feature of distance vector."
+  ],
+  [
+   963.13,
+   967.03,
+   "Now the actual algorithm, slides twenty-nine to thirty-one."
+  ],
+  [
+   967.03,
+   969.08,
+   "Each node x keeps three things."
+  ],
+  [
+   969.08,
+   971.92,
+   "The cost to each neighbour, c of x comma v."
+  ],
+  [
+   971.92,
+   977.21,
+   "Its own estimate of the least cost to every destination y, written D sub x of y."
+  ],
+  [
+   977.21,
+   981.38,
+   "All those estimates together form x's distance vector, D sub x."
+  ],
+  [
+   981.38,
+   985.87,
+   "And x also keeps each neighbour's distance vector, as last received."
+  ],
+  [
+   985.87,
+   990.9,
+   "The estimate is a guess that improves, and converges to the true least cost."
+  ],
+  [
+   991.6,
+   997.99,
+   "The basic idea: from time to time, each node sends its own distance vector estimate to its neighbours."
+  ],
+  [
+   997.99,
+   1000.87,
+   "This is asynchronous: nodes do not take turns."
+  ],
+  [
+   1000.87,
+   1014.47,
+   "When x receives a new vector from a neighbour, it updates its own vector with the Bellman-Ford equation: for every destination y, D sub x of y becomes the minimum over neighbours v of c of x comma v plus D sub v of y."
+  ],
+  [
+   1015.17,
+   1021.49,
+   "Each node loops forever: wait for a change, either in a local link cost or a message from a neighbour."
+  ],
+  [
+   1021.49,
+   1022.98,
+   "Recompute the estimates."
+  ],
+  [
+   1022.98,
+   1028.31,
+   "If the vector changed for any destination, notify the neighbours; if not, say nothing."
+  ],
+  [
+   1028.31,
+   1041.64,
+   "So it is iterative and asynchronous, since each round is triggered by a local event, and distributed, since nodes notify their neighbours only when their vector changes, and those neighbours pass it on if necessary."
+  ],
+  [
+   1042.34,
+   1046.43,
+   "Slides thirty-two and thirty-three give a full run."
+  ],
+  [
+   1046.43,
+   1053.02,
+   "Three nodes in a triangle: x to y costs two, y to z costs one, x to z costs seven."
+  ],
+  [
+   1053.02,
+   1060.4,
+   "Each node has a table with a row for x, y and z, and columns showing the cost to x, y and z."
+  ],
+  [
+   1060.4,
+   1065.86,
+   "At time zero, each node knows only its own row, from its link costs."
+  ],
+  [
+   1065.86,
+   1067.87,
+   "Node x: zero, two, seven."
+  ],
+  [
+   1067.87,
+   1069.72,
+   "Node y: two, zero, one."
+  ],
+  [
+   1069.72,
+   1071.72,
+   "Node z: seven, one, zero."
+  ],
+  [
+   1071.72,
+   1073.97,
+   "Everything else is infinity."
+  ],
+  [
+   1074.67,
+   1077.95,
+   "Now every node sends its row to its neighbours."
+  ],
+  [
+   1077.95,
+   1082.55,
+   "At time one, each node's table has its neighbours' rows filled in."
+  ],
+  [
+   1082.55,
+   1084.64,
+   "Node x recomputes its own row."
+  ],
+  [
+   1084.64,
+   1089.73,
+   "Cost to y: the minimum of two plus zero, and seven plus one: that is two."
+  ],
+  [
+   1089.73,
+   1093.92,
+   "Cost to z: the minimum of two plus one, and seven plus zero."
+  ],
+  [
+   1093.92,
+   1096.78,
+   "Two plus one is three, which beats seven."
+  ],
+  [
+   1096.78,
+   1099.84,
+   "So x now reaches z at cost three, through y."
+  ],
+  [
+   1099.84,
+   1101.94,
+   "The change is shown in orange."
+  ],
+  [
+   1102.64,
+   1110.84,
+   "By symmetry, node z finds that its cost to x is the minimum of one plus two and seven, which is three, through y."
+  ],
+  [
+   1110.84,
+   1115.92,
+   "Node y is in the middle: its own row is zero, two, one for x, y and z."
+  ],
+  [
+   1115.92,
+   1120.06,
+   "Going directly is already best, so nothing changes for y."
+  ],
+  [
+   1120.76,
+   1127.97,
+   "At time two, x and z, whose vectors changed, send them out, and y and the others receive them."
+  ],
+  [
+   1127.97,
+   1136.64,
+   "Every table is now the same: x's row is zero, two, three; y's row is two, zero, one; z's row is three, one, zero."
+  ],
+  [
+   1136.64,
+   1141.25,
+   "Nothing changes any more, so nobody sends any more messages."
+  ],
+  [
+   1141.25,
+   1143.4,
+   "The algorithm has converged."
+  ],
+  [
+   1143.4,
+   1150.3,
+   "Notice that y never changed its own row, so it never had anything to send after the start."
+  ],
+  [
+   1151.0,
+   1152.1,
+   "Check yourself."
+  ],
+  [
+   1152.1,
+   1157.48,
+   "Node x has two neighbours: y, at link cost two, and z, at link cost seven."
+  ],
+  [
+   1157.48,
+   1159.52,
+   "y says its cost to t is ten."
+  ],
+  [
+   1159.52,
+   1161.55,
+   "z says its cost to t is one."
+  ],
+  [
+   1161.55,
+   1164.25,
+   "What does x set its estimate to t to?"
+  ],
+  [
+   1164.25,
+   1167.01,
+   "Pause the video if you need more time."
+  ],
+  [
+   1172.01,
+   1174.08,
+   "The answer is A, eight, via z."
+  ],
+  [
+   1174.08,
+   1177.67,
+   "Through y it would be two plus ten, which is twelve."
+  ],
+  [
+   1177.67,
+   1180.91,
+   "Through z it is seven plus one, which is eight."
+  ],
+  [
+   1180.91,
+   1183.94,
+   "The minimum is eight, and z is the next hop."
+  ],
+  [
+   1183.94,
+   1188.98,
+   "Notice that the larger link cost didn't matter: what counts is the total."
+  ],
+  [
+   1189.68,
+   1192.25,
+   "What happens when link costs change?"
+  ],
+  [
+   1192.25,
+   1199.96,
+   "Slides thirty-four onward use a different triangle: x to y costs four, y to z costs one, x to z costs fifty."
+  ],
+  [
+   1199.96,
+   1204.89,
+   "First, good news: the cost of the link x to y drops from four to one."
+  ],
+  [
+   1204.89,
+   1209.82,
+   "At time zero, y notices, updates its vector and tells its neighbours."
+  ],
+  [
+   1209.82,
+   1215.32,
+   "At time one, z hears it, finds a cheaper path to x, and tells its neighbours."
+  ],
+  [
+   1215.32,
+   1220.32,
+   "At time two, y hears z, but nothing changes for y, so it says nothing."
+  ],
+  [
+   1220.32,
+   1220.68,
+   "Done."
+  ],
+  [
+   1220.68,
+   1222.32,
+   "Good news travels fast."
+  ],
+  [
+   1223.02,
+   1228.46,
+   "Now bad news: the cost of the link x to y jumps from four up to sixty."
+  ],
+  [
+   1228.46,
+   1232.8,
+   "Before the change, the vectors are: x: zero, four, five."
+  ],
+  [
+   1232.8,
+   1234.28,
+   "y: four, zero, one."
+  ],
+  [
+   1234.28,
+   1235.76,
+   "z: five, one, zero."
+  ],
+  [
+   1235.76,
+   1240.88,
+   "So x reaches z through y, and z reaches x through y, at cost five."
+  ],
+  [
+   1240.88,
+   1244.38,
+   "And the slide warns: bad news travels slowly."
+  ],
+  [
+   1244.38,
+   1254.32,
+   "This is the famous count to infinity problem, and the slide says it takes forty-four iterations before the algorithm stabilizes."
+  ],
+  [
+   1255.02,
+   1258.48,
+   "The link has changed, and x and y both notice."
+  ],
+  [
+   1258.48,
+   1259.61,
+   "They recompute."
+  ],
+  [
+   1259.61,
+   1266.32,
+   "Node x: to reach y it now prefers going through z, at fifty plus one, which is fifty-one."
+  ],
+  [
+   1266.32,
+   1267.68,
+   "To reach z, fifty."
+  ],
+  [
+   1267.68,
+   1268.06,
+   "Fine."
+  ],
+  [
+   1268.06,
+   1274.69,
+   "But node y: to reach x, it compares sixty directly, with one plus five, going through z."
+  ],
+  [
+   1274.69,
+   1277.93,
+   "Five is what z last said its cost to x was."
+  ],
+  [
+   1277.93,
+   1279.89,
+   "So y picks six, through z."
+  ],
+  [
+   1279.89,
+   1283.05,
+   "The problem: z's path to x goes through y!"
+  ],
+  [
+   1283.05,
+   1286.67,
+   "y is believing a number that is based on itself."
+  ],
+  [
+   1287.37,
+   1289.51,
+   "Now z receives y's new vector."
+  ],
+  [
+   1289.51,
+   1296.5,
+   "It says: my cost to x is the minimum of fifty directly, or one plus six through y, which is seven."
+  ],
+  [
+   1296.5,
+   1298.49,
+   "So z picks seven, through y."
+  ],
+  [
+   1298.49,
+   1302.56,
+   "Now y sends traffic for x to z, and z sends it back to y."
+  ],
+  [
+   1302.56,
+   1308.83,
+   "A forwarding loop: packets for x bounce between y and z forever, until they are dropped."
+  ],
+  [
+   1308.83,
+   1311.4,
+   "The slide calls it an infinite loop."
+  ],
+  [
+   1312.1,
+   1318.99,
+   "Then y receives z's vector: its cost to x is the minimum of sixty directly, or one plus seven, which is eight."
+  ],
+  [
+   1318.99,
+   1321.06,
+   "So y's estimate goes up to eight."
+  ],
+  [
+   1321.06,
+   1323.32,
+   "Then z hears eight and goes to nine."
+  ],
+  [
+   1323.32,
+   1324.51,
+   "Then y goes to ten."
+  ],
+  [
+   1324.51,
+   1328.27,
+   "Each time one of them hears the other's number, it adds one."
+  ],
+  [
+   1328.27,
+   1334.1,
+   "They are pushing each other's estimate up by one per message, and neither realises the truth."
+  ],
+  [
+   1334.8,
+   1336.59,
+   "Here are the numbers."
+  ],
+  [
+   1336.59,
+   1341.96,
+   "y says six, z says seven, y says eight, z says nine, and so on."
+  ],
+  [
+   1342.66,
+   1349.97,
+   "This continues until the estimates reach the true alternative, which is the direct link between x and z of cost fifty."
+  ],
+  [
+   1349.97,
+   1354.61,
+   "The count crawls up one step at a time from the old, wrong number to fifty."
+  ],
+  [
+   1354.61,
+   1358.33,
+   "The slide counts forty-four iterations before it stabilizes."
+  ],
+  [
+   1359.03,
+   1367.94,
+   "At last: y's estimate reaches fifty, and then z compares its direct link, fifty, with going through y, which is one plus fifty, fifty-one."
+  ],
+  [
+   1367.94,
+   1371.36,
+   "Direct is cheaper, so z finally routes to x directly."
+  ],
+  [
+   1371.36,
+   1375.94,
+   "Then y's cost is one plus fifty, which is fifty-one, better than sixty."
+  ],
+  [
+   1375.94,
+   1381.62,
+   "Everything is correct again: x, y and z all reach each other by the real cheapest paths."
+  ],
+  [
+   1381.62,
+   1388.98,
+   "Notice the lesson: the number of rounds depends on the difference between the old wrong value and the true answer."
+  ],
+  [
+   1388.98,
+   1394.6,
+   "If the link had jumped to ten thousand instead of sixty, it would take far more rounds."
+  ],
+  [
+   1395.3,
+   1396.35,
+   "Let's summarize."
+  ],
+  [
+   1396.35,
+   1397.87,
+   "Good news travels fast."
+  ],
+  [
+   1397.87,
+   1405.07,
+   "Bad news travels slowly, because nodes believe each other's old numbers, which secretly depend on themselves."
+  ],
+  [
+   1405.07,
+   1410.75,
+   "The symptom is a routing loop, with estimates that creep upward one message at a time."
+  ],
+  [
+   1410.75,
+   1419.2,
+   "Real protocols deal with this by choosing a small maximum for infinity, as RIP does with sixteen hops, so the count stops early."
+  ],
+  [
+   1419.2,
+   1421.05,
+   "Now: is there a smarter fix?"
+  ],
+  [
+   1421.75,
+   1426.11,
+   "Yes, a trick called poisoned reverse, slides forty-one to forty-three."
+  ],
+  [
+   1426.11,
+   1432.27,
+   "The rule: if Z routes through Y to get to X, then Z tells Y that its own distance to X is infinite."
+  ],
+  [
+   1432.27,
+   1436.07,
+   "Important for the exam: this is asked as an explain question."
+  ],
+  [
+   1436.07,
+   1442.37,
+   "You must state the rule, say which problem it solves, count to infinity, and whether it always works."
+  ],
+  [
+   1442.37,
+   1444.11,
+   "It is a lie told on purpose."
+  ],
+  [
+   1444.11,
+   1451.15,
+   "The point is that Y must never be tempted to route through Z, since that path would loop straight back through Y."
+  ],
+  [
+   1451.85,
+   1455.78,
+   "Let's rerun the bad-news example with poisoned reverse."
+  ],
+  [
+   1455.78,
+   1460.37,
+   "z routes to x through y, so z tells y: my cost to x is infinity."
+  ],
+  [
+   1460.37,
+   1464.16,
+   "Now y can no longer be fooled by z's old number five."
+  ],
+  [
+   1464.16,
+   1472.61,
+   "Meanwhile z recomputes: through y costs one plus infinity, directly costs fifty plus zero, so z picks fifty, directly."
+  ],
+  [
+   1472.61,
+   1479.55,
+   "Then y sees z's fifty and sets its cost to one plus fifty, which is fifty-one, better than sixty."
+  ],
+  [
+   1479.55,
+   1484.27,
+   "The algorithm converges immediately, with no loop and no counting."
+  ],
+  [
+   1484.97,
+   1489.93,
+   "Slide forty-four asks: will this completely solve the count to infinity problem?"
+  ],
+  [
+   1489.93,
+   1491.72,
+   "Slide forty-five answers: no."
+  ],
+  [
+   1491.72,
+   1493.21,
+   "What about longer loops?"
+  ],
+  [
+   1493.21,
+   1499.03,
+   "Poisoned reverse only stops two-node loops, where two neighbours each route through the other."
+  ],
+  [
+   1499.03,
+   1502.07,
+   "Loops through three or more nodes can still form."
+  ],
+  [
+   1502.07,
+   1508.44,
+   "The slide gives no example, so the next picture is my own illustration, flagged as not from the slides."
+  ],
+  [
+   1509.14,
+   1519.02,
+   "Suppose messages cross in flight and a loop forms among three nodes: a's next hop towards the dead destination X is b, b's is c, and c's is a."
+  ],
+  [
+   1519.02,
+   1524.24,
+   "Poisoned reverse tells each node to send infinity only to its own next hop."
+  ],
+  [
+   1524.24,
+   1528.83,
+   "So a tells b infinity, b tells c infinity, and c tells a infinity."
+  ],
+  [
+   1528.83,
+   1530.57,
+   "These are the red arrows."
+  ],
+  [
+   1530.57,
+   1542.18,
+   "But the numbers that keep the loop alive are the finite ones, in green, going the other way: b tells a a finite cost, c tells b a finite cost, a tells c a finite cost."
+  ],
+  [
+   1542.18,
+   1546.08,
+   "Each node believes its next hop, and nobody is poisoned."
+  ],
+  [
+   1546.78,
+   1550.11,
+   "Spelled out: a thinks its cost is one plus b's cost."
+  ],
+  [
+   1550.11,
+   1552.28,
+   "b thinks its cost is one plus c's."
+  ],
+  [
+   1552.28,
+   1554.46,
+   "c thinks its cost is one plus a's."
+  ],
+  [
+   1554.46,
+   1559.89,
+   "So each lap around the loop raises every estimate by three, and the counting goes on."
+  ],
+  [
+   1559.89,
+   1568.47,
+   "A poison message is only sent from a node to its own next hop, and here every node's advertisement to the node that uses it is finite."
+  ],
+  [
+   1568.47,
+   1570.71,
+   "So poisoned reverse never triggers."
+  ],
+  [
+   1570.71,
+   1576.53,
+   "If the exam asks for a counterexample, draw a loop of three nodes like this and explain it."
+  ],
+  [
+   1576.53,
+   1581.77,
+   "The conclusion to write: poisoned reverse does not always solve count to infinity."
+  ],
+  [
+   1582.47,
+   1583.45,
+   "Check yourself."
+  ],
+  [
+   1583.45,
+   1585.92,
+   "Router Z routes to X through router Y."
+  ],
+  [
+   1585.92,
+   1590.48,
+   "With poisoned reverse, what does Z tell Y about its own distance to X?"
+  ],
+  [
+   1590.48,
+   1592.96,
+   "Pause the video if you need more time."
+  ],
+  [
+   1597.96,
+   1599.72,
+   "The answer is B: infinity."
+  ],
+  [
+   1599.72,
+   1606.48,
+   "Z deliberately tells Y that it cannot reach X, so that Y will never try to send traffic for X via Z."
+  ],
+  [
+   1606.48,
+   1609.72,
+   "Remember that this only prevents two-node loops."
+  ],
+  [
+   1610.42,
+   1612.75,
+   "Now slide forty-six, the comparison."
+  ],
+  [
+   1612.75,
+   1614.75,
+   "First, what does a router hold?"
+  ],
+  [
+   1614.75,
+   1619.4,
+   "A link-state router holds the whole map: every link cost in the network."
+  ],
+  [
+   1619.4,
+   1621.72,
+   "It computes its paths with Dijkstra."
+  ],
+  [
+   1621.72,
+   1628.96,
+   "A distance-vector router holds only distances: its own vector, plus the vectors it received from its neighbours."
+  ],
+  [
+   1628.96,
+   1632.38,
+   "It never sees the topology, and it uses Bellman-Ford."
+  ],
+  [
+   1632.38,
+   1640.59,
+   "Important for the exam: this is the classic 'what does a DV router hold, what do its messages contain, who gets them' question."
+  ],
+  [
+   1641.29,
+   1645.94,
+   "Algorithm: Dijkstra for link state, Bellman-Ford for distance vector."
+  ],
+  [
+   1645.94,
+   1655.24,
+   "Messages: in link state, with n nodes and E links, order n times E messages are sent, since each node's broadcast is flooded to all links."
+  ],
+  [
+   1655.24,
+   1662.05,
+   "In distance vector, nodes exchange messages only between neighbours, but the convergence time varies."
+  ],
+  [
+   1662.75,
+   1670.79,
+   "Speed of convergence: in link state, the algorithm has order n squared run time, and may oscillate if weights depend on traffic."
+  ],
+  [
+   1670.79,
+   1677.95,
+   "In distance vector, the convergence time varies, and there may be routing loops and the count-to-infinity problem."
+  ],
+  [
+   1677.95,
+   1680.58,
+   "Robustness: what if a router malfunctions?"
+  ],
+  [
+   1680.58,
+   1688.62,
+   "In link state, a node can advertise an incorrect link cost, but each node computes only its own table, so the damage is limited."
+  ],
+  [
+   1688.62,
+   1699.24,
+   "In distance vector, a node can advertise an incorrect path cost, and since every table is used by others, errors propagate through the network and can blackhole traffic."
+  ],
+  [
+   1699.24,
+   1702.25,
+   "Blackholing means that packets simply disappear."
+  ],
+  [
+   1702.95,
+   1706.56,
+   "To answer an exam question on this, write four things."
+  ],
+  [
+   1706.56,
+   1711.51,
+   "The information: global for link state, decentralized for distance vector."
+  ],
+  [
+   1711.51,
+   1714.46,
+   "The algorithm: Dijkstra versus Bellman-Ford."
+  ],
+  [
+   1714.46,
+   1723.69,
+   "What a distance-vector router holds: its own vector and its neighbours' vectors, and it sends only its own vector, only to its neighbours."
+  ],
+  [
+   1723.69,
+   1728.57,
+   "Give an example of each: OSPF for link state and RIP for distance vector."
+  ],
+  [
+   1728.57,
+   1730.58,
+   "And, if asked, the weaknesses."
+  ],
+  [
+   1731.28,
+   1733.03,
+   "Now two real protocols."
+  ],
+  [
+   1733.03,
+   1734.79,
+   "RIP, slide forty-seven."
+  ],
+  [
+   1734.79,
+   1740.97,
+   "It is a distance vector algorithm, included in the BSD-UNIX distribution in 1982."
+  ],
+  [
+   1740.97,
+   1745.94,
+   "Its metric is the number of hops, with a maximum of fifteen hops."
+  ],
+  [
+   1745.94,
+   1748.38,
+   "Look at the table from router A."
+  ],
+  [
+   1748.38,
+   1751.66,
+   "To subnet u, attached to A itself, one hop."
+  ],
+  [
+   1751.66,
+   1754.41,
+   "To v and w, attached to B, two hops."
+  ],
+  [
+   1754.41,
+   1755.56,
+   "To z, two hops."
+  ],
+  [
+   1755.56,
+   1758.46,
+   "To x and y, attached to D, three hops."
+  ],
+  [
+   1758.46,
+   1762.2,
+   "Notice that the hops count the subnet at the end."
+  ],
+  [
+   1762.2,
+   1768.69,
+   "That maximum of fifteen is RIP's answer to count to infinity: sixteen means infinity."
+  ],
+  [
+   1769.39,
+   1773.53,
+   "OSPF, slide forty-eight, stands for Open Shortest Path First."
+  ],
+  [
+   1773.53,
+   1777.33,
+   "Open means that the specification is publicly available."
+  ],
+  [
+   1777.33,
+   1787.86,
+   "It uses the link state algorithm: link state packets are disseminated, every node builds a topology map, and routes are computed with Dijkstra's algorithm."
+  ],
+  [
+   1787.86,
+   1792.0,
+   "An OSPF advertisement carries one entry per neighbour router."
+  ],
+  [
+   1792.0,
+   1802.25,
+   "Advertisements are disseminated to the entire network by flooding, and they are carried in OSPF messages directly over IP, rather than over TCP or UDP."
+  ],
+  [
+   1802.95,
+   1811.6,
+   "The last topic of this video is a story, slides fifty to fifty-two: the history of routing in the ARPAnet, the ancestor of the Internet."
+  ],
+  [
+   1811.6,
+   1817.07,
+   "The original routing, from 1969, used shortest-path routing with dynamic link weights."
+  ],
+  [
+   1817.07,
+   1825.59,
+   "The weight of a link was its instantaneous queue length plus a constant, and every node updated its distance computation periodically."
+  ],
+  [
+   1825.59,
+   1829.35,
+   "The idea sounds smart: avoid congested links automatically."
+  ],
+  [
+   1830.05,
+   1834.59,
+   "On the slide, the link at the bottom is congested, so its weight is twenty."
+  ],
+  [
+   1834.59,
+   1841.25,
+   "The route from the entry to the exit avoids it, and takes the path through the middle router, with cost eight."
+  ],
+  [
+   1841.25,
+   1842.16,
+   "So far so good."
+  ],
+  [
+   1842.16,
+   1843.61,
+   "But there were problems."
+  ],
+  [
+   1844.31,
+   1847.21,
+   "Problem one: over-reacting to congestion."
+  ],
+  [
+   1847.21,
+   1849.62,
+   "The slide uses an Israeli analogy."
+  ],
+  [
+   1849.62,
+   1854.15,
+   "Tel Aviv and Jerusalem are joined by two roads, Ayalon and Geha."
+  ],
+  [
+   1854.15,
+   1857.34,
+   "Everyone drives on Ayalon, and it gets heavy."
+  ],
+  [
+   1858.04,
+   1860.71,
+   "The radio announces: backup at Ayalon!"
+  ],
+  [
+   1860.71,
+   1864.23,
+   "Everyone switches to Geha, and now Geha is jammed."
+  ],
+  [
+   1864.23,
+   1869.92,
+   "The slide's caption: a backup at Ayalon announcement triggers congestion at Geha."
+  ],
+  [
+   1870.62,
+   1873.45,
+   "Then comes the announcement: backup at Geha!"
+  ],
+  [
+   1873.45,
+   1874.92,
+   "Everyone switches back."
+  ],
+  [
+   1874.92,
+   1883.15,
+   "In a network, this is the oscillation we saw earlier, and the constant stream of update messages creates high protocol overhead."
+  ],
+  [
+   1883.85,
+   1887.71,
+   "Problem two: longer paths appear better than congested paths."
+  ],
+  [
+   1887.71,
+   1895.45,
+   "With a congested direct link of weight twenty, a detour with weights two, one and five looks cheaper, at a total of eight."
+  ],
+  [
+   1895.45,
+   1900.96,
+   "So traffic is steered onto longer paths with more hops, which uses more links in total."
+  ],
+  [
+   1900.96,
+   1903.24,
+   "That's inefficient use of resources."
+  ],
+  [
+   1903.94,
+   1906.3,
+   "The protocol evolved, slide fifty-two."
+  ],
+  [
+   1906.3,
+   1915.5,
+   "In 1979 a new protocol averaged the link weight over time to reduce fluctuations, and reduced the frequency of updates to cut the protocol overhead."
+  ],
+  [
+   1915.5,
+   1925.57,
+   "In 1987 came a revision: shed traffic gradually to prevent over-reaction to congestion, and put an upper bound on the link weight to avoid excessively long paths."
+  ],
+  [
+   1925.57,
+   1929.67,
+   "The lesson: setting weights dynamically from traffic is dangerous."
+  ],
+  [
+   1929.67,
+   1937.56,
+   "That is why this video assumed static weights, configured by the operator, and why the next video asks how to choose them well."
+  ],
+  [
+   1938.26,
+   1940.43,
+   "Let's collect the common mix-ups."
+  ],
+  [
+   1940.43,
+   1943.57,
+   "Routing builds the table and forwarding uses it."
+  ],
+  [
+   1943.57,
+   1950.19,
+   "Link-state routers flood the map, while distance-vector routers share distances only with neighbours."
+  ],
+  [
+   1950.19,
+   1952.41,
+   "Dijkstra needs all the link costs."
+  ],
+  [
+   1952.41,
+   1955.56,
+   "Bellman-Ford needs only the neighbours' vectors."
+  ],
+  [
+   1955.56,
+   1959.55,
+   "Once a node is finalized in Dijkstra, its cost never changes."
+  ],
+  [
+   1959.55,
+   1962.63,
+   "Count to infinity is a distance-vector problem."
+  ],
+  [
+   1962.63,
+   1965.45,
+   "Poisoned reverse fixes only two-node loops."
+  ],
+  [
+   1965.45,
+   1972.66,
+   "And RIP is distance vector with a maximum of fifteen hops, while OSPF is link state and runs directly over IP."
+  ],
+  [
+   1973.36,
+   1974.37,
+   "Let's summarize."
+  ],
+  [
+   1974.37,
+   1978.61,
+   "Intradomain routing finds least-cost paths inside one organization."
+  ],
+  [
+   1978.61,
+   1983.41,
+   "Routing builds the forwarding table, and forwarding uses it for each packet."
+  ],
+  [
+   1983.41,
+   1986.58,
+   "Link state floods the whole map and runs Dijkstra."
+  ],
+  [
+   1986.58,
+   1991.89,
+   "Distance vector has neighbours trade their vectors, using the Bellman-Ford equation."
+  ],
+  [
+   1991.89,
+   1997.9,
+   "Distance vector suffers from count to infinity, and poisoned reverse fixes only two-node loops."
+  ],
+  [
+   1997.9,
+   2006.19,
+   "RIP is a distance-vector protocol, OSPF is a link-state protocol, and the ARPAnet showed the danger of setting weights dynamically."
+  ],
+  [
+   2006.89,
+   2011.56,
+   "Before video fourteen, close your notes and do these three things out loud."
+  ],
+  [
+   2011.56,
+   2013.87,
+   "First, run Dijkstra on a small graph."
+  ],
+  [
+   2013.87,
+   2018.23,
+   "Second, write the Bellman-Ford equation and explain count to infinity."
+  ],
+  [
+   2018.23,
+   2021.1,
+   "Third, compare link state and distance vector."
+  ],
+  [
+   2021.1,
+   2024.96,
+   "Then try the questions under this video on the course website."
+  ],
+  [
+   2024.96,
+   2032.75,
+   "In the next video, we step up from picking routes to managing traffic: how to choose link weights, and how to split the load."
+  ],
+  [
+   2032.75,
+   2033.62,
+   "See you there."
+  ]
+ ],
+ "file": "videos/v13-routing-algorithms.mp4",
+ "captions": "videos/v13-routing-algorithms.vtt",
+ "questions": [
+  {
+   "q": "What is the difference between routing and forwarding?",
+   "options": [
+    "They are the same thing",
+    "Routing builds the forwarding table; forwarding looks up each packet in it",
+    "Forwarding builds the table; routing sends packets",
+    "Routing is between organizations, forwarding is inside one"
+   ],
+   "answer": 1,
+   "explain": "Routing is the algorithm (slow, background) that computes the table. Forwarding is the per-packet lookup."
+  },
+  {
+   "q": "In Dijkstra's algorithm, what does the set V' contain?",
+   "options": [
+    "All nodes",
+    "Nodes whose least-cost path from the source is definitively known",
+    "The neighbours of the source",
+    "Nodes with infinite cost"
+   ],
+   "answer": 1,
+   "explain": "V' holds the finished nodes. After k iterations, we know the least-cost path to k destinations."
+  },
+  {
+   "q": "What is the complexity of the straightforward implementation of Dijkstra with n nodes?",
+   "options": [
+    "O(n)",
+    "O(n log n)",
+    "O(n^2)",
+    "O(2^n)"
+   ],
+   "answer": 2,
+   "explain": "n(n+1)/2 comparisons = O(n^2). Better implementations (priority queue) reach O(n log n)."
+  },
+  {
+   "q": "In the lecture's Dijkstra example (source u), what is the least cost from u to z, and what is the first hop?",
+   "options": [
+    "4, via x",
+    "5, via w",
+    "4, via v",
+    "3, via y"
+   ],
+   "answer": 0,
+   "explain": "Path u-x-y-z costs 1 + 1 + 2 = 4; the first hop is x."
+  },
+  {
+   "q": "Which statement is the Bellman-Ford equation?",
+   "options": [
+    "d_x(y) = max over v of { c(x,v) + d_v(y) }",
+    "d_x(y) = min over v of { c(x,v) + d_v(y) }",
+    "d_x(y) = sum over v of c(x,v)",
+    "d_x(y) = min over v of c(x,v)"
+   ],
+   "answer": 1,
+   "explain": "The least cost from x to y = the minimum, over neighbours v of x, of (cost to v + v's least cost to y)."
+  },
+  {
+   "q": "What does a distance-vector router hold and send?",
+   "options": [
+    "It holds the whole map and floods it",
+    "It holds its own vector and its neighbours' vectors, and sends only its own vector to its neighbours",
+    "It holds only its own links and sends them to everyone",
+    "It holds nothing and asks a server"
+   ],
+   "answer": 1,
+   "explain": "DV routers keep their own distance vector plus each neighbour's vector, and send only their own vector, only to neighbours. (Like 2023 Moed A, Q1.4.)",
+   "exam": true
+  },
+  {
+   "q": "In the 4 / 1 / 50 triangle, link x-y rises from 4 to 60. Why does y first set D_y(x) = 6?",
+   "options": [
+    "The y-x link costs 6",
+    "y uses z's old belief that x costs 5, which actually goes through y itself",
+    "y adds 1 to 5 by mistake",
+    "The x-z link costs 6"
+   ],
+   "answer": 1,
+   "explain": "D_y(x) = min{60, 1 + D_z(x)} and z still says 5. But z's path to x goes through y, so y relies on a stale number that depends on itself: the start of count to infinity."
+  },
+  {
+   "q": "Poisoned reverse: if Z routes through Y to reach X, what does Z tell Y?",
+   "options": [
+    "Its true distance to X",
+    "That its distance to X is infinite",
+    "That X is down",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explain": "Z advertises infinity to Y so Y never routes to X via Z. It stops two-node loops only. (Like 2020 Moed B, Q4.5.)",
+   "exam": true
+  },
+  {
+   "q": "Which is a TRUE statement about link state (LS) vs distance vector (DV)?",
+   "options": [
+    "LS routers flood the whole map; each computes only its own table",
+    "DV needs the full map",
+    "Only LS suffers count to infinity",
+    "In DV each router computes everyone's table"
+   ],
+   "answer": 0,
+   "explain": "In LS each router has the global map and computes only its own table, so a wrong advert affects less. In DV, tables are used by others, so errors spread. (Like 2017, 2019, 2023 A/B.)",
+   "exam": true
+  },
+  {
+   "q": "Which protocol is link-state and runs directly over IP (not TCP or UDP)?",
+   "options": [
+    "RIP",
+    "OSPF",
+    "BGP",
+    "DNS"
+   ],
+   "answer": 1,
+   "explain": "OSPF is link-state: flooding, a topology map at each node, Dijkstra. RIP is distance vector (max 15 hops)."
+  },
+  {
+   "q": "Compare link-state and distance-vector routing: information, algorithm, messages, and robustness. Give an example protocol of each.",
+   "open": true,
+   "explain": "LS: global information (whole map flooded to all routers), each router runs Dijkstra, O(nE) messages, O(n^2) runtime and possible oscillations, a router may advertise a wrong LINK cost but computes only its own table. Example: OSPF. DV: decentralized (a router knows only neighbours and costs), Bellman-Ford with neighbours' vectors, messages only between neighbours, convergence varies, routing loops and count to infinity, a wrong PATH cost spreads and can blackhole traffic. Example: RIP. (Like 2017 Q4.1, 2019 Moed B Q4.1, 2023 A Q1.4, 2023 B Q1d.)",
+   "exam": true
+  },
+  {
+   "q": "Explain poisoned reverse: the rule, the problem it solves, and whether it always works. Give a counterexample if not.",
+   "open": true,
+   "explain": "Rule: if Z routes through Y to reach X, Z tells Y that Z's distance to X is infinite. It solves the count-to-infinity between two neighbours (the 4/1/50 example converges at once). It does NOT always work: with a loop of three or more nodes a -> b -> c -> a, each node sends infinity only to its next hop, while the finite numbers that sustain the loop travel the other way, so the estimates still count up. (Like 2020 Moed B, Q4.5. Counterexample derived, not on the slides.)",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Routing = algorithm that builds the forwarding table. Forwarding = per-packet lookup in the table.",
+  "Intradomain = inside one organization. Interdomain (BGP) = between organizations, later.",
+  "Link state: flood link costs, every router has the full map, runs Dijkstra. Global information.",
+  "Dijkstra: V'={u}; D(v)=c(u,v) or infinity; repeat: pick w not in V' with min D(w), add to V', D(v)=min(D(v), D(w)+c(w,v)). O(n^2), O(n log n) with a heap.",
+  "Dijkstra example (source u): x1, v2, y2, w3, z4; next hop for everything but v is x.",
+  "Distance vector: d_x(y) = min over neighbours v of { c(x,v) + d_v(y) } (Bellman-Ford). Router keeps own vector + neighbours' vectors, tells neighbours only when its vector changes.",
+  "DV 3-node example (x-y 2, y-z 1, x-z 7): converges to x [0,2,3], y [2,0,1], z [3,1,0].",
+  "Good news travels fast; bad news slow: count to infinity (4/1/50 triangle, x-y to 60: 44 iterations).",
+  "Poisoned reverse: if Z routes to X via Y, Z tells Y its distance to X is infinity. Only fixes loops of 2 nodes.",
+  "LS vs DV: messages O(nE) vs neighbours only; O(n^2)+oscillation vs loops+count to infinity; wrong LINK cost vs wrong PATH cost (errors spread, blackhole).",
+  "RIP: DV, hop count, max 15. OSPF: LS, Dijkstra, flooding, runs directly over IP.",
+  "ARPAnet 1969: weight = queue length + constant: oscillation + longer paths look better. Fixes in 1979 and 1987."
+ ],
+ "exam_focus": [
+  "Compare link state and distance vector: information (global vs neighbours), algorithm (Dijkstra vs Bellman-Ford), what a DV router holds and sends, robustness, with an example protocol each.",
+  "Poisoned reverse: state the rule, the problem it solves (count to infinity), and show it does not always work (loops of 3+ nodes).",
+  "Be able to run Dijkstra and the distance-vector tables by hand, writing every iteration. No past exam in the folder asks for this numerically, but a new examiner might.",
+  "RIP (distance vector, max 15 hops) vs OSPF (link state, runs over IP)."
+ ],
+ "exam_practice": [
+  "2017 Moed B, Question 4 item 1 (exam/67594_2017_1_2_1.pdf): main difference between routing with global information (link state) and decentralized information (distance vector); give an example of each.",
+  "2019 Moed A, Question 4 item 1 (exam/67594_2019_1_1_1.pdf): match protocols (including RIP) to the layer where they are used.",
+  "2019 Moed B, Question 4 item 1(d) (exam/67594_2019_1_2_1.pdf): explain how Link State works and what it is for.",
+  "2020 Moed B, Question 4 item 5 (exam/67594_2020_1_2_1.pdf): explain poisoned reverse and what problem it solves; does it always solve it? (counterexample: loops of 3+ nodes).",
+  "2023 Moed A, Question 1 item 4 (exam/67594_2023_1_1_1.pdf): what does a DV router hold, what do the messages contain, who receives them; official solution: exam/exam - solved/Exam_2023A_-_solution.pdf.",
+  "2023 Moed B, Question 1 item (d) (exam/67594_2023_1_2_1.pdf): difference between link state and distance vector; official solution: exam/exam - solved/Exam 2023B - solution (1).pdf."
+ ]
+}

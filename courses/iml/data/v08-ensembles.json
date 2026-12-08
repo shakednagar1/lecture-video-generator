@@ -1,0 +1,1867 @@
+{
+ "id": "v08-ensembles",
+ "number": 8,
+ "lecture": "3-4",
+ "lecture_title": "Trees and ensembles",
+ "title": "Ensembles: why a crowd of prophets beats one",
+ "subtitle": "Committees, voting, correlated versus uncorrelated prophets (10% versus 2.8%), why the best committee is hard to find, bagging, random forests, boosting, and the lecturer's Moed B question on random forests",
+ "source": "Week 3, slides 58-64; Week 4, slides 4-14",
+ "recitation": "Recitation 5, slides 4-13",
+ "duration": 1640.5,
+ "chapters": [
+  {
+   "title": "Welcome and recap",
+   "start": 0.0
+  },
+  {
+   "title": "Committees and correlation",
+   "start": 93.75
+  },
+  {
+   "title": "Finding the best committee",
+   "start": 669.76
+  },
+  {
+   "title": "Bagging and random forests",
+   "start": 704.31
+  },
+  {
+   "title": "Boosting and its limits",
+   "start": 1067.75
+  },
+  {
+   "title": "Exam workshop and wrap-up",
+   "start": 1298.72
+  }
+ ],
+ "cues": [
+  [
+   0.0,
+   2.79,
+   "Welcome to Introduction to Machine Learning."
+  ],
+  [
+   2.79,
+   6.35,
+   "This is lectures three and four, video eight: ensembles."
+  ],
+  [
+   6.35,
+   8.44,
+   "Last time we grew decision trees."
+  ],
+  [
+   8.44,
+   15.55,
+   "If one prophet is not good enough, what happens when a whole crowd votes, and what must be true about the crowd?"
+  ],
+  [
+   15.55,
+   21.38,
+   "Then three recipes for building a good crowd, and the lecturer's Moed B question on random forests."
+  ],
+  [
+   22.38,
+   23.14,
+   "Let's recap."
+  ],
+  [
+   23.14,
+   33.74,
+   "A prophet is any rule mapping an example to a label; its true risk is the chance of being wrong on fresh data, its empirical risk the fraction wrong on the training set."
+  ],
+  [
+   33.74,
+   45.59,
+   "A decision tree is built from stumps: each node asks about one feature, each leaf predicts the majority label of the examples reaching it, and we grow it greedily, one best split at a time."
+  ],
+  [
+   46.29,
+   47.31,
+   "Now overfitting."
+  ],
+  [
+   47.31,
+   56.12,
+   "A very deep tree reaches zero training error but memorizes noise; a very shallow tree is too simple; we pick the depth on a validation set."
+  ],
+  [
+   56.12,
+   64.24,
+   "Today we try something different: instead of searching for one perfect tree, we use many simple trees and combine their answers."
+  ],
+  [
+   64.94,
+   71.68,
+   "The picture from the recitation: about twelve hundred points, mostly red, with a diagonal band of blue."
+  ],
+  [
+   71.68,
+   78.68,
+   "An unrestricted tree, one sample per leaf, carves the plane into tiny boxes that isolate individual points."
+  ],
+  [
+   78.68,
+   79.99,
+   "That is overfitting."
+  ],
+  [
+   80.69,
+   88.71,
+   "With depth twelve and at least eight samples per leaf, we get fewer, larger boxes that follow the blue band much better."
+  ],
+  [
+   88.71,
+   91.58,
+   "The recitation asks: can we do even better?"
+  ],
+  [
+   91.58,
+   93.05,
+   "Yes, with a committee."
+  ],
+  [
+   93.75,
+   95.85,
+   "The everyday analogy: a committee."
+  ],
+  [
+   95.85,
+   100.37,
+   "People with different opinions usually decide better together than alone."
+  ],
+  [
+   100.37,
+   107.42,
+   "In machine learning this is an ensemble: instead of one prophet we collect the predictions of p prophets and vote."
+  ],
+  [
+   107.42,
+   113.42,
+   "Three doctors look at the same X-ray: two say sick, one says healthy, so the committee says sick."
+  ],
+  [
+   113.42,
+   119.91,
+   "Slide four motivates it: what if no prophet has a low enough true error, or several share the joint best?"
+  ],
+  [
+   119.91,
+   121.21,
+   "Then we combine them."
+  ],
+  [
+   121.91,
+   124.7,
+   "But why not just grow one very good tree?"
+  ],
+  [
+   124.7,
+   135.16,
+   "Slide fifty-eight: a binary tree doubles at every level: one box, two, four, eight, sixteen; over a thousand at depth ten, over a million at depth twenty."
+  ],
+  [
+   135.16,
+   149.92,
+   "With one thousand features, a tree that can use every feature needs depth at least one thousand: two to the power of one thousand boxes, about ten to the three hundred and one, far more than the atoms in the universe."
+  ],
+  [
+   149.92,
+   150.67,
+   "Infeasible."
+  ],
+  [
+   150.67,
+   155.63,
+   "The fix on slide fifty-nine: many shallow trees, say depth six, combined."
+  ],
+  [
+   156.33,
+   158.22,
+   "Now the precise definition."
+  ],
+  [
+   158.22,
+   162.97,
+   "We have p prophets, h one up to h p, each seeing the same example x."
+  ],
+  [
+   162.97,
+   170.53,
+   "In the binary case each answers plus one or minus one: say plus one, minus one, plus one, with sum plus one."
+  ],
+  [
+   170.53,
+   179.76,
+   "The committee's answer is the sign of the sum, a majority vote: y tilde equals the sign of the sum over k from one to p of h k of x."
+  ],
+  [
+   179.76,
+   183.96,
+   "If p is even the sum can be zero, a tie, so we use an odd p."
+  ],
+  [
+   183.96,
+   188.15,
+   "For more classes, count votes per class and pick the winner."
+  ],
+  [
+   188.85,
+   200.49,
+   "The recitation's general form: a committee is a set of k prophets, and the prediction is the label with the most votes, the arg max over labels of the number of prophets saying it."
+  ],
+  [
+   200.49,
+   202.36,
+   "With cat, dog, cat, cat wins."
+  ],
+  [
+   202.36,
+   212.19,
+   "Committees work best when the prophets are good, with binary accuracy above one half, since a foolish committee amplifies foolishness, and uncorrelated."
+  ],
+  [
+   212.19,
+   214.77,
+   "Those two words decide everything today."
+  ],
+  [
+   215.47,
+   219.39,
+   "Slide five lists three cases where a committee does not help."
+  ],
+  [
+   219.39,
+   223.11,
+   "One: you already have a prophet with no errors, so use it."
+  ],
+  [
+   223.11,
+   229.08,
+   "Two: all prophets have no predictive power; a hundred coin flips voting is still a coin flip."
+  ],
+  [
+   229.08,
+   237.68,
+   "Three, the subtle one: the prophets are perfectly correlated, all making the same predictions, so you just have copies of one prophet."
+  ],
+  [
+   237.68,
+   239.54,
+   "We now see this with numbers."
+  ],
+  [
+   240.24,
+   242.18,
+   "A small committee that helps."
+  ],
+  [
+   242.18,
+   246.04,
+   "Eleven points, six red and five blue, and decision stumps."
+  ],
+  [
+   246.04,
+   249.03,
+   "Stump one says red everywhere: six of eleven."
+  ],
+  [
+   249.03,
+   258.09,
+   "Stump two says blue if x one is below five and a half: wrong on three red points on the left and one blue on the right: seven of eleven."
+  ],
+  [
+   258.09,
+   265.95,
+   "Stump three says blue if x two is below three and a half: wrong on two red points at the bottom right: nine of eleven."
+  ],
+  [
+   266.65,
+   268.85,
+   "Now take the majority of the three."
+  ],
+  [
+   268.85,
+   281.12,
+   "Stump one always votes red, so the committee says blue only when both stump two and stump three say blue: that is the box where x one is below five and a half and x two is below three and a half."
+  ],
+  [
+   281.82,
+   285.62,
+   "Only one point, the blue one at six, three, is wrong."
+  ],
+  [
+   285.62,
+   288.77,
+   "Ten out of eleven, better than every member."
+  ],
+  [
+   288.77,
+   290.77,
+   "And notice the shape: a box."
+  ],
+  [
+   290.77,
+   295.28,
+   "No single stump can draw a box, but a vote of three stumps can."
+  ],
+  [
+   295.98,
+   298.88,
+   "Now the central experiment, slides six to nine."
+  ],
+  [
+   298.88,
+   303.68,
+   "Three prophets predict a thousand football matches, each wrong on one hundred."
+  ],
+  [
+   303.68,
+   307.74,
+   "We write one when a prophet is correct and minus one when it errs."
+  ],
+  [
+   307.74,
+   313.34,
+   "Suppose they are perfectly correlated: every match is either all plus one or all minus one."
+  ],
+  [
+   313.34,
+   322.38,
+   "The vote is the sign of the sum: for all minus one the sum is minus three, the vote is wrong; for all plus one the sum is three, the vote is right."
+  ],
+  [
+   323.08,
+   324.87,
+   "How many matches in each row?"
+  ],
+  [
+   324.87,
+   331.19,
+   "All three are wrong on the same one hundred matches, and all three are right on the other nine hundred."
+  ],
+  [
+   331.19,
+   335.37,
+   "So the committee is wrong on one hundred of a thousand: ten percent."
+  ],
+  [
+   335.37,
+   337.58,
+   "Exactly as bad as one prophet alone."
+  ],
+  [
+   337.58,
+   340.1,
+   "Three copies of one prophet give no gain."
+  ],
+  [
+   340.8,
+   342.15,
+   "Now the opposite case."
+  ],
+  [
+   342.15,
+   351.23,
+   "Each prophet is still wrong ten percent of the time, but the errors are independent: what one prophet gets wrong tells you nothing about the others."
+  ],
+  [
+   351.23,
+   356.07,
+   "There are now eight possible rows, one for each combination of right and wrong."
+  ],
+  [
+   356.07,
+   362.33,
+   "Look at the sums: minus three, then minus one three times, then plus one three times, then plus three."
+  ],
+  [
+   363.03,
+   367.56,
+   "The vote is wrong whenever the sum is negative: that is the first four rows."
+  ],
+  [
+   367.56,
+   372.99,
+   "In words, the committee is wrong exactly when at least two of the three prophets are wrong."
+  ],
+  [
+   373.69,
+   375.52,
+   "How many matches per row?"
+  ],
+  [
+   375.52,
+   378.83,
+   "Independence means we multiply probabilities."
+  ],
+  [
+   378.83,
+   383.75,
+   "All three wrong: zero point one cubed, times a thousand: one match."
+  ],
+  [
+   383.75,
+   392.13,
+   "Two wrong, one right: zero point one squared times zero point nine, times a thousand: nine matches, in three rows."
+  ],
+  [
+   392.13,
+   400.14,
+   "One wrong, two right: zero point one times zero point nine squared, times a thousand: eighty-one, three rows."
+  ],
+  [
+   400.14,
+   406.16,
+   "None wrong: zero point nine cubed times a thousand: seven hundred and twenty-nine."
+  ],
+  [
+   406.86,
+   411.31,
+   "Add the wrong rows: one plus nine plus nine plus nine is twenty-eight."
+  ],
+  [
+   411.31,
+   414.74,
+   "Twenty-eight of a thousand is two point eight percent."
+  ],
+  [
+   414.74,
+   421.91,
+   "As a check, the counts add up: one, twenty-seven, two hundred forty-three, seven hundred twenty-nine, a thousand."
+  ],
+  [
+   421.91,
+   430.24,
+   "Same prophets, each wrong ten percent, but with independent errors the committee is wrong only two point eight percent of the time."
+  ],
+  [
+   430.94,
+   433.84,
+   "Slide eight puts the two cases side by side."
+  ],
+  [
+   433.84,
+   435.82,
+   "Correlated: ten percent wrong."
+  ],
+  [
+   435.82,
+   438.65,
+   "Independent: two point eight percent wrong."
+  ],
+  [
+   438.65,
+   445.38,
+   "The lesson of the slide: good ensembles are made of prophets that make mistakes on DIFFERENT examples."
+  ],
+  [
+   446.08,
+   451.65,
+   "As bars: the independent committee makes about three and a half times fewer mistakes."
+  ],
+  [
+   451.65,
+   459.19,
+   "Important for the exam: The lecturer's Moed B question six asks exactly why decorrelating the trees helps a random forest."
+  ],
+  [
+   459.19,
+   465.28,
+   "Keep this picture in mind: the prophets' accuracy did not change; only their correlation did."
+  ],
+  [
+   465.98,
+   467.36,
+   "Counting rows is slow."
+  ],
+  [
+   467.36,
+   469.54,
+   "Slide nine turns it into a formula."
+  ],
+  [
+   469.54,
+   474.1,
+   "The committee is wrong when at least two of the three prophets are wrong."
+  ],
+  [
+   474.8,
+   477.74,
+   "Either exactly two are wrong, or exactly three."
+  ],
+  [
+   477.74,
+   485.0,
+   "The symbol 3 choose 2 means the number of ways to choose which two of the three prophets are wrong: it equals three."
+  ],
+  [
+   485.0,
+   487.32,
+   "For all three wrong there is one way."
+  ],
+  [
+   487.32,
+   494.02,
+   "Each way has probability zero point one for every wrong prophet, times zero point nine for every right one."
+  ],
+  [
+   494.72,
+   505.81,
+   "Plugging in: three times zero point zero one times zero point nine is zero point zero two seven, plus zero point zero zero one, gives zero point zero two eight."
+  ],
+  [
+   505.81,
+   509.55,
+   "That is two point eight percent, the same as counting."
+  ],
+  [
+   510.25,
+   515.75,
+   "With five prophets, the committee is wrong when three, four or five are wrong."
+  ],
+  [
+   515.75,
+   519.34,
+   "Five choose three is ten, five choose four is five."
+  ],
+  [
+   519.34,
+   535.69,
+   "Ten times zero point zero zero one times zero point eight one, plus five times zero point zero zero zero one times zero point nine, plus zero point zero zero zero zero one, is about zero point zero zero eight six: under one percent."
+  ],
+  [
+   536.39,
+   543.37,
+   "The plot from slide nine: horizontally the number of odd prophets, vertically the vote error in percent."
+  ],
+  [
+   543.37,
+   547.6,
+   "The correlated case, the red dashed line, stays at ten percent."
+  ],
+  [
+   547.6,
+   559.02,
+   "For independent prophets the error falls fast: ten percent for one, two point eight for three, zero point eight six for five, zero point two seven for seven, toward zero."
+  ],
+  [
+   559.02,
+   569.02,
+   "The general formula for odd p and error epsilon: the sum over k above p over two of p choose k, epsilon to the k, one minus epsilon to the p minus k."
+  ],
+  [
+   569.02,
+   573.78,
+   "But the curve needs independent errors and prophets better than chance."
+  ],
+  [
+   574.48,
+   579.72,
+   "Suppose independent voters are each right with probability zero point six."
+  ],
+  [
+   579.72,
+   591.46,
+   "For three voters, the majority is right when exactly two are right, or all three: three times zero point three six times zero point four, plus zero point two one six."
+  ],
+  [
+   591.46,
+   595.84,
+   "That is zero point six four eight: better than a single voter."
+  ],
+  [
+   596.54,
+   599.85,
+   "Five voters give zero point six eight two six."
+  ],
+  [
+   599.85,
+   601.79,
+   "More voters, more accuracy."
+  ],
+  [
+   601.79,
+   606.53,
+   "Now flip it: voters that are right only forty percent of the time."
+  ],
+  [
+   607.23,
+   614.97,
+   "With accuracy zero point four, three voters are right only zero point three five two of the time, worse than one voter."
+  ],
+  [
+   614.97,
+   618.36,
+   "A committee of foolish voters amplifies foolishness."
+  ],
+  [
+   618.36,
+   622.78,
+   "The two conditions are real: better than chance, and not correlated."
+  ],
+  [
+   623.48,
+   624.55,
+   "Pause and think."
+  ],
+  [
+   624.55,
+   628.98,
+   "Three independent prophets, each wrong twenty percent of the time."
+  ],
+  [
+   628.98,
+   632.2,
+   "What is the chance their majority vote is wrong?"
+  ],
+  [
+   632.2,
+   638.16,
+   "Zero point two, zero point one zero four, zero point zero zero eight, or zero point four?"
+  ],
+  [
+   638.16,
+   640.71,
+   "Pause the video if you need more time."
+  ],
+  [
+   645.71,
+   649.38,
+   "The vote is wrong when at least two prophets are wrong."
+  ],
+  [
+   649.38,
+   655.12,
+   "Three times zero point two squared times zero point eight is zero point zero nine six."
+  ],
+  [
+   655.12,
+   658.66,
+   "Add zero point two cubed, zero point zero zero eight."
+  ],
+  [
+   658.66,
+   660.72,
+   "Total zero point one zero four."
+  ],
+  [
+   660.72,
+   669.06,
+   "Better than zero point two, but not as good as zero point zero zero eight, which is only the chance that all three are wrong."
+  ],
+  [
+   669.76,
+   671.19,
+   "So we want a committee of good, different prophets."
+  ],
+  [
+   671.19,
+   671.73,
+   "How do we find one?"
+  ],
+  [
+   671.73,
+   674.73,
+   "The ERM idea from week one: pick the committee with the smallest training error, from a pool of m prophets."
+  ],
+  [
+   674.73,
+   681.4,
+   "It chooses the p prophets that minimize the average, over the n training examples, of an indicator that the vote is wrong: one when the label times the sum of the votes is negative, exactly when the majority disagrees with the true label."
+  ],
+  [
+   682.1,
+   685.87,
+   "The catch: we must try every group of p prophets out of m."
+  ],
+  [
+   685.87,
+   689.84,
+   "That is m choose p groups, which grows like m to the power p."
+  ],
+  [
+   689.84,
+   694.84,
+   "With a hundred prophets and a committee of five, seventy-five million groups."
+  ],
+  [
+   694.84,
+   697.83,
+   "And if the pool is infinite, it is impossible."
+  ],
+  [
+   697.83,
+   699.97,
+   "So we need clever approximations."
+  ],
+  [
+   699.97,
+   703.61,
+   "Slides eleven and twelve give two: bagging and boosting."
+  ],
+  [
+   704.31,
+   706.81,
+   "Idea one, many trees from one data set."
+  ],
+  [
+   706.81,
+   710.53,
+   "The naive way is to run the training algorithm many times."
+  ],
+  [
+   710.53,
+   717.26,
+   "That is useless: tree training is deterministic, so the same data gives exactly the same tree every time."
+  ],
+  [
+   717.26,
+   721.3,
+   "Three identical trees vote like one tree, with correlation one."
+  ],
+  [
+   721.3,
+   727.13,
+   "We must make the trees different, and the simplest way is to give each tree different data."
+  ],
+  [
+   727.83,
+   729.17,
+   "Idea one is bagging."
+  ],
+  [
+   729.17,
+   737.13,
+   "The analogy on slide eleven: three gift bags of different sweets, each its own small collection with its own expertise."
+  ],
+  [
+   737.13,
+   739.8,
+   "We train one prophet per bag, then vote."
+  ],
+  [
+   739.8,
+   743.01,
+   "Recitation five gives two ways to make the bags."
+  ],
+  [
+   743.01,
+   747.56,
+   "Option one: cut the data into k batches; each tree sees little data."
+  ],
+  [
+   747.56,
+   752.25,
+   "Option two, the standard one: draw examples randomly with replacement."
+  ],
+  [
+   752.25,
+   760.47,
+   "That is bootstrapping, and bagging means ERM on bootstrap samples; the learning algorithm just has to cope with duplicates."
+  ],
+  [
+   761.17,
+   764.8,
+   "A bootstrap: ten training examples, numbered one to ten."
+  ],
+  [
+   764.8,
+   771.29,
+   "For each tree we draw ten times with replacement: pick a random example, write it down, put it back."
+  ],
+  [
+   771.29,
+   775.38,
+   "So the same example can come up twice or more, the orange ones."
+  ],
+  [
+   775.38,
+   779.08,
+   "Each tree gets a different training set of the same size."
+  ],
+  [
+   779.78,
+   785.45,
+   "Some examples are never drawn for a given tree, shown in red: each tree is blind to a few."
+  ],
+  [
+   785.45,
+   786.02,
+   "How many?"
+  ],
+  [
+   786.02,
+   787.66,
+   "That is slide sixty-three."
+  ],
+  [
+   787.66,
+   794.46,
+   "The trees are trained on different data, so they are different trees, so their mistakes are less correlated."
+  ],
+  [
+   794.46,
+   795.98,
+   "That is the whole point."
+  ],
+  [
+   796.68,
+   797.77,
+   "Fix one example."
+  ],
+  [
+   797.77,
+   805.29,
+   "In a single draw, we pick it with probability one over N, so we miss it with probability one minus one over N."
+  ],
+  [
+   805.99,
+   813.26,
+   "We draw N times, each draw independent, so we multiply: one minus one over N, to the power N."
+  ],
+  [
+   813.96,
+   821.23,
+   "For ten examples, zero point nine to the power ten is about zero point three four nine: thirty-five percent."
+  ],
+  [
+   821.23,
+   828.22,
+   "For a hundred examples, zero point nine nine to the power one hundred is about zero point three six six."
+  ],
+  [
+   828.92,
+   833.51,
+   "As N grows, this converges to one over e, about zero point three six eight."
+  ],
+  [
+   833.51,
+   842.58,
+   "So each tree misses about thirty-seven percent of the examples, and sees about sixty-three percent of the distinct ones, some of them twice or more."
+  ],
+  [
+   843.28,
+   860.82,
+   "The plot from the slide: the chance of never being drawn rises from zero at N equals one, since with one example you always draw it, passes zero point three four nine at N equals ten, and levels off at one over e, zero point three six eight, the dashed line."
+  ],
+  [
+   861.52,
+   863.62,
+   "The left-out examples are a gift."
+  ],
+  [
+   863.62,
+   865.97,
+   "Here are four trees and six examples."
+  ],
+  [
+   865.97,
+   871.74,
+   "A filled circle means the tree trained on that example; a ring means the tree never saw it."
+  ],
+  [
+   872.44,
+   873.68,
+   "Take example three."
+  ],
+  [
+   873.68,
+   876.08,
+   "Only trees two and four never saw it."
+  ],
+  [
+   876.08,
+   881.79,
+   "So we predict example three using only those two trees, and compare with its true label."
+  ],
+  [
+   881.79,
+   884.97,
+   "Do that for every example and count the mistakes."
+  ],
+  [
+   884.97,
+   889.77,
+   "This is the out-of-bag error: a validation score that costs no extra data."
+  ],
+  [
+   890.47,
+   893.5,
+   "Idea two, from slide sixty: the random forest."
+  ],
+  [
+   893.5,
+   899.36,
+   "Bagging gives each tree different examples; a random forest also randomizes the features."
+  ],
+  [
+   899.36,
+   910.3,
+   "With eight features, at the root the tree is offered only a random subset, here three, instead of scanning all eight, and picks the best split among those three only."
+  ],
+  [
+   911.0,
+   916.41,
+   "At the next node, a NEW random subset is drawn, and so on at every node of every tree."
+  ],
+  [
+   916.41,
+   920.62,
+   "A common choice is about the square root of the number of features."
+  ],
+  [
+   921.32,
+   922.56,
+   "Why does this help?"
+  ],
+  [
+   922.56,
+   930.02,
+   "Without the subset, a dominant feature would win the root in almost every tree and the trees would come out alike."
+  ],
+  [
+   930.02,
+   934.01,
+   "The subset forces variety, and variety means low correlation."
+  ],
+  [
+   934.01,
+   940.56,
+   "Important for the exam: bagging and the random feature subset are the two sources of tree diversity."
+  ],
+  [
+   940.56,
+   943.57,
+   "The lecturer asked about both in Moed B question six."
+  ],
+  [
+   944.27,
+   946.42,
+   "A small warning about the lecture."
+  ],
+  [
+   946.42,
+   958.16,
+   "The slides, and Breiman's original forest, draw the random feature subset at every node; the spoken lecture also described it per tree, each tree getting its own random set of features."
+  ],
+  [
+   958.16,
+   964.51,
+   "For the exam, follow the slides and the lecturer's wording: at each split, a random subset of the features."
+  ],
+  [
+   964.51,
+   970.6,
+   "Both aim at less correlated trees, and with only two features there is little room to randomize."
+  ],
+  [
+   971.3,
+   972.94,
+   "Now we have many trees."
+  ],
+  [
+   972.94,
+   974.58,
+   "How do we combine them?"
+  ],
+  [
+   974.58,
+   976.79,
+   "Slide sixty-one gives two ways."
+  ],
+  [
+   976.79,
+   980.78,
+   "Idea one: majority label among the trees, the hard vote."
+  ],
+  [
+   980.78,
+   986.91,
+   "Idea two: average the probabilistic predictions, then take the arg max, the soft vote."
+  ],
+  [
+   986.91,
+   995.82,
+   "Here is the worked example: three trees say the probability of plus is zero point nine, zero point four, and zero point four."
+  ],
+  [
+   996.52,
+   1004.24,
+   "Hard vote: tree one says plus; trees two and three say minus, since zero point four is below one half."
+  ],
+  [
+   1004.24,
+   1005.76,
+   "Two of three: minus."
+  ],
+  [
+   1005.76,
+   1017.94,
+   "Soft vote: the average is zero point nine plus zero point four plus zero point four, one point seven, over three: zero point five seven, above one half, so plus."
+  ],
+  [
+   1017.94,
+   1021.72,
+   "The confident tree wins the average, not the vote."
+  ],
+  [
+   1022.42,
+   1025.58,
+   "Two methods, two different answers on this example."
+  ],
+  [
+   1025.58,
+   1034.14,
+   "In practice they give almost the same error rate, a result by Breiman in nineteen ninety-six, and scikit-learn averages the probabilities."
+  ],
+  [
+   1034.84,
+   1035.88,
+   "Pause and think."
+  ],
+  [
+   1035.88,
+   1039.92,
+   "A tree is trained on a bootstrap sample of a hundred examples."
+  ],
+  [
+   1039.92,
+   1043.44,
+   "About how many distinct training examples does it see?"
+  ],
+  [
+   1043.44,
+   1047.81,
+   "All hundred, about sixty-three, about thirty-seven, or about fifty?"
+  ],
+  [
+   1047.81,
+   1050.29,
+   "Pause the video if you need more time."
+  ],
+  [
+   1055.29,
+   1056.44,
+   "About sixty-three."
+  ],
+  [
+   1056.44,
+   1067.05,
+   "Each example is missed with probability zero point three six six, so about thirty-seven are never drawn, and the rest appear at least once, some of them twice or more."
+  ],
+  [
+   1067.75,
+   1067.78,
+   "Now boosting."
+  ],
+  [
+   1067.78,
+   1067.96,
+   "Bagging trained the trees independently, in parallel; boosting builds the committee step by step."
+  ],
+  [
+   1067.96,
+   1068.01,
+   "Analogy: a team of tutors."
+  ],
+  [
+   1068.01,
+   1068.19,
+   "The first does their best, the second is chosen to fix what the first left wrong, and so on."
+  ],
+  [
+   1068.19,
+   1068.58,
+   "Technically it is greedy ERM: find the single best prophet and fix it; then find the prophet that, with the first, gives the smallest committee error; fix that, and repeat until the committee has p members."
+  ],
+  [
+   1068.58,
+   1068.83,
+   "The prophets are typically weak learners, like stumps or small trees, which resist overfitting, and the committee size stays modest."
+  ],
+  [
+   1069.53,
+   1075.38,
+   "Step one: search the whole pool of m prophets and keep the single best one, h one star."
+  ],
+  [
+   1075.38,
+   1081.71,
+   "Step two: keep it fixed and search again for the partner that gives the best committee of two."
+  ],
+  [
+   1081.71,
+   1085.27,
+   "Step three: keep both fixed and search for the third."
+  ],
+  [
+   1085.27,
+   1086.55,
+   "And so on, up to p."
+  ],
+  [
+   1087.25,
+   1100.9,
+   "The formula says: h p star is the arg min, over the one new prophet h p, of the average training error of the committee made from the old fixed prophets, h one star up to h p minus one star, plus the new h p."
+  ],
+  [
+   1100.9,
+   1105.55,
+   "The indicator is one when the label times the sum of votes is negative."
+  ],
+  [
+   1105.55,
+   1107.72,
+   "Only the new prophet is searched."
+  ],
+  [
+   1108.42,
+   1113.59,
+   "The cost: we do p searches, each over m prophets, so p times m evaluations."
+  ],
+  [
+   1113.59,
+   1116.96,
+   "Full committee ERM needed about m to the power p."
+  ],
+  [
+   1116.96,
+   1123.78,
+   "With m equals a hundred and p equals five, that is about five hundred against seventy-five million."
+  ],
+  [
+   1123.78,
+   1128.12,
+   "The price: greedy is not guaranteed to find the best committee."
+  ],
+  [
+   1128.82,
+   1132.0,
+   "A worked example from recitation five."
+  ],
+  [
+   1132.0,
+   1138.61,
+   "Four points: red at (1,2), (1,1), (2,1); blue at (2,2); on a tie, predict blue."
+  ],
+  [
+   1138.61,
+   1147.65,
+   "Stump one says blue if x one is above one and a half: right on (2,2) but it calls (2,1) blue: three of four."
+  ],
+  [
+   1147.65,
+   1154.68,
+   "Stump two says blue if x two is above one and a half: wrong on (1,2): three of four."
+  ],
+  [
+   1154.68,
+   1162.71,
+   "Stump three says blue if x one is above two: red everywhere, wrong only on (2,2): three of four."
+  ],
+  [
+   1163.41,
+   1164.55,
+   "Now the committee."
+  ],
+  [
+   1164.55,
+   1167.92,
+   "A point is blue only if at least two stumps say blue."
+  ],
+  [
+   1167.92,
+   1176.17,
+   "Stump three never does, so both stump one and stump two must say blue: x one above one and a half, AND x two above one and a half."
+  ],
+  [
+   1176.17,
+   1178.96,
+   "That is the small blue box at the top right."
+  ],
+  [
+   1179.66,
+   1181.15,
+   "Check with votes."
+  ],
+  [
+   1181.15,
+   1184.21,
+   "Blue is plus one, red is minus one."
+  ],
+  [
+   1184.21,
+   1190.76,
+   "Point one-two: minus one, plus one, minus one, sum minus one, red, correct."
+  ],
+  [
+   1190.76,
+   1194.34,
+   "Point one-one: minus three, red, correct."
+  ],
+  [
+   1194.34,
+   1200.81,
+   "Point two-two: plus one, plus one, minus one, sum plus one, blue, correct."
+  ],
+  [
+   1200.81,
+   1207.02,
+   "Point two-one: plus one, minus one, minus one, minus one, red, correct."
+  ],
+  [
+   1207.02,
+   1208.15,
+   "Four of four."
+  ],
+  [
+   1208.85,
+   1211.06,
+   "Why does the slide mention ties?"
+  ],
+  [
+   1211.06,
+   1220.25,
+   "Stumps one and two alone disagree at (1,2) and (2,1), giving sums of zero; with blue on ties both would be called blue, two mistakes."
+  ],
+  [
+   1220.25,
+   1223.5,
+   "The third stump breaks the ties and fixes both."
+  ],
+  [
+   1223.5,
+   1237.24,
+   "Two caveats: the slide's three stumps are illustrative, not exactly the greedy path, and the boosting formula counts a tie as not an error while the example says blue on ties, so state your tie rule."
+  ],
+  [
+   1237.94,
+   1238.87,
+   "Let's compare."
+  ],
+  [
+   1238.87,
+   1244.26,
+   "Bagging trains trees independently on different bootstrap samples, then all vote."
+  ],
+  [
+   1244.26,
+   1250.44,
+   "A random forest adds a random feature subset at every node, lowering the correlation further."
+  ],
+  [
+   1250.44,
+   1255.75,
+   "Boosting adds prophets one by one, each fixing the committee's current mistakes."
+  ],
+  [
+   1255.75,
+   1260.87,
+   "Cost: exhaustive committee ERM is about m to the p, boosting about p times m."
+  ],
+  [
+   1260.87,
+   1268.45,
+   "Slide thirteen: a deep tree overfits, so use shallow trees and combine them by a vote or by averaging proportions."
+  ],
+  [
+   1269.15,
+   1270.86,
+   "One last slide, fourteen."
+  ],
+  [
+   1270.86,
+   1276.35,
+   "Trees cut the space with vertical and horizontal lines only: axis-aligned rules."
+  ],
+  [
+   1276.35,
+   1284.17,
+   "When the true boundary is diagonal, a tree, or even a forest, must approximate it with a staircase of many splits."
+  ],
+  [
+   1284.17,
+   1289.86,
+   "Trees work very well on axis aligned data and have a poor inductive bias otherwise."
+  ],
+  [
+   1289.86,
+   1292.53,
+   "A single slanted line would do the job."
+  ],
+  [
+   1292.53,
+   1298.02,
+   "That is the next video: linear models, their VC dimension, and gradient descent."
+  ],
+  [
+   1298.72,
+   1300.25,
+   "Important for the exam."
+  ],
+  [
+   1300.25,
+   1304.72,
+   "A real question from the lecturer's Moed B exam: question six, six points."
+  ],
+  [
+   1304.72,
+   1312.91,
+   "In a random forest, at each split a random subset of the d features is chosen, and the best split is selected only from it."
+  ],
+  [
+   1312.91,
+   1318.11,
+   "Suppose we remove this restriction and consider all d features at every split."
+  ],
+  [
+   1318.11,
+   1323.24,
+   "Part one, two points: how does this affect the correlation between the trees?"
+  ],
+  [
+   1323.24,
+   1327.63,
+   "Part two, two points: how does it affect the generalization error?"
+  ],
+  [
+   1327.63,
+   1334.76,
+   "Part three, two points: what other factor in the training process influences the correlation between trees?"
+  ],
+  [
+   1334.76,
+   1335.56,
+   "Explain how."
+  ],
+  [
+   1336.26,
+   1336.84,
+   "Part one."
+  ],
+  [
+   1336.84,
+   1341.85,
+   "Without the restriction, every tree looks at all the features at every split."
+  ],
+  [
+   1341.85,
+   1346.46,
+   "Say f one is the strongest feature, with the biggest entropy reduction."
+  ],
+  [
+   1346.46,
+   1350.23,
+   "Then f one is chosen at the top node of nearly every tree."
+  ],
+  [
+   1350.23,
+   1356.92,
+   "On the right, with a random subset, f one is only sometimes on offer, so other features reach the root."
+  ],
+  [
+   1357.62,
+   1359.91,
+   "Answer: the correlation increases."
+  ],
+  [
+   1359.91,
+   1367.04,
+   "The dominant features win the top nodes in the vast majority of trees, which makes the trees very similar."
+  ],
+  [
+   1367.04,
+   1367.78,
+   "Two points."
+  ],
+  [
+   1368.48,
+   1369.08,
+   "Part two."
+  ],
+  [
+   1369.08,
+   1375.2,
+   "First, an intuition that goes slightly beyond the slides, but explains the official answer."
+  ],
+  [
+   1375.2,
+   1385.76,
+   "Averaging B trees, each with variance sigma squared and pairwise correlation rho, gives variance rho sigma squared plus, one minus rho, sigma squared over B."
+  ],
+  [
+   1385.76,
+   1389.26,
+   "This is a known fact, not something you must derive."
+  ],
+  [
+   1389.96,
+   1395.45,
+   "If the correlation is one, the variance stays sigma squared: averaging does nothing."
+  ],
+  [
+   1395.45,
+   1404.02,
+   "If the correlation is one half, even with a hundred trees the variance is only zero point five zero five sigma squared, about half."
+  ],
+  [
+   1404.72,
+   1412.02,
+   "If the correlation is zero, the variance is sigma squared over B: a hundred times smaller with a hundred trees."
+  ],
+  [
+   1412.02,
+   1415.12,
+   "Lower correlation is what makes averaging work."
+  ],
+  [
+   1415.82,
+   1417.43,
+   "How to write the answers."
+  ],
+  [
+   1417.43,
+   1420.34,
+   "Part two: the generalization error increases."
+  ],
+  [
+   1420.34,
+   1435.38,
+   "The power of a random forest, and of ensembles, comes from reducing variance by averaging low-correlation models; the higher the correlation, the less the averaging cancels the trees' individual errors, so the ensemble overfits more."
+  ],
+  [
+   1435.38,
+   1438.16,
+   "Part three: bagging, bootstrap aggregation."
+  ],
+  [
+   1438.16,
+   1444.48,
+   "Each tree trains on a different bootstrap sample, which creates diversity and reduces correlation."
+  ],
+  [
+   1444.48,
+   1448.74,
+   "State the direction, then the mechanism, in two to four sentences."
+  ],
+  [
+   1449.44,
+   1453.9,
+   "A word about older exams, which went further than this year's slides."
+  ],
+  [
+   1453.9,
+   1466.96,
+   "They ask about AdaBoost, a boosting method that reweights the examples: after each round the weight of the examples the new prophet got wrong goes up, so the next weak learner is forced to be different."
+  ],
+  [
+   1466.96,
+   1470.0,
+   "The final answer is the sign of a weighted sum."
+  ],
+  [
+   1470.0,
+   1484.42,
+   "If every weak learner has error at most one half minus gamma, the training error after T rounds is at most e to the minus two gamma squared T: with gamma zero point one and a hundred rounds, about zero point one three five."
+  ],
+  [
+   1484.42,
+   1489.52,
+   "It appeared in 2018 and 2019 on both dates, and in 2022 with a modified update."
+  ],
+  [
+   1490.22,
+   1497.39,
+   "Other older questions ask why averaging many trees lowers variance, and why identical trees vote like one tree."
+  ],
+  [
+   1497.39,
+   1505.13,
+   "In 2019, the single tree that is best on the training set has a lower training error but a larger gap to its test error."
+  ],
+  [
+   1505.13,
+   1514.87,
+   "In 2022, a majority of identical trees is just one tree, random rotations make the trees different, and positive rescaling of features changes nothing."
+  ],
+  [
+   1514.87,
+   1522.55,
+   "You do not need these for this year's slides, but they rest on this video's ideas: diversity, correlation and variance."
+  ],
+  [
+   1523.25,
+   1524.22,
+   "Common mix-ups."
+  ],
+  [
+   1524.22,
+   1531.34,
+   "Plus one and minus one in the tables mean correct and mistake, not class labels; use an odd number of prophets."
+  ],
+  [
+   1531.34,
+   1540.98,
+   "The same individual error does not mean the same committee error: it depends on correlation, and prophets must be better than chance and uncorrelated."
+  ],
+  [
+   1540.98,
+   1550.48,
+   "Bagging is bootstrap sampling with replacement, not cutting the data into pieces, and thirty-seven percent is a limit: thirty-five for N equals ten."
+  ],
+  [
+   1550.48,
+   1554.97,
+   "A random forest is bagging plus a random feature subset at each split."
+  ],
+  [
+   1554.97,
+   1557.09,
+   "Hard and soft votes can disagree."
+  ],
+  [
+   1557.09,
+   1561.27,
+   "Boosting is greedy and sequential; bagging trees are independent."
+  ],
+  [
+   1561.97,
+   1562.99,
+   "Let's summarize."
+  ],
+  [
+   1562.99,
+   1566.75,
+   "One deep tree overfits, so we vote with many shallow trees."
+  ],
+  [
+   1566.75,
+   1578.94,
+   "A committee helps only if the prophets are better than chance and make different mistakes: with ten percent error each, correlated prophets give ten percent, independent ones two point eight."
+  ],
+  [
+   1578.94,
+   1595.67,
+   "Exhaustive committee ERM is about m to the p, so we use bagging, with about thirty-seven percent of examples left out and the out-of-bag error as free validation; random forests, with a random feature subset at each split; and boosting, about p times m searches."
+  ],
+  [
+   1595.67,
+   1604.66,
+   "On the lecturer's Moed B question, removing the feature subset raises the correlation and the generalization error, and bagging is the other factor."
+  ],
+  [
+   1605.36,
+   1607.72,
+   "Before video nine, answer from memory."
+  ],
+  [
+   1607.72,
+   1616.84,
+   "One: three prophets are each wrong ten percent of the time; why is the majority wrong ten percent if correlated but two point eight if independent?"
+  ],
+  [
+   1616.84,
+   1621.73,
+   "Show the calculation, and name the three cases where an ensemble does not help."
+  ],
+  [
+   1621.73,
+   1630.54,
+   "Two: how does a bootstrap sample differ from the training set, why add a random feature subset, and how does boosting choose its next prophet?"
+  ],
+  [
+   1630.54,
+   1638.54,
+   "Three: on Moed B question six, what happens if every split may use all features, and which other factor controls the correlation?"
+  ],
+  [
+   1638.54,
+   1639.78,
+   "Next: linear models."
+  ]
+ ],
+ "file": "videos/v08-ensembles.mp4",
+ "captions": "videos/v08-ensembles.vtt",
+ "questions": [
+  {
+   "q": "Three prophets are each wrong on 10% of the matches, and they are PERFECTLY correlated (always the same answer). How often is their majority vote wrong?",
+   "options": [
+    "0%",
+    "2.8%",
+    "10%",
+    "30%"
+   ],
+   "answer": 2,
+   "explain": "All three are wrong on the same 100 of 1000 matches, so the vote is wrong on exactly those 100: 10%. Three copies of one prophet give no gain.",
+   "exam": true
+  },
+  {
+   "q": "Three INDEPENDENT prophets are each wrong 10% of the time. What is the chance the majority vote is wrong?",
+   "options": [
+    "0.1%",
+    "2.8%",
+    "10%",
+    "27%"
+   ],
+   "answer": 1,
+   "explain": "Wrong when at least two are wrong: 3 x 0.1^2 x 0.9 + 0.1^3 = 0.027 + 0.001 = 0.028 (28 of 1000).",
+   "exam": true
+  },
+  {
+   "q": "Independent voters are each right only 40% of the time. What happens to the accuracy of the majority vote of 3 voters?",
+   "options": [
+    "It rises above 40%",
+    "It stays 40%",
+    "It drops to 35.2%",
+    "It becomes 100%"
+   ],
+   "answer": 2,
+   "explain": "3 x 0.4^2 x 0.6 + 0.4^3 = 0.288 + 0.064 = 0.352: worse than one voter. A committee must be better than chance (recitation 5, slide 9)."
+  },
+  {
+   "q": "In which situation does an ensemble NOT help?",
+   "options": [
+    "The prophets make mistakes on different examples",
+    "All prophets are perfectly correlated (copies of each other)",
+    "Each prophet is right 90% of the time",
+    "The number of prophets is odd"
+   ],
+   "answer": 1,
+   "explain": "Slide 5: an ensemble does not help when one prophet is already perfect, when all prophets have no predictive power, or when they are perfectly correlated: voting just repeats one prophet.",
+   "exam": true
+  },
+  {
+   "q": "ERM over committees: you choose the best group of p = 3 out of m prophets. How many groups must be tried?",
+   "options": [
+    "3m",
+    "m + 3",
+    "C(m, 3), about m^3 / 6",
+    "2^m"
+   ],
+   "answer": 2,
+   "explain": "Slide 10: all subsets of p out of m prophets, C(m, p), which grows like m^p. For m = 100 and p = 5 that is 75,287,520 groups. Exponential in p."
+  },
+  {
+   "q": "Why is it not enough to simply grow ONE very deep tree for a data set with 1000 features? What do we do instead?",
+   "open": true,
+   "explain": "Using every feature needs depth at least 1000, so about 2^1000 boxes: infeasible, and a deep tree overfits. Instead use many shallow trees (say depth 6) and combine their predictions by a vote (slides 58-59)."
+  },
+  {
+   "q": "A bootstrap sample of N examples is drawn how, and about what fraction of the distinct examples does a tree see when N is large?",
+   "options": [
+    "Without replacement; 100%",
+    "With replacement; about 63%",
+    "With replacement; about 37%",
+    "Without replacement; 63%"
+   ],
+   "answer": 1,
+   "explain": "N draws with replacement. Each example is missed with probability (1 - 1/N)^N, which tends to 1/e = 0.368, so about 63% of the distinct examples are seen (some more than once).",
+   "exam": true
+  },
+  {
+   "q": "What does a random forest add on top of bagging?",
+   "options": [
+    "More trees",
+    "Boosting weights",
+    "A random subset of the features considered at each split",
+    "Deeper trees"
+   ],
+   "answer": 2,
+   "explain": "Slide 60: a random forest is bagging plus a random subset of the features at each node. This reduces the correlation between trees.",
+   "exam": true
+  },
+  {
+   "q": "Three trees give P(+) = 0.9, 0.4, 0.4. What do the hard (majority) vote and the soft (average) vote say?",
+   "options": [
+    "Both +",
+    "Both -",
+    "Hard -, soft +",
+    "Hard +, soft -"
+   ],
+   "answer": 2,
+   "explain": "Hard: two of three trees say - (0.4 < 0.5). Soft: (0.9+0.4+0.4)/3 = 0.57 > 0.5, so +. The confident tree wins the average, not the vote."
+  },
+  {
+   "q": "In a random forest we REMOVE the random feature subset and let every split consider all d features. What happens to the correlation between the trees and to the generalization error?",
+   "options": [
+    "Correlation decreases, error decreases",
+    "Correlation increases, error increases",
+    "Correlation increases, error decreases",
+    "Neither changes"
+   ],
+   "answer": 1,
+   "explain": "(Like 2026 Moed B, Q6.1-6.2.) The dominant features win the top nodes of almost every tree, so the trees look alike (higher correlation). Averaging highly correlated trees reduces variance less, so the generalization error increases.",
+   "exam": true
+  },
+  {
+   "q": "In AdaBoost (older exams), after a round, which training examples get a HIGHER weight?",
+   "options": [
+    "The ones the new weak learner classified correctly",
+    "The ones it misclassified",
+    "All examples equally",
+    "Only the examples left out of the bootstrap"
+   ],
+   "answer": 1,
+   "explain": "The original update raises the weight of misclassified examples, forcing the next weak learner to be different. A modified update that favours correct examples (2022 Moed A Q9) gives more correlated rules.",
+   "exam": true
+  },
+  {
+   "q": "In a random forest, besides the random feature subset, which other factor influences the correlation between trees? Explain how.",
+   "open": true,
+   "explain": "(Like 2026 Moed B, Q6.3.) Bagging (bootstrap aggregation): each tree is trained on a different bootstrap sample (draws with replacement) of the training examples. This creates diversity between the trees and reduces their correlation, so averaging cancels more of their individual errors.",
+   "exam": true
+  },
+  {
+   "q": "Derive why a bootstrap sample of N examples leaves out about 37% of them, and say what the out-of-bag error is.",
+   "open": true,
+   "explain": "One example is missed in one draw with probability 1 - 1/N; the N draws are independent, so it is never drawn with probability (1 - 1/N)^N, which tends to 1/e = 0.368 (N = 10: 0.349). Out-of-bag error: predict each example only with the trees that never saw it and count the mistakes: a free validation error.",
+   "exam": true
+  }
+ ],
+ "cheatsheet": [
+  "Committee vote (binary): y = sign(sum_k h_k(x)), h_k in {-1, +1}; use an odd p (ties otherwise). Multiclass: arg max of the number of votes.",
+  "Ensembles help only if prophets are better than chance AND uncorrelated. Three prophets, 10% error each: correlated 10%, independent 2.8%.",
+  "Vote error, independent, p odd, error e: sum over k > p/2 of C(p,k) e^k (1-e)^(p-k). p=3: 0.028, p=5: 0.0086, p=7: 0.0027.",
+  "Voters with accuracy 0.6: majority of 3 gives 0.648, of 5 gives 0.683. With accuracy 0.4 the majority of 3 gives 0.352 (worse).",
+  "Does not help: a perfect prophet exists, all prophets are coin flips, or the prophets are perfect copies.",
+  "ERM over committees: C(m,p), about m^p, infeasible (m=100, p=5: 75,287,520). Next: bagging, random forests, boosting.",
+  "Bagging: N draws with replacement; P(never drawn) = (1 - 1/N)^N -> 1/e = 0.368 (N=10: 0.349); out-of-bag examples give a free validation error.",
+  "Random forest = bagging + random feature subset at each split (about sqrt(d)); lower correlation between trees, lower variance of the average.",
+  "Naive (same data, same algorithm) gives the same tree: correlation 1. Diversity must come from different data or features.",
+  "Hard vote (majority label) vs soft vote (average probabilities): 0.9, 0.4, 0.4 -> hard -, soft + (0.57).",
+  "Boosting: greedy, fix h1*..h(p-1)*, search one new h_p to minimize the committee error: about p x m vs m^p. Weak learners (stumps).",
+  "Moed B Q6: all features at each split -> correlation up, generalization error up (variance reduced less). Other factor: bagging.",
+  "Older exams: AdaBoost raises weights of misclassified examples; training error at most exp(-2 gamma^2 T)."
+ ],
+ "exam_focus": [
+  "Why ensembles work: prophets must be better than chance and DECORRELATED. Compute the vote error for independent prophets (3 x 0.1^2 x 0.9 + 0.1^3 = 2.8%) versus 10% for correlated ones.",
+  "The vote formula y = sign(sum of h_k(x)), the three cases where an ensemble does not help, and why voters worse than chance make the committee worse.",
+  "Random forest = bagging (bootstrap samples, draws with replacement, about 37% left out, out-of-bag error) + a random feature subset at each split. Both reduce correlation between trees. 2026 Moed B Q6 asks exactly this: explain the direction and the mechanism in 2 to 4 sentences.",
+  "Why correlation matters: averaging low-correlation models reduces variance; high correlation means the averaging cancels less. All features at every split means higher correlation and higher generalization error.",
+  "Boosting = greedy, one prophet at a time with earlier ones fixed (about p x m instead of m^p). Hard vote versus soft vote (0.9, 0.4, 0.4).",
+  "Older exams went further: AdaBoost (reweighting examples, training error at most exp(-2 gamma^2 T)), averaging trees lowers variance, identical trees vote like one tree."
+ ],
+ "exam_practice": [
+  "2026 Moed B, Question 6: random forest, feature subsets and correlation between trees (exams/IML_2026_Moed_B.pdf, page 8); official answer: exams/IML_2026_Moed_B_Answer.pdf",
+  "Secondary (older exam, no official solution; our answer is in notes/exams_older.md): 2019 Moed B, Question 8: the average of 100 trees versus the tree with the lowest training error, variance and optimism (exams/67577_2019_2_2_1.pdf).",
+  "Secondary (older exam, our answer in notes/exams_older.md): 2018 Moed A, Question 7 and 2019 Moed A, Question 9: AdaBoost training bound exp(-2 gamma^2 T) and generalization (exams/67577_2018_2_1_1.pdf, exams/67577_2019_2_1_1.pdf).",
+  "Secondary (older exam, our answer in notes/exams_older.md): 2022 Moed A, Question 4 (majority of trees on rotated or rescaled features) and Question 9 (modified AdaBoost update) (exams/67577_2022_2_1_1.pdf)."
+ ],
+ "recitation_practice": [
+  "Recitation 5, slide 8: recompute the accuracy of each of the three stumps and of the majority committee on the eleven points.",
+  "Recitation 5, slide 9: compute the majority-vote accuracy of 3 and of 5 independent voters with accuracy 0.6, then with accuracy 0.4.",
+  "Lecture 4, slides 6-9: recompute the 28 of 1000 count row by row, then the vote error of 7 independent prophets with error 0.1 (answer 0.27%).",
+  "Recitation 5, slide 13: redo the boosting example with the greedy rule. Step 2 should prefer the always-red stump. Count the errors, with ties counted as blue.",
+  "Lecture 3 slide 63 and recitation 5 slide 10: compute (1 - 1/N)^N for N = 5, 10, 100 and explain the out-of-bag error.",
+  "Lecture 3 slide 62: soft-vote three trees with P(+) = 0.7, 0.2, 0.2 and compare with the hard vote.",
+  "Lecture 4 slide 12: write the boosting objective for p = 2 and explain why only the new prophet is searched."
+ ],
+ "flashcards": [
+  {
+   "front": "Majority vote of p prophets with labels +-1: formula?",
+   "back": "y = sign(sum over k of h_k(x)). Use odd p to avoid ties (sum 0).",
+   "exam": false
+  },
+  {
+   "front": "When does an ensemble NOT help?",
+   "back": "A perfect prophet already exists; prophets have no predictive power (no better than chance); prophets are perfectly correlated (copies).",
+   "exam": true
+  },
+  {
+   "front": "Three prophets, each wrong 10%: vote error if correlated vs independent?",
+   "back": "Correlated: 10% (100/1000). Independent: 2.8% (28/1000) = 3 x 0.1^2 x 0.9 + 0.1^3.",
+   "exam": true
+  },
+  {
+   "front": "Five independent prophets, error 0.1 each: vote error?",
+   "back": "10 x 0.1^3 x 0.9^2 + 5 x 0.1^4 x 0.9 + 0.1^5 = 0.0086 (about 0.86%).",
+   "exam": false
+  },
+  {
+   "front": "Why must voters be better than chance?",
+   "back": "If each is right only 0.4, the majority of 3 is right 0.352: worse. A foolish committee amplifies foolishness.",
+   "exam": false
+  },
+  {
+   "front": "Why is ERM over committees hard?",
+   "back": "Trying all groups of p out of m prophets costs C(m,p), about m^p (m=100, p=5: 75 million). Exponential; impossible for an infinite class.",
+   "exam": false
+  },
+  {
+   "front": "In the 1/-1 tables of slides 6-7, what do +1 and -1 mean?",
+   "back": "+1 = the prophet is correct on this match, -1 = it makes a mistake (not class labels). The majority is right iff most prophets are right.",
+   "exam": false
+  },
+  {
+   "front": "Why not one very deep tree for 1000 features?",
+   "back": "Using every feature needs depth at least 1000: 2^1000 boxes. Use many shallow trees (depth about 6) as a committee.",
+   "exam": false
+  },
+  {
+   "front": "Recitation 5 slide 8: three stumps 6/11, 7/11, 9/11, committee?",
+   "back": "10/11: stump 1 always red, so the vote is blue only when stumps 2 and 3 both say blue: the box x1 < 5.5 and x2 < 3.5.",
+   "exam": false
+  },
+  {
+   "front": "What does the vote error curve look like for independent prophets with error 0.1?",
+   "back": "10% (p=1), 2.8% (3), 0.86% (5), 0.27% (7), falling toward 0. Correlated prophets stay at 10%.",
+   "exam": false
+  },
+  {
+   "front": "What is bagging? Fraction of examples a tree does not see?",
+   "back": "ERM on bootstrap samples: N draws with replacement. (1 - 1/N)^N -> 1/e = 0.37 are never drawn (out-of-bag); the tree sees about 63% of the distinct examples.",
+   "exam": true
+  },
+  {
+   "front": "What is the out-of-bag error?",
+   "back": "Predict each example using only the trees that never saw it, and count mistakes: a free validation error from the 37% left out.",
+   "exam": false
+  },
+  {
+   "front": "What is a random forest?",
+   "back": "Bagging plus a random subset of the features offered at EACH split (Breiman). Reduces correlation between trees and improves generalization.",
+   "exam": true
+  },
+  {
+   "front": "2026 Moed B Q6: all features at every split, what happens?",
+   "back": "Correlation increases (dominant features win the top nodes of most trees) and generalization error increases (averaging cancels less variance). The other factor reducing correlation is bagging (bootstrap).",
+   "exam": true
+  },
+  {
+   "front": "Why does the naive approach (train the same tree many times) fail?",
+   "back": "Training is deterministic: same data gives the same tree. Ten identical trees vote like one (correlation 1).",
+   "exam": false
+  },
+  {
+   "front": "Hard vote versus soft vote?",
+   "back": "Hard: majority label. Soft: average the predicted probabilities, then arg max. Example 0.9, 0.4, 0.4: hard -, soft + (0.57).",
+   "exam": false
+  },
+  {
+   "front": "Boosting: how is the next prophet chosen?",
+   "back": "Fix the earlier prophets; choose the one new prophet that minimizes the training error of the whole committee (greedy ERM). Uses weak learners.",
+   "exam": false
+  },
+  {
+   "front": "Boosting versus full committee ERM: cost?",
+   "back": "Boosting: p searches over m prophets, about p x m. Full committee ERM: C(m,p), about m^p.",
+   "exam": false
+  },
+  {
+   "front": "AdaBoost (older exams): what changes each round, and the training bound?",
+   "back": "The weights of misclassified examples increase. Training error is at most exp(-2 gamma^2 T) when each weak learner has error at most 0.5 - gamma.",
+   "exam": true
+  },
+  {
+   "front": "Why are trees poor on diagonal boundaries?",
+   "back": "They only cut with axis-aligned splits, so a diagonal needs a staircase of many splits. A linear model needs one rule.",
+   "exam": false
+  },
+  {
+   "front": "Bagging versus boosting?",
+   "back": "Bagging: independent trees on bootstrap samples, all vote (lower correlation). Boosting: prophets added one by one to fix the committee, greedy.",
+   "exam": false
+  }
+ ]
+}

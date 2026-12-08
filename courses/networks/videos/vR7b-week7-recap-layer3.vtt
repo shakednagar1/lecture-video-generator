@@ -1,0 +1,1772 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.545
+Welcome.
+
+00:00:00.545 --> 00:00:02.794
+This is recitation seven, part B.
+
+00:00:02.794 --> 00:00:04.975
+It is a problem-solving session.
+
+00:00:04.975 --> 00:00:09.745
+In part A you did the shared-channel problems of the Week Seven recap.
+
+00:00:09.745 --> 00:00:19.286
+Here we do everything from the recap that belongs to layers two and three: learning switches, the spanning tree, subnets, DHCP, ARP and DNS.
+
+00:00:19.286 --> 00:00:27.055
+The recap exists in two versions, one from the twenty-third of November and a corrected one from the twenty-sixth.
+
+00:00:27.055 --> 00:00:29.236
+You need both, so we solve both.
+
+00:00:29.236 --> 00:00:38.640
+Each problem follows the same rhythm: the question, a pause so that you can try it, a step-by-step solution, and the pattern to take away.
+
+00:00:39.640 --> 00:00:40.690
+Here is the hook.
+
+00:00:40.690 --> 00:00:43.777
+A new laptop joins a network and loads a web page.
+
+00:00:43.777 --> 00:00:47.977
+Which exact messages cross which cables, and which cables hear them?
+
+00:00:47.977 --> 00:00:52.176
+That one question is the heart of Question one in almost every exam.
+
+00:00:52.176 --> 00:00:54.646
+Video eleven gave you the method for it.
+
+00:00:54.646 --> 00:00:56.128
+This video is the drill.
+
+00:00:56.128 --> 00:00:59.957
+We solve every layer two and layer three problem in the recap.
+
+00:00:59.957 --> 00:01:06.688
+When the next video starts, it will move on to network shapes and topologies, but only after you can do this.
+
+00:01:07.388 --> 00:01:08.868
+There are two versions.
+
+00:01:08.868 --> 00:01:18.133
+The old one, from the twenty-third of November, has fifty-seven numbered slides, in eighty-three PDF pages, because answers appear step by step.
+
+00:01:18.133 --> 00:01:25.468
+Its layer three half uses a small network with two subnets, ten dot fourteen dot one and ten dot fourteen dot two.
+
+00:01:25.468 --> 00:01:29.200
+The new one, from the twenty-sixth, has eighty-two slides.
+
+00:01:29.200 --> 00:01:34.733
+It brings back the week-six problems, then a big Question one, then two DNS questions.
+
+00:01:34.733 --> 00:01:36.663
+Here is a very important fact.
+
+00:01:36.663 --> 00:01:44.706
+The new Question one is the same network, with the same frames and the same answers, as Question one of the 2025 Moed B exam.
+
+00:01:44.706 --> 00:01:48.181
+We checked every answer against the official solution.
+
+00:01:48.181 --> 00:01:51.462
+Where the two versions disagree, we say so clearly.
+
+00:01:51.462 --> 00:01:58.604
+The rule is: follow the newest version, the one from the twenty-sixth, and confirm with the teaching assistant.
+
+00:01:59.304 --> 00:02:04.627
+To avoid repeating ourselves, here is what is already solved in full in earlier videos.
+
+00:02:04.627 --> 00:02:10.133
+The slash twenty-seven subnet example and the twelve-row YouTube table are in video eight.
+
+00:02:10.133 --> 00:02:14.416
+The DNS iterative resolution and the cache timeline are in video nine.
+
+00:02:14.416 --> 00:02:19.494
+The six-frame questions on other exam networks are in videos six, seven and eleven.
+
+00:02:19.494 --> 00:02:22.675
+In this video each of those gets only a short recap.
+
+00:02:22.675 --> 00:02:29.160
+Everything else gets a full solution, so you will see something new here even if you watched those videos.
+
+00:02:29.860 --> 00:02:31.662
+Here are the rules you need.
+
+00:02:31.662 --> 00:02:35.266
+A learning switch learns the source port of every frame.
+
+00:02:35.266 --> 00:02:39.448
+If the destination is known on another port, it sends only there.
+
+00:02:39.448 --> 00:02:43.117
+If it is known on the port the frame came from, it drops.
+
+00:02:43.117 --> 00:02:45.884
+If it is unknown or a broadcast, it floods.
+
+00:02:45.884 --> 00:02:48.973
+In the spanning tree, the lowest ID is the root.
+
+00:02:48.973 --> 00:02:51.354
+Every other switch has one root port.
+
+00:02:51.354 --> 00:02:53.670
+Every LAN has one designated switch.
+
+00:02:53.670 --> 00:02:55.472
+All other ports are blocked.
+
+00:02:55.472 --> 00:03:02.036
+At layer three, the same subnet gets the destination's own MAC, another subnet gets the gateway's MAC.
+
+00:03:02.036 --> 00:03:06.669
+IPs stay the same all the way, while MACs are rewritten at every router.
+
+00:03:06.669 --> 00:03:12.268
+ARP requests are broadcasts, replies are unicast, and routers never forward broadcasts.
+
+00:03:12.968 --> 00:03:16.322
+The new recap opens with the week-six problems.
+
+00:03:16.322 --> 00:03:22.673
+Problem one: a brand new PC, with the DNS and DHCP servers inside its LAN, loads YouTube.
+
+00:03:22.673 --> 00:03:27.525
+This is solved in full in video eight, so here is the short version.
+
+00:03:27.525 --> 00:03:29.808
+Four DHCP messages by broadcast.
+
+00:03:29.808 --> 00:03:33.662
+Then ARP for the DNS server, because it is on the LAN.
+
+00:03:33.662 --> 00:03:35.802
+Then the DNS query and answer.
+
+00:03:35.802 --> 00:03:40.940
+Then ARP for the default gateway, because YouTube is outside the subnet.
+
+00:03:40.940 --> 00:03:45.364
+Then HTTP, addressed to the gateway's MAC but to YouTube's IP.
+
+00:03:45.364 --> 00:03:49.146
+One honest note: the slide ignores the TCP handshake.
+
+00:03:49.146 --> 00:03:54.926
+A real browser would send a SYN first, and the first response would be a SYN-ACK.
+
+00:03:54.926 --> 00:03:58.280
+Exams avoid this by using a single UDP message.
+
+00:03:58.980 --> 00:03:59.978
+Problem two.
+
+00:03:59.978 --> 00:04:07.382
+This network has three switches, numbered ten, eleven and twelve, and one router, R zero.
+
+00:04:07.382 --> 00:04:09.295
+R zero has three ports.
+
+00:04:09.295 --> 00:04:11.791
+Port one goes to the internet.
+
+00:04:11.791 --> 00:04:13.704
+Port two goes to LAN D.
+
+00:04:13.704 --> 00:04:15.783
+Port three goes to LAN X.
+
+00:04:15.783 --> 00:04:18.362
+Switch ten connects Z, Y and X.
+
+00:04:18.362 --> 00:04:21.440
+Switch eleven connects Y, A, C and B.
+
+00:04:21.440 --> 00:04:24.019
+Switch twelve connects D and E.
+
+00:04:24.019 --> 00:04:29.426
+So the left subnet is A, B, C, X, Y, Z, and the right is D and E.
+
+00:04:29.426 --> 00:04:34.999
+The switching tables are erased and every node knows every address.
+
+00:04:34.999 --> 00:04:41.904
+Six messages are sent in order: a to b, a to z, e to b, x to z, c to a, and z to c.
+
+00:04:41.904 --> 00:04:44.316
+Which segments hear each one?
+
+00:04:45.016 --> 00:04:46.279
+Pause the video now.
+
+00:04:46.279 --> 00:04:48.236
+Write the six sets of segments.
+
+00:04:48.236 --> 00:04:54.108
+Use the notebook method: after every message, note what switch ten and switch eleven learned.
+
+00:04:54.108 --> 00:04:58.528
+Remember that e to b crosses the router, so it is two separate frames.
+
+00:05:04.528 --> 00:05:06.384
+Message one: a sends to b.
+
+00:05:06.384 --> 00:05:07.884
+Both are on the left.
+
+00:05:07.884 --> 00:05:11.810
+Switch eleven learns a on its port two, which is LAN A.
+
+00:05:11.810 --> 00:05:15.523
+It has never heard of b, so it floods to B, C and Y.
+
+00:05:15.523 --> 00:05:19.664
+Switch ten hears it on Y, learns a, and floods to Z and X.
+
+00:05:19.664 --> 00:05:23.162
+So the message is heard on all six left segments.
+
+00:05:23.162 --> 00:05:29.159
+Router R zero hears it on X too, but it ignores a frame that is not addressed to it.
+
+00:05:29.159 --> 00:05:32.872
+Notebook: switch eleven knows a, switch ten knows a.
+
+00:05:33.572 --> 00:05:35.343
+Message two: a sends to z.
+
+00:05:35.343 --> 00:05:39.499
+Switch eleven already knows a, but it has never heard from z.
+
+00:05:39.499 --> 00:05:45.085
+The destination is unknown, so it floods again, and the same six segments hear it.
+
+00:05:45.085 --> 00:05:46.993
+Learning depends on SOURCES.
+
+00:05:46.993 --> 00:05:50.876
+z has not sent anything yet, so nobody knows where it is.
+
+00:05:51.576 --> 00:05:53.822
+Message three: e sends to b.
+
+00:05:53.822 --> 00:05:58.074
+They are in different subnets, so this is two frames.
+
+00:05:58.074 --> 00:06:01.764
+Frame one goes from e to the router, port two.
+
+00:06:01.764 --> 00:06:07.220
+Switch twelve does not know the router yet, so it floods to E and D.
+
+00:06:07.220 --> 00:06:14.600
+The router builds a new frame, with source MAC R zero port three, destination b, onto LAN X.
+
+00:06:14.600 --> 00:06:19.093
+Switch ten learns R zero port three, and floods Y and Z.
+
+00:06:19.093 --> 00:06:24.388
+Switch eleven learns R zero on its port one and floods A, B and C.
+
+00:06:24.388 --> 00:06:28.800
+The answer is every segment: A, B, C, X, Y, Z, D and E.
+
+00:06:29.500 --> 00:06:31.655
+Message four: x sends to z.
+
+00:06:31.655 --> 00:06:37.163
+Switch ten learns x, but z is still unknown, so it floods to Z and Y.
+
+00:06:37.163 --> 00:06:41.713
+Switch eleven learns x on port one and floods A, B and C.
+
+00:06:41.713 --> 00:06:43.948
+All six left segments again.
+
+00:06:44.648 --> 00:06:46.502
+Message five: c sends to a.
+
+00:06:46.502 --> 00:06:49.043
+Switch eleven learns c on port three.
+
+00:06:49.043 --> 00:06:52.751
+And it already knows a, on port two, from message one.
+
+00:06:52.751 --> 00:06:54.467
+So it forwards only to A.
+
+00:06:54.467 --> 00:06:56.665
+Switch ten never hears anything.
+
+00:06:56.665 --> 00:06:58.793
+Only A and C hear this message.
+
+00:06:58.793 --> 00:07:01.952
+This is the first message that is not flooded.
+
+00:07:02.652 --> 00:07:04.644
+Message six: z sends to c.
+
+00:07:04.644 --> 00:07:12.000
+Switch ten learns z, but it has never heard c, because message five stayed inside switch eleven.
+
+00:07:12.000 --> 00:07:14.452
+So switch ten floods to Y and X.
+
+00:07:14.452 --> 00:07:22.344
+Switch eleven hears it on Y, learns z on port one, and knows c on port three, so it forwards only to C.
+
+00:07:22.344 --> 00:07:24.489
+The answer is Z, Y, X and C.
+
+00:07:24.489 --> 00:07:27.324
+That matches the recap slide exactly.
+
+00:07:28.024 --> 00:07:28.835
+The pattern.
+
+00:07:28.835 --> 00:07:31.065
+Keep a notebook for every switch.
+
+00:07:31.065 --> 00:07:34.646
+After every frame, write down the source you learned.
+
+00:07:34.646 --> 00:07:42.553
+Then decide by the destination: known elsewhere, forward only there; known on the arrival port, drop; unknown, flood.
+
+00:07:42.553 --> 00:07:47.080
+And a message between subnets is two frames, so both sides hear it.
+
+00:07:47.780 --> 00:07:48.718
+Problem three.
+
+00:07:48.718 --> 00:07:52.807
+Fill the table of switch eleven right after the last message.
+
+00:07:52.807 --> 00:08:00.650
+Its ports are numbered: port one faces LAN Y, port two faces LAN A, port three faces LAN C and port four faces LAN B.
+
+00:08:00.650 --> 00:08:07.219
+The rule is simple: one row for each source that switch eleven heard, with the port it came in on.
+
+00:08:07.219 --> 00:08:12.380
+Walk through the six messages and write a row each time a new source appears.
+
+00:08:13.080 --> 00:08:15.425
+Pause the video and write the table.
+
+00:08:15.425 --> 00:08:20.376
+Remember that only sources are learned, so some host may have no row at all.
+
+00:08:26.376 --> 00:08:30.529
+From message one, a arrived on port two, LAN A.
+
+00:08:30.529 --> 00:08:31.589
+Row: a, two.
+
+00:08:31.589 --> 00:08:37.510
+From message three, the router's frame arrived from Y, on port one.
+
+00:08:37.510 --> 00:08:39.984
+Row: R zero port three, one.
+
+00:08:40.684 --> 00:08:48.234
+From message four, x came from the left through switch ten, so it arrives on port one, LAN Y.
+
+00:08:48.234 --> 00:08:49.208
+Row: x, one.
+
+00:08:49.208 --> 00:08:52.699
+From message five, c arrived on port three.
+
+00:08:52.699 --> 00:08:53.836
+Row: c, three.
+
+00:08:54.536 --> 00:08:58.062
+From message six, z arrived on port one.
+
+00:08:58.062 --> 00:08:59.119
+Row: z, one.
+
+00:08:59.119 --> 00:08:59.648
+And b?
+
+00:08:59.648 --> 00:09:05.024
+b never sent anything, so there is no row for b, only a dash.
+
+00:09:05.024 --> 00:09:11.987
+The final table is a two, b dash, c three, x one, z one, R zero port three one.
+
+00:09:11.987 --> 00:09:14.984
+That is exactly the recap's table.
+
+00:09:15.684 --> 00:09:16.528
+Problem four.
+
+00:09:16.528 --> 00:09:20.101
+Right after those messages, a sends an IP message to d.
+
+00:09:20.101 --> 00:09:25.233
+This time all the ARP tables are empty, and a and d know everyone's IP address.
+
+00:09:25.233 --> 00:09:29.779
+Describe every message that is transmitted and which segments hear it.
+
+00:09:29.779 --> 00:09:36.210
+This problem appears in both versions of the recap and also in Recitation six, with the same table.
+
+00:09:36.210 --> 00:09:40.692
+The switching tables are not empty: they hold what you just computed.
+
+00:09:41.392 --> 00:09:42.441
+Pause the video.
+
+00:09:42.441 --> 00:09:44.079
+Write the list of frames.
+
+00:09:44.079 --> 00:09:46.242
+Ask: whose MAC does a need first?
+
+00:09:46.242 --> 00:09:49.912
+Then which frames does the router add on the other side?
+
+00:09:55.912 --> 00:09:56.499
+Row one.
+
+00:09:56.499 --> 00:10:00.095
+a wants to send to d, which is in another subnet.
+
+00:10:00.095 --> 00:10:04.646
+So a must send to its gateway, and it needs the gateway's MAC.
+
+00:10:04.646 --> 00:10:07.067
+Its gateway is R zero port three.
+
+00:10:07.067 --> 00:10:13.379
+a does not know that MAC, so it broadcasts an ARP request for IP of R zero port three.
+
+00:10:13.379 --> 00:10:18.003
+A broadcast floods everything on the left: A, B, C, X, Y and Z.
+
+00:10:18.003 --> 00:10:21.232
+The router does not forward it to the right.
+
+00:10:21.932 --> 00:10:22.581
+Row two.
+
+00:10:22.581 --> 00:10:30.044
+R zero answers with a unicast ARP response, source MAC R zero port three, destination MAC a.
+
+00:10:30.044 --> 00:10:38.075
+Switches ten and eleven already know where a is, so only the path from X to a hears it: X, Y and A.
+
+00:10:38.075 --> 00:10:38.886
+Row three.
+
+00:10:38.886 --> 00:10:41.482
+Now a sends the real IP message.
+
+00:10:41.482 --> 00:10:48.215
+Source MAC a, source IP a, destination MAC R zero port three, and destination IP d.
+
+00:10:48.215 --> 00:10:53.813
+Notice: the destination MAC is the router's, the destination IP is d.
+
+00:10:53.813 --> 00:10:56.084
+Same path again: A, Y and X.
+
+00:10:56.784 --> 00:10:59.948
+Rows four to six happen on the right side.
+
+00:10:59.948 --> 00:11:04.620
+The router must now send to d, but its ARP table is empty too.
+
+00:11:04.620 --> 00:11:09.216
+So row four: R zero port two broadcasts an ARP request for d.
+
+00:11:09.216 --> 00:11:11.702
+Switch twelve floods it: D and E.
+
+00:11:11.702 --> 00:11:15.319
+Row five: d replies by unicast, heard on D only.
+
+00:11:15.319 --> 00:11:23.983
+Row six: the router finally forwards the message, source MAC R zero port two, source IP still a, destination MAC d.
+
+00:11:23.983 --> 00:11:24.812
+Heard on D.
+
+00:11:24.812 --> 00:11:33.552
+The recap slide ends after row five, but the question says describe ALL messages, so row six belongs in your answer.
+
+00:11:34.252 --> 00:11:35.013
+The pattern.
+
+00:11:35.013 --> 00:11:44.269
+Whenever the destination is in another subnet: first ARP for the gateway, then send the packet with the destination IP of d but the gateway's MAC.
+
+00:11:44.269 --> 00:11:49.721
+Then the router does its own ARP on the far side, and sends a new frame with new MACs.
+
+00:11:49.721 --> 00:11:52.828
+That is six frames when every ARP table is empty.
+
+00:11:53.528 --> 00:11:55.737
+Now the true or false claims.
+
+00:11:55.737 --> 00:12:00.308
+Claim A: node d will hear an ARP request from z for IP of b.
+
+00:12:00.308 --> 00:12:00.765
+False.
+
+00:12:00.765 --> 00:12:06.784
+An ARP request is a broadcast, and the router blocks it, so it never reaches D.
+
+00:12:06.784 --> 00:12:10.669
+Claim B: d hears an ARP request from z for IP of e.
+
+00:12:10.669 --> 00:12:11.126
+False.
+
+00:12:11.126 --> 00:12:13.031
+z would not even send it.
+
+00:12:13.031 --> 00:12:17.983
+e is in the other subnet, so z would ARP for its gateway instead.
+
+00:12:17.983 --> 00:12:20.192
+And it is a broadcast anyway.
+
+00:12:20.892 --> 00:12:24.332
+Claim C: R zero has at least three IP addresses.
+
+00:12:24.332 --> 00:12:26.984
+True: one on each of its three ports.
+
+00:12:26.984 --> 00:12:29.708
+Claim D: at least three MAC addresses.
+
+00:12:29.708 --> 00:12:30.496
+True again.
+
+00:12:30.496 --> 00:12:34.367
+Every router interface has its own MAC and its own IP.
+
+00:12:34.367 --> 00:12:42.036
+This is exactly the mix-up in the common mistakes list: a router has a different MAC address on every port.
+
+00:12:42.736 --> 00:12:46.519
+Claim E: switch eleven has at least four IP addresses.
+
+00:12:46.519 --> 00:12:46.939
+False.
+
+00:12:46.939 --> 00:12:48.900
+A switch works at layer two.
+
+00:12:48.900 --> 00:12:51.913
+It forwards by MAC and needs no IP address.
+
+00:12:51.913 --> 00:12:54.505
+Claim F: at least four MAC addresses.
+
+00:12:54.505 --> 00:12:56.396
+Here the versions disagree.
+
+00:12:56.396 --> 00:12:59.828
+The old recap, from the twenty-third, says false.
+
+00:12:59.828 --> 00:13:04.522
+The new recap, from the twenty-sixth, and Recitation six, say true.
+
+00:13:04.522 --> 00:13:06.974
+We follow the newest version: true.
+
+00:13:06.974 --> 00:13:16.150
+The reasoning is that switch eleven has four ports, every port is a network interface, and every interface has its own MAC address.
+
+00:13:16.150 --> 00:13:21.194
+Since the slides disagree, confirm this one with the teaching assistant.
+
+00:13:21.194 --> 00:13:24.136
+So: no IP addresses, yet one MAC per port.
+
+00:13:24.836 --> 00:13:25.915
+The last part.
+
+00:13:25.915 --> 00:13:30.614
+z is moved from LAN Z to LAN X, and tables stay as they were.
+
+00:13:30.614 --> 00:13:32.694
+Must z send a DHCP request?
+
+00:13:32.694 --> 00:13:33.156
+False.
+
+00:13:33.156 --> 00:13:38.318
+X and Z are both left of the router, so the address is still valid.
+
+00:13:38.318 --> 00:13:40.861
+Does a packet from a to z arrive?
+
+00:13:40.861 --> 00:13:41.323
+False.
+
+00:13:41.323 --> 00:13:44.173
+The switches still believe z is on Z.
+
+00:13:44.173 --> 00:13:45.406
+And from d to z?
+
+00:13:45.406 --> 00:13:45.791
+True.
+
+00:13:45.791 --> 00:13:50.876
+The router sends the last hop directly onto LAN X, and z is there.
+
+00:13:51.576 --> 00:13:59.099
+Important for the exam: this is Question one of the 2025 Moed B exam, and every exam has a Question one like it.
+
+00:13:59.099 --> 00:14:02.256
+Now the big one: Question one of the new recap.
+
+00:14:02.256 --> 00:14:05.749
+This is exactly the network of the 2025 Moed B exam.
+
+00:14:05.749 --> 00:14:08.436
+The thick bars A to M are Ethernet LANs.
+
+00:14:08.436 --> 00:14:12.131
+The squares are switches, and their ID is their number.
+
+00:14:12.131 --> 00:14:13.541
+R zero is the router.
+
+00:14:13.541 --> 00:14:20.796
+Left of R zero are switches six to eleven, LANs A to G, hosts H one to H three, and the DNS server on LAN D.
+
+00:14:20.796 --> 00:14:28.118
+Right of R zero are switches one to five, LANs H to M, hosts H four and H five, and the DHCP server on LAN J.
+
+00:14:28.118 --> 00:14:32.349
+All costs are one, and R zero is a router and DHCP relay agent.
+
+00:14:32.349 --> 00:14:37.656
+Four parts follow: trees, a replaced switch, six frames, and the message table.
+
+00:14:38.356 --> 00:14:39.284
+Pause the video.
+
+00:14:39.284 --> 00:14:43.632
+How many independent spanning trees are there, and who is the root of each?
+
+00:14:43.632 --> 00:14:47.284
+Then try to say which switch blocks which LAN on the left side.
+
+00:14:53.284 --> 00:14:57.401
+Important for the exam: Question one always starts by asking how many spanning trees there are and who the roots are.
+
+00:14:57.401 --> 00:14:57.859
+Step by step.
+
+00:14:57.859 --> 00:14:58.527
+R zero is a router.
+
+00:14:58.527 --> 00:15:02.328
+It does not run the spanning tree protocol, so it splits the network into two separate layer-two components.
+
+00:15:02.328 --> 00:15:03.559
+Each component builds its own tree.
+
+00:15:03.559 --> 00:15:06.058
+On the left the switches are six to eleven, and the lowest ID is S six.
+
+00:15:06.058 --> 00:15:08.521
+On the right the switches are one to five, and the lowest ID is S one.
+
+00:15:08.521 --> 00:15:09.964
+Answer: two trees, roots S six and S one.
+
+00:15:10.664 --> 00:15:11.161
+The left tree.
+
+00:15:11.161 --> 00:15:11.800
+S six is the root.
+
+00:15:11.800 --> 00:15:15.422
+S ten and S nine reach it through E, S eleven through F, S eight and S seven through B: all two links.
+
+00:15:15.422 --> 00:15:17.800
+Each LAN picks the closest designated switch, ties to the lower ID.
+
+00:15:17.800 --> 00:15:18.759
+E, F and B belong to S six.
+
+00:15:18.759 --> 00:15:19.824
+LAN A: S seven beats S eleven.
+
+00:15:19.824 --> 00:15:21.067
+LANs C and D: S eight beats S nine.
+
+00:15:21.067 --> 00:15:22.061
+LAN G: S ten beats S eleven.
+
+00:15:22.061 --> 00:15:26.144
+S nine and S eleven forward on one port each, so they are leaves, and the official drawing leaves them unconnected.
+
+00:15:26.844 --> 00:15:27.841
+Here is the official picture.
+
+00:15:27.841 --> 00:15:29.801
+On the left, root S six, with E, F and B hanging from it.
+
+00:15:29.801 --> 00:15:31.794
+Below B, S eight and S seven, and S eight reaches C and D.
+
+00:15:31.794 --> 00:15:32.585
+S ten reaches G, and E.
+
+00:15:32.585 --> 00:15:33.823
+S nine and S eleven are drawn alone.
+
+00:15:33.823 --> 00:15:35.507
+On the right, the root is S one, with H, I and M.
+
+00:15:35.507 --> 00:15:37.467
+S two goes to L, S three reaches J, and S four reaches K.
+
+00:15:37.467 --> 00:15:38.017
+S five is alone.
+
+00:15:38.017 --> 00:15:39.564
+Let's check the right side in the next scene.
+
+00:15:40.264 --> 00:15:41.406
+The right tree.
+
+00:15:41.406 --> 00:15:42.777
+The root is S one.
+
+00:15:42.777 --> 00:15:46.964
+S two and S three reach it through H, S four through M.
+
+00:15:46.964 --> 00:15:52.142
+S five has two paths of the same cost, four, through J or through K.
+
+00:15:52.142 --> 00:15:59.375
+The tie-break compares the neighbour's ID: S three beats S four, so S five's root port is on J.
+
+00:15:59.375 --> 00:16:05.009
+LAN L is shared by S two and S four, both at distance two, and S two wins.
+
+00:16:05.009 --> 00:16:08.816
+LAN K goes to S four, which is nearer than S five.
+
+00:16:08.816 --> 00:16:12.928
+So S four is blocked on L, and S five is blocked on K.
+
+00:16:13.628 --> 00:16:15.143
+Question one point two.
+
+00:16:15.143 --> 00:16:18.370
+S one is replaced by a new switch with ID twelve.
+
+00:16:18.370 --> 00:16:20.214
+The left tree is unaffected.
+
+00:16:20.214 --> 00:16:22.387
+On the right, S one was the root.
+
+00:16:22.387 --> 00:16:27.985
+Now the lowest ID is S two, so S two becomes the root and the tree is computed again.
+
+00:16:27.985 --> 00:16:35.756
+Here the new switch has ID twelve, higher than every other ID, which matters because the replaced switch was the root.
+
+00:16:36.456 --> 00:16:38.175
+The new tree, root S two.
+
+00:16:38.175 --> 00:16:41.063
+S two is the designated switch on H and L.
+
+00:16:41.063 --> 00:16:46.976
+S twelve and S three reach the root through H, S four through L, and S five through J.
+
+00:16:46.976 --> 00:16:49.177
+The interesting change is LAN M.
+
+00:16:49.177 --> 00:16:53.852
+S twelve and S four both sit at distance two, and the lower ID wins.
+
+00:16:53.852 --> 00:16:57.153
+That is S four, so now S twelve is blocked on M.
+
+00:16:57.153 --> 00:17:05.060
+Compare the official solution: M is connected through S four, and S four reaches the root through L, not through M.
+
+00:17:05.060 --> 00:17:09.048
+The cables are the same, but the active tree is different.
+
+00:17:09.748 --> 00:17:15.672
+Important for the exam: Question one always asks which LANs hear each of six frames.
+
+00:17:15.672 --> 00:17:18.070
+Frame one: H one sends to H three.
+
+00:17:18.070 --> 00:17:19.551
+Both are on the left.
+
+00:17:19.551 --> 00:17:23.853
+All the tables are empty, so the frame floods the whole tree.
+
+00:17:23.853 --> 00:17:32.104
+It leaves D through S eight, goes to B and C, through S six to E and F, through S ten to G, and through S seven to A.
+
+00:17:32.104 --> 00:17:33.444
+Seven LANs: A to G.
+
+00:17:33.444 --> 00:17:37.252
+Every left switch now knows where H one is: towards D.
+
+00:17:37.952 --> 00:17:40.112
+Frame two: H two to H one.
+
+00:17:40.112 --> 00:17:41.276
+H two is on G.
+
+00:17:41.276 --> 00:17:46.760
+Switch ten learned H one from frame one, so it forwards only to E.
+
+00:17:46.760 --> 00:17:54.405
+On E, S six knows H one is toward B, and S nine knows H one is on E itself, so S nine drops.
+
+00:17:54.405 --> 00:17:58.310
+S six forwards to B, and S eight sends it to D.
+
+00:17:58.310 --> 00:18:00.637
+The answer is G, E, B and D.
+
+00:18:00.637 --> 00:18:02.216
+No flooding at all.
+
+00:18:02.916 --> 00:18:05.032
+Frame three: H four to H five.
+
+00:18:05.032 --> 00:18:09.194
+Both are on the right, and the right-hand tables are empty.
+
+00:18:09.194 --> 00:18:17.870
+So it floods the whole right tree: K, then M through S four, H and I through S one, L through S two, and J through S three.
+
+00:18:17.870 --> 00:18:19.210
+All six right LANs.
+
+00:18:19.210 --> 00:18:23.724
+The left side hears nothing, because R zero does not forward it.
+
+00:18:24.424 --> 00:18:25.571
+Pause the video.
+
+00:18:25.571 --> 00:18:28.654
+Frames four, five and six cross the router.
+
+00:18:28.654 --> 00:18:30.734
+For each, write the two legs.
+
+00:18:30.734 --> 00:18:35.896
+Think about what each switch has learned so far, including R zero's MAC.
+
+00:18:41.896 --> 00:18:45.814
+Frame four: H one to H four, a different subnet.
+
+00:18:45.814 --> 00:18:48.834
+Leg one: H one sends to R zero's MAC.
+
+00:18:48.834 --> 00:18:54.630
+No left switch has heard from R zero, so it floods the whole left tree.
+
+00:18:54.630 --> 00:18:57.977
+Leg two: R zero sends a new frame onto H.
+
+00:18:57.977 --> 00:19:02.058
+Now the right tables know H four from frame three.
+
+00:19:02.058 --> 00:19:07.772
+S one forwards on M, S four forwards on K, and S two and S three drop.
+
+00:19:07.772 --> 00:19:10.384
+Answer: A to G, plus H, M and K.
+
+00:19:11.084 --> 00:19:13.505
+Frame five: H five to H two.
+
+00:19:13.505 --> 00:19:17.051
+Leg one: H five sends to R zero on LAN J.
+
+00:19:17.051 --> 00:19:23.710
+Switch three learned R zero on H during frame four, so it forwards only to H.
+
+00:19:23.710 --> 00:19:26.217
+Leg two: R zero sends onto A.
+
+00:19:26.217 --> 00:19:33.481
+S seven knows H two is toward B, S six knows it is toward E, S ten knows it is on G.
+
+00:19:33.481 --> 00:19:41.610
+S eight and S nine hear it but drop it, because H two is behind the port the frame arrived on.
+
+00:19:41.610 --> 00:19:43.772
+Answer: J, H, A, B, E, G.
+
+00:19:44.472 --> 00:19:46.821
+Frame six: H one to H five.
+
+00:19:46.821 --> 00:19:48.212
+Leg one: from D.
+
+00:19:48.212 --> 00:19:54.127
+Switch eight knows R zero from frame five, so it forwards only on B.
+
+00:19:54.127 --> 00:19:58.215
+On B, S six drops it and S seven sends it to A.
+
+00:19:58.215 --> 00:20:00.738
+Leg two: R zero sends onto H.
+
+00:20:00.738 --> 00:20:04.739
+S three knows H five is on J, from frame five.
+
+00:20:04.739 --> 00:20:05.609
+So only J.
+
+00:20:05.609 --> 00:20:08.305
+The answer is D, B, A, H and J.
+
+00:20:08.305 --> 00:20:13.176
+All six sets match the official solution of 2025 Moed B.
+
+00:20:13.876 --> 00:20:15.853
+Here are the six answers together.
+
+00:20:15.853 --> 00:20:19.750
+Notice that the order of the letters does not matter, only the set.
+
+00:20:19.750 --> 00:20:21.844
+The order of the frames does matter.
+
+00:20:21.844 --> 00:20:29.812
+And notice how the same trap appears in frame five: if you forget what a switch learned, you flood where the real answer is a single LAN.
+
+00:20:30.512 --> 00:20:30.972
+A trap.
+
+00:20:30.972 --> 00:20:40.248
+In frame six, many students flood the left leg across all of A to G, because they forget that frame five taught the switches where R zero is.
+
+00:20:40.248 --> 00:20:44.787
+R zero's own frame is a source, and switches learn from every source.
+
+00:20:44.787 --> 00:20:47.024
+The notebook method prevents this.
+
+00:20:47.724 --> 00:20:49.415
+Question one point four.
+
+00:20:49.415 --> 00:20:54.347
+H one joins the left network, but there is no DHCP server on the left.
+
+00:20:54.347 --> 00:20:57.306
+The DHCP server is on LAN J, on the right.
+
+00:20:57.306 --> 00:20:58.997
+What must be configured?
+
+00:20:58.997 --> 00:20:59.772
+Two things.
+
+00:20:59.772 --> 00:21:06.395
+First, R zero must work as a DHCP relay agent for the left network, with the server's address.
+
+00:21:06.395 --> 00:21:13.229
+Second, the server itself needs an address pool, and the matching parameters, for H one's subnet.
+
+00:21:13.229 --> 00:21:20.556
+Without the pool for the left subnet, the server has nothing valid to offer, as the old recap also says.
+
+00:21:21.256 --> 00:21:22.088
+The sequence.
+
+00:21:22.088 --> 00:21:24.583
+H one broadcasts a Discover on its LAN.
+
+00:21:24.583 --> 00:21:34.117
+The router hears it, and since it is a relay it forwards it as a unicast to the server, and it writes the client's subnet into a field called giaddr.
+
+00:21:34.117 --> 00:21:42.115
+The server uses giaddr to pick an address from the left pool, and sends the Offer back to R zero, which delivers it to H one.
+
+00:21:42.115 --> 00:21:44.674
+Request and ACK follow the same pattern.
+
+00:21:44.674 --> 00:21:49.345
+Note the common mix-up on the slide: the relay is not an Ethernet bridge.
+
+00:21:49.345 --> 00:21:51.712
+The two spanning trees stay separate.
+
+00:21:52.412 --> 00:21:58.198
+Important for the exam: Question one always ends with a message table like this one.
+
+00:21:58.198 --> 00:21:59.851
+Question one point five.
+
+00:21:59.851 --> 00:22:00.815
+The big table.
+
+00:22:00.815 --> 00:22:06.738
+H four is powered on for the first time and sends one UDP message to the Huji website.
+
+00:22:06.738 --> 00:22:10.251
+List, in order, every message seen on LANs H and A.
+
+00:22:10.251 --> 00:22:12.937
+All caches and switch tables are empty.
+
+00:22:12.937 --> 00:22:18.172
+BC two means a layer-two broadcast MAC, BC three a layer-three broadcast IP.
+
+00:22:18.172 --> 00:22:22.580
+Before you look at the table, decide the stages and their order.
+
+00:22:23.280 --> 00:22:24.515
+Pause the video.
+
+00:22:24.515 --> 00:22:28.607
+First write the stages in order, then fill the table.
+
+00:22:28.607 --> 00:22:32.930
+Ask yourself: is the DHCP server on H4's side of R zero?
+
+00:22:32.930 --> 00:22:34.320
+Is the DNS server?
+
+00:22:40.320 --> 00:22:41.221
+The stages.
+
+00:22:41.221 --> 00:22:42.039
+One: DHCP.
+
+00:22:42.039 --> 00:22:51.209
+The DHCP server is on LAN J, on H four's own side of the router, so it is four broadcast messages with no relay.
+
+00:22:51.209 --> 00:22:56.858
+Two: ARP for R zero's MAC, because the website is outside the subnet.
+
+00:22:56.858 --> 00:23:00.787
+Three: the DNS query, addressed to R zero's MAC.
+
+00:23:00.787 --> 00:23:05.781
+The DNS server is behind R zero, so H four never ARPs for it.
+
+00:23:05.781 --> 00:23:09.220
+Four: R zero does its own ARP on the left.
+
+00:23:09.220 --> 00:23:12.822
+Five: the DNS answer returns through R zero.
+
+00:23:12.822 --> 00:23:16.752
+Six: the UDP message, again addressed to R zero.
+
+00:23:17.452 --> 00:23:19.007
+The first six rows.
+
+00:23:19.007 --> 00:23:26.616
+The discover: source MAC H four, destination BC two, source IP zero, destination IP BC three.
+
+00:23:26.616 --> 00:23:30.788
+The offer from the DHCP server, again to broadcast.
+
+00:23:30.788 --> 00:23:35.370
+The request, again from zero dot zero dot zero dot zero.
+
+00:23:35.370 --> 00:23:36.025
+The ACK.
+
+00:23:36.025 --> 00:23:42.652
+Then the ARP request: source H four, destination broadcast, no IPs in an ARP row.
+
+00:23:42.652 --> 00:23:47.397
+And the ARP reply from R zero port two, unicast to H four.
+
+00:23:47.397 --> 00:23:57.052
+All of these are heard on LAN H, because the right tree is one broadcast domain and DHCP's broadcasts flood across it.
+
+00:23:57.752 --> 00:23:59.325
+The last seven rows.
+
+00:23:59.325 --> 00:24:07.429
+The DNS query: source H four, destination MAC R zero port two, destination IP the DNS server, on LAN H.
+
+00:24:07.429 --> 00:24:14.273
+Then on LAN A, R zero ARPs for the DNS server, source MAC R zero port three, broadcast.
+
+00:24:14.273 --> 00:24:16.948
+The DNS server replies by unicast.
+
+00:24:16.948 --> 00:24:21.353
+R zero forwards the query: new MACs, same IPs, on LAN A.
+
+00:24:21.353 --> 00:24:28.355
+The DNS answer comes back on A, and is delivered on H with R zero port two as source MAC.
+
+00:24:28.355 --> 00:24:34.334
+Finally the UDP message, destination MAC R zero, destination IP the website.
+
+00:24:34.334 --> 00:24:42.752
+The key observation: IP addresses never change through R zero, but the MAC header is replaced at every LAN.
+
+00:24:43.452 --> 00:24:46.192
+Now compare with the official 2025 exam.
+
+00:24:46.192 --> 00:24:50.575
+The exam asked for the messages seen on LAN K, H four's own LAN.
+
+00:24:50.575 --> 00:24:58.794
+There, the official table has nine rows: four DHCP, the ARP for R zero, the DNS query and response, and the UDP message.
+
+00:24:58.794 --> 00:25:05.095
+The ARP that R zero does for the DNS server happens on the left, so it does not appear on K.
+
+00:25:05.095 --> 00:25:11.943
+So the recap's table and the exam's table tell the same story from two different observation points.
+
+00:25:11.943 --> 00:25:17.628
+Always check which LAN the question asks about, and write only what that LAN hears.
+
+00:25:18.328 --> 00:25:21.788
+The pattern for Question one, the big table.
+
+00:25:21.788 --> 00:25:27.451
+Locate the DHCP server, the DNS server and R zero, relative to the host.
+
+00:25:27.451 --> 00:25:31.540
+Then walk the stages in order: DHCP, ARP, DNS, data.
+
+00:25:31.540 --> 00:25:35.944
+And always ask yourself which LAN the question looks at.
+
+00:25:36.644 --> 00:25:37.179
+Now DNS.
+
+00:25:37.179 --> 00:25:38.182
+Question two A.
+
+00:25:38.182 --> 00:25:43.263
+A streaming service, Drekflix, serves movies dot local dot drekflix dot com.
+
+00:25:43.263 --> 00:25:47.341
+Its dot com delegation points to ns one dot drekflix dot com.
+
+00:25:47.341 --> 00:25:52.222
+That server guesses the country from the IP address of whoever is asking.
+
+00:25:52.222 --> 00:26:01.916
+Each country has another authoritative server, for example ns one dot israel dot drekflix dot com, which knows the load of its own video servers.
+
+00:26:01.916 --> 00:26:04.991
+An Israeli user's resolver has an empty cache.
+
+00:26:04.991 --> 00:26:08.468
+List the queries and the records returned, in order.
+
+00:26:09.168 --> 00:26:10.248
+Pause the video.
+
+00:26:10.248 --> 00:26:12.071
+Write the queries in order.
+
+00:26:12.071 --> 00:26:17.472
+For each one say: who is asked, and is the reply a referral or the final answer?
+
+00:26:23.472 --> 00:26:24.358
+The solution.
+
+00:26:24.358 --> 00:26:29.814
+Step one: the client asks its local resolver for the A record of the movie name.
+
+00:26:29.814 --> 00:26:36.837
+Step two: the resolver asks a root server, which returns a referral, an NS record, for the dot com TLD.
+
+00:26:36.837 --> 00:26:45.565
+Step three: the resolver asks the dot com server, which refers it to ns one dot drekflix dot com, the organisation's own server.
+
+00:26:45.565 --> 00:26:48.702
+Root and TLD servers only provide delegations.
+
+00:26:48.702 --> 00:26:50.952
+They never pick the movie server.
+
+00:26:51.652 --> 00:26:55.638
+Step four: the resolver asks ns one dot drekflix dot com.
+
+00:26:55.638 --> 00:27:06.618
+It looks at the resolver's IP address, infers Israel, and returns an NS referral: for local dot drekflix dot com, ask ns one dot israel dot drekflix dot com.
+
+00:27:06.618 --> 00:27:09.975
+Step five: the resolver asks the Israeli server.
+
+00:27:09.975 --> 00:27:16.340
+It knows the current loads and returns an A record for a lightly loaded local video server.
+
+00:27:16.340 --> 00:27:20.536
+Step six: the resolver returns the IP address to the client.
+
+00:27:20.536 --> 00:27:29.068
+The assumption on the slide: the addresses of the name servers, the glue, are available, so we do not count extra lookups.
+
+00:27:29.768 --> 00:27:36.815
+Important for the exam: the TTL choice and why caches make failures gradual come back in DNS questions.
+
+00:27:36.815 --> 00:27:41.740
+Question two A two: when the resolver caches a record, who sets its TTL?
+
+00:27:41.740 --> 00:27:44.066
+The server that serves the record.
+
+00:27:44.066 --> 00:27:49.403
+The resolver keeps a copy with a countdown, and it cannot make it last longer.
+
+00:27:49.403 --> 00:27:52.413
+Question two A three: one minute or one day?
+
+00:27:52.413 --> 00:27:59.459
+One day for the stable referrals: root to dot com, dot com to Drekflix, Drekflix to its country server.
+
+00:27:59.459 --> 00:28:05.548
+One minute for the final video server record, so that the load can be rebalanced quickly.
+
+00:28:05.548 --> 00:28:10.268
+The trade-off: a long TTL means fewer requests but slower adaptation.
+
+00:28:10.268 --> 00:28:14.168
+A short TTL gives fresher decisions but more DNS traffic.
+
+00:28:14.868 --> 00:28:15.824
+Question two B.
+
+00:28:15.824 --> 00:28:22.455
+The country Madripour has the top-level domain dot mad, held by exactly one server, on a distant island.
+
+00:28:22.455 --> 00:28:23.730
+A storm destroys it.
+
+00:28:23.730 --> 00:28:31.507
+Why do users in Madripour lose access to dot mad websites, though the dead server was abroad and the web servers are fine?
+
+00:28:31.507 --> 00:28:36.161
+Because every dot mad name depends on that one server for its delegation.
+
+00:28:36.161 --> 00:28:44.768
+A resolver that has no cached answer cannot find the authoritative server of any dot mad site, so the name never turns into an address.
+
+00:28:44.768 --> 00:28:49.932
+The web servers still work if you know their IP, but nobody can look the name up.
+
+00:28:50.632 --> 00:28:53.491
+Why was the outage gradual instead of instant?
+
+00:28:53.491 --> 00:29:00.143
+Different resolvers cached different records at different times, and each record has its own remaining TTL.
+
+00:29:00.143 --> 00:29:03.002
+Cached answers keep working until they expire.
+
+00:29:03.002 --> 00:29:08.348
+As more and more records expire, more resolvers must contact the dead server and fail.
+
+00:29:08.348 --> 00:29:10.772
+So the damage grows over hours or days.
+
+00:29:10.772 --> 00:29:15.745
+Established connections keep working too, because they do not need DNS any more.
+
+00:29:15.745 --> 00:29:24.448
+The design fix is the one from the old recap: several independent authoritative servers, so that one failure does not remove the delegation.
+
+00:29:25.148 --> 00:29:27.742
+From the old recap, the cache timeline.
+
+00:29:27.742 --> 00:29:39.848
+At time zero the resolver caches an A record with TTL one hundred and twenty seconds, the authoritative NS with six hundred, and the dot edu referral with three thousand six hundred.
+
+00:29:39.848 --> 00:29:43.307
+The website changes address at seventy-five seconds.
+
+00:29:43.307 --> 00:29:49.493
+At ninety seconds, the old A record is still valid, so the client gets the stale old address.
+
+00:29:49.493 --> 00:29:58.339
+At one hundred and fifty, the A record is expired, but the NS is still valid, so the resolver asks the authoritative server directly.
+
+00:29:58.339 --> 00:30:06.055
+At six hundred and fifty, the authoritative NS expired, but the dot edu referral is still valid, so it asks the TLD.
+
+00:30:06.055 --> 00:30:08.516
+This is solved in full in video nine.
+
+00:30:09.216 --> 00:30:12.517
+The old recap also has two authoritative servers.
+
+00:30:12.517 --> 00:30:14.943
+A zone advertises ns one and ns two.
+
+00:30:14.943 --> 00:30:17.436
+At noon, ns one dies, ns two is fine.
+
+00:30:17.436 --> 00:30:22.826
+With a cache hit, the resolver simply answers from its cache until the TTL ends.
+
+00:30:22.826 --> 00:30:25.656
+With a cache miss, it retries with ns two.
+
+00:30:25.656 --> 00:30:31.518
+Only if both are down do uncached lookups fail, although the website itself is healthy.
+
+00:30:31.518 --> 00:30:40.277
+That is why independent authoritative servers improve availability, and why a short final TTL helps address changes spread faster.
+
+00:30:40.277 --> 00:30:43.848
+Compare it with Madripour: there was only one server.
+
+00:30:44.548 --> 00:30:46.948
+Now the old recap, layer by layer.
+
+00:30:46.948 --> 00:30:49.208
+A warm-up: a host changes ports.
+
+00:30:49.208 --> 00:30:52.384
+The switch table still says B is on port two.
+
+00:30:52.384 --> 00:30:55.844
+An A to B frame goes to port two, and it is lost.
+
+00:30:55.844 --> 00:30:59.091
+It is not flooded, because B is a known entry.
+
+00:30:59.091 --> 00:31:04.245
+The switch learns the new port as soon as B sends any frame on port four.
+
+00:31:04.245 --> 00:31:12.576
+And B's addresses need not change: the port is not part of the MAC or IP address, provided B stays in the same subnet.
+
+00:31:12.576 --> 00:31:16.812
+This is exactly the lesson of the last part of Problem four.
+
+00:31:16.812 --> 00:31:22.036
+Remember: the ARP table maps IP to MAC, the switch table maps MAC to port.
+
+00:31:22.736 --> 00:31:28.192
+A three-port learning switch with A on port one, B on two and C on three.
+
+00:31:28.192 --> 00:31:29.911
+The table starts empty.
+
+00:31:29.911 --> 00:31:32.975
+Frames: A to B, then C to A, then B to C.
+
+00:31:32.975 --> 00:31:36.338
+First frame: the switch learns A on port one.
+
+00:31:36.338 --> 00:31:40.075
+B is unknown, so it floods to ports two and three.
+
+00:31:40.075 --> 00:31:46.054
+Second: it learns C on port three, and A is known, so it sends only on port one.
+
+00:31:46.054 --> 00:31:51.062
+Third: it learns B on port two, and C is known, so only port three.
+
+00:31:51.062 --> 00:31:56.144
+The final table has all three, and the order of the frames mattered.
+
+00:31:56.844 --> 00:31:59.915
+Now the two-subnet network of the old recap.
+
+00:31:59.915 --> 00:32:09.127
+On the left, subnet ten dot fourteen dot one, there are switches two, five, seven and nine, with hosts A on S nine and B on S seven.
+
+00:32:09.127 --> 00:32:16.176
+On the right, subnet ten dot fourteen dot two, switches one, four, six and eight, with hosts C and D.
+
+00:32:16.176 --> 00:32:18.828
+The router R connects S two and S one.
+
+00:32:18.828 --> 00:32:23.923
+Every switch-to-switch link is a separate Ethernet segment with cost one.
+
+00:32:23.923 --> 00:32:29.157
+The router does not bridge broadcasts, so STP runs on each side separately.
+
+00:32:29.157 --> 00:32:36.276
+The question: find the root in each subnet, the root port of S nine and S eight, and the blocked ends.
+
+00:32:36.976 --> 00:32:38.045
+Pause the video.
+
+00:32:38.045 --> 00:32:44.259
+Find the roots, the root ports of S nine and S eight, and every link with a blocked endpoint.
+
+00:32:44.259 --> 00:32:49.672
+The hint on the slide: when equal-cost paths exist, compare the sender bridge ID.
+
+00:32:55.672 --> 00:33:02.721
+Important for the exam: roots, root ports and blocked ends, with ties broken by the sender's ID.
+
+00:33:02.721 --> 00:33:03.676
+The solution.
+
+00:33:03.676 --> 00:33:06.980
+Roots: S two on the left, S one on the right.
+
+00:33:06.980 --> 00:33:11.753
+S nine is two links from S two, through S five or S seven: a tie.
+
+00:33:11.753 --> 00:33:17.113
+The sender with the lower ID wins, S five, so that is S nine's root port.
+
+00:33:17.113 --> 00:33:25.043
+On the S five to S seven link both ends are at distance one, and S five has the lower ID, so S seven blocks.
+
+00:33:25.043 --> 00:33:29.302
+On S seven to S nine, S nine is farther, so S nine blocks.
+
+00:33:29.302 --> 00:33:38.848
+The right side mirrors it: S eight's root port points to S four, S six blocks on S four to S six, and S eight on S six to S eight.
+
+00:33:39.548 --> 00:33:41.457
+Here are the rules behind it.
+
+00:33:41.457 --> 00:33:43.169
+The root is the lowest ID.
+
+00:33:43.169 --> 00:33:48.766
+The root port is the lowest cost to the root, and on a tie, the lower sender ID wins.
+
+00:33:48.766 --> 00:33:54.428
+A designated port is the switch closest to the root on each segment, again ties by ID.
+
+00:33:54.428 --> 00:33:56.205
+Everything else is blocked.
+
+00:33:56.205 --> 00:33:59.234
+Notice a blocked port only blocks its own end.
+
+00:33:59.234 --> 00:34:04.172
+The other end of a dashed link is still a designated port, and can forward.
+
+00:34:04.872 --> 00:34:05.824
+A link fails.
+
+00:34:05.824 --> 00:34:08.239
+The link S two to S seven is cut.
+
+00:34:08.239 --> 00:34:09.776
+Does the root change?
+
+00:34:09.776 --> 00:34:12.192
+No, S two is still the lowest ID.
+
+00:34:12.192 --> 00:34:18.048
+S seven loses its direct path, so now it reaches S two through S five, cost two.
+
+00:34:18.048 --> 00:34:20.097
+S nine still prefers S five.
+
+00:34:20.097 --> 00:34:28.149
+On the S seven to S nine link both are at distance two, and S seven has the lower ID, so S nine stays blocked.
+
+00:34:28.149 --> 00:34:33.858
+The active edges are S two to S five, S five to S seven, and S five to S nine.
+
+00:34:33.858 --> 00:34:38.616
+The S five to S seven link was blocked before, and is now active.
+
+00:34:39.316 --> 00:34:40.434
+A conversation.
+
+00:34:40.434 --> 00:34:42.669
+Restore the original topology.
+
+00:34:42.669 --> 00:34:43.936
+Tables are empty.
+
+00:34:43.936 --> 00:34:46.097
+A sends to B, then B replies.
+
+00:34:46.097 --> 00:34:48.407
+Why is the first frame flooded?
+
+00:34:48.407 --> 00:34:49.376
+B is unknown.
+
+00:34:49.376 --> 00:34:57.350
+S nine learns A, floods through S five and S two to S seven, and each switch learns A on its incoming port.
+
+00:34:57.350 --> 00:34:59.213
+S seven delivers it to B.
+
+00:34:59.213 --> 00:35:07.112
+The router also hears it on its left interface, but does not forward it to the right as an Ethernet frame.
+
+00:35:07.112 --> 00:35:11.359
+Four switches learn A: S nine, S five, S two and S seven.
+
+00:35:11.359 --> 00:35:21.196
+The reply B to A is a known path, B, S seven, S two, S five, S nine, A, and on the way every switch learns B in the other direction.
+
+00:35:21.896 --> 00:35:23.356
+Crossing the router.
+
+00:35:23.356 --> 00:35:25.839
+A sends to C, in the other subnet.
+
+00:35:25.839 --> 00:35:32.556
+Gateways are RL, ten dot fourteen dot one dot one, and RR, ten dot fourteen dot two dot one.
+
+00:35:32.556 --> 00:35:39.420
+A sees that C is outside its slash twenty-four and sends the frame to the MAC of RL, not to C.
+
+00:35:39.420 --> 00:35:45.188
+R extracts the packet and builds a new frame: source MAC RR, destination MAC C.
+
+00:35:45.188 --> 00:35:50.592
+The IP addresses stay the same, assuming no NAT, and the TTL drops by one.
+
+00:35:50.592 --> 00:35:56.360
+A broadcast from A never crosses R: it is the boundary of the broadcast domain.
+
+00:35:57.060 --> 00:36:01.351
+A quick recap of the subnet question, solved in full in video eight.
+
+00:36:01.351 --> 00:36:05.894
+Slash twenty-seven means five host bits, thirty-two addresses per block.
+
+00:36:05.894 --> 00:36:09.364
+The block holding dot one-ten starts at dot ninety-six.
+
+00:36:09.364 --> 00:36:19.208
+So the network is dot ninety-six slash twenty-seven, the broadcast is dot one twenty-seven, and the usable hosts are dot ninety-seven to dot one twenty-six.
+
+00:36:19.208 --> 00:36:25.644
+Dot one-twenty-nine is in the next block, so it is outside, and the host must use its default gateway.
+
+00:36:26.344 --> 00:36:27.399
+Pause the video.
+
+00:36:27.399 --> 00:36:31.157
+Which IP address does A ask for in its first ARP request?
+
+00:36:31.157 --> 00:36:34.058
+Does A ever ARP for the DNS server directly?
+
+00:36:34.058 --> 00:36:37.816
+And which IP does the router resolve on the other subnet?
+
+00:36:43.816 --> 00:36:44.793
+The solution.
+
+00:36:44.793 --> 00:36:51.032
+One: A broadcasts an ARP request for ten dot fourteen dot one dot one, the gateway.
+
+00:36:51.032 --> 00:36:52.911
+Two: RL replies, unicast.
+
+00:36:52.911 --> 00:36:58.624
+Three: A sends the IP packet for the server, with the destination MAC of RL.
+
+00:36:58.624 --> 00:37:03.435
+Four: on the right, RR broadcasts an ARP request for the server.
+
+00:37:03.435 --> 00:37:05.314
+Five: the server replies.
+
+00:37:05.314 --> 00:37:09.523
+Six: R forwards the packet in a new frame to the server.
+
+00:37:09.523 --> 00:37:13.432
+So A never ARPs for the server, and the router does.
+
+00:37:13.432 --> 00:37:21.400
+And if the switch table is empty but the ARP cache is full, the first unicast is flooded, not single-path.
+
+00:37:22.100 --> 00:37:25.862
+DHCP in the old recap: Discover, Offer, Request, ACK.
+
+00:37:25.862 --> 00:37:30.049
+The client learns an address, mask, gateway and DNS server.
+
+00:37:30.049 --> 00:37:35.088
+The first messages are broadcasts from zero dot zero dot zero dot zero.
+
+00:37:35.088 --> 00:37:36.295
+The relay puzzle.
+
+00:37:36.295 --> 00:37:42.966
+The only DHCP server is on the right subnet, and a new host on the left broadcasts a Discover.
+
+00:37:42.966 --> 00:37:53.683
+The router does not forward layer two broadcasts, so a relay on its left interface forwards it as a unicast, marked with the client's subnet in giaddr.
+
+00:37:53.683 --> 00:38:00.638
+The server chooses from the left pool, not its own, and with only a right-hand pool it would fail.
+
+00:38:00.638 --> 00:38:03.548
+Offers and ACKs return through the relay.
+
+00:38:04.248 --> 00:38:06.587
+The old recap has a quick quiz.
+
+00:38:06.587 --> 00:38:11.492
+One: an ARP request for a remote server crosses ordinary routers.
+
+00:38:11.492 --> 00:38:13.001
+False, ARP is local.
+
+00:38:13.001 --> 00:38:18.057
+Two: a learning switch records the source MAC of an incoming frame.
+
+00:38:18.057 --> 00:38:18.434
+True.
+
+00:38:18.434 --> 00:38:24.697
+Three: DNS must finish before the host knows the server's IP, if nothing is cached.
+
+00:38:24.697 --> 00:38:25.074
+True.
+
+00:38:25.074 --> 00:38:28.847
+Four: a router has a single MAC for all its ports.
+
+00:38:28.847 --> 00:38:31.488
+False, every interface has its own.
+
+00:38:32.188 --> 00:38:35.518
+The last integrated question of the old recap.
+
+00:38:35.518 --> 00:38:43.193
+A new host joins an Ethernet LAN behind a router and opens an external website by name, with empty caches.
+
+00:38:43.193 --> 00:38:43.917
+One: DHCP.
+
+00:38:43.917 --> 00:38:45.799
+Two: ARP, for the gateway.
+
+00:38:45.799 --> 00:38:46.596
+Three: DNS.
+
+00:38:46.596 --> 00:38:54.922
+Four: if the next-hop MAC is unknown to a switch, it floods the frame within the active tree and learns the source.
+
+00:38:54.922 --> 00:39:03.175
+Five: the IP endpoints stay the same, the Ethernet addresses are replaced at the router, and the TTL drops by one.
+
+00:39:03.175 --> 00:39:06.940
+That is the whole story of this video in five lines.
+
+00:39:07.640 --> 00:39:09.641
+The two versions side by side.
+
+00:39:09.641 --> 00:39:17.245
+Claim F, four MAC addresses on switch eleven: the old version says false, the new one and Recitation six say true.
+
+00:39:17.245 --> 00:39:25.049
+Follow the newest version, because every port is an interface with a MAC, and confirm it with the teaching assistant.
+
+00:39:25.049 --> 00:39:31.453
+Claim E, four IP addresses: Recitation six said true, but both recaps say false, which is right.
+
+00:39:31.453 --> 00:39:41.258
+The Problem four table is identical in all three documents, with R zero port three as the destination MAC of row three; it just lacks its last row.
+
+00:39:41.258 --> 00:39:46.927
+The old version alone has the ten dot fourteen network, gateway ARP and the timeline.
+
+00:39:46.927 --> 00:39:52.330
+The new one alone has Problems one to three, Question one, and the DNS questions.
+
+00:39:52.330 --> 00:39:53.264
+You need both.
+
+00:39:53.964 --> 00:39:55.264
+The common mix-ups.
+
+00:39:55.264 --> 00:40:01.490
+Learning a destination MAC because a frame is addressed to it: switches learn sources only.
+
+00:40:01.490 --> 00:40:05.800
+Treating a switch as a router, or thinking ARP crosses routers.
+
+00:40:05.800 --> 00:40:11.615
+Confusing the destination IP, the remote end, with the destination MAC, the next hop.
+
+00:40:11.615 --> 00:40:16.883
+Forgetting that a message between subnets is two frames, heard on both sides.
+
+00:40:16.883 --> 00:40:22.767
+Writing an ARP for a DNS server that is behind R zero, or forgetting R zero's own ARP.
+
+00:40:22.767 --> 00:40:30.156
+And thinking that all DNS records share the same TTL, or that one server failing erases every cache at once.
+
+00:40:30.856 --> 00:40:31.585
+To sum up.
+
+00:40:31.585 --> 00:40:37.930
+Switches learn sources and forward by destination, and the order of the frames matters.
+
+00:40:37.930 --> 00:40:46.608
+In STP, the lowest ID is the root, with tie-breaks by sender ID, and the router splits the network into separate trees.
+
+00:40:46.608 --> 00:40:54.703
+At layer three, the destination MAC is the host's own if it is on the same subnet, and the gateway's otherwise.
+
+00:40:54.703 --> 00:40:57.401
+IPs stay, MACs change, the TTL drops.
+
+00:40:57.401 --> 00:41:02.652
+DHCP has four messages and a relay needs a pool for the client's subnet.
+
+00:41:02.652 --> 00:41:05.861
+The message table runs DHCP, ARP, DNS, data.
+
+00:41:05.861 --> 00:41:16.216
+And in DNS, stable referrals get long TTLs, the final answer gets a short one, and one lone authoritative server is a single point of failure.
+
+00:41:16.916 --> 00:41:19.545
+Answer from memory before video twelve.
+
+00:41:19.545 --> 00:41:26.151
+One: in frame five of Question one point three, why is the second leg heard only on A, B, E and G?
+
+00:41:26.151 --> 00:41:33.430
+Two: when S one is replaced by S twelve, which switch becomes the right root, and which switch blocks LAN M?
+
+00:41:33.430 --> 00:41:41.721
+Three: list the rows of the Question one point five table, and say what changes if the DNS server were on H four's own LAN.
+
+00:41:41.721 --> 00:41:43.474
+Pause and answer out loud.
+
+00:41:43.474 --> 00:41:46.844
+Video twelve covers network shapes and topologies.
+
